@@ -1,0 +1,12 @@
+# Build-context exclusions for the qdrant image (S18; design §B.9.1). The image copies nothing
+# from the context — the RUN only pre-creates and owns two mount points — so the allow-list
+# admits nothing at all. BuildKit uses this file instead of ../../.dockerignore, so the secret
+# rules are repeated here (consult C5).
+
+*
+**/.env
+**/.env.*
+**/*.env
+**/secrets
+**/.data
+tests/staging

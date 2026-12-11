@@ -1,0 +1,154 @@
+{
+  "input": "martes.prompt_input.write_up/0",
+  "query_spec": {
+    "material_class": "photovoltaic_absorber",
+    "hard_filters": [],
+    "preferences": [
+      {
+        "property": "band_gap",
+        "direction": "maximize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "candidates": [
+    {
+      "slot": 1,
+      "properties": [
+        {
+          "property": "band_gap",
+          "value": 2.69,
+          "unit": "eV",
+          "evidence_ids": [
+            "ev.s08.wu04.001"
+          ]
+        }
+      ],
+      "caveats": [
+        "computed_not_measured",
+        "metastable_phase"
+      ],
+      "missing_fields": []
+    },
+    {
+      "slot": 2,
+      "properties": [
+        {
+          "property": "band_gap",
+          "value": 1.78,
+          "unit": "eV",
+          "evidence_ids": [
+            "ev.s08.wu04.002"
+          ]
+        }
+      ],
+      "caveats": [
+        "computed_not_measured",
+        "single_source"
+      ],
+      "missing_fields": []
+    },
+    {
+      "slot": 3,
+      "properties": [
+        {
+          "property": "band_gap",
+          "value": 2.75,
+          "unit": "eV",
+          "evidence_ids": [
+            "ev.s08.wu04.003"
+          ]
+        }
+      ],
+      "caveats": [
+        "computed_not_measured",
+        "hazard_flag_toxic_element"
+      ],
+      "missing_fields": []
+    },
+    {
+      "slot": 4,
+      "properties": [
+        {
+          "property": "band_gap",
+          "value": 3.66,
+          "unit": "eV",
+          "evidence_ids": [
+            "ev.s08.wu04.004"
+          ]
+        }
+      ],
+      "caveats": [
+        "single_source"
+      ],
+      "missing_fields": []
+    },
+    {
+      "slot": 5,
+      "properties": [
+        {
+          "property": "band_gap",
+          "value": 0.59,
+          "unit": "eV",
+          "evidence_ids": [
+            "ev.s08.wu04.005"
+          ]
+        }
+      ],
+      "caveats": [
+        "single_source"
+      ],
+      "missing_fields": []
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev.s08.wu04.001",
+      "slot": 1,
+      "property": "band_gap",
+      "value": 2.69,
+      "unit": "eV",
+      "source_kind": "database",
+      "method": "dft_hse"
+    },
+    {
+      "evidence_id": "ev.s08.wu04.002",
+      "slot": 2,
+      "property": "band_gap",
+      "value": 1.78,
+      "unit": "eV",
+      "source_kind": "database",
+      "method": "dft_hse"
+    },
+    {
+      "evidence_id": "ev.s08.wu04.003",
+      "slot": 3,
+      "property": "band_gap",
+      "value": 2.75,
+      "unit": "eV",
+      "source_kind": "database",
+      "method": "dft_hse"
+    },
+    {
+      "evidence_id": "ev.s08.wu04.004",
+      "slot": 4,
+      "property": "band_gap",
+      "value": 3.66,
+      "unit": "eV",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    },
+    {
+      "evidence_id": "ev.s08.wu04.005",
+      "slot": 5,
+      "property": "band_gap",
+      "value": 0.59,
+      "unit": "eV",
+      "source_kind": "paper",
+      "method": "experiment"
+    }
+  ]
+}

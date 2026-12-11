@@ -1,0 +1,45 @@
+{
+  "schema": "martes.egress.daemon-binding/1",
+  "version": 4,
+  "endpoint_rule": {
+    "bare_host": "loopback",
+    "container_profile": "host_gateway_pinned",
+    "never": "global_address"
+  },
+  "strip_headers": [
+    "Authorization",
+    "Proxy-Authorization",
+    "Cookie",
+    "X-API-Key",
+    "API-Key",
+    "X-Auth-Token",
+    "X-Access-Token"
+  ],
+  "paths": {
+    "/v1/chat/completions": {
+      "role_classes": ["remote"],
+      "body_allowed": true,
+      "pass_required": "GatePass_or_StructuredInputPass_or_RenderPass_or_DocumentPass"
+    },
+    "/v1/systemone": {
+      "role_classes": ["classifier"],
+      "body_allowed": true,
+      "pass_required": "none"
+    },
+    "/api/embed": {
+      "role_classes": ["embedding"],
+      "body_allowed": true,
+      "pass_required": "none"
+    },
+    "/api/tags": {
+      "role_classes": [],
+      "body_allowed": false,
+      "pass_required": "none"
+    },
+    "/api/version": {
+      "role_classes": [],
+      "body_allowed": false,
+      "pass_required": "none"
+    }
+  }
+}

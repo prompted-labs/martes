@@ -1,0 +1,132 @@
+{
+  "input": "martes.prompt_input.write_up/0",
+  "query_spec": {
+    "material_class": "solid_electrolyte",
+    "hard_filters": [],
+    "preferences": [
+      {
+        "property": "ionic_conductivity",
+        "direction": "maximize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "energy_above_hull",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "candidates": [
+    {
+      "slot": 1,
+      "properties": [
+        {
+          "property": "ionic_conductivity",
+          "value": 0.01427,
+          "unit": "S/cm",
+          "evidence_ids": [
+            "ev.s08.wu06.001",
+            "ev.s08.wu06.002"
+          ]
+        },
+        {
+          "property": "energy_above_hull",
+          "value": 0.032,
+          "unit": "eV/atom",
+          "evidence_ids": [
+            "ev.s08.wu06.003",
+            "ev.s08.wu06.004"
+          ]
+        }
+      ],
+      "caveats": [],
+      "missing_fields": []
+    },
+    {
+      "slot": 2,
+      "properties": [
+        {
+          "property": "ionic_conductivity",
+          "value": 0.0061,
+          "unit": "S/cm",
+          "evidence_ids": [
+            "ev.s08.wu06.005"
+          ]
+        },
+        {
+          "property": "energy_above_hull",
+          "value": 0.016,
+          "unit": "eV/atom",
+          "evidence_ids": [
+            "ev.s08.wu06.006"
+          ]
+        }
+      ],
+      "caveats": [
+        "metastable_phase",
+        "single_source"
+      ],
+      "missing_fields": []
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev.s08.wu06.001",
+      "slot": 1,
+      "property": "ionic_conductivity",
+      "value": 0.01427,
+      "unit": "S/cm",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    },
+    {
+      "evidence_id": "ev.s08.wu06.002",
+      "slot": 1,
+      "property": "ionic_conductivity",
+      "value": 0.01427,
+      "unit": "S/cm",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    },
+    {
+      "evidence_id": "ev.s08.wu06.003",
+      "slot": 1,
+      "property": "energy_above_hull",
+      "value": 0.032,
+      "unit": "eV/atom",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    },
+    {
+      "evidence_id": "ev.s08.wu06.004",
+      "slot": 1,
+      "property": "energy_above_hull",
+      "value": 0.032,
+      "unit": "eV/atom",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    },
+    {
+      "evidence_id": "ev.s08.wu06.005",
+      "slot": 2,
+      "property": "ionic_conductivity",
+      "value": 0.0061,
+      "unit": "S/cm",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu06.006",
+      "slot": 2,
+      "property": "energy_above_hull",
+      "value": 0.016,
+      "unit": "eV/atom",
+      "source_kind": "database",
+      "method": "dft_hse"
+    }
+  ]
+}

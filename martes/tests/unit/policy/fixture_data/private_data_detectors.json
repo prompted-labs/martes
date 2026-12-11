@@ -1,0 +1,25 @@
+{
+  "schema": "martes.policy-data.detectors/1",
+  "detectors": [
+    {
+      "id": "T-PD-01",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\bsecret-[0-9a-z]{6,}",
+      "languages": [
+        "any"
+      ],
+      "note": "toy secret shape"
+    },
+    {
+      "id": "T-PA-01",
+      "category": "private_access",
+      "kind": "regex",
+      "pattern": "\\bfile://\\S+",
+      "languages": [
+        "any"
+      ],
+      "note": "toy local path"
+    }
+  ]
+}

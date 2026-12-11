@@ -1,0 +1,9 @@
+# D-4/V10: every generated term node one publication graph carries. Single graph. The
+# human-readable listing (label, kind, definition) reads the paper_vocabulary record, not the
+# graph; this template enumerates the graph's term nodes. ?term is projected and substitutable.
+PREFIX martes: <https://martes.invalid/ontology/1#>
+SELECT ?term
+WHERE {
+    ?term a martes:VocabularyTerm .
+}
+ORDER BY ?term

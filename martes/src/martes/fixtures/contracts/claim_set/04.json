@@ -1,0 +1,42 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs04",
+  "properties": [
+    {
+      "id": "band_gap",
+      "unit": "eV"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "b91c2b60c031c4fbb5cf610c53c1169b3ebf524850208a8da02ce9d210781446",
+      "page": 1,
+      "section": "abstract",
+      "text": "Indium antimonide has a narrow band gap of 0.17 eV at 300 K."
+    },
+    {
+      "sentence_hash": "6608cb2369b6a88ddc148cefae0343c007600138608de6e5e03dc89db845b6d7",
+      "page": 1,
+      "section": "results",
+      "text": "Silicon has an indirect band gap of 1.12 eV at 300 K."
+    },
+    {
+      "sentence_hash": "a7c580f97dc231808ad42feb6d34b879a2543b4f1c9f2aa76716c3e1b588cbfd",
+      "page": 1,
+      "section": "results",
+      "text": "Error bars show one standard deviation."
+    },
+    {
+      "sentence_hash": "0757d99b36b0c7c431e19e1f9145bd6a23685a930b490ae3beebb15d9996390b",
+      "page": 2,
+      "section": "results",
+      "text": "Further work is needed to understand the role of grain boundaries."
+    },
+    {
+      "sentence_hash": "8e05b9ee901ee1e53347406cd8b95352556dea6c62de94604ad0417f3eb55edb",
+      "page": 2,
+      "section": "abstract",
+      "text": "Anatase TiO2 has an optical band gap near 3.2 eV."
+    }
+  ]
+}

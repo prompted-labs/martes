@@ -1,0 +1,40 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs19",
+  "properties": [
+    {
+      "id": "thermal_conductivity",
+      "unit": "W/(m*K)"
+    },
+    {
+      "id": "density",
+      "unit": "g/cm^3"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "a8bb4cb9cff30d38b617492bb8f8ba023028c6338ad258df8fe7deaf884e5163",
+      "page": 1,
+      "section": "abstract",
+      "text": "Single-crystal diamond reaches a thermal conductivity of 2200 W/(m*K)."
+    },
+    {
+      "sentence_hash": "fddb0c96b9b2814a8d1ee454af36ecd08c7a72ff2949f106e030d93e18cf100e",
+      "page": 1,
+      "section": "results",
+      "text": "Copper has a thermal conductivity of about 400 W/(m*K) at room temperature."
+    },
+    {
+      "sentence_hash": "95643d2d7e3eddea357a5a24d8528693ed1270776f044be8d84144c0b1ae5644",
+      "page": 1,
+      "section": "discussion",
+      "text": "Bismuth telluride has a low thermal conductivity of about 1.5 W/(m*K)."
+    },
+    {
+      "sentence_hash": "03b024cb849865aab47a1202832b9c9ad914e360b6f77b138e747573db534fb3",
+      "page": 2,
+      "section": "results",
+      "text": "Density functional theory calculations used the PBE functional."
+    }
+  ]
+}

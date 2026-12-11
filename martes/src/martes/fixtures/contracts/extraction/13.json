@@ -1,0 +1,74 @@
+{
+  "input": "martes.prompt_input.extraction/1",
+  "profile": {
+    "profile_id": "prof.s08.ex13",
+    "material_class": "wide_gap_semiconductor",
+    "property_ids": [
+      "band_gap",
+      "thermal_conductivity"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables"
+    ]
+  },
+  "properties": [
+    {
+      "id": "band_gap",
+      "unit": "eV"
+    },
+    {
+      "id": "specific_capacity",
+      "unit": "mAh/g"
+    },
+    {
+      "id": "thermal_conductivity",
+      "unit": "W/(m*K)"
+    }
+  ],
+  "publication_id": "pub.s08.ex13",
+  "passages": [
+    {
+      "page": 3,
+      "section": "discussion",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "cc3cb0cf02f62a45b14367cb704aeecee8d9af6bc67587158564d13622ab9027",
+          "text": "Silicon has a thermal conductivity of 148 W/(m*K) at 300 K.",
+          "sentence_id": "s1"
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "section": "discussion",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "779e4213c3d30d4977b7e4eb499239522855a92369b55cb907f506edae55d9c7",
+          "text": "Samples were prepared by solid-state reaction and annealed under argon.",
+          "sentence_id": "s2"
+        }
+      ]
+    },
+    {
+      "page": 5,
+      "section": null,
+      "origin": "figure",
+      "sentences": [
+        {
+          "sentence_hash": "cf4188d0ab0acd9bc92228a0671b088f07f159678404e1aadc56fe6bd0be296e",
+          "text": "LiMn2O4 offers a theoretical capacity of 148 mAh/g.",
+          "sentence_id": "s3"
+        },
+        {
+          "sentence_hash": "b91c2b60c031c4fbb5cf610c53c1169b3ebf524850208a8da02ce9d210781446",
+          "text": "Indium antimonide has a narrow band gap of 0.17 eV at 300 K.",
+          "sentence_id": "s4"
+        }
+      ]
+    }
+  ]
+}

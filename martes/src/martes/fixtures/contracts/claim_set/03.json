@@ -1,0 +1,46 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs03",
+  "properties": [
+    {
+      "id": "band_gap",
+      "unit": "eV"
+    },
+    {
+      "id": "thermal_conductivity",
+      "unit": "W/(m*K)"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "95643d2d7e3eddea357a5a24d8528693ed1270776f044be8d84144c0b1ae5644",
+      "page": 1,
+      "section": "results",
+      "text": "Bismuth telluride has a low thermal conductivity of about 1.5 W/(m*K)."
+    },
+    {
+      "sentence_hash": "6608cb2369b6a88ddc148cefae0343c007600138608de6e5e03dc89db845b6d7",
+      "page": 1,
+      "section": "discussion",
+      "text": "Silicon has an indirect band gap of 1.12 eV at 300 K."
+    },
+    {
+      "sentence_hash": "2eb743c0df1a1eee9ec9da6d8e894cb6738072678d457dfb8db197acf17fff8b",
+      "page": 1,
+      "section": "results",
+      "text": "The electrodes were cycled between 2.5 V and 4.2 V at a rate of C/10."
+    },
+    {
+      "sentence_hash": "31a6bdf4c5af7db04b0a26dedf4e1d2ac8e2232a52963501d18b85c985208285",
+      "page": 2,
+      "section": "abstract",
+      "text": "Zinc oxide exhibits a direct band gap of 3.37 eV at room temperature."
+    },
+    {
+      "sentence_hash": "cc3cb0cf02f62a45b14367cb704aeecee8d9af6bc67587158564d13622ab9027",
+      "page": 2,
+      "section": "discussion",
+      "text": "Silicon has a thermal conductivity of 148 W/(m*K) at 300 K."
+    }
+  ]
+}

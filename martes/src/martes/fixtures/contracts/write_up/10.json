@@ -1,0 +1,81 @@
+{
+  "input": "martes.prompt_input.write_up/0",
+  "query_spec": {
+    "material_class": "transparent_conductor",
+    "hard_filters": [],
+    "preferences": [
+      {
+        "property": "band_gap",
+        "direction": "maximize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "electrical_conductivity",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "candidates": [
+    {
+      "slot": 1,
+      "properties": [
+        {
+          "property": "band_gap",
+          "value": 1.44,
+          "unit": "eV",
+          "evidence_ids": [
+            "ev.s08.wu10.001",
+            "ev.s08.wu10.002"
+          ]
+        },
+        {
+          "property": "electrical_conductivity",
+          "value": 45272019.0,
+          "unit": "S/m",
+          "evidence_ids": [
+            "ev.s08.wu10.003"
+          ]
+        }
+      ],
+      "caveats": [
+        "metastable_phase",
+        "single_source"
+      ],
+      "missing_fields": []
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev.s08.wu10.001",
+      "slot": 1,
+      "property": "band_gap",
+      "value": 1.44,
+      "unit": "eV",
+      "source_kind": "database",
+      "method": "dft_hse"
+    },
+    {
+      "evidence_id": "ev.s08.wu10.002",
+      "slot": 1,
+      "property": "band_gap",
+      "value": 1.44,
+      "unit": "eV",
+      "source_kind": "database",
+      "method": "dft_hse"
+    },
+    {
+      "evidence_id": "ev.s08.wu10.003",
+      "slot": 1,
+      "property": "electrical_conductivity",
+      "value": 45272019.0,
+      "unit": "S/m",
+      "source_kind": "database",
+      "method": "dft_hse"
+    }
+  ]
+}

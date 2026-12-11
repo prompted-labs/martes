@@ -1,0 +1,10 @@
+{
+  "schema": "martes.classifier-wrapper/1",
+  "status": "S-34r authored primary (UD-M1-17 single governing leg)",
+  "model_tag": "autotrust-jev:35b",
+  "policy_file": "policy.md",
+  "policy_message_role": "system",
+  "request_message_role": "user",
+  "request_prefix": "",
+  "request_suffix": ""
+}

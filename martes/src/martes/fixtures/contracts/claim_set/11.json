@@ -1,0 +1,46 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs11",
+  "properties": [
+    {
+      "id": "specific_capacity",
+      "unit": "mAh/g"
+    },
+    {
+      "id": "average_voltage",
+      "unit": "V"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "a4ad48a32122dd0b9a6a403d01c15c240d5f5a94e0abc310c51aa27375eef2bd",
+      "page": 1,
+      "section": "abstract",
+      "text": "LiFePO4 operates at an average voltage of 3.45 V versus Li/Li+."
+    },
+    {
+      "sentence_hash": "cf4188d0ab0acd9bc92228a0671b088f07f159678404e1aadc56fe6bd0be296e",
+      "page": 1,
+      "section": "results",
+      "text": "LiMn2O4 offers a theoretical capacity of 148 mAh/g."
+    },
+    {
+      "sentence_hash": "433c34316b8c3999897ee812befc75582e3d2ba389d3a3924cb03b0cdc4fba7e",
+      "page": 1,
+      "section": "results",
+      "text": "Graphite anodes have a theoretical capacity of 372 mAh/g."
+    },
+    {
+      "sentence_hash": "e466d624da128f78b9ab630962e50a77b647c6b39477fe168bf52f5a98f1eed2",
+      "page": 2,
+      "section": "results",
+      "text": "LiCoO2 has an average discharge voltage of about 3.9 V."
+    },
+    {
+      "sentence_hash": "0b0739bba80da6a5960748d59b90e31b475fb33e565d623f670edf67828b639f",
+      "page": 2,
+      "section": "results",
+      "text": "X-ray diffraction confirmed a single phase with no detectable impurities."
+    }
+  ]
+}

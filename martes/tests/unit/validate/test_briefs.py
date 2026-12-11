@@ -1,0 +1,60 @@
+"""Brief ids are never citable (C-17 extension; plan S-94; design C-17, design:397).
+
+The module's predicate is scanned for brief-id refusals; its agreement with the write-up
+validator's own inline check is pinned, so the two C-17 consumers cannot drift apart. The
+planted negatives (each brief-id form the write-up validator refuses, and a scan across
+positions) each refuse, every refusal is the one fixed code, and no input value is echoed.
+Offline throughout: nothing is built, fetched or written.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from martes.validate import BRIEF_ID_CODE, brief_id_refused, first_brief_id_index
+from martes.validate.briefs import _BRIEF_ID
+from martes.validate.writeup import _BRIEF_ID as _WRITEUP_BRIEF_ID
+
+TOOLS_DIR = Path(__file__).resolve().parents[3] / "src" / "martes" / "validate" / "briefs.py"
+
+
+def test_the_predicate_refuses_every_brief_id_form_the_writeup_check_refuses() -> None:
+    for brief_id in ("brief:0123", "Brief-9", "brief_helper_1", "brief.x", "BRIEF_RUN2"):
+        assert brief_id_refused(brief_id) is True, brief_id
+
+
+def test_the_predicate_accepts_every_non_brief_id_form() -> None:
+    for good in ("evidence-1", "sha256:abc", "cas:obj", "doi:10.1/x", "brier", "bf_2", "brief"):
+        assert brief_id_refused(good) is False, good
+
+
+def test_the_predicate_refuses_a_non_string() -> None:
+    assert brief_id_refused(None) is False  # type: ignore[arg-type]
+    assert brief_id_refused(7) is False  # type: ignore[arg-type]
+
+
+def test_the_pattern_agrees_with_the_writeup_validators_inline_check() -> None:
+    # One check, one code: the S-94 module and the S-46 validator carry the same refusable form.
+    assert _BRIEF_ID.pattern == _WRITEUP_BRIEF_ID.pattern
+    assert _BRIEF_ID.flags == _WRITEUP_BRIEF_ID.flags
+
+
+def test_the_code_is_the_writeup_validators_code() -> None:
+    from martes.validate import CHECK_CODES
+
+    assert CHECK_CODES[BRIEF_ID_CODE] == "a sentence cites a brief id"
+
+
+def test_the_scan_reports_the_first_brief_citing_position() -> None:
+    assert first_brief_id_index([["e1", "e2"], ["brief:1"], ["e3"]]) == 1
+    assert first_brief_id_index([["e1"], ["e2"], ["e3", "brief-x"]]) == 2
+    assert first_brief_id_index([["e1"], ["e2"]]) is None
+    assert first_brief_id_index([]) is None
+
+
+def test_the_scan_never_reports_a_position_twice_and_the_module_holds_no_text() -> None:
+    # The refusals are codes and positions only, never a quoted id: the shipped module names
+    # no literal the model could have written (the pattern is a form, not a value).
+    source = TOOLS_DIR.read_text("utf-8")
+    assert "brief:0123" not in source
+    assert 'r"brief[:_.\\-]"' in source

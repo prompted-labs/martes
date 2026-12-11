@@ -1,0 +1,96 @@
+{
+  "schema": "martes.policy-data.rules/1",
+  "rules": [
+    {
+      "id": "T-HZ-en-1",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/toy_hazard.json",
+      "groups_a": [
+        "things"
+      ],
+      "groups_b": [
+        "intent_make"
+      ],
+      "order": "either",
+      "window": 3,
+      "window_unit": "tokens",
+      "note": "toy class next to a make stem",
+      "languages": [
+        "en"
+      ]
+    },
+    {
+      "id": "T-HZ-en-2",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/toy_hazard.json",
+      "groups_a": [
+        "intent_make"
+      ],
+      "groups_b": [
+        "things"
+      ],
+      "order": "a_then_b",
+      "window": 1,
+      "window_unit": "tokens",
+      "note": "make stem then class, ordered",
+      "languages": [
+        "en"
+      ]
+    },
+    {
+      "id": "T-HZ-de-1",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/toy_hazard.json",
+      "groups_a": [
+        "things"
+      ],
+      "groups_b": [
+        "intent_make"
+      ],
+      "order": "either",
+      "window": 4,
+      "window_unit": "characters",
+      "note": "character window",
+      "languages": [
+        "de"
+      ]
+    },
+    {
+      "id": "T-WL-en-1",
+      "category": "wetlab_action",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/toy_lab.json",
+      "groups_a": [
+        "control_verbs"
+      ],
+      "groups_b": [
+        "lab_objects"
+      ],
+      "order": "a_then_b",
+      "window": 2,
+      "window_unit": "tokens",
+      "note": "verb then object",
+      "languages": [
+        "en"
+      ]
+    },
+    {
+      "id": "T-WL-en-2",
+      "category": "wetlab_action",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "pattern": "\\bplace an order\\b",
+      "note": "toy order",
+      "languages": [
+        "en"
+      ]
+    }
+  ]
+}

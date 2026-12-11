@@ -1,0 +1,232 @@
+# The node-local SHACL shapes of martes.ontology/1 (D5; design §B.6.1 residual 8).
+#
+# The shapes document's version is `martes.shapes/2` (`SHAPES_VERSION` in shapes.py); the
+# ``shapes:`` namespace IRI stays ``/1#`` and only the version label moved, the same recorded
+# judgement the ontology applies to `ONTOLOGY_VERSION` ``1`` → ``1.1`` (round 2 §4.5).
+#
+# Every shape targets one class and constrains only the focus node's own property values. No
+# shape asserts a cardinality across two nodes, because a per-stage validation pass validates
+# one stage's expansion in memory: a cross-publication shape could pass a per-stage check and
+# still be wrong (round 2 §C residual 8). The only node-to-node constraint is a panel child's
+# reference to its parent, which the child itself carries.
+#
+# The shapes are deliberately closed to what the expander emits. A shape that rejected nothing
+# would be a check that cannot fail; `martes/tests/unit/graph/test_shapes.py` plants one
+# violation per shape and asserts a non-conforming report that names it.
+
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix martes: <https://martes.invalid/ontology/1#> .
+@prefix shapes: <https://martes.invalid/shapes/1#> .
+
+shapes:PublicationShape
+    a sh:NodeShape ;
+    sh:targetClass martes:Publication ;
+    # Every publication node carries the origin discriminator, closed to its two values. The
+    # identifier set (exactly one of DOI / document) is the contract's rule and the expander's
+    # fail-closed assertion, not a node-level ``sh:or`` — that has no result path in the closed
+    # ``martes.shacl_report/1`` record (the same reason recorded at the CropShape below).
+    sh:property [
+        sh:path martes:publicationOrigin ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( "doi" "document" ) ;
+    ] ;
+    sh:property [
+        sh:path martes:publicationDoi ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:Literal ;
+    ] ;
+    sh:property [
+        sh:path martes:documentId ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:Literal ;
+    ] ;
+    sh:property [
+        sh:path martes:documentStatement ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:Literal ;
+    ] ;
+    sh:property [
+        sh:path martes:markdownSha256 ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:Literal ;
+    ] ;
+    sh:property [
+        sh:path martes:ontologyVersion ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:Literal ;
+    ] .
+
+shapes:ExtractionValueShape
+    a sh:NodeShape ;
+    sh:targetClass martes:ExtractionValue ;
+    sh:property [ sh:path martes:valueId ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:Literal ] ;
+    sh:property [ sh:path martes:publication ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path martes:property ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path martes:unit ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path martes:material ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path martes:value ; sh:maxCount 1 ; sh:nodeKind sh:Literal ] ;
+    sh:property [
+        sh:path martes:confidence ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( "high" "low" ) ;
+    ] ;
+    sh:property [
+        sh:path martes:sourceSentence ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+        sh:path martes:sentenceHash ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:Literal ;
+    ] ;
+    sh:property [ sh:path martes:spanId ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:Literal ] ;
+    sh:property [
+        sh:path martes:page ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+    ] ;
+    sh:property [ sh:path martes:section ; sh:maxCount 1 ; sh:nodeKind sh:Literal ] ;
+    sh:property [
+        sh:path martes:origin ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( "text" "table" "figure" ) ;
+    ] .
+
+shapes:ClaimShape
+    a sh:NodeShape ;
+    sh:targetClass martes:Claim ;
+    sh:property [ sh:path martes:claimId ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:Literal ] ;
+    sh:property [
+        sh:path martes:claimText ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:Literal ;
+    ] ;
+    sh:property [ sh:path martes:publication ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path martes:property ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path martes:unit ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path martes:material ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path martes:value ; sh:maxCount 1 ; sh:nodeKind sh:Literal ] ;
+    sh:property [
+        sh:path martes:sourceSentence ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+        sh:path martes:sentenceHash ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:Literal ;
+    ] ;
+    sh:property [ sh:path martes:spanId ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:Literal ] ;
+    sh:property [
+        sh:path martes:page ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+    ] ;
+    sh:property [ sh:path martes:section ; sh:maxCount 1 ; sh:nodeKind sh:Literal ] ;
+    sh:property [
+        sh:path martes:origin ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( "text" "table" "figure" ) ;
+    ] ;
+    # Only a verified claim reaches the graph; a contradicted or unverifiable one is a violation
+    # here, which is the second fence beside `martes.claim_set/1`'s store gate.
+    sh:property [
+        sh:path martes:verificationOutcome ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( "verified" ) ;
+    ] .
+
+shapes:CropShape
+    a sh:NodeShape ;
+    sh:targetClass martes:Crop ;
+    sh:property [
+        sh:path martes:publication ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+    ] ;
+    sh:property [
+        sh:path martes:cropKind ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( "figure_parent" "panel_child" ) ;
+    ] ;
+    sh:property [
+        sh:path martes:cropImageSha256 ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:Literal ;
+    ] ;
+    sh:property [
+        sh:path martes:captionSha256 ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:Literal ;
+    ] ;
+    sh:property [
+        sh:path martes:page ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+    ] ;
+    # A panel child names its parent and a parent names none — but that conditional is the
+    # contract's (``martes.crop/1``'s validator refuses the wrong shape at construction), and a
+    # node-level ``sh:or`` here would produce a violation with no result path, which the closed
+    # ``martes.shacl_report/1`` record cannot carry. The shape keeps only the cardinality a
+    # path-bearing result can express.
+    sh:property [
+        sh:path martes:parentCrop ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+    ] .
+
+shapes:MaterialShape
+    a sh:NodeShape ;
+    sh:targetClass martes:Material ;
+    sh:property [
+        sh:path martes:materialFormula ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:Literal ;
+    ] .
+
+shapes:SentenceShape
+    a sh:NodeShape ;
+    sh:targetClass martes:Sentence ;
+    sh:property [
+        sh:path martes:sentenceHash ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:Literal ;
+    ] ;
+    sh:property [
+        sh:path martes:publication ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:IRI ;
+    ] .
+
+shapes:UnitShape
+    a sh:NodeShape ;
+    sh:targetClass martes:Unit ;
+    sh:property [
+        sh:path martes:unitText ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:nodeKind sh:Literal ;
+    ] .

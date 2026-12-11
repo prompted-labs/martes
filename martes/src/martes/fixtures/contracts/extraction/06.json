@@ -1,0 +1,93 @@
+{
+  "input": "martes.prompt_input.extraction/1",
+  "profile": {
+    "profile_id": "prof.s08.ex06",
+    "material_class": "solid_electrolyte",
+    "property_ids": [
+      "ionic_conductivity"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables"
+    ]
+  },
+  "properties": [
+    {
+      "id": "ionic_conductivity",
+      "unit": "S/cm"
+    },
+    {
+      "id": "specific_capacity",
+      "unit": "mAh/g"
+    }
+  ],
+  "publication_id": "pub.s08.ex06",
+  "passages": [
+    {
+      "page": 2,
+      "section": "introduction",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "da88ee1e8bd9f4ce39e4574b91d820ffcb05edc371ad652802cd4e1c784dc19c",
+          "text": "Cubic Li7La3Zr2O12 shows a room-temperature ionic conductivity of about 3 × 10^-4 S/cm.",
+          "sentence_id": "s1"
+        },
+        {
+          "sentence_hash": "0757d99b36b0c7c431e19e1f9145bd6a23685a930b490ae3beebb15d9996390b",
+          "text": "Further work is needed to understand the role of grain boundaries.",
+          "sentence_id": "s2"
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "section": null,
+      "origin": "figure",
+      "sentences": [
+        {
+          "sentence_hash": "deebef44059d16556fc6422a4947c8ab628f5a58ab992eef430a34efe3bd2f8f",
+          "text": "In practice, LiCoO2 cathodes deliver about 140 mAh/g.",
+          "sentence_id": "s3"
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "section": null,
+      "origin": "figure",
+      "sentences": [
+        {
+          "sentence_hash": "2eb743c0df1a1eee9ec9da6d8e894cb6738072678d457dfb8db197acf17fff8b",
+          "text": "The electrodes were cycled between 2.5 V and 4.2 V at a rate of C/10.",
+          "sentence_id": "s4"
+        }
+      ]
+    },
+    {
+      "page": 5,
+      "section": "tables",
+      "origin": "table",
+      "sentences": [
+        {
+          "sentence_hash": "420797b93f6672ed7646b0a19a4764d71b324a52fb7a9989225ed83f89190117",
+          "text": "The ionic conductivity of LiPON thin films is about 2 × 10^-6 S/cm.",
+          "sentence_id": "s5"
+        }
+      ]
+    },
+    {
+      "page": 6,
+      "section": "discussion",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "55d9e83846bb7474af76fecee87470dce27ef7b9398954d37419c29d3ff12e35",
+          "text": "Li10GeP2S12 reaches an ionic conductivity of 12 mS/cm at room temperature.",
+          "sentence_id": "s6"
+        }
+      ]
+    }
+  ]
+}

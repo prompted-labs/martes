@@ -1,0 +1,40 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs13",
+  "properties": [
+    {
+      "id": "band_gap",
+      "unit": "eV"
+    },
+    {
+      "id": "thermal_conductivity",
+      "unit": "W/(m*K)"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "fddb0c96b9b2814a8d1ee454af36ecd08c7a72ff2949f106e030d93e18cf100e",
+      "page": 1,
+      "section": "results",
+      "text": "Copper has a thermal conductivity of about 400 W/(m*K) at room temperature."
+    },
+    {
+      "sentence_hash": "0757d99b36b0c7c431e19e1f9145bd6a23685a930b490ae3beebb15d9996390b",
+      "page": 1,
+      "section": "discussion",
+      "text": "Further work is needed to understand the role of grain boundaries."
+    },
+    {
+      "sentence_hash": "cc3cb0cf02f62a45b14367cb704aeecee8d9af6bc67587158564d13622ab9027",
+      "page": 1,
+      "section": "discussion",
+      "text": "Silicon has a thermal conductivity of 148 W/(m*K) at 300 K."
+    },
+    {
+      "sentence_hash": "31a6bdf4c5af7db04b0a26dedf4e1d2ac8e2232a52963501d18b85c985208285",
+      "page": 2,
+      "section": "discussion",
+      "text": "Zinc oxide exhibits a direct band gap of 3.37 eV at room temperature."
+    }
+  ]
+}

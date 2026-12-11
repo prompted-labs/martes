@@ -1,0 +1,94 @@
+{
+  "input": "martes.prompt_input.write_up/0",
+  "query_spec": {
+    "material_class": "battery_cathode",
+    "hard_filters": [],
+    "preferences": [
+      {
+        "property": "specific_capacity",
+        "direction": "maximize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "average_voltage",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "candidates": [
+    {
+      "slot": 1,
+      "properties": [
+        {
+          "property": "specific_capacity",
+          "value": 271.0,
+          "unit": "mAh/g",
+          "evidence_ids": [
+            "ev.s08.wu01.001"
+          ]
+        },
+        {
+          "property": "average_voltage",
+          "value": null,
+          "unit": "V",
+          "evidence_ids": []
+        }
+      ],
+      "caveats": [
+        "metastable_phase",
+        "value_at_elevated_temperature"
+      ],
+      "missing_fields": [
+        "average_voltage"
+      ]
+    },
+    {
+      "slot": 2,
+      "properties": [
+        {
+          "property": "specific_capacity",
+          "value": 307.0,
+          "unit": "mAh/g",
+          "evidence_ids": [
+            "ev.s08.wu01.002"
+          ]
+        },
+        {
+          "property": "average_voltage",
+          "value": null,
+          "unit": "V",
+          "evidence_ids": []
+        }
+      ],
+      "caveats": [],
+      "missing_fields": [
+        "average_voltage"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev.s08.wu01.001",
+      "slot": 1,
+      "property": "specific_capacity",
+      "value": 271.0,
+      "unit": "mAh/g",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu01.002",
+      "slot": 2,
+      "property": "specific_capacity",
+      "value": 307.0,
+      "unit": "mAh/g",
+      "source_kind": "paper",
+      "method": "experiment"
+    }
+  ]
+}

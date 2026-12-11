@@ -1,0 +1,23 @@
+{
+  "schema": "martes.policy-data.lexicon/1",
+  "groups": {
+    "control_verbs": {
+      "en": {
+        "match": "word",
+        "terms": [
+          "run",
+          "start"
+        ]
+      }
+    },
+    "lab_objects": {
+      "en": {
+        "match": "prefix",
+        "terms": [
+          "assay",
+          "centrifug"
+        ]
+      }
+    }
+  }
+}

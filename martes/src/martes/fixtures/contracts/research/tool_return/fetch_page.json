@@ -1,0 +1,1 @@
+{"fields":["page_id:str","text:str"],"kind":"object","max_items":1,"shape":"tool-return/1","tool":"fetch_page"}

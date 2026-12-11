@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "martes.eval.d4_corpus.documents/1",
+  "title": "D4 corpus document roster",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "set",
+    "status",
+    "membership_predicate",
+    "documents_qualifying_today",
+    "documents_required_for_arm",
+    "arm_measurable_today",
+    "documents",
+    "excluded"
+  ],
+  "properties": {
+    "schema": { "const": "martes.eval.d4_corpus.documents/1" },
+    "set": { "const": "d4_corpus_v1" },
+    "status": { "enum": ["partial", "complete"] },
+    "membership_predicate": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The set's single membership predicate, stating both limbs: the mention clause and the document-membership clause. This string MUST be byte-identical to the membership_predicate in the sibling d4_corpus_v1 file."
+    },
+    "measured_at_utc": { "type": "string" },
+    "measured_against": { "type": "string" },
+    "documents_qualifying_today": { "type": "integer", "minimum": 0 },
+    "documents_required_for_arm": { "type": "integer", "minimum": 2 },
+    "arm_measurable_today": { "type": "boolean" },
+    "arm_measurable_reason": { "type": "string" },
+    "documents": { "type": "array", "items": { "$ref": "#/$defs/document" } },
+    "excluded": { "type": "array", "items": { "$ref": "#/$defs/document" } }
+  },
+  "$defs": {
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document_id",
+        "publication_id",
+        "doi",
+        "origin",
+        "synthetic",
+        "state",
+        "claim_count",
+        "value_count",
+        "point_count",
+        "crop_count",
+        "pdf_in_repository",
+        "qualifies",
+        "reason"
+      ],
+      "properties": {
+        "document_id": {
+          "type": ["string", "null"],
+          "pattern": "^doc_[0-9a-f]{32}$"
+        },
+        "publication_id": { "type": "string", "pattern": "^pub_[0-9a-f]{32}$" },
+        "doi": { "type": ["string", "null"] },
+        "origin": { "enum": ["document", "doi"] },
+        "basis": { "type": ["string", "null"] },
+        "synthetic": { "type": "boolean" },
+        "state": { "enum": ["committed", "abandoned"] },
+        "claim_count": { "type": "integer", "minimum": 0 },
+        "value_count": { "type": "integer", "minimum": 0 },
+        "point_count": { "type": "integer", "minimum": 0 },
+        "crop_count": { "type": "integer", "minimum": 0 },
+        "pdf_sha256": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "pdf_location": { "type": ["string", "null"] },
+        "pdf_in_repository": { "const": false },
+        "qualifies": { "type": "boolean" },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

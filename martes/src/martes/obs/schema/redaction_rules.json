@@ -1,0 +1,197 @@
+{
+  "policy": "martes.redaction/1",
+  "description": "C-23 three-layer redaction rule set (design T-8 'Redaction', lines 937-945). Data only; the C-23 runtime (S-03b) applies it. Every rule object carries an id and a source citation (doc, section, line, verbatim quote).",
+  "documents": {
+    "design": { "file": "the design record", "sha256": "a21499e58e00beaf1674c80051f5d99a77a8d1bf7906be6a043090066bd48e9f" },
+    "plan": { "file": "the plan record", "sha256": "95279674df77f5665729767cef5990df7d2b96b7f6385d6cf78c094c658b57d2" }
+  },
+  "replacement": "[redacted]",
+  "layers": [
+    {
+      "id": "layer_log_messages",
+      "applies_to": "log_messages",
+      "source": [{ "doc": "design", "section": "T-8", "line": 939, "quote": "Three layers: log messages, structured attributes, and span attributes and events." }]
+    },
+    {
+      "id": "layer_structured_attributes",
+      "applies_to": "structured_attributes",
+      "source": [{ "doc": "design", "section": "T-8", "line": 939, "quote": "Three layers: log messages, structured attributes, and span attributes and events." }]
+    },
+    {
+      "id": "layer_span_attributes_and_events",
+      "applies_to": "span_attributes_and_events",
+      "source": [{ "doc": "design", "section": "T-8", "line": 939, "quote": "Three layers: log messages, structured attributes, and span attributes and events." }]
+    }
+  ],
+  "values": {
+    "exact_values": {
+      "id": "exact_value_registry",
+      "action": "replace_every_occurrence",
+      "match": "exact_substring",
+      "registry_filled_by": "C-01 at load time (the exact-value registry interface S-03b exposes)",
+      "variables": [
+        "MARTES_MP_KEY",
+        "MARTES_OPENALEX_KEY",
+        "MARTES_SEARCH_KEY",
+        "MARTES_QDRANT_KEY",
+        "MARTES_AUDIT_KEY",
+        "MARTES_CONTACT_ADDRESS",
+        "LOGFIRE_TOKEN"
+      ],
+      "source": [
+        { "doc": "design", "section": "T-8", "line": 941, "quote": "exact values of every loaded secret and the contact address" },
+        { "doc": "design", "section": "T-5", "line": 693, "quote": "- **Credentials:**" },
+        { "doc": "design", "section": "T-5", "line": 699, "quote": "`MARTES_CONTACT_ADDRESS` (personal data, scrubbed like a credential)" },
+        { "doc": "design", "section": "T-5", "line": 700, "quote": "`LOGFIRE_TOKEN`." }
+      ]
+    },
+    "credential_patterns": [
+      {
+        "id": "pattern_bearer_token",
+        "regex": "(?i)\\bbearer\\s+(?P<secret>[A-Za-z0-9._~+/=-]{8,})",
+        "redact_group": "secret",
+        "rationale": "Authorization bearer credentials in free text.",
+        "source": [{ "doc": "design", "section": "T-8", "line": 941, "quote": "credential-shaped patterns" }]
+      },
+      {
+        "id": "pattern_basic_auth",
+        "regex": "(?i)\\bbasic\\s+(?P<secret>[A-Za-z0-9+/]{16,}={0,2})",
+        "redact_group": "secret",
+        "rationale": "HTTP Basic credentials (base64, 16+ chars so ordinary prose after the word 'basic' is not hit).",
+        "source": [{ "doc": "design", "section": "T-8", "line": 941, "quote": "credential-shaped patterns" }]
+      },
+      {
+        "id": "pattern_jwt",
+        "regex": "\\beyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}",
+        "redact_group": null,
+        "rationale": "JSON Web Tokens.",
+        "source": [{ "doc": "design", "section": "T-8", "line": 941, "quote": "credential-shaped patterns" }]
+      },
+      {
+        "id": "pattern_logfire_write_token",
+        "regex": "\\bpylf_v[0-9]+_[a-z]+_[A-Za-z0-9_-]{8,}",
+        "redact_group": null,
+        "rationale": "Logfire write-token shape (prefix as parsed by logfire 5.6.0 _internal/auth.py LOGFIRE_TOKEN_REGION_PATTERN).",
+        "source": [
+          { "doc": "design", "section": "T-8", "line": 941, "quote": "credential-shaped patterns" },
+          { "doc": "design", "section": "T-5", "line": 700, "quote": "`LOGFIRE_TOKEN`." }
+        ]
+      },
+      {
+        "id": "pattern_private_key_block",
+        "regex": "-----BEGIN [A-Z ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z ]*PRIVATE KEY-----",
+        "redact_group": null,
+        "rationale": "PEM private-key blocks.",
+        "source": [{ "doc": "design", "section": "T-8", "line": 941, "quote": "credential-shaped patterns" }]
+      },
+      {
+        "id": "pattern_secret_assignment",
+        "regex": "(?i)\\b(?:api[_-]?key|access[_-]?token|auth[_-]?token|secret|password|passwd|token)\\b[\"']?\\s*[:=]\\s*[\"']?(?P<secret>[^\\s\"'&,;}]{4,})",
+        "redact_group": "secret",
+        "rationale": "key=value or key: value pairs whose key names a credential.",
+        "source": [{ "doc": "design", "section": "T-8", "line": 941, "quote": "credential-shaped patterns" }]
+      },
+      {
+        "id": "pattern_url_userinfo",
+        "regex": "(?i)\\b[a-z][a-z0-9+.-]*://(?P<secret>[^/\\s:@]+:[^/\\s@]+)@",
+        "redact_group": "secret",
+        "rationale": "user:password embedded in a URL authority.",
+        "source": [{ "doc": "design", "section": "T-8", "line": 941, "quote": "credential-shaped patterns" }]
+      },
+      {
+        "id": "pattern_email_address",
+        "regex": "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}\\b",
+        "redact_group": null,
+        "rationale": "Contact-address shape; backs the exact-value rule for MARTES_CONTACT_ADDRESS, which is personal data.",
+        "source": [
+          { "doc": "design", "section": "T-8", "line": 941, "quote": "exact values of every loaded secret and the contact address" },
+          { "doc": "design", "section": "T-5", "line": 699, "quote": "`MARTES_CONTACT_ADDRESS` (personal data, scrubbed like a credential)" }
+        ]
+      }
+    ],
+    "url_query": {
+      "id": "url_query_values",
+      "action": "replace_every_query_value_except_allowlisted",
+      "allowlisted_parameters": [],
+      "note": "M0 conservative reading: the design names no allowlisted parameter, so the set is empty and every query value is redacted. Adding a name is a change to this file.",
+      "source": [{ "doc": "design", "section": "T-8", "line": 941, "quote": "every URL query value except an allowlisted set" }]
+    }
+  },
+  "headers": [
+    {
+      "id": "header_denylist",
+      "match": "case_insensitive_name",
+      "action": "never_logged",
+      "names": [
+        "authorization",
+        "proxy-authorization",
+        "cookie",
+        "set-cookie",
+        "x-api-key",
+        "api-key",
+        "x-auth-token",
+        "x-access-token"
+      ],
+      "rationale": "Authorization (Logfire OTLP, any bearer), api-key (Qdrant), x-api-key (Materials Project), cookies and generic token headers.",
+      "source": [{ "doc": "design", "section": "T-8", "line": 942, "quote": "a denylist of names never logged" }]
+    },
+    {
+      "id": "c04_logs_no_headers",
+      "action": "no_header_is_logged_by_c04",
+      "source": [{ "doc": "design", "section": "T-8", "line": 942, "quote": "C-04 logs no headers" }]
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "exception_query_strings_dropped",
+      "action": "drop_query_strings",
+      "source": [{ "doc": "design", "section": "T-8", "line": 943, "quote": "query strings dropped" }]
+    },
+    {
+      "id": "exception_arguments_never_serialised",
+      "action": "never_serialise_arguments",
+      "source": [{ "doc": "design", "section": "T-8", "line": 943, "quote": "arguments never serialised" }]
+    },
+    {
+      "id": "exception_reduced_to_type_and_reason",
+      "action": "emit_error_type_and_reason_code_only",
+      "source": [
+        { "doc": "design", "section": "T-8", "line": 931, "quote": "uncaught exceptions emit one redacted `martes.log/1` line with `error_type` and `reason_code`" },
+        { "doc": "design", "section": "T-8", "line": 925, "quote": "fixed text per reason code only" }
+      ]
+    }
+  ],
+  "capture_tool": [
+    {
+      "id": "capture_strip_headers",
+      "action": "strip_all_headers",
+      "source": [{ "doc": "design", "section": "T-8", "line": 944, "quote": "strips headers and contact parameters" }]
+    },
+    {
+      "id": "capture_strip_contact_parameters",
+      "action": "strip_query_parameters",
+      "parameter_names": ["mailto", "email"],
+      "rationale": "Polite-pool contact parameters used by Crossref/OpenAlex (mailto) and Unpaywall (email).",
+      "source": [{ "doc": "design", "section": "T-8", "line": 944, "quote": "strips headers and contact parameters" }]
+    },
+    {
+      "id": "capture_refuse_tainted_and_persist_never",
+      "action": "refuse_capture",
+      "when": ["tainted", "persist_text_never"],
+      "source": [{ "doc": "design", "section": "T-8", "line": 944, "quote": "refuses tainted and `persist_text: never` calls" }]
+    }
+  ],
+  "debug": {
+    "id": "debug_off_and_redacted",
+    "default_enabled": false,
+    "redacted": true,
+    "source": [{ "doc": "design", "section": "T-8", "line": 927, "quote": "`debug` off by default and redacted" }]
+  },
+  "out_of_scope": [
+    {
+      "id": "cas_outside_redaction_scope",
+      "scope": "CAS",
+      "source": [{ "doc": "design", "section": "T-8", "line": 945, "quote": "**CAS** is outside the redaction scope." }]
+    }
+  ]
+}

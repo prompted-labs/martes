@@ -1,0 +1,84 @@
+{
+  "input": "martes.prompt_input.extraction/1",
+  "profile": {
+    "profile_id": "prof.s08.ex17",
+    "material_class": "thermoelectric",
+    "property_ids": [
+      "zt",
+      "thermal_conductivity"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables"
+    ]
+  },
+  "properties": [
+    {
+      "id": "average_voltage",
+      "unit": "V"
+    },
+    {
+      "id": "thermal_conductivity",
+      "unit": "W/(m*K)"
+    },
+    {
+      "id": "zt",
+      "unit": "1"
+    }
+  ],
+  "publication_id": "pub.s08.ex17",
+  "passages": [
+    {
+      "page": 2,
+      "section": null,
+      "origin": "figure",
+      "sentences": [
+        {
+          "sentence_hash": "95643d2d7e3eddea357a5a24d8528693ed1270776f044be8d84144c0b1ae5644",
+          "text": "Bismuth telluride has a low thermal conductivity of about 1.5 W/(m*K).",
+          "sentence_id": "s1"
+        },
+        {
+          "sentence_hash": "a8bb4cb9cff30d38b617492bb8f8ba023028c6338ad258df8fe7deaf884e5163",
+          "text": "Single-crystal diamond reaches a thermal conductivity of 2200 W/(m*K).",
+          "sentence_id": "s2"
+        },
+        {
+          "sentence_hash": "e466d624da128f78b9ab630962e50a77b647c6b39477fe168bf52f5a98f1eed2",
+          "text": "LiCoO2 has an average discharge voltage of about 3.9 V.",
+          "sentence_id": "s3"
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "section": "discussion",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "a1fd4b72e90c1c3f2c4e54f2b4d05044dcd091ceb3fb430b22d32748eb63b473",
+          "text": "These results suggest that further doping could improve performance.",
+          "sentence_id": "s4"
+        },
+        {
+          "sentence_hash": "0b0739bba80da6a5960748d59b90e31b475fb33e565d623f670edf67828b639f",
+          "text": "X-ray diffraction confirmed a single phase with no detectable impurities.",
+          "sentence_id": "s5"
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "section": "discussion",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "5a735ab2b40ee63bb718fc062e962ebe4526391d6936ca2d88cb877d3c358146",
+          "text": "Bi2Te3 alloys reach a zT of about 1.0 near room temperature.",
+          "sentence_id": "s6"
+        }
+      ]
+    }
+  ]
+}

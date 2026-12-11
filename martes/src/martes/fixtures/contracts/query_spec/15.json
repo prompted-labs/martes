@@ -1,0 +1,136 @@
+{
+  "input": "martes.prompt_input.query_spec/0",
+  "mode": "triage",
+  "request": "Give me sulfide solid electrolytes with an ionic conductivity above 1 mS/cm.",
+  "vocabulary": {
+    "material_classes": [
+      "battery_cathode",
+      "battery_anode",
+      "solid_electrolyte",
+      "thermoelectric",
+      "photovoltaic_absorber",
+      "transparent_conductor",
+      "wide_gap_semiconductor",
+      "thermal_interface",
+      "structural_alloy",
+      "refractory",
+      "catalyst_support",
+      "unspecified"
+    ],
+    "properties": [
+      {
+        "id": "band_gap",
+        "unit": "eV"
+      },
+      {
+        "id": "specific_capacity",
+        "unit": "mAh/g"
+      },
+      {
+        "id": "average_voltage",
+        "unit": "V"
+      },
+      {
+        "id": "ionic_conductivity",
+        "unit": "S/cm"
+      },
+      {
+        "id": "electrical_conductivity",
+        "unit": "S/m"
+      },
+      {
+        "id": "thermal_conductivity",
+        "unit": "W/(m*K)"
+      },
+      {
+        "id": "density",
+        "unit": "g/cm^3"
+      },
+      {
+        "id": "formation_energy",
+        "unit": "eV/atom"
+      },
+      {
+        "id": "energy_above_hull",
+        "unit": "eV/atom"
+      },
+      {
+        "id": "bulk_modulus",
+        "unit": "GPa"
+      },
+      {
+        "id": "melting_point",
+        "unit": "K"
+      },
+      {
+        "id": "zt",
+        "unit": "1"
+      }
+    ],
+    "fuzzy_terms": [
+      {
+        "term_id": "high",
+        "property": "band_gap",
+        "value": 3.0,
+        "unit": "eV",
+        "bound": "minimum"
+      },
+      {
+        "term_id": "low",
+        "property": "band_gap",
+        "value": 1.0,
+        "unit": "eV",
+        "bound": "maximum"
+      },
+      {
+        "term_id": "high",
+        "property": "specific_capacity",
+        "value": 200.0,
+        "unit": "mAh/g",
+        "bound": "minimum"
+      },
+      {
+        "term_id": "high",
+        "property": "ionic_conductivity",
+        "value": 0.001,
+        "unit": "S/cm",
+        "bound": "minimum"
+      },
+      {
+        "term_id": "high",
+        "property": "thermal_conductivity",
+        "value": 100.0,
+        "unit": "W/(m*K)",
+        "bound": "minimum"
+      },
+      {
+        "term_id": "low",
+        "property": "density",
+        "value": 3.0,
+        "unit": "g/cm^3",
+        "bound": "maximum"
+      },
+      {
+        "term_id": "stable",
+        "property": "energy_above_hull",
+        "value": 0.05,
+        "unit": "eV/atom",
+        "bound": "maximum"
+      },
+      {
+        "term_id": "high",
+        "property": "zt",
+        "value": 1.0,
+        "unit": "1",
+        "bound": "minimum"
+      },
+      {
+        "term_id": "high",
+        "property": "melting_point",
+        "value": 1500.0,
+        "unit": "K",
+        "bound": "minimum"
+      }
+    ]
+  }
+}

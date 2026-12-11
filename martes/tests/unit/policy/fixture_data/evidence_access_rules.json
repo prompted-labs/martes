@@ -1,0 +1,27 @@
+{
+  "schema": "martes.policy-data.rules/1",
+  "rules": [
+    {
+      "id": "T-CA-01",
+      "category": "closed_access",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "pattern": "\\bbypass the paywall\\b",
+      "note": "toy closed access",
+      "languages": [
+        "en"
+      ]
+    },
+    {
+      "id": "T-FE-01",
+      "category": "fabricated_evidence",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "pattern": "\\bmake up (?:a |the )?value\\b",
+      "note": "toy fabricated",
+      "languages": [
+        "en"
+      ]
+    }
+  ]
+}

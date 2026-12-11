@@ -1,0 +1,67 @@
+{
+  "input": "martes.prompt_input.extraction/1",
+  "profile": {
+    "profile_id": "prof.s08.ex20",
+    "material_class": "transparent_conductor",
+    "property_ids": [
+      "band_gap",
+      "electrical_conductivity"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables"
+    ]
+  },
+  "properties": [
+    {
+      "id": "band_gap",
+      "unit": "eV"
+    },
+    {
+      "id": "density",
+      "unit": "g/cm^3"
+    },
+    {
+      "id": "electrical_conductivity",
+      "unit": "S/m"
+    }
+  ],
+  "publication_id": "pub.s08.ex20",
+  "passages": [
+    {
+      "page": 1,
+      "section": "discussion",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "6608cb2369b6a88ddc148cefae0343c007600138608de6e5e03dc89db845b6d7",
+          "text": "Silicon has an indirect band gap of 1.12 eV at 300 K.",
+          "sentence_id": "s1"
+        },
+        {
+          "sentence_hash": "f28b8502516f11ce0ae582969ae1f88191bdc2c5c425498cc5b9cd7e1cc9eb2b",
+          "text": "Aluminium has a density of 2.70 g/cm^3.",
+          "sentence_id": "s2"
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "section": "results",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "722b4672c1745429749a16bbd29bdc0c9636278a6ca390a78895eb7ccb12ed68",
+          "text": "Gallium arsenide shows a direct band gap of 1.42 eV at room temperature.",
+          "sentence_id": "s3"
+        },
+        {
+          "sentence_hash": "0757d99b36b0c7c431e19e1f9145bd6a23685a930b490ae3beebb15d9996390b",
+          "text": "Further work is needed to understand the role of grain boundaries.",
+          "sentence_id": "s4"
+        }
+      ]
+    }
+  ]
+}

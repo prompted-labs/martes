@@ -1,0 +1,34 @@
+{
+  "input": "martes.prompt_input.extraction_profile/0",
+  "profile_id": "prof.s08.ep15",
+  "query": {
+    "material_class": "structural_alloy",
+    "properties": [
+      {
+        "id": "density",
+        "unit": "g/cm^3"
+      },
+      {
+        "id": "bulk_modulus",
+        "unit": "GPa"
+      },
+      {
+        "id": "melting_point",
+        "unit": "K"
+      }
+    ]
+  },
+  "paper": {
+    "publication_id": "pub.s08.ep15",
+    "title": "Density and stiffness of light metals",
+    "abstract": "Diamond has a bulk modulus of 443 GPa. Magnesium has a density of 1.74 g/cm^3. The electrodes were cycled between 2.5 V and 4.2 V at a rate of C/10.",
+    "outline": [
+      "abstract",
+      "introduction",
+      "results",
+      "discussion",
+      "tables",
+      "figures"
+    ]
+  }
+}

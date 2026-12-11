@@ -1,0 +1,100 @@
+# Audit view
+
+Run {{ v.run_id }} ({{ v.mode }}) | {{ v.material_class }}
+
+| Item | Value |
+| --- | --- |
+| Master result sha256 | `{{ v.master_hash }}` |
+| Evidence snapshot id | `{{ v.evidence_snapshot_id }}` |
+| Rank list hash | `{{ v.rank_list_hash }}` |
+| Effective config hash | `{{ v.effective_config_hash }}` |
+| Registry | {{ v.registry_version }} `{{ v.registry_sha256 }}` |
+| Package | {{ v.package_version }} |
+| Terminology | {{ v.terminology }} |
+| Write-up | {{ v.writeup_state }}{{ (" (" ~ v.writeup_reason ~ ")") if v.writeup_reason else "" }} |
+
+## Notes
+
+{% for n in v.notes %}
+> {{ n }}
+{% endfor %}
+
+## Sources
+
+{% for s in v.sources %}
+- {{ s }}
+{% endfor %}
+
+## Candidates ({{ v.candidates|length }}, in ranker order)
+{% for c in v.candidates %}
+{% if lvl == 1 %}
+
+{{ c.rank }}. {{ c.canonical_id }} {{ c.material }}: {{ c.completeness }}; hazard {{ c.hazard_outcome }}
+{% else %}
+
+### {{ c.rank }}. {{ c.material }}
+
+Id {{ c.canonical_id }} | front {{ c.front }} | completeness {{ c.completeness }} ({{ c.completeness_label }}) | hazard {{ c.hazard_outcome }}{{ (" (elements: " ~ c.hazard_detail ~ ")") if c.hazard_detail else "" }}
+
+{% if c.caveat_codes %}
+Caveats: {{ c.caveat_codes|join(", ") }}
+
+{% endif %}
+{% if c.missing %}
+Missing: {{ c.missing|join(", ") }}
+
+{% endif %}
+| Property | Value | Status | Confidence | Evidence ids |
+| --- | --- | --- | --- | --- |
+{% for p in c.properties %}
+| {{ p.property_id }} ({{ p.label }}) | {{ (p.value ~ " " ~ p.unit) if p.value else "-" }} | {{ p.status }} | {{ p.confidence_label }} | {{ p.evidence_ids|join(", ") }} |
+{% endfor %}
+
+{% if c.sentences %}
+Rationale (validated write-up):
+
+{% for s in c.sentences %}
+- {{ s }} (cites {{ c.sentence_ids[loop.index0]|join(", ") }})
+{% endfor %}
+{% else %}
+Rationale (generated from stored values): {{ c.template_rationale }}
+{% endif %}
+{% endif %}
+{% endfor %}
+{% if lvl >= 2 %}
+
+## Exclusions ({{ v.exclusions|length }})
+
+{% for e in v.exclusions %}
+- {{ e.canonical_id }}: {{ e.reason_code }}{{ (" on " ~ e.criterion) if e.criterion else "" }}
+{% endfor %}
+
+## Sensitivity ({{ v.sensitivity|length }} perturbations; top changed under {{ v.top_changes }})
+
+{% for s in v.sensitivity %}
+- {{ s.property_label }} {{ s.perturbation }}: top {{ "changed" if s.top_changed else "held" }}; order `{{ s.order_short }}`
+{% endfor %}
+
+## Evidence cited ({{ v.evidence|length }})
+
+{% for e in v.evidence %}
+{{ e.number }}. {{ e.evidence_id }}{{ (" " ~ e.provider ~ " " ~ e.database_version ~ ", retrieved " ~ e.retrieved_at) if e.known else " (record not in the evidence set given to this render)" }} {{ md_link(e.source_url, e.href) if e.known else "" }}
+{% endfor %}
+{% endif %}
+{% if lvl >= 3 %}
+
+## Run facts
+
+- Coverage gaps: {{ v.gaps|join(", ") if v.gaps else "none" }}
+- Spend used: {{ v.spend_used }}
+- Daemon: {{ v.daemon_version }}
+{% for m in v.models %}
+- Model {{ m }}
+{% endfor %}
+{% for p in v.prompts %}
+- Prompt {{ p }}
+{% endfor %}
+{% for k, t in v.timings %}
+- Timing {{ k }}: {{ t }} s
+{% endfor %}
+{% endif %}

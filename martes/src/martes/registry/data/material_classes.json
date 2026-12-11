@@ -1,0 +1,18 @@
+{
+  "schema": "martes.registry.material_classes/1",
+  "material_classes": [
+    {"id": "battery_cathode", "title": "battery cathode", "synonyms": ["cathode material", "positive electrode"], "oxide_class": false, "default_preset": null},
+    {"id": "battery_anode", "title": "battery anode", "synonyms": ["anode material", "negative electrode"], "oxide_class": false, "default_preset": null},
+    {"id": "solid_electrolyte", "title": "solid electrolyte", "synonyms": ["solid-state electrolyte", "fast ion conductor"], "oxide_class": false, "default_preset": null},
+    {"id": "thermoelectric", "title": "thermoelectric", "synonyms": ["thermoelectric material"], "oxide_class": false, "default_preset": null},
+    {"id": "photovoltaic_absorber", "title": "photovoltaic absorber", "synonyms": ["solar absorber", "solar cell absorber"], "oxide_class": false, "default_preset": null},
+    {"id": "transparent_conductor", "title": "transparent conductor", "synonyms": ["transparent conducting material"], "oxide_class": false, "default_preset": null},
+    {"id": "wide_gap_semiconductor", "title": "wide-gap semiconductor", "synonyms": ["wide bandgap semiconductor", "power semiconductor"], "oxide_class": false, "default_preset": "wide_gap_semiconductor"},
+    {"id": "thermal_interface", "title": "thermal interface material", "synonyms": ["heat spreader", "thermal management material"], "oxide_class": false, "default_preset": null},
+    {"id": "structural_alloy", "title": "structural alloy", "synonyms": ["structural metal", "engineering alloy"], "oxide_class": false, "default_preset": "stiff_light_structural"},
+    {"id": "refractory", "title": "refractory material", "synonyms": ["high-temperature material"], "oxide_class": false, "default_preset": null},
+    {"id": "catalyst_support", "title": "catalyst support", "synonyms": ["support material"], "oxide_class": false, "default_preset": null},
+    {"id": "oxide_dielectric", "title": "oxide dielectric", "synonyms": ["dielectric oxide", "high-k oxide", "gate dielectric oxide"], "oxide_class": true, "default_preset": "oxide_dielectric"},
+    {"id": "unspecified", "title": "unspecified", "synonyms": [], "oxide_class": false, "default_preset": null}
+  ]
+}

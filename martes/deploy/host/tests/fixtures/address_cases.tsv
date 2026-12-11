@@ -1,0 +1,26 @@
+# One rule table, one fixture file (plan A9). Each line: NAME <TAB> class, where NAME is the
+# address:port as lsof prints it for the default port 11434. Classes: loopback (accepted),
+# non_loopback (refused), unparseable (a name that is not "<address>:11434"). The engine's
+# bare-host classifier is tested against this same file. Addresses outside loopback come from the
+# documentation ranges (RFC 5737, RFC 3849); none is a real host.
+127.0.0.1:11434	loopback
+[::1]:11434	loopback
+*:11434	non_loopback
+0.0.0.0:11434	non_loopback
+[::]:11434	non_loopback
+127.0.0.2:11434	non_loopback
+[0:0:0:0:0:0:0:1]:11434	non_loopback
+[::ffff:127.0.0.1]:11434	non_loopback
+localhost:11434	non_loopback
+example.invalid:11434	non_loopback
+192.0.2.10:11434	non_loopback
+198.51.100.7:11434	non_loopback
+203.0.113.9:11434	non_loopback
+[2001:db8::1]:11434	non_loopback
+[fe80::1]:11434	non_loopback
+127.0.0.1:11434:11434	non_loopback
+127.0.0.1:114340	unparseable
+127.0.0.1:11435	unparseable
+127.0.0.1	unparseable
+:11434	unparseable
+11434	unparseable

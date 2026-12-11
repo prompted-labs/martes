@@ -1,0 +1,45 @@
+{
+  "input": "martes.prompt_input.ontology/0",
+  "publication_id": "pub_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "spine": {
+    "values": [
+      {
+        "id": "val_cccccccccccccccccccccccccccccccc",
+        "property": "average_voltage",
+        "unit": "V",
+        "conditions": [
+          {
+            "kind": "rate",
+            "amount": 0.2,
+            "unit": "C",
+            "qualifier": "charge"
+          }
+        ]
+      }
+    ],
+    "crops": [
+      {
+        "id": "crp_dddddddddddddddddddddddddddddddd"
+      }
+    ]
+  },
+  "passages": [
+    {
+      "page": 4,
+      "section": "results",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "fa81a4b45f9875ab4588e9f89cb334e8044cffb7549a18dea0b81a3516ed8145",
+          "span_id": "spn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "text": "LiFePO4 adopts an olivine framework with a flat plateau near 3.45 V."
+        },
+        {
+          "sentence_hash": "fd80ce45a9f7b46aee23142524f6868caeb489689d9e3e6db3f3ee84d840dc2c",
+          "span_id": "spn_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "text": "The cathode delivers 150 mAh/g at 0.2 C in the first charge."
+        }
+      ]
+    }
+  ]
+}

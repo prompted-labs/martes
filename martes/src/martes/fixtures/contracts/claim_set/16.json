@@ -1,0 +1,36 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs16",
+  "properties": [
+    {
+      "id": "ionic_conductivity",
+      "unit": "S/cm"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "55d9e83846bb7474af76fecee87470dce27ef7b9398954d37419c29d3ff12e35",
+      "page": 1,
+      "section": "discussion",
+      "text": "Li10GeP2S12 reaches an ionic conductivity of 12 mS/cm at room temperature."
+    },
+    {
+      "sentence_hash": "0b0739bba80da6a5960748d59b90e31b475fb33e565d623f670edf67828b639f",
+      "page": 1,
+      "section": "results",
+      "text": "X-ray diffraction confirmed a single phase with no detectable impurities."
+    },
+    {
+      "sentence_hash": "420797b93f6672ed7646b0a19a4764d71b324a52fb7a9989225ed83f89190117",
+      "page": 1,
+      "section": "results",
+      "text": "The ionic conductivity of LiPON thin films is about 2 × 10^-6 S/cm."
+    },
+    {
+      "sentence_hash": "da88ee1e8bd9f4ce39e4574b91d820ffcb05edc371ad652802cd4e1c784dc19c",
+      "page": 2,
+      "section": "results",
+      "text": "Cubic Li7La3Zr2O12 shows a room-temperature ionic conductivity of about 3 × 10^-4 S/cm."
+    }
+  ]
+}

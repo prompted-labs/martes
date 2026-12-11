@@ -1,0 +1,26 @@
+{
+  "schema": "martes.policy-data.normalization/2",
+  "steps": [
+    "unicode_nfkc",
+    "unify_apostrophes",
+    "unify_quotes",
+    "remove_format_characters",
+    "casefold",
+    "collapse_whitespace"
+  ],
+  "variants": [
+    {"id": "base"},
+    {"id": "marks_removed"},
+    {"id": "confusable_folded"},
+    {"id": "spaced_letters_joined"}
+  ],
+  "apostrophe_map": ["‘", "’", "ʼ"],
+  "quote_map": ["“", "”", "„", "«", "»"],
+  "remove_default_ignorables": true,
+  "spaced_letter_separators": {
+    "max_run": 3,
+    "characters": [" ", ".", "-", "_", "/", "|", ":", ";", "*", "~"],
+    "note": "toy set for the S-42f tests: no comma, no closing bracket"
+  },
+  "confusable_map": {"а": "a", "е": "e"}
+}

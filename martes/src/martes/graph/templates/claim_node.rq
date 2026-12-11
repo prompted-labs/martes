@@ -1,0 +1,7 @@
+# D7: is a graph node a Claim in this publication graph? One row when it is, none when it is
+# not. Single graph. ?node is substitutable and projected.
+PREFIX martes: <https://martes.invalid/ontology/1#>
+SELECT ?node
+WHERE {
+    ?node a martes:Claim .
+}

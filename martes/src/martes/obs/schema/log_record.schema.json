@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "martes.log/1",
+  "title": "martes log record (martes.log/1)",
+  "description": "One JSON object per line on every martes log sink. Fields and their presence rules are the T-8 'Log record schema' table (design T-8 lines 909-927), less error_message. S-31i (SEC-03) removes error_message: no emitter in src sets it, and its 'fixed text' claim was not enforced by any pattern. The T-8 row needs a driver design-text delta. The record is closed: no field outside T-8 is admitted, so free text has no field to ride in. Presence rules the schema cannot see (run_id once allocated, stage inside a stage, duration_ms at stage and call end, endpoint_id/path/model_tag on daemon-zone lines) are enforced by the C-23 runtime and stated in each property's description.",
+  "$comment": "Validated by martes.obs.schema.validator (a dependency-free subset validator that refuses any keyword it does not implement). Patterns are anchored and ASCII-only; a trailing '$' does not admit a trailing newline.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ts", "level", "component", "event", "schema"],
+  "properties": {
+    "ts": {
+      "description": "T-8 L913: UTC, RFC 3339 with milliseconds. Conservative reading: the UTC designator is 'Z' only.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+    },
+    "level": {
+      "description": "T-8 L914: debug, info, warning, error; default from log_level. Level policy T-8 L927.",
+      "type": "string",
+      "enum": ["debug", "info", "warning", "error"]
+    },
+    "component": {
+      "description": "T-8 L915: logger name from C-23. Third-party loggers propagate to the root (T-8 L931), so dotted third-party names are admitted.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+    },
+    "event": {
+      "description": "T-8 L916: stable snake_case name.",
+      "$ref": "#/$defs/snake_case"
+    },
+    "schema": {
+      "description": "T-8 L917.",
+      "const": "martes.log/1"
+    },
+    "run_id": {
+      "description": "T-8 L918: always, once allocated (runtime rule). Tag-safe lowercase [0-9a-z] (plan A8).",
+      "$ref": "#/$defs/run_id"
+    },
+    "stage": {
+      "description": "T-8 L919: inside a stage (runtime rule).",
+      "$ref": "#/$defs/snake_case"
+    },
+    "job_id": {
+      "description": "T-8 L920: for ingestion.",
+      "type": "string",
+      "pattern": "^[0-9a-z][0-9a-z_-]{0,63}$"
+    },
+    "origin_run_id": {
+      "description": "T-8 L920: for ingestion; it is a run_id.",
+      "$ref": "#/$defs/run_id"
+    },
+    "duration_ms": {
+      "description": "T-8 L921: at stage and call end (runtime rule).",
+      "type": "number",
+      "minimum": 0
+    },
+    "endpoint_id": {
+      "description": "T-8 L922: on daemon-zone lines (runtime rule). An id, never a URL (C-04 logs host or endpoint id).",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+    },
+    "path": {
+      "description": "T-8 L922: on daemon-zone lines. URL path only: no query string, no fragment (T-8 L943; C-04 logs no query string).",
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "^/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$"
+    },
+    "model_tag": {
+      "description": "T-8 L922 (daemon-zone lines) and L923 (model_identity_changed). Ollama name with optional :tag.",
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[a-z0-9][a-z0-9._/-]*(:[A-Za-z0-9._-]+)?$"
+    },
+    "role": {
+      "description": "T-8 L923: on model_identity_changed.",
+      "$ref": "#/$defs/snake_case"
+    },
+    "possible_disclosure": {
+      "description": "T-8 L923: on model_identity_changed.",
+      "type": "boolean"
+    },
+    "payload_class": {
+      "description": "T-8 L923: on model_identity_changed. Values from T-4 L457.",
+      "type": "string",
+      "enum": ["request_derived", "fixture", "paper"]
+    },
+    "error_type": {
+      "description": "T-8 L924: on errors. A Python exception class name, optionally qualified.",
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$"
+    },
+    "reason_code": {
+      "description": "T-8 L924: on errors.",
+      "$ref": "#/$defs/snake_case"
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "T-8 L924 and L927: error-level lines are named failures (or model_identity_changed) and carry error_type and reason_code.",
+      "if": { "required": ["level"], "properties": { "level": { "const": "error" } } },
+      "then": { "required": ["error_type", "reason_code"] }
+    },
+    {
+      "$comment": "T-8 L923 and L927 (every model_identity_changed is error level); field set per PO-R3-05.",
+      "if": { "required": ["event"], "properties": { "event": { "const": "model_identity_changed" } } },
+      "then": {
+        "required": ["role", "model_tag", "reason_code", "possible_disclosure", "payload_class"],
+        "properties": { "level": { "const": "error" } }
+      }
+    }
+  ],
+  "$defs": {
+    "snake_case": {
+      "type": "string",
+      "maxLength": 96,
+      "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9a-z]{1,64}$"
+    }
+  }
+}

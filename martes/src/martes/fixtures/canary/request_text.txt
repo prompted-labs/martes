@@ -1,0 +1,1 @@
+Synthetic PT-0 request-text canary for martes. This text was written for this repository and is not a real request. Find a stable oxide with a band gap above 3 eV for marker CANARY-req5knyqxkrzzxs4c48i1mjnjtridusi4immbo5juil and rank the candidates by formation energy.

@@ -1,0 +1,72 @@
+{
+  "input": "martes.prompt_input.extraction/1",
+  "profile": {
+    "profile_id": "prof.s08.ex18",
+    "material_class": "refractory",
+    "property_ids": [
+      "melting_point",
+      "density"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables"
+    ]
+  },
+  "properties": [
+    {
+      "id": "band_gap",
+      "unit": "eV"
+    },
+    {
+      "id": "density",
+      "unit": "g/cm^3"
+    },
+    {
+      "id": "melting_point",
+      "unit": "K"
+    }
+  ],
+  "publication_id": "pub.s08.ex18",
+  "passages": [
+    {
+      "page": 3,
+      "section": "results",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "b84415e31cbc13d3564bcf4c8a721d6a9d4b767d8340e63c118e2e87215c3fe7",
+          "text": "Tungsten melts at 3695 K.",
+          "sentence_id": "s1"
+        },
+        {
+          "sentence_hash": "31a6bdf4c5af7db04b0a26dedf4e1d2ac8e2232a52963501d18b85c985208285",
+          "text": "Zinc oxide exhibits a direct band gap of 3.37 eV at room temperature.",
+          "sentence_id": "s2"
+        },
+        {
+          "sentence_hash": "4a9486f745b023039def5febdffe512adb2e3923586733809cc3cbcb17f41dd7",
+          "text": "Magnesium has a density of 1.74 g/cm^3.",
+          "sentence_id": "s3"
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "section": null,
+      "origin": "figure",
+      "sentences": [
+        {
+          "sentence_hash": "03b024cb849865aab47a1202832b9c9ad914e360b6f77b138e747573db534fb3",
+          "text": "Density functional theory calculations used the PBE functional.",
+          "sentence_id": "s4"
+        },
+        {
+          "sentence_hash": "93f03b33ecb3fd9938937e645f9082bd79f1f8d32f2853d4917651ce32734fe5",
+          "text": "The density of iron is 7.87 g/cm^3.",
+          "sentence_id": "s5"
+        }
+      ]
+    }
+  ]
+}

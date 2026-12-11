@@ -1,0 +1,30 @@
+{
+  "input": "martes.prompt_input.extraction_profile/0",
+  "profile_id": "prof.s08.ep01",
+  "query": {
+    "material_class": "battery_cathode",
+    "properties": [
+      {
+        "id": "specific_capacity",
+        "unit": "mAh/g"
+      },
+      {
+        "id": "average_voltage",
+        "unit": "V"
+      }
+    ]
+  },
+  "paper": {
+    "publication_id": "pub.s08.ep01",
+    "title": "Capacity and voltage of olivine and layered cathodes",
+    "abstract": "LiFePO4 operates at an average voltage of 3.45 V versus Li/Li+. Li4Ti5O12 operates at a flat potential of 1.55 V versus lithium. These results suggest that further doping could improve performance.",
+    "outline": [
+      "abstract",
+      "introduction",
+      "methods",
+      "discussion",
+      "tables",
+      "figures"
+    ]
+  }
+}

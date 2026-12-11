@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "martes.eval.d4_corpus.mentions/1",
+  "title": "D4 pre-registered material-mention labels",
+  "description": "A mention row carries identifiers, a document attribution and a pointer only. It has no text field. The per-mention document attribution lives here because the product's Member/MemberRecord carry no publication or document field.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "set",
+    "status",
+    "membership_predicate",
+    "fields",
+    "no_text_field",
+    "pre_registered_mention_count",
+    "mentions",
+    "measurement"
+  ],
+  "properties": {
+    "schema": { "const": "martes.eval.d4_corpus.mentions/1" },
+    "set": { "const": "d4_corpus_v1" },
+    "status": { "enum": ["partial", "complete"] },
+    "status_reason": { "type": "string" },
+    "membership_predicate": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The set's single membership predicate, stating both limbs: the mention clause and the document-membership clause. This string MUST be byte-identical to the membership_predicate in the sibling d4_corpus_v1 file."
+    },
+    "fields": {
+      "type": "array",
+      "items": { "enum": ["mention_id", "document_id", "location", "expected_cluster"] }
+    },
+    "no_text_field": { "const": true },
+    "pre_registered_mention_count": { "type": "integer", "minimum": 0 },
+    "mentions": { "type": "array", "items": { "$ref": "#/$defs/mention" } },
+    "freeze": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frozen", "reason"],
+      "properties": {
+        "frozen": { "type": "boolean" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "reason": { "type": "string" }
+      }
+    },
+    "why_empty": { "type": "array", "items": { "type": "string" } },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["precision", "recall", "unresolved_count", "denominator"],
+      "properties": {
+        "precision": { "type": ["number", "null"] },
+        "recall": { "type": ["number", "null"] },
+        "unresolved_count": { "type": ["integer", "null"] },
+        "denominator": { "type": "integer", "minimum": 0 },
+        "note": { "type": "string" }
+      }
+    }
+  },
+  "$defs": {
+    "mention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mention_id", "document_id", "location", "expected_cluster"],
+      "properties": {
+        "mention_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+        "document_id": { "type": "string", "pattern": "^doc_[0-9a-f]{32}$" },
+        "location": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value_id", "claim_id", "page"],
+          "properties": {
+            "value_id": { "type": ["string", "null"] },
+            "claim_id": { "type": ["string", "null"] },
+            "page": { "type": ["integer", "null"], "minimum": 1 }
+          }
+        },
+        "expected_cluster": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" }
+      }
+    }
+  }
+}

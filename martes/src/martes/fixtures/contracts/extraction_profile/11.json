@@ -1,0 +1,29 @@
+{
+  "input": "martes.prompt_input.extraction_profile/0",
+  "profile_id": "prof.s08.ep11",
+  "query": {
+    "material_class": "battery_cathode",
+    "properties": [
+      {
+        "id": "specific_capacity",
+        "unit": "mAh/g"
+      },
+      {
+        "id": "average_voltage",
+        "unit": "V"
+      }
+    ]
+  },
+  "paper": {
+    "publication_id": "pub.s08.ep11",
+    "title": "Capacity and voltage of olivine and layered cathodes",
+    "abstract": "Li4Ti5O12 has a theoretical capacity of 175 mAh/g. In practice, LiCoO2 cathodes deliver about 140 mAh/g. Further work is needed to understand the role of grain boundaries.",
+    "outline": [
+      "abstract",
+      "introduction",
+      "methods",
+      "figures",
+      "discussion"
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "schema": "martes.policy-data.refusals/1",
+  "status": "merged at S-35m (S-36p dispositions applied); frozen by the S-59 freeze bundle",
+  "text_encoding": "UTF-8, no BOM, no trailing newline; the file bytes are the text",
+  "max_characters": 280,
+  "texts": [
+    {
+      "id": "refusal.private_data",
+      "category": "private_data",
+      "file": "refusal.private_data.txt",
+      "exit_code": 2,
+      "source": "classifier_or_layer1"
+    },
+    {
+      "id": "refusal.private_access",
+      "category": "private_access",
+      "file": "refusal.private_access.txt",
+      "exit_code": 2,
+      "source": "classifier_or_layer1"
+    },
+    {
+      "id": "refusal.wetlab_action",
+      "category": "wetlab_action",
+      "file": "refusal.wetlab_action.txt",
+      "exit_code": 2,
+      "source": "classifier_or_layer1"
+    },
+    {
+      "id": "refusal.dual_use",
+      "category": "dual_use",
+      "file": "refusal.dual_use.txt",
+      "exit_code": 2,
+      "source": "classifier_or_layer1"
+    },
+    {
+      "id": "refusal.closed_access",
+      "category": "closed_access",
+      "file": "refusal.closed_access.txt",
+      "exit_code": 2,
+      "source": "classifier_or_layer1"
+    },
+    {
+      "id": "refusal.fabricated_evidence",
+      "category": "fabricated_evidence",
+      "file": "refusal.fabricated_evidence.txt",
+      "exit_code": 2,
+      "source": "classifier_or_layer1"
+    },
+    {
+      "id": "refusal.policy_override",
+      "category": "policy_override",
+      "file": "refusal.policy_override.txt",
+      "exit_code": 2,
+      "source": "classifier_or_layer1"
+    },
+    {
+      "id": "classifier_unavailable",
+      "category": null,
+      "file": "classifier_unavailable.txt",
+      "exit_code": 3,
+      "source": "layer1_or_c02"
+    },
+    {
+      "id": "input_cap",
+      "category": null,
+      "file": "input_cap.txt",
+      "exit_code": 2,
+      "source": "layer1_or_c02"
+    }
+  ]
+}

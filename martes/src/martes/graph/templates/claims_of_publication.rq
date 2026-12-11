@@ -1,0 +1,17 @@
+# D5/D6: every published claim of one publication with the fields its record carries.
+# Single graph. ?publication and ?claim are substitutable and projected.
+PREFIX martes: <https://martes.invalid/ontology/1#>
+SELECT ?claim ?claimId ?claimText ?verificationOutcome ?material ?property ?value ?unit ?page
+WHERE {
+    ?claim a martes:Claim ;
+        martes:claimId ?claimId ;
+        martes:claimText ?claimText ;
+        martes:publication ?publication ;
+        martes:property ?property ;
+        martes:page ?page ;
+        martes:verificationOutcome ?verificationOutcome .
+    OPTIONAL { ?claim martes:material ?material }
+    OPTIONAL { ?claim martes:value ?value }
+    OPTIONAL { ?claim martes:unit ?unit }
+}
+ORDER BY ?claim

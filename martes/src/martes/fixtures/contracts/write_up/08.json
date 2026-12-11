@@ -1,0 +1,210 @@
+{
+  "input": "martes.prompt_input.write_up/0",
+  "query_spec": {
+    "material_class": "refractory",
+    "hard_filters": [],
+    "preferences": [
+      {
+        "property": "melting_point",
+        "direction": "maximize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "density",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "candidates": [
+    {
+      "slot": 1,
+      "properties": [
+        {
+          "property": "melting_point",
+          "value": 3496.0,
+          "unit": "K",
+          "evidence_ids": [
+            "ev.s08.wu08.001"
+          ]
+        },
+        {
+          "property": "density",
+          "value": null,
+          "unit": "g/cm^3",
+          "evidence_ids": []
+        }
+      ],
+      "caveats": [
+        "metastable_phase"
+      ],
+      "missing_fields": [
+        "density"
+      ]
+    },
+    {
+      "slot": 2,
+      "properties": [
+        {
+          "property": "melting_point",
+          "value": 2576.0,
+          "unit": "K",
+          "evidence_ids": [
+            "ev.s08.wu08.002"
+          ]
+        },
+        {
+          "property": "density",
+          "value": 6.59,
+          "unit": "g/cm^3",
+          "evidence_ids": [
+            "ev.s08.wu08.003",
+            "ev.s08.wu08.004"
+          ]
+        }
+      ],
+      "caveats": [
+        "computed_not_measured",
+        "metastable_phase"
+      ],
+      "missing_fields": []
+    },
+    {
+      "slot": 3,
+      "properties": [
+        {
+          "property": "melting_point",
+          "value": 1179.0,
+          "unit": "K",
+          "evidence_ids": [
+            "ev.s08.wu08.005",
+            "ev.s08.wu08.006"
+          ]
+        },
+        {
+          "property": "density",
+          "value": 8.05,
+          "unit": "g/cm^3",
+          "evidence_ids": [
+            "ev.s08.wu08.007",
+            "ev.s08.wu08.008"
+          ]
+        }
+      ],
+      "caveats": [
+        "value_at_elevated_temperature"
+      ],
+      "missing_fields": []
+    },
+    {
+      "slot": 4,
+      "properties": [
+        {
+          "property": "melting_point",
+          "value": 1820.0,
+          "unit": "K",
+          "evidence_ids": [
+            "ev.s08.wu08.009"
+          ]
+        },
+        {
+          "property": "density",
+          "value": null,
+          "unit": "g/cm^3",
+          "evidence_ids": []
+        }
+      ],
+      "caveats": [],
+      "missing_fields": [
+        "density"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev.s08.wu08.001",
+      "slot": 1,
+      "property": "melting_point",
+      "value": 3496.0,
+      "unit": "K",
+      "source_kind": "database",
+      "method": "dft_hse"
+    },
+    {
+      "evidence_id": "ev.s08.wu08.002",
+      "slot": 2,
+      "property": "melting_point",
+      "value": 2576.0,
+      "unit": "K",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu08.003",
+      "slot": 2,
+      "property": "density",
+      "value": 6.59,
+      "unit": "g/cm^3",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    },
+    {
+      "evidence_id": "ev.s08.wu08.004",
+      "slot": 2,
+      "property": "density",
+      "value": 6.59,
+      "unit": "g/cm^3",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    },
+    {
+      "evidence_id": "ev.s08.wu08.005",
+      "slot": 3,
+      "property": "melting_point",
+      "value": 1179.0,
+      "unit": "K",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    },
+    {
+      "evidence_id": "ev.s08.wu08.006",
+      "slot": 3,
+      "property": "melting_point",
+      "value": 1179.0,
+      "unit": "K",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    },
+    {
+      "evidence_id": "ev.s08.wu08.007",
+      "slot": 3,
+      "property": "density",
+      "value": 8.05,
+      "unit": "g/cm^3",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu08.008",
+      "slot": 3,
+      "property": "density",
+      "value": 8.05,
+      "unit": "g/cm^3",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu08.009",
+      "slot": 4,
+      "property": "melting_point",
+      "value": 1820.0,
+      "unit": "K",
+      "source_kind": "database",
+      "method": "dft_hse"
+    }
+  ]
+}

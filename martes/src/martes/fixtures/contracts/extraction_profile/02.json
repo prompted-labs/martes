@@ -1,0 +1,30 @@
+{
+  "input": "martes.prompt_input.extraction_profile/0",
+  "profile_id": "prof.s08.ep02",
+  "query": {
+    "material_class": "battery_anode",
+    "properties": [
+      {
+        "id": "specific_capacity",
+        "unit": "mAh/g"
+      },
+      {
+        "id": "average_voltage",
+        "unit": "V"
+      }
+    ]
+  },
+  "paper": {
+    "publication_id": "pub.s08.ep02",
+    "title": "Lithium storage in carbon and titanate anodes",
+    "abstract": "Graphite anodes have a theoretical capacity of 372 mAh/g. LiFePO4 delivers a theoretical specific capacity of 170 mAh/g. Samples were prepared by solid-state reaction and annealed under argon.",
+    "outline": [
+      "abstract",
+      "introduction",
+      "methods",
+      "results",
+      "discussion",
+      "tables"
+    ]
+  }
+}

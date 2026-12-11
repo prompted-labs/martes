@@ -1,0 +1,172 @@
+{
+  "input": "martes.prompt_input.write_up/0",
+  "query_spec": {
+    "material_class": "battery_anode",
+    "hard_filters": [],
+    "preferences": [
+      {
+        "property": "specific_capacity",
+        "direction": "maximize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "average_voltage",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "energy_above_hull",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "candidates": [
+    {
+      "slot": 1,
+      "properties": [
+        {
+          "property": "specific_capacity",
+          "value": 142.0,
+          "unit": "mAh/g",
+          "evidence_ids": [
+            "ev.s08.wu12.001"
+          ]
+        },
+        {
+          "property": "average_voltage",
+          "value": null,
+          "unit": "V",
+          "evidence_ids": []
+        },
+        {
+          "property": "energy_above_hull",
+          "value": null,
+          "unit": "eV/atom",
+          "evidence_ids": []
+        }
+      ],
+      "caveats": [],
+      "missing_fields": [
+        "average_voltage",
+        "energy_above_hull"
+      ]
+    },
+    {
+      "slot": 2,
+      "properties": [
+        {
+          "property": "specific_capacity",
+          "value": 326.0,
+          "unit": "mAh/g",
+          "evidence_ids": [
+            "ev.s08.wu12.002"
+          ]
+        },
+        {
+          "property": "average_voltage",
+          "value": 2.01,
+          "unit": "V",
+          "evidence_ids": [
+            "ev.s08.wu12.003"
+          ]
+        },
+        {
+          "property": "energy_above_hull",
+          "value": null,
+          "unit": "eV/atom",
+          "evidence_ids": []
+        }
+      ],
+      "caveats": [],
+      "missing_fields": [
+        "energy_above_hull"
+      ]
+    },
+    {
+      "slot": 3,
+      "properties": [
+        {
+          "property": "specific_capacity",
+          "value": 400.0,
+          "unit": "mAh/g",
+          "evidence_ids": [
+            "ev.s08.wu12.004"
+          ]
+        },
+        {
+          "property": "average_voltage",
+          "value": null,
+          "unit": "V",
+          "evidence_ids": []
+        },
+        {
+          "property": "energy_above_hull",
+          "value": 0.048,
+          "unit": "eV/atom",
+          "evidence_ids": [
+            "ev.s08.wu12.005"
+          ]
+        }
+      ],
+      "caveats": [
+        "metastable_phase"
+      ],
+      "missing_fields": [
+        "average_voltage"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev.s08.wu12.001",
+      "slot": 1,
+      "property": "specific_capacity",
+      "value": 142.0,
+      "unit": "mAh/g",
+      "source_kind": "database",
+      "method": "dft_hse"
+    },
+    {
+      "evidence_id": "ev.s08.wu12.002",
+      "slot": 2,
+      "property": "specific_capacity",
+      "value": 326.0,
+      "unit": "mAh/g",
+      "source_kind": "database",
+      "method": "dft_hse"
+    },
+    {
+      "evidence_id": "ev.s08.wu12.003",
+      "slot": 2,
+      "property": "average_voltage",
+      "value": 2.01,
+      "unit": "V",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    },
+    {
+      "evidence_id": "ev.s08.wu12.004",
+      "slot": 3,
+      "property": "specific_capacity",
+      "value": 400.0,
+      "unit": "mAh/g",
+      "source_kind": "database",
+      "method": "dft_hse"
+    },
+    {
+      "evidence_id": "ev.s08.wu12.005",
+      "slot": 3,
+      "property": "energy_above_hull",
+      "value": 0.048,
+      "unit": "eV/atom",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    }
+  ]
+}

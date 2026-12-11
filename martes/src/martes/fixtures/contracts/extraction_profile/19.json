@@ -1,0 +1,29 @@
+{
+  "input": "martes.prompt_input.extraction_profile/0",
+  "profile_id": "prof.s08.ep19",
+  "query": {
+    "material_class": "thermal_interface",
+    "properties": [
+      {
+        "id": "thermal_conductivity",
+        "unit": "W/(m*K)"
+      },
+      {
+        "id": "density",
+        "unit": "g/cm^3"
+      }
+    ]
+  },
+  "paper": {
+    "publication_id": "pub.s08.ep19",
+    "title": "Thermal conductivity of filler materials for interfaces",
+    "abstract": "Copper has a thermal conductivity of about 400 W/(m*K) at room temperature. Aluminium has a density of 2.70 g/cm^3. The measurements were repeated three times on independent samples.",
+    "outline": [
+      "abstract",
+      "introduction",
+      "results",
+      "discussion",
+      "tables"
+    ]
+  }
+}

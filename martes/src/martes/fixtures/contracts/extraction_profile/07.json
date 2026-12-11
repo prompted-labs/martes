@@ -1,0 +1,29 @@
+{
+  "input": "martes.prompt_input.extraction_profile/0",
+  "profile_id": "prof.s08.ep07",
+  "query": {
+    "material_class": "thermoelectric",
+    "properties": [
+      {
+        "id": "zt",
+        "unit": "1"
+      },
+      {
+        "id": "thermal_conductivity",
+        "unit": "W/(m*K)"
+      }
+    ]
+  },
+  "paper": {
+    "publication_id": "pub.s08.ep07",
+    "title": "Thermoelectric performance of chalcogenide crystals",
+    "abstract": "Silicon has a thermal conductivity of 148 W/(m*K) at 300 K. SnSe single crystals reach a zT of 2.6 at 923 K along the b axis. The measurements were repeated three times on independent samples.",
+    "outline": [
+      "abstract",
+      "introduction",
+      "methods",
+      "figures",
+      "discussion"
+    ]
+  }
+}

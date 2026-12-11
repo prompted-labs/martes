@@ -1,0 +1,37 @@
+{
+  "schema": "martes.registry.lexicon/1",
+  "fuzzy_terms": [
+    {"term_id": "high", "property": "band_gap", "value": 3.0, "unit": "eV", "bound": "minimum"},
+    {"term_id": "low", "property": "band_gap", "value": 1.0, "unit": "eV", "bound": "maximum"},
+    {"term_id": "high", "property": "specific_capacity", "value": 200.0, "unit": "mAh/g", "bound": "minimum"},
+    {"term_id": "high", "property": "ionic_conductivity", "value": 0.001, "unit": "S/cm", "bound": "minimum"},
+    {"term_id": "high", "property": "thermal_conductivity", "value": 100.0, "unit": "W/(m*K)", "bound": "minimum"},
+    {"term_id": "low", "property": "density", "value": 3.0, "unit": "g/cm^3", "bound": "maximum"},
+    {"term_id": "stable", "property": "energy_above_hull", "value": 0.05, "unit": "eV/atom", "bound": "maximum"},
+    {"term_id": "high", "property": "zt", "value": 1.0, "unit": "1", "bound": "minimum"},
+    {"term_id": "high", "property": "melting_point", "value": 1500.0, "unit": "K", "bound": "minimum"},
+    {"term_id": "high", "property": "dielectric_constant", "value": 10.0, "unit": "1", "bound": "minimum"},
+    {"term_id": "high", "property": "refractive_index", "value": 2.0, "unit": "1", "bound": "minimum"},
+    {"term_id": "high", "property": "bulk_modulus", "value": 100.0, "unit": "GPa", "bound": "minimum"},
+    {"term_id": "simple", "property": "number_of_elements", "value": 3.0, "unit": "1", "bound": "maximum"},
+    {"term_id": "simple", "property": "number_of_sites", "value": 20.0, "unit": "1", "bound": "maximum"}
+  ],
+  "helper_terms": [
+    {
+      "group": "measurement",
+      "terms": ["dielectric spectroscopy", "impedance spectroscopy", "ellipsometry", "x-ray diffraction", "band gap measurement", "calorimetry", "capacitance-voltage measurement", "leakage current"]
+    },
+    {
+      "group": "stability",
+      "terms": ["phase stability", "thermodynamic stability", "convex hull", "decomposition", "polymorph", "metastable phase"]
+    },
+    {
+      "group": "application",
+      "terms": ["thin film", "gate dielectric", "capacitor dielectric", "high-k dielectric", "optical coating", "insulator", "wide band gap semiconductor"]
+    },
+    {
+      "group": "structure",
+      "terms": ["crystal structure", "perovskite", "spinel", "fluorite", "rutile", "oxide", "lattice parameter"]
+    }
+  ]
+}

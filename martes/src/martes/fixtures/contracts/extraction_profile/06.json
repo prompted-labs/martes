@@ -1,0 +1,26 @@
+{
+  "input": "martes.prompt_input.extraction_profile/0",
+  "profile_id": "prof.s08.ep06",
+  "query": {
+    "material_class": "solid_electrolyte",
+    "properties": [
+      {
+        "id": "ionic_conductivity",
+        "unit": "S/cm"
+      }
+    ]
+  },
+  "paper": {
+    "publication_id": "pub.s08.ep06",
+    "title": "Lithium-ion transport in garnet and sulfide conductors",
+    "abstract": "Cubic Li7La3Zr2O12 shows a room-temperature ionic conductivity of about 3 × 10^-4 S/cm. The ionic conductivity of LiPON thin films is about 2 × 10^-6 S/cm. Further work is needed to understand the role of grain boundaries.",
+    "outline": [
+      "abstract",
+      "introduction",
+      "methods",
+      "discussion",
+      "tables",
+      "figures"
+    ]
+  }
+}

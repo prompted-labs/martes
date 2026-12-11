@@ -1,0 +1,12 @@
+{
+  "schema": "martes.egress.rate-budgets/1",
+  "version": 1,
+  "budgets": {
+    "arxiv": {
+      "hosts": ["export.arxiv.org", "arxiv.org"],
+      "min_interval_seconds": 3.0,
+      "max_concurrency": 1,
+      "scope": "machine"
+    }
+  }
+}

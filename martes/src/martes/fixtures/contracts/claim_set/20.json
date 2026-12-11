@@ -1,0 +1,56 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs20",
+  "properties": [
+    {
+      "id": "band_gap",
+      "unit": "eV"
+    },
+    {
+      "id": "electrical_conductivity",
+      "unit": "S/m"
+    },
+    {
+      "id": "ionic_conductivity",
+      "unit": "S/cm"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "943ed342752e6fbab39482f2281b24cdd48f19a4ee920476488c8ed9f42d0aeb",
+      "page": 1,
+      "section": "discussion",
+      "text": "Silver has an electrical conductivity of 6.30 × 10^7 S/m."
+    },
+    {
+      "sentence_hash": "6608cb2369b6a88ddc148cefae0343c007600138608de6e5e03dc89db845b6d7",
+      "page": 1,
+      "section": "abstract",
+      "text": "Silicon has an indirect band gap of 1.12 eV at 300 K."
+    },
+    {
+      "sentence_hash": "4390737bc1857a35f1cf6a78de86e9f715d8737c4e81c4296b6e77519b1c7a0f",
+      "page": 1,
+      "section": "discussion",
+      "text": "Germanium has a band gap of 0.66 eV at 300 K."
+    },
+    {
+      "sentence_hash": "8e05b9ee901ee1e53347406cd8b95352556dea6c62de94604ad0417f3eb55edb",
+      "page": 2,
+      "section": "discussion",
+      "text": "Anatase TiO2 has an optical band gap near 3.2 eV."
+    },
+    {
+      "sentence_hash": "03b024cb849865aab47a1202832b9c9ad914e360b6f77b138e747573db534fb3",
+      "page": 2,
+      "section": "results",
+      "text": "Density functional theory calculations used the PBE functional."
+    },
+    {
+      "sentence_hash": "420797b93f6672ed7646b0a19a4764d71b324a52fb7a9989225ed83f89190117",
+      "page": 2,
+      "section": "discussion",
+      "text": "The ionic conductivity of LiPON thin films is about 2 × 10^-6 S/cm."
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "input": "martes.prompt_input.extraction/1",
+  "profile": {
+    "profile_id": "prof.s08.ex02",
+    "material_class": "battery_anode",
+    "property_ids": [
+      "specific_capacity",
+      "average_voltage"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables"
+    ]
+  },
+  "properties": [
+    {
+      "id": "average_voltage",
+      "unit": "V"
+    },
+    {
+      "id": "melting_point",
+      "unit": "K"
+    },
+    {
+      "id": "specific_capacity",
+      "unit": "mAh/g"
+    }
+  ],
+  "publication_id": "pub.s08.ex02",
+  "passages": [
+    {
+      "page": 2,
+      "section": null,
+      "origin": "figure",
+      "sentences": [
+        {
+          "sentence_hash": "2a2c8b01e6202f77833e32cc4845a7bdae16db738534b03edd3118ddd8720e4a",
+          "text": "Alumina has a melting point of about 2345 K.",
+          "sentence_id": "s1"
+        },
+        {
+          "sentence_hash": "a7c580f97dc231808ad42feb6d34b879a2543b4f1c9f2aa76716c3e1b588cbfd",
+          "text": "Error bars show one standard deviation.",
+          "sentence_id": "s2"
+        },
+        {
+          "sentence_hash": "a4ad48a32122dd0b9a6a403d01c15c240d5f5a94e0abc310c51aa27375eef2bd",
+          "text": "LiFePO4 operates at an average voltage of 3.45 V versus Li/Li+.",
+          "sentence_id": "s3"
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "section": "tables",
+      "origin": "table",
+      "sentences": [
+        {
+          "sentence_hash": "0757d99b36b0c7c431e19e1f9145bd6a23685a930b490ae3beebb15d9996390b",
+          "text": "Further work is needed to understand the role of grain boundaries.",
+          "sentence_id": "s4"
+        },
+        {
+          "sentence_hash": "deebef44059d16556fc6422a4947c8ab628f5a58ab992eef430a34efe3bd2f8f",
+          "text": "In practice, LiCoO2 cathodes deliver about 140 mAh/g.",
+          "sentence_id": "s5"
+        }
+      ]
+    }
+  ]
+}

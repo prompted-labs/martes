@@ -1,0 +1,79 @@
+{
+  "input": "martes.prompt_input.extraction/1",
+  "profile": {
+    "profile_id": "prof.s08.ex12",
+    "material_class": "battery_anode",
+    "property_ids": [
+      "specific_capacity",
+      "average_voltage"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables"
+    ]
+  },
+  "properties": [
+    {
+      "id": "average_voltage",
+      "unit": "V"
+    },
+    {
+      "id": "ionic_conductivity",
+      "unit": "S/cm"
+    },
+    {
+      "id": "specific_capacity",
+      "unit": "mAh/g"
+    }
+  ],
+  "publication_id": "pub.s08.ex12",
+  "passages": [
+    {
+      "page": 3,
+      "section": "discussion",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "0fecdf0e1ac484abccd0f939725765f5a4c602948e4fbf774f7a12d1b5e4759d",
+          "text": "Li4Ti5O12 has a theoretical capacity of 175 mAh/g.",
+          "sentence_id": "s1"
+        },
+        {
+          "sentence_hash": "a1fd4b72e90c1c3f2c4e54f2b4d05044dcd091ceb3fb430b22d32748eb63b473",
+          "text": "These results suggest that further doping could improve performance.",
+          "sentence_id": "s2"
+        },
+        {
+          "sentence_hash": "420797b93f6672ed7646b0a19a4764d71b324a52fb7a9989225ed83f89190117",
+          "text": "The ionic conductivity of LiPON thin films is about 2 × 10^-6 S/cm.",
+          "sentence_id": "s3"
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "section": "introduction",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "e466d624da128f78b9ab630962e50a77b647c6b39477fe168bf52f5a98f1eed2",
+          "text": "LiCoO2 has an average discharge voltage of about 3.9 V.",
+          "sentence_id": "s4"
+        }
+      ]
+    },
+    {
+      "page": 5,
+      "section": "introduction",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "cf4188d0ab0acd9bc92228a0671b088f07f159678404e1aadc56fe6bd0be296e",
+          "text": "LiMn2O4 offers a theoretical capacity of 148 mAh/g.",
+          "sentence_id": "s5"
+        }
+      ]
+    }
+  ]
+}

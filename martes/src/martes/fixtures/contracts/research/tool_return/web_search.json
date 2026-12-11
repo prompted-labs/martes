@@ -1,0 +1,1 @@
+{"fields":["host:str","ordinal:int","snippet:str?","title:str?","url:str"],"kind":"list","max_items":20,"shape":"tool-return/1","tool":"web_search"}

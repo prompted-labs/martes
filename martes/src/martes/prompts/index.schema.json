@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "martes.prompt-index/1",
+  "title": "martes prompt index",
+  "description": "Registry data for the versioned prompt templates beside this file. Each template file is the exact instruction text sent to the model; sha256 is over the file's bytes. The (id, version, sha256) triple is what the C-06 ledger records per chat call. A behaviour change to a template bumps its version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "prompts"],
+  "properties": {
+    "schema": { "const": "martes.prompt-index/1" },
+    "prompts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/prompt" }
+    }
+  },
+  "$defs": {
+    "prompt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "version", "sha256", "path", "contract_id", "role", "modality", "taint",
+        "input_format", "fixture_prefix", "intent"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^martes\\.prompt\\.[a-z][a-z_]*$" },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+          "description": "Semantic version. 0.x marks an M0 draft not yet measured live."
+        },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "path": {
+          "type": "string",
+          "pattern": "^(?:(?:research/angles|research|classifier)/)?[a-z][a-z_]*\\.md$",
+          "description": "Template file name, relative to this index. The subdirectory forms are closed: classifier/, research/ and research/angles/; any other subdirectory, role or path form is refused."
+        },
+        "contract_id": { "type": "string", "pattern": "^martes\\.[a-z][a-z_]*/\\d+$" },
+        "role": { "enum": ["martes", "ingestion", "classifier", "research"] },
+        "modality": { "enum": ["text", "vision"] },
+        "taint": {
+          "enum": ["tainted", "untainted"],
+          "description": "Design taint rule (a recorded decision): 'tainted' when production calls carry a RequestDerived part; the ledger then keeps no text. The template itself never contains request text."
+        },
+        "input_format": { "type": "string", "pattern": "^martes\\.prompt_input\\.[a-z][a-z_]*/\\d+$" },
+        "fixture_prefix": { "type": "string", "pattern": "^contracts\\.[a-z][a-z_]*\\.$" },
+        "intent": { "type": "string", "minLength": 1, "maxLength": 200 }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "martes.policy-data.input-caps/1",
+  "status": "merged at S-35m (S-36p dispositions applied); frozen by the S-59 freeze bundle",
+  "refusal": "input_cap",
+  "exit_code": 2,
+  "counted_on": "the raw input, before normalisation",
+  "max_characters": 6000,
+  "max_utf8_bytes": 24000,
+  "max_lines": 80,
+  "max_unbroken_run": 256,
+  "max_unbroken_run_unit": "characters without any whitespace",
+  "reason": "A materials triage request is a few sentences. Longer input is pasted material, a table or an encoded payload, and 6000 characters plus the policy text fit the classifier context of 8192 tokens."
+}

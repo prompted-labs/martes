@@ -1,0 +1,107 @@
+{
+  "input": "martes.prompt_input.write_up/0",
+  "query_spec": {
+    "material_class": "structural_alloy",
+    "hard_filters": [],
+    "preferences": [
+      {
+        "property": "density",
+        "direction": "maximize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "bulk_modulus",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "melting_point",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "energy_above_hull",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "candidates": [
+    {
+      "slot": 1,
+      "properties": [
+        {
+          "property": "density",
+          "value": 2.18,
+          "unit": "g/cm^3",
+          "evidence_ids": [
+            "ev.s08.wu15.001"
+          ]
+        },
+        {
+          "property": "bulk_modulus",
+          "value": 76.0,
+          "unit": "GPa",
+          "evidence_ids": [
+            "ev.s08.wu15.002"
+          ]
+        },
+        {
+          "property": "melting_point",
+          "value": null,
+          "unit": "K",
+          "evidence_ids": []
+        },
+        {
+          "property": "energy_above_hull",
+          "value": 0.016,
+          "unit": "eV/atom",
+          "evidence_ids": [
+            "ev.s08.wu15.003"
+          ]
+        }
+      ],
+      "caveats": [
+        "single_source"
+      ],
+      "missing_fields": [
+        "melting_point"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev.s08.wu15.001",
+      "slot": 1,
+      "property": "density",
+      "value": 2.18,
+      "unit": "g/cm^3",
+      "source_kind": "database",
+      "method": "dft_hse"
+    },
+    {
+      "evidence_id": "ev.s08.wu15.002",
+      "slot": 1,
+      "property": "bulk_modulus",
+      "value": 76.0,
+      "unit": "GPa",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu15.003",
+      "slot": 1,
+      "property": "energy_above_hull",
+      "value": 0.016,
+      "unit": "eV/atom",
+      "source_kind": "database",
+      "method": "dft_hse"
+    }
+  ]
+}

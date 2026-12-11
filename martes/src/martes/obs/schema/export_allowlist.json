@@ -1,0 +1,221 @@
+{
+  "policy": "martes.export-allowlist/1",
+  "description": "Export field allowlist for spans (design T-8 'Export field allowlist, enforced in code', lines 958-969). The C-23 allowlist span processor (S-03b, installed first, T-8 L956) keeps an attribute only if its key matches an entry below AND its value satisfies that entry's value schema; everything else is dropped. Key names and value shapes are the operational reading of each T-8 category; each entry cites its category line.",
+  "documents": {
+    "design": { "file": "the design record", "sha256": "a21499e58e00beaf1674c80051f5d99a77a8d1bf7906be6a043090066bd48e9f" },
+    "amendment2": { "file": "the change record", "sha256": "53e43acde79427506a327bab880cb2f5b41e168a81aa0d34bbb226284236f89c" }
+  },
+  "applies_to": ["span_attributes", "span_event_attributes"],
+  "default_action": "drop",
+  "default_action_source": [{ "doc": "design", "section": "T-8", "line": 960, "quote": "By default, exported spans carry only:" }],
+  "attributes": [
+    {
+      "id": "allow_run_id",
+      "category": "ids",
+      "key": "run_id",
+      "value": { "type": "string", "pattern": "^[0-9a-z]{1,64}$" },
+      "source": [{ "doc": "design", "section": "T-8", "line": 962, "quote": "- ids;" }]
+    },
+    {
+      "id": "allow_job_id",
+      "category": "ids",
+      "key": "job_id",
+      "value": { "type": "string", "pattern": "^[0-9a-z][0-9a-z_-]{0,63}$" },
+      "source": [{ "doc": "design", "section": "T-8", "line": 962, "quote": "- ids;" }]
+    },
+    {
+      "id": "allow_origin_run_id",
+      "category": "ids",
+      "key": "origin_run_id",
+      "value": { "type": "string", "pattern": "^[0-9a-z]{1,64}$" },
+      "source": [{ "doc": "design", "section": "T-8", "line": 962, "quote": "- ids;" }]
+    },
+    {
+      "id": "allow_stage",
+      "category": "names_and_reason_codes",
+      "key": "stage",
+      "value": { "type": "string", "maxLength": 96, "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$" },
+      "source": [{ "doc": "design", "section": "T-8", "line": 963, "quote": "- stage and event names and reason codes;" }]
+    },
+    {
+      "id": "allow_event",
+      "category": "names_and_reason_codes",
+      "key": "event",
+      "value": { "type": "string", "maxLength": 96, "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$" },
+      "source": [{ "doc": "design", "section": "T-8", "line": 963, "quote": "- stage and event names and reason codes;" }]
+    },
+    {
+      "id": "allow_reason_code",
+      "category": "names_and_reason_codes",
+      "key": "reason_code",
+      "value": { "type": "string", "maxLength": 96, "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$" },
+      "source": [{ "doc": "design", "section": "T-8", "line": 963, "quote": "- stage and event names and reason codes;" }]
+    },
+    {
+      "id": "allow_error_type_on_exception_events",
+      "category": "exception_event_reduction",
+      "key": "error_type",
+      "events_only": true,
+      "value": { "type": "string", "maxLength": 128, "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$" },
+      "source": [{ "doc": "design", "section": "T-8", "line": 969, "quote": "each exception event becomes an event carrying `error_type` and `reason_code` only" }]
+    },
+    {
+      "id": "allow_counts",
+      "category": "counts_tokens_durations",
+      "key_pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*_count$",
+      "value": { "type": "integer", "minimum": 0 },
+      "source": [{ "doc": "design", "section": "T-8", "line": 964, "quote": "- counts, token counts and durations;" }]
+    },
+    {
+      "id": "allow_token_counts",
+      "category": "counts_tokens_durations",
+      "key_pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*_tokens$",
+      "value": { "type": "integer", "minimum": 0 },
+      "source": [{ "doc": "design", "section": "T-8", "line": 964, "quote": "- counts, token counts and durations;" }]
+    },
+    {
+      "id": "allow_durations",
+      "category": "counts_tokens_durations",
+      "key_pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*_ms$",
+      "value": { "type": "number", "minimum": 0 },
+      "source": [{ "doc": "design", "section": "T-8", "line": 964, "quote": "- counts, token counts and durations;" }]
+    },
+    {
+      "id": "allow_model_tag",
+      "category": "model_endpoint_path_output_mode",
+      "key": "model_tag",
+      "value": { "type": "string", "maxLength": 200, "pattern": "^[a-z0-9][a-z0-9._/-]*(:[A-Za-z0-9._-]+)?$" },
+      "source": [{ "doc": "design", "section": "T-8", "line": 965, "quote": "- model tags, endpoint id, path and output mode;" }]
+    },
+    {
+      "id": "allow_endpoint_id",
+      "category": "model_endpoint_path_output_mode",
+      "key": "endpoint_id",
+      "value": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]{0,63}$" },
+      "source": [{ "doc": "design", "section": "T-8", "line": 965, "quote": "- model tags, endpoint id, path and output mode;" }]
+    },
+    {
+      "id": "allow_path",
+      "category": "model_endpoint_path_output_mode",
+      "key": "path",
+      "value": { "type": "string", "maxLength": 256, "pattern": "^/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*$" },
+      "source": [{ "doc": "design", "section": "T-8", "line": 965, "quote": "- model tags, endpoint id, path and output mode;" }]
+    },
+    {
+      "id": "allow_output_mode",
+      "category": "model_endpoint_path_output_mode",
+      "key": "output_mode",
+      "value": { "type": "string", "maxLength": 32, "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$" },
+      "source": [{ "doc": "design", "section": "T-8", "line": 965, "quote": "- model tags, endpoint id, path and output mode;" }]
+    },
+    {
+      "id": "allow_evidence_snapshot_id",
+      "category": "named_hashes",
+      "key": "evidence_snapshot_id",
+      "value": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+      "source": [{ "doc": "design", "section": "T-8", "line": 966, "quote": "the named hashes `evidence_snapshot_id`, `rank_list_hash`, `effective_config_hash`, `prompt_sha256`, `content_sha256` (paper-derived only)" }]
+    },
+    {
+      "id": "allow_rank_list_hash",
+      "category": "named_hashes",
+      "key": "rank_list_hash",
+      "value": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+      "source": [{ "doc": "design", "section": "T-8", "line": 966, "quote": "the named hashes `evidence_snapshot_id`, `rank_list_hash`, `effective_config_hash`, `prompt_sha256`, `content_sha256` (paper-derived only)" }]
+    },
+    {
+      "id": "allow_effective_config_hash",
+      "category": "named_hashes",
+      "key": "effective_config_hash",
+      "value": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+      "source": [{ "doc": "design", "section": "T-8", "line": 966, "quote": "the named hashes `evidence_snapshot_id`, `rank_list_hash`, `effective_config_hash`, `prompt_sha256`, `content_sha256` (paper-derived only)" }]
+    },
+    {
+      "id": "allow_prompt_sha256",
+      "category": "named_hashes",
+      "key": "prompt_sha256",
+      "value": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+      "source": [{ "doc": "design", "section": "T-8", "line": 966, "quote": "the named hashes `evidence_snapshot_id`, `rank_list_hash`, `effective_config_hash`, `prompt_sha256`, `content_sha256` (paper-derived only)" }]
+    },
+    {
+      "id": "allow_content_sha256_paper_derived_only",
+      "category": "named_hashes",
+      "key": "content_sha256",
+      "value": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+      "runtime_condition": "set only on paper-derived content; the processor cannot see provenance, so the emitting call site owns this condition",
+      "source": [{ "doc": "design", "section": "T-8", "line": 966, "quote": "`content_sha256` (paper-derived only)" }]
+    },
+    {
+      "id": "allow_status_code",
+      "category": "status_codes",
+      "key": "status_code",
+      "value": { "type": "integer", "minimum": 100, "maximum": 599 },
+      "source": [{ "doc": "design", "section": "T-8", "line": 967, "quote": "- status codes." }]
+    }
+  ],
+  "never_exported": [
+    {
+      "id": "never_export_keyed_audit_input_hash",
+      "what": "the keyed audit input hash (and its key id is not a listed key either)",
+      "source": [{ "doc": "design", "section": "T-8", "line": 969, "quote": "The keyed audit input hash is never exported." }]
+    }
+  ],
+  "exception_events": {
+    "id": "exception_event_reduction",
+    "paths": ["gate", "C-04", "C-06"],
+    "keep_keys": ["error_type", "reason_code"],
+    "note": "OpenTelemetry exception attributes (exception.type, exception.message, exception.stacktrace, exception.escaped) are not listed and are dropped.",
+    "source": [{ "doc": "design", "section": "T-8", "line": 969, "quote": "On the gate, C-04 and C-06 paths, each exception event becomes an event carrying `error_type` and `reason_code` only." }]
+  },
+  "content_capture": {
+    "id": "content_capture_off_by_default",
+    "enabled_only_by_key": "telemetry.content_stages",
+    "recorded_in": "config snapshot",
+    "refused_for": "tainted calls",
+    "veto": "license policy",
+    "source": [{ "doc": "design", "section": "T-8", "line": 969, "quote": "Content capture is enabled per stage only through `telemetry.content_stages`, recorded in the snapshot, and refused for tainted calls." }]
+  },
+  "resource": {
+    "id": "resource_replaced_exactly",
+    "action": "replace the exported resource with exactly these attributes",
+    "attributes": { "service.name": "martes" },
+    "rationale": "Host, OS, process, git and SDK resource attributes are not allowlisted categories.",
+    "source": [
+      { "doc": "design", "section": "T-8", "line": 960, "quote": "By default, exported spans carry only:" },
+      { "doc": "amendment2", "section": "item 2", "line": 8, "quote": "the resource rule, dropped status texts and link attributes, span-name rule in the export allowlist" }
+    ]
+  },
+  "status": {
+    "id": "status_description_dropped",
+    "keep": "status_code",
+    "drop": "status_description",
+    "source": [
+      { "doc": "design", "section": "T-8", "line": 967, "quote": "- status codes." },
+      { "doc": "amendment2", "section": "item 2", "line": 8, "quote": "the resource rule, dropped status texts and link attributes, span-name rule in the export allowlist" }
+    ]
+  },
+  "links": {
+    "id": "link_attributes_dropped",
+    "keep": "the link itself (trace id and span id)",
+    "drop": "every link attribute",
+    "source": [
+      { "doc": "design", "section": "T-8", "line": 974, "quote": "with span links to waiting runs" },
+      { "doc": "amendment2", "section": "item 2", "line": 8, "quote": "the resource rule, dropped status texts and link attributes, span-name rule in the export allowlist" }
+    ]
+  },
+  "names": {
+    "id": "span_and_event_names_snake_case",
+    "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+    "max_length": 96,
+    "fallback": { "span": "span", "event": "event" },
+    "note": "A span or span-event name that does not match is exported as the fallback name; the original name is never exported.",
+    "source": [
+      { "doc": "design", "section": "T-8", "line": 963, "quote": "- stage and event names and reason codes;" },
+      { "doc": "amendment2", "section": "item 2", "line": 8, "quote": "the resource rule, dropped status texts and link attributes, span-name rule in the export allowlist" }
+    ]
+  },
+  "processor_order": {
+    "id": "allowlist_processor_first",
+    "position": "before every other span processor",
+    "source": [{ "doc": "design", "section": "T-8", "line": 956, "quote": "the allowlist processor is installed before every other processor" }]
+  }
+}

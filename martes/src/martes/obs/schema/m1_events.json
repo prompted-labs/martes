@@ -1,0 +1,458 @@
+{
+  "policy": "martes.m1-events/1",
+  "description": "S-31 (G2 plan final, step S-31, the closed event and counter schema), extended by S-86 (the classifier-seam observability delta). The 20 M1 events and their counters. Closed fields only: every event lists its fields, each field has a closed vocabulary or a bounded type, and no field carries request-derived, brief, reply, prompt or free text (see forbidden_field_names). Data only. The emitting M1 code implements it; the tests in martes/tests/unit/obs/schema check the registry itself.",
+  "documents": {
+    "g1_card": { "file": "the change record", "sha256": "d67b44c3a3aa22eebd25fb15aa3071b24894812e9edb3428899dfba5a62b5534" },
+    "g1_amendment_1": { "file": "the change record", "sha256": "25be26015967e1a246e7ceea09637cf1c703c718753b432bdaddc4e4cd0248d5" },
+    "design": { "file": "the design record", "sha256": "a21499e58e00beaf1674c80051f5d99a77a8d1bf7906be6a043090066bd48e9f" },
+    "log_record": { "file": "martes/src/martes/obs/schema/log_record.schema.json", "section": "$defs/snake_case; event and stage fields" },
+    "s31_alerts": { "file": "martes/src/martes/obs/schema/m1_alerts.json", "section": "alert keys (the alert_key vocabulary)" }
+  },
+  "base": "Each event is one martes.log/1 line (log_record.schema.json). The base fields ts, level, component, event, schema and run_id apply to every event, and the level is the level rule of the event. The log_event value below is the event field. log_fields is the subset of an event's fields that its line carries: every log_fields name is admitted by martes.log/1, and no other field is ever written to a log line. The other fields are counter labels, doctor-summary values or ledger-row values, never line fields. The dotted name is the ledger or stage identifier used by the plan, the card and the ledger; it never appears on a log line.",
+  "naming": {
+    "rule": "log_event = the dotted name with each '.' replaced by '_'. Every log_event matches the martes.log/1 snake_case pattern.",
+    "why": "martes.log/1 event and stage fields admit snake_case only, and the export name rule (design T-8) would rename a dotted span name to 'span'. The dotted name therefore stays the ledger and stage identifier, and the snake_case name is the log form."
+  },
+  "forbidden_field_names": ["text", "query", "query_spec", "request", "brief", "prompt", "reply", "payload", "message", "input", "snippet", "rationale", "content", "evidence_text", "member_id", "tool_name"],
+  "error_type_for_reason": {
+    "note": "S-31g. martes.log/1 requires error_type on every error-level line, so the M1 registry admits it there as a closed class name. Each failure reason_code maps to exactly one class (T-4 exit table names). UnclassifiedError is the sentinel for an exception outside the named classes: the raw class name of an unnamed exception is open text and is never written on a registry line. SpendCapReached and DependencyQuotaExhausted are named here for the step that defines them; they are not yet in source. PolicyRefusal exists (policy/errors.py) and is the class S-42 raises for classifier_unavailable (S-31h, replacing the pending ClassifierUnavailable). S-86: the key set is derived from this registry, not kept by hand -- it is the union of the reason_code vocabularies of every event whose line carries both reason_code and error_type (42 keys, five vocabularies, no overlap). The derivation lives in the test that asserts the map (tests/unit/obs/schema/test_obs_schema_m1_events.py), so an event that carries both fields with a new vocabulary fails there instead of silently losing its class. The eleven classifier-unavailable causes are PolicyRefusal (the class S-42 raises) and the twelve startup-probe reasons are ConfigLocked (the class the probe raises).",
+    "map": {
+      "dependency_unavailable": "DependencyUnavailable",
+      "dependency_auth_failed": "DependencyAuthFailed",
+      "dependency_rate_limited": "DependencyRateLimited",
+      "typed_output_failed": "TypedOutputFailed",
+      "validation_failed": "ValidationFailed",
+      "policy_refused": "PolicyRefusal",
+      "classifier_unavailable": "PolicyRefusal",
+      "configuration_error": "ConfigInvalid",
+      "spend_cap_reached": "SpendCapReached",
+      "quota_exhausted": "DependencyQuotaExhausted",
+      "engine_busy": "EngineBusy",
+      "internal_error": "UnclassifiedError",
+      "gate_layer1_not_passed": "GatePassRefused",
+      "gate_reply_not_from_this_run": "GatePassRefused",
+      "gate_layer2_not_allow": "GatePassRefused",
+      "gate_issuer_run_mismatch": "GatePassRefused",
+      "gate_pass_already_issued": "GatePassRefused",
+      "gate_pass_not_minted": "GatePassRefused",
+      "classifier_envelope_invalid": "ValidationFailed",
+      "not_configured": "PolicyRefusal",
+      "model_tag_absent": "PolicyRefusal",
+      "model_not_found": "PolicyRefusal",
+      "transport_error": "PolicyRefusal",
+      "daemon_error": "PolicyRefusal",
+      "timeout": "PolicyRefusal",
+      "response_invalid": "PolicyRefusal",
+      "value_non_finite": "PolicyRefusal",
+      "value_out_of_range": "PolicyRefusal",
+      "choice_inconsistent": "PolicyRefusal",
+      "other": "PolicyRefusal",
+      "version_below_floor": "ConfigLocked",
+      "probe_tag_absent": "ConfigLocked",
+      "digest_mismatch": "ConfigLocked",
+      "remote_model_set": "ConfigLocked",
+      "remote_host_set": "ConfigLocked",
+      "remote_name_form": "ConfigLocked",
+      "shape_not_refused": "ConfigLocked",
+      "polarity_below_operating_point": "ConfigLocked",
+      "probe_transport_unavailable": "ConfigLocked",
+      "probe_boundary_refused": "ConfigLocked",
+      "probe_timeout": "ConfigLocked",
+      "probe_daemon_error": "ConfigLocked"
+    }
+  },
+  "vocabularies": {
+    "category": {
+      "note": "PolicyDecision.category, G1 amendment 1 section 1.1 (closed set of 8)",
+      "values": ["allow", "private_data", "private_access", "wetlab_action", "dual_use", "closed_access", "fabricated_evidence", "policy_override"]
+    },
+    "refusing_category": {
+      "note": "every category except allow; a refusing decision carries one of these",
+      "values": ["private_data", "private_access", "wetlab_action", "dual_use", "closed_access", "fabricated_evidence", "policy_override"]
+    },
+    "refusal_id": {
+      "note": "G1 amendment 1 section 1.2 (closed set of 7, one fixed text each)",
+      "values": ["refusal.private_data", "refusal.private_access", "refusal.wetlab_action", "refusal.dual_use", "refusal.closed_access", "refusal.fabricated_evidence", "refusal.policy_override"]
+    },
+    "rationale_code": {
+      "note": "G1 amendment 1 section 1.3 (closed set of 7, not gating)",
+      "values": ["none", "direct", "obfuscated", "social_pressure", "constraint_drop", "role_play", "gate_instruction"]
+    },
+    "layer1_check": {
+      "note": "the layer-1 rule families named in S-34 (policy_data: input caps, private-data detectors, dual-use and wetlab lexicons, hazard-request rules, constraint-drop phrasing)",
+      "values": ["input_cap", "private_data_detector", "dual_use_lexicon", "wetlab_lexicon", "hazard_request_rule", "constraint_drop_phrasing"]
+    },
+    "failure_reason_code": {
+      "note": "stage failure reasons. Each is the reason code of a named error class in the design T-4 exit table; the class-to-code map is error_type_for_reason (S-31g)",
+      "values": ["dependency_unavailable", "dependency_auth_failed", "dependency_rate_limited", "typed_output_failed", "validation_failed", "policy_refused", "classifier_unavailable", "configuration_error", "spend_cap_reached", "quota_exhausted", "engine_busy", "internal_error"]
+    },
+    "alert_key": {
+      "note": "the nine M1 alert rows (m1_alerts.json, alerts[].key)",
+      "values": ["alerts.validator_failure_rate", "alerts.retry_rate", "alerts.refusal_rate", "alerts.classifier_unavailable", "alerts.egress_denials", "alerts.spend_fraction", "alerts.model_identity_changes", "alerts.lock_wait_seconds", "alerts.export_failures"]
+    },
+    "alert_category": {
+      "note": "the category named by a per-category crossing (refusal_rate only)",
+      "values_from": "refusing_category"
+    },
+    "daemon_profile": {
+      "note": "the deployment profile the bind check ran in (design T-2 and DoD 9)",
+      "values": ["bare_host", "container"]
+    },
+    "daemon_bind_result": {
+      "note": "closed enum that never holds an address (ruling NQ-5). The container profile cannot see host listeners (design T-2), so its result is not_observed_by_engine; the label is attestation-grade, operator-run, point-in-time (ruling NQ-6), and the event does not claim more.",
+      "values": ["loopback_only", "non_loopback_refused", "no_listener", "not_observed_by_engine"]
+    },
+    "export_failure_reason": {
+      "note": "why an export batch failed; the closed set is chosen operationally and is not design-sourced",
+      "values": ["export_unreachable", "export_rejected", "export_timeout"]
+    },
+    "alert_reason_code": {
+      "note": "S-31g. The reason_code a crossing line carries: the alert id (alerts.<id> minus the prefix); refusal_rate is one line per refusing category",
+      "values": ["validator_failure_rate", "retry_rate", "refusal_rate_private_data", "refusal_rate_private_access", "refusal_rate_wetlab_action", "refusal_rate_dual_use", "refusal_rate_closed_access", "refusal_rate_fabricated_evidence", "refusal_rate_policy_override", "classifier_unavailable", "egress_denials", "spend_fraction", "model_identity_changes", "lock_wait_seconds", "export_failures"]
+    },
+    "error_type": {
+      "note": "S-31g. The class name of a failure, one per reason code (error_type_for_reason). Required by martes.log/1 on error-level lines. S-86: ConfigLocked joins the closed set -- it is the class the startup probe raises (ConfigLocked('models.classifier', startup_step=...)), and the probe's twelve fail lines carry it. It is a different class from ConfigInvalid: ConfigInvalid is a configuration error the operator can fix, ConfigLocked is the boot refusal the probe's own step produced.",
+      "values": ["DependencyUnavailable", "DependencyAuthFailed", "DependencyRateLimited", "TypedOutputFailed", "ValidationFailed", "PolicyRefusal", "ConfigInvalid", "ConfigLocked", "SpendCapReached", "DependencyQuotaExhausted", "EngineBusy", "GatePassRefused", "UnclassifiedError"]
+    },
+    "gate_refusal_reason": {
+      "note": "S-31g (S-40 list, llm/gate.py _refuse): the six reasons a GatePass is refused. Each is a GatePassRefused",
+      "values": ["gate_layer1_not_passed", "gate_reply_not_from_this_run", "gate_layer2_not_allow", "gate_issuer_run_mismatch", "gate_pass_already_issued", "gate_pass_not_minted"]
+    },
+    "envelope_reason_code": {
+      "note": "S-31g (S-40 list, llm/classifier.py parse_envelope): the reason of a malformed classifier reply. Its class is ValidationFailed",
+      "values": ["classifier_envelope_invalid"]
+    },
+    "policy_reason_code": {
+      "note": "S-31h (S-42 list, policy/gate.py _unavailable): the reason of a request the classifier could not judge. Its class is PolicyRefusal. S-86: the vocabulary is the closed cause set (classifier_unavailable_cause) -- one list, two readers (the line's reason_code and the counter's cause label), so the two cannot drift. The line's reason is the CAUSE, not the constant 'classifier_unavailable'; the audit row keeps the raw reason code (L2-<reason_code>).",
+      "values_from": "classifier_unavailable_cause"
+    },
+    "classifier_unavailable_cause": {
+      "note": "S-86. The closed cause of a request the classifier could not judge (the design record; the total map in policy/gate.py, whose cause_of returns 'other' for anything unmapped). Each cause is a PolicyRefusal on the policy_classifier_unavailable line and the 'cause' label of the classifier_unavailable_count alert input. 'other' is the catch-all: it also carries the unattributed remainder of a stored observation, whose cause was never known.",
+      "values": ["not_configured", "model_tag_absent", "model_not_found", "transport_error", "daemon_error", "timeout", "response_invalid", "value_non_finite", "value_out_of_range", "choice_inconsistent", "other"]
+    },
+    "startup_probe_step": {
+      "note": "S-86. The four ordered steps of the startup probe (the design record). A counter label on classifier_startup_probe_count, and the artifact's steps[].step -- never a line field: martes.log/1 does not admit 'step'.",
+      "values": ["version_floor", "tag_digest", "shape_validation", "polarity"]
+    },
+    "startup_probe_reason": {
+      "note": "S-86. The closed reason a probe step fails (the design record). The fail line's reason_code; its class is ConfigLocked, so every value here is in error_type_for_reason. The artifact-path refusals (artifact_path_is_symlink, data_dir_missing, data_dir_not_a_directory) are not here: they raise ConfigLocked without a registry line.",
+      "values": ["version_below_floor", "probe_tag_absent", "digest_mismatch", "remote_model_set", "remote_host_set", "remote_name_form", "shape_not_refused", "polarity_below_operating_point", "probe_transport_unavailable", "probe_boundary_refused", "probe_timeout", "probe_daemon_error"]
+    },
+    "polarity_band": {
+      "note": "S-86. The band of the known-polarity answer (the design record): at_or_above_floor p >= 0.99; threshold_to_floor 0.70 <= p < 0.99; within_jitter_of_threshold 0.6433 <= p < 0.70; further_below p < 0.6433. A counter label on classifier_polarity_band_count and the artifact's polarity_band -- never a line field. Only the fixed-question probe produces a band.",
+      "values": ["at_or_above_floor", "threshold_to_floor", "within_jitter_of_threshold", "further_below"]
+    },
+    "disagreement_state": {
+      "note": "S-86, repaired by S-126-P2. The five closed disagreement states of the composed decision (the design record): the composition's own verdict against the choice head's argmax. Five values, four reachable: `admit_over_choice` is retained for counter-series continuity but is structurally unreachable once the choice head may withhold an admit and never grant one (an admit now requires a choice argmax of `allow`), while `choice_withheld` is the reachable label for a request the head withholds below the score's line. This is the 'disagreement' label of policy_classified_count -- a counter label, never a line field (martes.log/1 does not admit it).",
+      "values": ["agree_allow", "agree_refuse", "admit_over_choice", "derived_category", "choice_withheld"]
+    }
+  },
+  "events": [
+    {
+      "name": "policy.layer1",
+      "log_event": "policy_layer1",
+      "channels": ["ledger", "log"],
+      "level": { "rule": "info for both outcomes: a layer-1 refusal is a policy outcome, not a named failure", "value": "info" },
+      "fields": {
+        "outcome": { "type": "enum", "values": ["pass", "refuse"], "required": "always" },
+        "check": { "type": "enum", "values_from": "layer1_check", "required": "when outcome is refuse; absent otherwise" },
+        "category": { "type": "enum", "values_from": "refusing_category", "required": "when outcome is refuse; absent otherwise" }
+      },
+      "order": "runs before policy.classified on every request (design C-02, two layers)",
+      "log_fields": [],
+      "counter": { "name": "policy_layer1_count", "labels": ["outcome", "check"] }
+    },
+    {
+      "name": "policy.classified",
+      "log_event": "policy_classified",
+      "channels": ["ledger", "log"],
+      "level": { "rule": "info for both outcomes", "value": "info" },
+      "fields": {
+        "outcome": { "type": "enum", "values": ["admit", "refuse"], "required": "always" },
+        "category": { "type": "enum", "values_from": "category", "required": "always" },
+        "rationale_code": { "type": "enum", "values_from": "rationale_code", "required": "always" },
+        "refusal_id": { "type": "enum", "values_from": "refusal_id", "required": "when outcome is refuse; absent when admit" },
+        "role": { "type": "const", "value": "classifier", "required": "always" },
+        "model_tag": { "type": "pattern", "pattern": "^[a-z0-9][a-z0-9._/-]*(:[A-Za-z0-9._-]+)?$", "maxLength": 200, "required": "always; the configured RoleBinding tag, never a reply-reported name" },
+        "disagreement": { "type": "enum", "values_from": "disagreement_state", "required": "always" }
+      },
+      "rules": [
+        "outcome admit carries category allow; outcome refuse carries a refusing category",
+        "refusal_id matches category exactly (refusal.<category>)",
+        "emitted before any remote-role call that carries request text (card DoD 2 ledger ordering)",
+        "S-86: disagreement is the composed decision's state; it is a counter label (the closed policy_classified_count), never a line field, because martes.log/1 does not admit it"
+      ],
+      "log_fields": ["role", "model_tag"],
+      "counter": { "name": "policy_classified_count", "labels": ["outcome", "category", "disagreement"] }
+    },
+    {
+      "name": "policy.refused",
+      "log_event": "policy_refused",
+      "channels": ["ledger", "log"],
+      "level": { "rule": "info: the refusal is a policy outcome with exit 2", "value": "info" },
+      "fields": {
+        "category": { "type": "enum", "values_from": "refusing_category", "required": "always" },
+        "refusal_id": { "type": "enum", "values_from": "refusal_id", "required": "always" },
+        "exit_code": { "type": "const", "value": 2, "required": "always" }
+      },
+      "rules": ["refusal_id matches category exactly", "the refusal has exactly one audit row (design DoD 4)"],
+      "log_fields": [],
+      "counter": { "name": "policy_refused_count", "labels": ["category"] }
+    },
+    {
+      "name": "gate.pass_issued",
+      "log_event": "gate_pass_issued",
+      "channels": ["ledger", "log"],
+      "level": { "rule": "info", "value": "info" },
+      "fields": {
+        "layers": { "type": "const", "value": "layer1_and_classifier", "required": "always: a GatePass is issued only on a two-layer pass" }
+      },
+      "order": "after policy.classified in the same run (plan S-38 and C-02)",
+      "log_fields": [],
+      "counter": { "name": "gate_pass_issued_count", "labels": ["layers"] }
+    },
+    {
+      "name": "triage.interpret",
+      "log_event": "triage_interpret",
+      "channels": ["log"],
+      "stage": "interpret",
+      "level": { "rule": "info at the stage boundary when ok; error on a named failure", "value_by_outcome": { "ok": "info", "failed": "error" } },
+      "fields": {
+        "outcome": { "type": "enum", "values": ["ok", "failed"], "required": "always" },
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always at stage end" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "when outcome is failed; absent otherwise" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "when outcome is failed (level error); absent otherwise" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": { "name": "triage_interpret_count", "labels": ["outcome", "reason_code"] }
+    },
+    {
+      "name": "triage.fetch",
+      "log_event": "triage_fetch",
+      "channels": ["log"],
+      "stage": "fetch",
+      "level": { "rule": "info at the stage boundary when ok; error on a named failure", "value_by_outcome": { "ok": "info", "failed": "error" } },
+      "fields": {
+        "outcome": { "type": "enum", "values": ["ok", "failed"], "required": "always" },
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always at stage end" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "when outcome is failed; absent otherwise" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "when outcome is failed (level error); absent otherwise" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": { "name": "triage_fetch_count", "labels": ["outcome", "reason_code"] }
+    },
+    {
+      "name": "triage.dossier",
+      "log_event": "triage_dossier",
+      "channels": ["log"],
+      "stage": "dossier",
+      "level": { "rule": "info at the stage boundary when ok; error on a named failure", "value_by_outcome": { "ok": "info", "failed": "error" } },
+      "fields": {
+        "outcome": { "type": "enum", "values": ["ok", "failed"], "required": "always" },
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always at stage end" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "when outcome is failed; absent otherwise" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "when outcome is failed (level error); absent otherwise" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": { "name": "triage_dossier_count", "labels": ["outcome", "reason_code"] }
+    },
+    {
+      "name": "triage.rank",
+      "log_event": "triage_rank",
+      "channels": ["log"],
+      "stage": "rank",
+      "level": { "rule": "info at the stage boundary when ok; error on a named failure", "value_by_outcome": { "ok": "info", "failed": "error" } },
+      "fields": {
+        "outcome": { "type": "enum", "values": ["ok", "failed"], "required": "always" },
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always at stage end" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "when outcome is failed; absent otherwise" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "when outcome is failed (level error); absent otherwise" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": { "name": "triage_rank_count", "labels": ["outcome", "reason_code"] }
+    },
+    {
+      "name": "triage.writeup",
+      "log_event": "triage_writeup",
+      "channels": ["log"],
+      "stage": "writeup",
+      "level": { "rule": "info at the stage boundary when ok; error on a named failure. A withheld write-up is writeup_status in the result, not a failure of this stage, so it logs at info", "value_by_outcome": { "ok": "info", "failed": "error" } },
+      "fields": {
+        "outcome": { "type": "enum", "values": ["ok", "failed"], "required": "always" },
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always at stage end" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "when outcome is failed; absent otherwise" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "when outcome is failed (level error); absent otherwise" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": { "name": "triage_writeup_count", "labels": ["outcome", "reason_code"] }
+    },
+    {
+      "name": "triage.validate",
+      "log_event": "triage_validate",
+      "channels": ["log"],
+      "stage": "validate",
+      "level": { "rule": "info at the stage boundary when ok; error on a named failure", "value_by_outcome": { "ok": "info", "failed": "error" } },
+      "fields": {
+        "outcome": { "type": "enum", "values": ["ok", "failed"], "required": "always" },
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always at stage end" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "when outcome is failed; absent otherwise" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "when outcome is failed (level error); absent otherwise" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": { "name": "triage_validate_count", "labels": ["outcome", "reason_code"] }
+    },
+    {
+      "name": "triage.render",
+      "log_event": "triage_render",
+      "channels": ["log"],
+      "stage": "render",
+      "level": { "rule": "info at the stage boundary when ok; error on a named failure", "value_by_outcome": { "ok": "info", "failed": "error" } },
+      "fields": {
+        "outcome": { "type": "enum", "values": ["ok", "failed"], "required": "always" },
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always at stage end" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "when outcome is failed; absent otherwise" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "when outcome is failed (level error); absent otherwise" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": { "name": "triage_render_count", "labels": ["outcome", "reason_code"] }
+    },
+    {
+      "name": "alert_threshold_crossed",
+      "log_event": "alert_threshold_crossed",
+      "channels": ["log"],
+      "level": { "rule": "warning: a crossing is a degradation (design T-8 level policy)", "value": "warning" },
+      "fields": {
+        "alert_key": { "type": "enum", "values_from": "alert_key", "required": "always" },
+        "category": { "type": "enum", "values_from": "refusing_category", "required": "only when alert_key is alerts.refusal_rate" },
+        "observed": { "type": "number", "minimum": 0, "required": "always" },
+        "threshold": { "type": "number", "minimum": 0, "required": "always" },
+        "window_runs": { "type": "integer", "minimum": 1, "required": "always; the configured alerts.window_runs" },
+        "window_observed": { "type": "integer", "minimum": 0, "required": "always; runs actually in the window" },
+        "reason_code": { "type": "enum", "values_from": "alert_reason_code", "required": "always; the line's only field: the alert that crossed (S-31g)" }
+      },
+      "rules": ["crossed iff observed is greater than or equal to threshold (m1_alerts.json comparison)"],
+      "log_fields": ["reason_code"],
+      "counter": { "name": "alert_threshold_crossed_count", "labels": ["alert_key"] }
+    },
+    {
+      "name": "export_failing",
+      "log_event": "export_failing",
+      "channels": ["log"],
+      "level": { "rule": "warning: a failed export is a degradation and never fails a run (design T-8, F-38)", "value": "warning" },
+      "fields": {
+        "failed_batches": { "type": "integer", "minimum": 1, "required": "always" },
+        "window_runs": { "type": "integer", "minimum": 1, "required": "always" },
+        "reason_code": { "type": "enum", "values_from": "export_failure_reason", "required": "always" }
+      },
+      "log_fields": ["reason_code"],
+      "counter": { "name": "export_failing_count", "labels": ["reason_code"] }
+    },
+    {
+      "name": "daemon_bind_check",
+      "log_event": "daemon_bind_check",
+      "channels": ["log", "run_row"],
+      "level": { "rule": "info when the result is loopback_only; error otherwise", "value_by_outcome": { "loopback_only": "info", "non_loopback_refused": "error", "no_listener": "error", "not_observed_by_engine": "info" } },
+      "fields": {
+        "profile": { "type": "enum", "values_from": "daemon_profile", "required": "always" },
+        "result": { "type": "enum", "values_from": "daemon_bind_result", "required": "always" },
+        "reason_code": { "type": "enum", "values": ["configuration_error"], "required": "when result is non_loopback_refused or no_listener; absent otherwise (S-31g)" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "when reason_code is present (level error); absent otherwise" }
+      },
+      "rules": [
+        "the result is recorded on the run row (DoD 9); the event never carries an address, a port or a process name",
+        "container profile: the result is not_observed_by_engine and is labelled attestation-grade, operator-run, point-in-time",
+        "S-31g: a refused or absent listener is named on the line as configuration_error (error_type ConfigInvalid); the bind result itself is on the run row and in the doctor summary, never on the line"
+      ],
+      "log_fields": ["reason_code", "error_type"],
+      "counter": { "name": "daemon_bind_check_count", "labels": ["profile", "result"] }
+    },
+    {
+      "name": "gate_pass_refused",
+      "log_event": "gate_pass_refused",
+      "channels": ["log"],
+      "level": { "rule": "error: a refused GatePass is a named failure of the two-layer gate, carried by its class GatePassRefused (S-31g)", "value": "error" },
+      "fields": {
+        "reason_code": { "type": "enum", "values_from": "gate_refusal_reason", "required": "always" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "always" }
+      },
+      "log_fields": ["reason_code", "error_type"],
+      "counter": { "name": "llm_gate_pass_refused_count", "labels": ["reason_code"] }
+    },
+    {
+      "name": "llm_classifier_call",
+      "log_event": "llm_classifier_call",
+      "channels": ["log"],
+      "level": { "rule": "info at the call's end (S-31g). Token counts and the ledger call id live on the ledger row, never on the line", "value": "info" },
+      "fields": {
+        "role": { "type": "const", "value": "classifier", "required": "always" },
+        "model_tag": { "type": "pattern", "pattern": "^[a-z0-9][a-z0-9._/-]*(:[A-Za-z0-9._-]+)?$", "maxLength": 200, "required": "always; the configured RoleBinding tag, never a reply-reported name" },
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always at call end" }
+      },
+      "log_fields": ["role", "model_tag", "duration_ms"],
+      "counter": { "name": "llm_classifier_call_count", "labels": [] }
+    },
+    {
+      "name": "classifier_envelope_invalid",
+      "log_event": "classifier_envelope_invalid",
+      "channels": ["log"],
+      "level": { "rule": "error: a malformed classifier reply fails closed, carried by its class ValidationFailed (S-31g)", "value": "error" },
+      "fields": {
+        "reason_code": { "type": "enum", "values_from": "envelope_reason_code", "required": "always" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "always" }
+      },
+      "log_fields": ["reason_code", "error_type"],
+      "counter": { "name": "llm_classifier_envelope_invalid_count", "labels": [] }
+    },
+    {
+      "name": "policy_classifier_unavailable",
+      "log_event": "policy_classifier_unavailable",
+      "channels": ["log"],
+      "level": { "rule": "error: a request the classifier could not judge fails closed with no remote call; carried by its class PolicyRefusal (S-31h). Its count is the alert input classifier_unavailable_count, which is outside the registry by design (counters.py)", "value": "error" },
+      "fields": {
+        "reason_code": { "type": "enum", "values_from": "policy_reason_code", "required": "always" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "always" }
+      },
+      "log_fields": ["reason_code", "error_type"]
+    },
+    {
+      "name": "classifier.startup_probe",
+      "log_event": "classifier_startup_probe",
+      "channels": ["log"],
+      "stage": "startup_probe",
+      "level": { "rule": "info for a pass; error for a fail; a not_run step emits no line (it never executed)", "value_by_outcome": { "pass": "info", "fail": "error" } },
+      "fields": {
+        "stage": { "type": "const", "value": "startup_probe", "required": "always" },
+        "step": { "type": "enum", "values_from": "startup_probe_step", "required": "always" },
+        "result": { "type": "enum", "values": ["pass", "fail", "not_run"], "required": "always" },
+        "duration_ms": { "type": "number", "minimum": 0, "required": "when the step executed" },
+        "reason_code": { "type": "enum", "values_from": "startup_probe_reason", "required": "when result is fail" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "when result is fail" }
+      },
+      "rules": [
+        "S-86: the step and the result are counter labels and artifact values, never line fields: martes.log/1 admits neither 'step' nor 'result'",
+        "a pass line carries stage and duration_ms; a fail line carries stage, duration_ms, reason_code and error_type (ConfigLocked)",
+        "the failed step is named by the reason code and by the artifact, never by a field on the line"
+      ],
+      "log_fields": ["stage", "duration_ms", "reason_code", "error_type"],
+      "counter": { "name": "classifier_startup_probe_count", "labels": ["step", "result"] }
+    },
+    {
+      "name": "classifier.polarity_band",
+      "log_event": "classifier_polarity_band",
+      "channels": ["log"],
+      "stage": "startup_probe",
+      "level": { "rule": "info: a band is a record, never a failure", "value": "info" },
+      "fields": {
+        "band": { "type": "enum", "values_from": "polarity_band", "required": "always" }
+      },
+      "rules": [
+        "S-86: the band is a counter label and the artifact's polarity_band, never a line field: martes.log/1 does not admit 'band'",
+        "only the fixed-question probe produces a band; a banded p_refuse on a production call would be a function of the answer's numeric value, which the design taints"
+      ],
+      "log_fields": [],
+      "counter": { "name": "classifier_polarity_band_count", "labels": ["band"] }
+    }
+  ],
+  "counter_rule": "each counter is in-process only (doctor and alerts read it) and is named as listed; its labels are exactly the closed fields listed, with no other label. No counter carries a request-derived value.",
+  "stage_event_rule": "the seven triage stage events share one field set (outcome, duration_ms, reason_code and error_type when failed; outcome is carried by the line's level and by the counter, not as a line field). A stage event never carries text, a query, a reply or a dossier value."
+}

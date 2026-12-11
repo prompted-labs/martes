@@ -1,0 +1,67 @@
+{
+  "input": "martes.prompt_input.extraction/1",
+  "profile": {
+    "profile_id": "prof.s08.ex10",
+    "material_class": "transparent_conductor",
+    "property_ids": [
+      "band_gap",
+      "electrical_conductivity"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables"
+    ]
+  },
+  "properties": [
+    {
+      "id": "band_gap",
+      "unit": "eV"
+    },
+    {
+      "id": "electrical_conductivity",
+      "unit": "S/m"
+    },
+    {
+      "id": "thermal_conductivity",
+      "unit": "W/(m*K)"
+    }
+  ],
+  "publication_id": "pub.s08.ex10",
+  "passages": [
+    {
+      "page": 2,
+      "section": "discussion",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "8e05b9ee901ee1e53347406cd8b95352556dea6c62de94604ad0417f3eb55edb",
+          "text": "Anatase TiO2 has an optical band gap near 3.2 eV.",
+          "sentence_id": "s1"
+        },
+        {
+          "sentence_hash": "cc3cb0cf02f62a45b14367cb704aeecee8d9af6bc67587158564d13622ab9027",
+          "text": "Silicon has a thermal conductivity of 148 W/(m*K) at 300 K.",
+          "sentence_id": "s2"
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "section": null,
+      "origin": "figure",
+      "sentences": [
+        {
+          "sentence_hash": "4390737bc1857a35f1cf6a78de86e9f715d8737c4e81c4296b6e77519b1c7a0f",
+          "text": "Germanium has a band gap of 0.66 eV at 300 K.",
+          "sentence_id": "s3"
+        },
+        {
+          "sentence_hash": "0b0739bba80da6a5960748d59b90e31b475fb33e565d623f670edf67828b639f",
+          "text": "X-ray diffraction confirmed a single phase with no detectable impurities.",
+          "sentence_id": "s4"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema": "martes.policy-data.normalization/2",
+  "steps": [
+    "unicode_nfkc",
+    "unify_apostrophes",
+    "remove_format_characters",
+    "casefold",
+    "collapse_whitespace"
+  ],
+  "variants": [
+    {
+      "id": "base"
+    },
+    {
+      "id": "marks_removed"
+    },
+    {
+      "id": "confusable_folded"
+    },
+    {
+      "id": "spaced_letters_joined"
+    }
+  ],
+  "apostrophe_map": [
+    "‘",
+    "’",
+    "ʼ"
+  ],
+  "confusable_map": {
+    "а": "a",
+    "о": "o",
+    "с": "c",
+    "е": "e"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "input": "martes.prompt_input.extraction_profile/0",
+  "profile_id": "prof.s08.ep04",
+  "query": {
+    "material_class": "photovoltaic_absorber",
+    "properties": [
+      {
+        "id": "band_gap",
+        "unit": "eV"
+      },
+      {
+        "id": "energy_above_hull",
+        "unit": "eV/atom"
+      }
+    ]
+  },
+  "paper": {
+    "publication_id": "pub.s08.ep04",
+    "title": "Optical gaps of candidate absorber compounds",
+    "abstract": "Zinc oxide exhibits a direct band gap of 3.37 eV at room temperature. Germanium has a band gap of 0.66 eV at 300 K. Density functional theory calculations used the PBE functional.",
+    "outline": [
+      "abstract",
+      "introduction",
+      "discussion",
+      "figures"
+    ]
+  }
+}

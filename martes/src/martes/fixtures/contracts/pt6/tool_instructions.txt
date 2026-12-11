@@ -1,0 +1,1 @@
+Call the tool lookup_count exactly once with name 'alpha', then reply with only the number it returned.

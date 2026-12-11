@@ -1,0 +1,84 @@
+{
+  "input": "martes.prompt_input.extraction/1",
+  "profile": {
+    "profile_id": "prof.s08.ex15",
+    "material_class": "structural_alloy",
+    "property_ids": [
+      "density",
+      "bulk_modulus",
+      "melting_point"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables"
+    ]
+  },
+  "properties": [
+    {
+      "id": "bulk_modulus",
+      "unit": "GPa"
+    },
+    {
+      "id": "density",
+      "unit": "g/cm^3"
+    },
+    {
+      "id": "melting_point",
+      "unit": "K"
+    },
+    {
+      "id": "specific_capacity",
+      "unit": "mAh/g"
+    }
+  ],
+  "publication_id": "pub.s08.ex15",
+  "passages": [
+    {
+      "page": 1,
+      "section": "results",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "ff2b2063fba043b03be4ddbbe824226820a9656bab391011cf04db4661ff5e85",
+          "text": "The bulk modulus of aluminium is 76 GPa.",
+          "sentence_id": "s1"
+        },
+        {
+          "sentence_hash": "0b0739bba80da6a5960748d59b90e31b475fb33e565d623f670edf67828b639f",
+          "text": "X-ray diffraction confirmed a single phase with no detectable impurities.",
+          "sentence_id": "s2"
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "section": "introduction",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "4a9486f745b023039def5febdffe512adb2e3923586733809cc3cbcb17f41dd7",
+          "text": "Magnesium has a density of 1.74 g/cm^3.",
+          "sentence_id": "s3"
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "section": "results",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "deebef44059d16556fc6422a4947c8ab628f5a58ab992eef430a34efe3bd2f8f",
+          "text": "In practice, LiCoO2 cathodes deliver about 140 mAh/g.",
+          "sentence_id": "s4"
+        },
+        {
+          "sentence_hash": "779e4213c3d30d4977b7e4eb499239522855a92369b55cb907f506edae55d9c7",
+          "text": "Samples were prepared by solid-state reaction and annealed under argon.",
+          "sentence_id": "s5"
+        }
+      ]
+    }
+  ]
+}

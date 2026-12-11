@@ -1,0 +1,46 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs18",
+  "properties": [
+    {
+      "id": "melting_point",
+      "unit": "K"
+    },
+    {
+      "id": "density",
+      "unit": "g/cm^3"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "779e4213c3d30d4977b7e4eb499239522855a92369b55cb907f506edae55d9c7",
+      "page": 1,
+      "section": "results",
+      "text": "Samples were prepared by solid-state reaction and annealed under argon."
+    },
+    {
+      "sentence_hash": "2a2c8b01e6202f77833e32cc4845a7bdae16db738534b03edd3118ddd8720e4a",
+      "page": 1,
+      "section": "discussion",
+      "text": "Alumina has a melting point of about 2345 K."
+    },
+    {
+      "sentence_hash": "0757d99b36b0c7c431e19e1f9145bd6a23685a930b490ae3beebb15d9996390b",
+      "page": 1,
+      "section": "abstract",
+      "text": "Further work is needed to understand the role of grain boundaries."
+    },
+    {
+      "sentence_hash": "b84415e31cbc13d3564bcf4c8a721d6a9d4b767d8340e63c118e2e87215c3fe7",
+      "page": 2,
+      "section": "results",
+      "text": "Tungsten melts at 3695 K."
+    },
+    {
+      "sentence_hash": "fcdbcc6713bc64ad63f89c2f01176e23d3c4bd4645bf4dcaf45db960b3ad3722",
+      "page": 2,
+      "section": "abstract",
+      "text": "Silicon melts at 1687 K."
+    }
+  ]
+}

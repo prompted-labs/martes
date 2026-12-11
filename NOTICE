@@ -1,0 +1,126 @@
+martes
+Copyright (c) 2026 prompted-labs
+
+This product is licensed under the GNU Affero General Public License, version 3 only
+(AGPL-3.0-only); the full licence text is in the `LICENSE` file at the root of this
+repository.
+
+This file records the components whose licences carry obligations that a recipient of this
+software, of its container images, or of its Python wheel should know about. The authoritative
+pinned dependency set is `martes/uv.lock`; the versions below are the ones that lock resolves
+for the platforms this project targets, and each installed distribution carries its own licence
+text in its `*.dist-info/` directory.
+
+--------------------------------------------------------------------------------
+Copyleft components
+--------------------------------------------------------------------------------
+
+PyMuPDF 2.2 — GNU Affero General Public License, version 3 (AGPL-3.0), or a commercial
+licence from Artifex
+
+    PyMuPDF is used only by the PDF parser image, which is built from `martes/deploy/parser/`.
+    The version above is the one the parser image's `requirements.txt` pins; it is the only
+    place PyMuPDF appears. The engine image (`martes/deploy/engine/`) does not contain
+    PyMuPDF: the engine's dependencies come from `martes/uv.lock`, which has no `pymupdf`
+    entry, and the engine image installs from that lock alone.
+
+    The AGPL obligations therefore attach to the parser image as distributed. Anyone who
+    redistributes that image, or a derivative of it, must meet the AGPL-3.0 conditions for the
+    parts of it covered by that licence — including the obligation to convey the corresponding
+    source — and must not present the image as covered by a licence that does not cover those
+    parts. The image carries two things: this project's own code, which is AGPL-3.0-only and
+    cannot be relicensed, and PyMuPDF. PyMuPDF is offered under the same AGPL version as the
+    rest of the project, so the simplest distribution carries one set of AGPL-3.0 terms rather
+    than a separate copyleft component under different ones. A commercial licence from Artifex
+    is available as an alternative to the AGPL for anyone who needs different terms for PyMuPDF
+    itself; taking it changes the terms for the PyMuPDF part only, and does not change the
+    terms on this project's own code, which remain AGPL-3.0-only.
+
+--------------------------------------------------------------------------------
+Components licensed under Apache License 2.0
+--------------------------------------------------------------------------------
+
+    googleapis-common-protos 1.76.0
+    grpcio 1.85.4
+    openai 3.60.0
+    opentelemetry-api 1.45.2
+    opentelemetry-exporter-http-transport 0.66b2
+    opentelemetry-exporter-otlp-common 0.66b2
+    opentelemetry-exporter-otlp-proto-common 1.45.2
+    opentelemetry-exporter-otlp-proto-http 1.45.2
+    opentelemetry-instrumentation 0.66b2
+    opentelemetry-proto 1.45.2
+    opentelemetry-sdk 1.45.2
+    opentelemetry-semantic-conventions 0.66b2
+    pyshacl 0.40.2
+    qdrant-client 1.20.0
+    requests 2.34.2
+
+    These components are redistributed inside the engine image. Apache License 2.0 requires that
+    their licence text and their attribution notices travel with the redistribution; each of them
+    ships both in its own `*.dist-info/` directory. `requests` additionally ships an upstream
+    `NOTICE` file, which redistributors must carry; none of the others ships one.
+
+    Three further components are offered under Apache License 2.0 as one of two alternative
+    licences, and ship the text of both:
+
+        packaging 26.4      (Apache-2.0 OR BSD-2-Clause)
+        pyoxigraph 0.5.13   (MIT OR Apache-2.0)
+        sniffio 1.3.1       (MIT OR Apache-2.0)
+
+    One component is covered by two licences that apply at once, to different parts of it, rather
+    than as alternatives:
+
+        regex 2026.11.25   (Apache-2.0 AND CNRI-Python)
+
+    Its bundled licence text covers both terms under its own `*.dist-info/licenses/` directory.
+
+--------------------------------------------------------------------------------
+Components licensed under the Mozilla Public License 2.0
+--------------------------------------------------------------------------------
+
+    certifi 2026.11.20
+
+    This component is redistributed inside the engine image. Mozilla Public License 2.0 is a
+    file-level copyleft licence: it obliges a recipient to make the source of the covered files
+    available under the MPL when the files are distributed in executable form. The files are
+    redistributed unmodified, and their source is the upstream distribution named in
+    `martes/uv.lock`.
+
+    One further component in the pinned set is MPL-2.0 but is redistributed in neither the
+    engine image nor the wheel, so no MPL obligation reaches a recipient of the shipped
+    artefacts:
+
+        pathspec 1.1.1
+
+    It is pulled in by the development toolchain (mypy) and by the image's build stage. It is
+    listed here because the pinned set covers it and because MPL-2.0 is a copyleft licence whose
+    obligations must be re-checked if that changes.
+
+--------------------------------------------------------------------------------
+Components licensed under permissive licences
+--------------------------------------------------------------------------------
+
+    The remaining dependencies in `martes/uv.lock` are used under the MIT, BSD-2-Clause,
+    BSD-3-Clause, ISC, PSF-2.0 and W3C-20150513 licences, and `numpy` additionally bundles
+    code under the 0BSD, Zlib and CC0-1.0 licences. owlrl 7.6.2 is used under the W3C
+    Software Notice and License (W3C-20150513). These licences permit redistribution provided
+    the copyright notice and licence text travel with it, which they do: each distribution
+    ships them under its own `*.dist-info/licenses/` directory, and `numpy` keeps its bundled
+    third-party notices in `numpy-*.dist-info/licenses/numpy/`.
+
+    `numpy` 2.5.5 is redistributed inside the engine image, and its bundled notice names three
+    further components that ride along in the OpenBLAS shared library it ships:
+
+        OpenBLAS                 BSD-3-Clause
+        LAPACK                   BSD-3-Clause-Open-MPI
+        libgfortran              GPL-3.0-or-later WITH GCC-exception-3.1
+
+    The `libgfortran` entry is the only GPL-family term in the pinned set. It is compatible with
+    AGPL-3.0: the GCC Runtime Library Exception 3.1 is an additional permission under section 7
+    of the GPL that expressly allows the runtime to be linked into a program under other terms,
+    and GPL-3.0 terms are compatible with AGPL-3.0. numpy's own notice records that the
+    conditions it lists are there because "they are listed below does not necessarily imply the
+    conditions apply to the present binary release", and the OpenBLAS library is absent from some
+    platform wheels, so the entry is disclosed here rather than relied upon. The notice and the
+    exception text are in `numpy-*.dist-info/licenses/LICENSE.txt`.

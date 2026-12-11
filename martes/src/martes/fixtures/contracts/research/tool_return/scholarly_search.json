@@ -1,0 +1,1 @@
+{"fields":["doi:str","title:str"],"kind":"list","max_items":20,"shape":"tool-return/1","tool":"scholarly_search"}

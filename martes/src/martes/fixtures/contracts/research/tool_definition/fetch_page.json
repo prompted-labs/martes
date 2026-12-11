@@ -1,0 +1,1 @@
+{"description":"Fetch one page whose URL a web_search result in this run carried, and read its text as evidence. Any other address is refused.","name":"fetch_page","parameters_json_schema":{"additionalProperties":false,"properties":{"page_url":{"type":"string"}},"required":["page_url"],"type":"object"},"return_schema":{"type":"string"}}

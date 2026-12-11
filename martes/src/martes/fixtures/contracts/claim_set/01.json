@@ -1,0 +1,34 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs01",
+  "properties": [
+    {
+      "id": "specific_capacity",
+      "unit": "mAh/g"
+    },
+    {
+      "id": "average_voltage",
+      "unit": "V"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "433c34316b8c3999897ee812befc75582e3d2ba389d3a3924cb03b0cdc4fba7e",
+      "page": 1,
+      "section": "discussion",
+      "text": "Graphite anodes have a theoretical capacity of 372 mAh/g."
+    },
+    {
+      "sentence_hash": "0fecdf0e1ac484abccd0f939725765f5a4c602948e4fbf774f7a12d1b5e4759d",
+      "page": 1,
+      "section": "discussion",
+      "text": "Li4Ti5O12 has a theoretical capacity of 175 mAh/g."
+    },
+    {
+      "sentence_hash": "03b024cb849865aab47a1202832b9c9ad914e360b6f77b138e747573db534fb3",
+      "page": 1,
+      "section": "results",
+      "text": "Density functional theory calculations used the PBE functional."
+    }
+  ]
+}

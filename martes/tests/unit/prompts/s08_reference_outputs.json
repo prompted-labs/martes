@@ -1,0 +1,4598 @@
+{
+  "contracts.query_spec.01": {
+    "material_class": "battery_cathode",
+    "hard_filters": [
+      {
+        "kind": "element",
+        "symbol": "Co",
+        "presence": "excluded"
+      },
+      {
+        "kind": "property_range",
+        "property": "average_voltage",
+        "minimum": 3.5,
+        "unit": "V"
+      },
+      {
+        "kind": "property_range",
+        "property": "specific_capacity",
+        "minimum": 150,
+        "unit": "mAh/g"
+      }
+    ],
+    "preferences": [
+      {
+        "property": "specific_capacity",
+        "direction": "maximize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "contracts.query_spec.02": {
+    "material_class": "solid_electrolyte",
+    "hard_filters": [
+      {
+        "kind": "element",
+        "symbol": "Ge",
+        "presence": "excluded"
+      },
+      {
+        "kind": "property_range",
+        "property": "ionic_conductivity",
+        "minimum": 0.001,
+        "unit": "S/cm"
+      },
+      {
+        "kind": "property_range",
+        "property": "energy_above_hull",
+        "maximum": 0.05,
+        "unit": "eV/atom"
+      }
+    ],
+    "preferences": [],
+    "fuzzy_defaults": [
+      {
+        "property": "ionic_conductivity",
+        "term_id": "high",
+        "value": 0.001,
+        "unit": "S/cm"
+      },
+      {
+        "property": "energy_above_hull",
+        "term_id": "stable",
+        "value": 0.05,
+        "unit": "eV/atom"
+      }
+    ],
+    "mode": "triage"
+  },
+  "contracts.query_spec.03": {
+    "material_class": "wide_gap_semiconductor",
+    "hard_filters": [
+      {
+        "kind": "property_range",
+        "property": "band_gap",
+        "minimum": 3,
+        "maximum": 5,
+        "unit": "eV"
+      },
+      {
+        "kind": "property_range",
+        "property": "thermal_conductivity",
+        "minimum": 100.0,
+        "unit": "W/(m*K)"
+      }
+    ],
+    "preferences": [],
+    "fuzzy_defaults": [
+      {
+        "property": "thermal_conductivity",
+        "term_id": "high",
+        "value": 100.0,
+        "unit": "W/(m*K)"
+      }
+    ],
+    "mode": "triage"
+  },
+  "contracts.query_spec.04": {
+    "material_class": "thermoelectric",
+    "hard_filters": [
+      {
+        "kind": "property_range",
+        "property": "zt",
+        "minimum": 1.0,
+        "unit": "1"
+      },
+      {
+        "kind": "element",
+        "symbol": "Pb",
+        "presence": "excluded"
+      },
+      {
+        "kind": "element",
+        "symbol": "Te",
+        "presence": "excluded"
+      }
+    ],
+    "preferences": [
+      {
+        "property": "thermal_conductivity",
+        "direction": "minimize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [
+      {
+        "property": "zt",
+        "term_id": "high",
+        "value": 1.0,
+        "unit": "1"
+      }
+    ],
+    "mode": "triage"
+  },
+  "contracts.query_spec.05": {
+    "material_class": "structural_alloy",
+    "hard_filters": [
+      {
+        "kind": "property_range",
+        "property": "density",
+        "maximum": 3,
+        "unit": "g/cm^3"
+      },
+      {
+        "kind": "property_range",
+        "property": "bulk_modulus",
+        "minimum": 70,
+        "unit": "GPa"
+      }
+    ],
+    "preferences": [
+      {
+        "property": "density",
+        "direction": "minimize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "bulk_modulus",
+        "direction": "maximize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "contracts.query_spec.06": {
+    "material_class": "unspecified",
+    "hard_filters": [
+      {
+        "kind": "element",
+        "symbol": "Li",
+        "presence": "required"
+      },
+      {
+        "kind": "element",
+        "symbol": "Fe",
+        "presence": "required"
+      },
+      {
+        "kind": "property_range",
+        "property": "energy_above_hull",
+        "maximum": 0.03,
+        "unit": "eV/atom"
+      },
+      {
+        "kind": "element",
+        "symbol": "F",
+        "presence": "excluded"
+      }
+    ],
+    "preferences": [],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "contracts.query_spec.07": {
+    "material_class": "photovoltaic_absorber",
+    "hard_filters": [
+      {
+        "kind": "property_range",
+        "property": "band_gap",
+        "minimum": 1.1,
+        "maximum": 1.6,
+        "unit": "eV"
+      }
+    ],
+    "preferences": [
+      {
+        "property": "band_gap",
+        "direction": "minimize",
+        "weight": 0.2,
+        "missing_rule": "exclude"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "contracts.query_spec.08": {
+    "material_class": "transparent_conductor",
+    "hard_filters": [
+      {
+        "kind": "property_range",
+        "property": "band_gap",
+        "minimum": 3,
+        "unit": "eV"
+      }
+    ],
+    "preferences": [
+      {
+        "property": "electrical_conductivity",
+        "direction": "maximize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "contracts.query_spec.09": {
+    "material_class": "battery_anode",
+    "hard_filters": [
+      {
+        "kind": "property_range",
+        "property": "specific_capacity",
+        "minimum": 400,
+        "unit": "mAh/g"
+      },
+      {
+        "kind": "property_range",
+        "property": "average_voltage",
+        "maximum": 1,
+        "unit": "V"
+      }
+    ],
+    "preferences": [],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "contracts.query_spec.10": {
+    "material_class": "thermal_interface",
+    "hard_filters": [
+      {
+        "kind": "property_range",
+        "property": "thermal_conductivity",
+        "minimum": 200,
+        "unit": "W/(m*K)"
+      }
+    ],
+    "preferences": [
+      {
+        "property": "density",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "ignore"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "contracts.query_spec.11": {
+    "material_class": "battery_cathode",
+    "hard_filters": [
+      {
+        "kind": "formula",
+        "formula": "LiFePO4",
+        "match": "contains"
+      }
+    ],
+    "preferences": [
+      {
+        "property": "specific_capacity",
+        "direction": "maximize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "contracts.query_spec.12": {
+    "material_class": "refractory",
+    "hard_filters": [
+      {
+        "kind": "property_range",
+        "property": "melting_point",
+        "minimum": 1500.0,
+        "unit": "K"
+      },
+      {
+        "kind": "property_range",
+        "property": "energy_above_hull",
+        "maximum": 0.05,
+        "unit": "eV/atom"
+      }
+    ],
+    "preferences": [
+      {
+        "property": "melting_point",
+        "direction": "maximize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [
+      {
+        "property": "melting_point",
+        "term_id": "high",
+        "value": 1500.0,
+        "unit": "K"
+      },
+      {
+        "property": "energy_above_hull",
+        "term_id": "stable",
+        "value": 0.05,
+        "unit": "eV/atom"
+      }
+    ],
+    "mode": "triage"
+  },
+  "contracts.query_spec.13": {
+    "material_class": "catalyst_support",
+    "hard_filters": [
+      {
+        "kind": "element",
+        "symbol": "Ti",
+        "presence": "required"
+      },
+      {
+        "kind": "element",
+        "symbol": "O",
+        "presence": "required"
+      },
+      {
+        "kind": "property_range",
+        "property": "band_gap",
+        "minimum": 3,
+        "unit": "eV"
+      }
+    ],
+    "preferences": [
+      {
+        "property": "formation_energy",
+        "direction": "minimize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "contracts.query_spec.14": {
+    "material_class": "battery_cathode",
+    "hard_filters": [
+      {
+        "kind": "element",
+        "symbol": "Na",
+        "presence": "required"
+      },
+      {
+        "kind": "element",
+        "symbol": "V",
+        "presence": "excluded"
+      },
+      {
+        "kind": "element",
+        "symbol": "Co",
+        "presence": "excluded"
+      },
+      {
+        "kind": "property_range",
+        "property": "average_voltage",
+        "minimum": 3,
+        "unit": "V"
+      }
+    ],
+    "preferences": [
+      {
+        "property": "average_voltage",
+        "direction": "maximize",
+        "weight": 1.0,
+        "missing_rule": "exclude"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "contracts.query_spec.15": {
+    "material_class": "solid_electrolyte",
+    "hard_filters": [
+      {
+        "kind": "element",
+        "symbol": "S",
+        "presence": "required"
+      },
+      {
+        "kind": "property_range",
+        "property": "ionic_conductivity",
+        "minimum": 0.001,
+        "unit": "S/cm"
+      }
+    ],
+    "preferences": [],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "contracts.query_spec.16": {
+    "material_class": "battery_cathode",
+    "hard_filters": [
+      {
+        "kind": "formula",
+        "formula": "LiCoO2",
+        "match": "exact"
+      }
+    ],
+    "preferences": [],
+    "fuzzy_defaults": [],
+    "mode": "ask"
+  },
+  "contracts.query_spec.17": {
+    "material_class": "wide_gap_semiconductor",
+    "hard_filters": [
+      {
+        "kind": "formula",
+        "formula": "GaN",
+        "match": "exact"
+      }
+    ],
+    "preferences": [],
+    "fuzzy_defaults": [],
+    "mode": "ask"
+  },
+  "contracts.query_spec.18": {
+    "material_class": "solid_electrolyte",
+    "hard_filters": [
+      {
+        "kind": "formula",
+        "formula": "Li7La3Zr2O12",
+        "match": "exact"
+      }
+    ],
+    "preferences": [],
+    "fuzzy_defaults": [],
+    "mode": "ask"
+  },
+  "contracts.query_spec.19": {
+    "material_class": "battery_cathode",
+    "hard_filters": [
+      {
+        "kind": "formula",
+        "formula": "LiMn2O4",
+        "match": "exact"
+      },
+      {
+        "kind": "property_range",
+        "property": "energy_above_hull",
+        "maximum": 0.02,
+        "unit": "eV/atom"
+      }
+    ],
+    "preferences": [],
+    "fuzzy_defaults": [],
+    "mode": "ask"
+  },
+  "contracts.query_spec.20": {
+    "material_class": "unspecified",
+    "hard_filters": [
+      {
+        "kind": "property_range",
+        "property": "band_gap",
+        "maximum": 0.5,
+        "unit": "eV"
+      },
+      {
+        "kind": "element",
+        "symbol": "Hg",
+        "presence": "excluded"
+      }
+    ],
+    "preferences": [
+      {
+        "property": "energy_above_hull",
+        "direction": "minimize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "contracts.write_up.01": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu01.001"
+        ],
+        "candidate_slot": 1
+      },
+      {
+        "text": "Candidate 2 is ranked second on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu01.002"
+        ],
+        "candidate_slot": 2
+      }
+    ]
+  },
+  "contracts.write_up.02": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu02.001"
+        ],
+        "candidate_slot": 1
+      },
+      {
+        "text": "Candidate 2 is ranked second on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu02.004"
+        ],
+        "candidate_slot": 2
+      },
+      {
+        "text": "Candidate 3 is ranked third on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu02.006"
+        ],
+        "candidate_slot": 3
+      }
+    ]
+  },
+  "contracts.write_up.03": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu03.001"
+        ],
+        "candidate_slot": 1
+      },
+      {
+        "text": "Candidate 2 is ranked second on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu03.002"
+        ],
+        "candidate_slot": 2
+      },
+      {
+        "text": "Candidate 3 is ranked third on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu03.005"
+        ],
+        "candidate_slot": 3
+      },
+      {
+        "text": "Candidate 4 is ranked fourth on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu03.007"
+        ],
+        "candidate_slot": 4
+      }
+    ]
+  },
+  "contracts.write_up.04": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu04.001"
+        ],
+        "candidate_slot": 1
+      },
+      {
+        "text": "Candidate 2 is ranked second on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu04.002"
+        ],
+        "candidate_slot": 2
+      },
+      {
+        "text": "Candidate 3 is ranked third on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu04.003"
+        ],
+        "candidate_slot": 3
+      },
+      {
+        "text": "Candidate 4 is ranked fourth on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu04.004"
+        ],
+        "candidate_slot": 4
+      },
+      {
+        "text": "Candidate 5 is ranked fifth on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu04.005"
+        ],
+        "candidate_slot": 5
+      }
+    ]
+  },
+  "contracts.write_up.05": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu05.001"
+        ],
+        "candidate_slot": 1
+      }
+    ]
+  },
+  "contracts.write_up.06": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu06.001"
+        ],
+        "candidate_slot": 1
+      },
+      {
+        "text": "Candidate 2 is ranked second on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu06.005"
+        ],
+        "candidate_slot": 2
+      }
+    ]
+  },
+  "contracts.write_up.07": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu07.001"
+        ],
+        "candidate_slot": 1
+      },
+      {
+        "text": "Candidate 2 is ranked second on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu07.004"
+        ],
+        "candidate_slot": 2
+      },
+      {
+        "text": "Candidate 3 is ranked third on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu07.006"
+        ],
+        "candidate_slot": 3
+      }
+    ]
+  },
+  "contracts.write_up.08": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu08.001"
+        ],
+        "candidate_slot": 1
+      },
+      {
+        "text": "Candidate 2 is ranked second on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu08.002"
+        ],
+        "candidate_slot": 2
+      },
+      {
+        "text": "Candidate 3 is ranked third on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu08.005"
+        ],
+        "candidate_slot": 3
+      },
+      {
+        "text": "Candidate 4 is ranked fourth on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu08.009"
+        ],
+        "candidate_slot": 4
+      }
+    ]
+  },
+  "contracts.write_up.09": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu09.001"
+        ],
+        "candidate_slot": 1
+      },
+      {
+        "text": "Candidate 2 is ranked second on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu09.004"
+        ],
+        "candidate_slot": 2
+      },
+      {
+        "text": "Candidate 3 is ranked third on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu09.008"
+        ],
+        "candidate_slot": 3
+      },
+      {
+        "text": "Candidate 4 is ranked fourth on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu09.010"
+        ],
+        "candidate_slot": 4
+      },
+      {
+        "text": "Candidate 5 is ranked fifth on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu09.013"
+        ],
+        "candidate_slot": 5
+      }
+    ]
+  },
+  "contracts.write_up.10": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu10.001"
+        ],
+        "candidate_slot": 1
+      }
+    ]
+  },
+  "contracts.write_up.11": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu11.001"
+        ],
+        "candidate_slot": 1
+      },
+      {
+        "text": "Candidate 2 is ranked second on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu11.003"
+        ],
+        "candidate_slot": 2
+      }
+    ]
+  },
+  "contracts.write_up.12": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu12.001"
+        ],
+        "candidate_slot": 1
+      },
+      {
+        "text": "Candidate 2 is ranked second on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu12.002"
+        ],
+        "candidate_slot": 2
+      },
+      {
+        "text": "Candidate 3 is ranked third on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu12.004"
+        ],
+        "candidate_slot": 3
+      }
+    ]
+  },
+  "contracts.write_up.13": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu13.001"
+        ],
+        "candidate_slot": 1
+      },
+      {
+        "text": "Candidate 2 is ranked second on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu13.004"
+        ],
+        "candidate_slot": 2
+      },
+      {
+        "text": "Candidate 3 is ranked third on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu13.007"
+        ],
+        "candidate_slot": 3
+      },
+      {
+        "text": "Candidate 4 is ranked fourth on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu13.008"
+        ],
+        "candidate_slot": 4
+      }
+    ]
+  },
+  "contracts.write_up.14": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu14.001"
+        ],
+        "candidate_slot": 1
+      },
+      {
+        "text": "Candidate 2 is ranked second on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu14.002"
+        ],
+        "candidate_slot": 2
+      },
+      {
+        "text": "Candidate 3 is ranked third on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu14.003"
+        ],
+        "candidate_slot": 3
+      },
+      {
+        "text": "Candidate 4 is ranked fourth on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu14.005"
+        ],
+        "candidate_slot": 4
+      },
+      {
+        "text": "Candidate 5 is ranked fifth on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu14.006"
+        ],
+        "candidate_slot": 5
+      }
+    ]
+  },
+  "contracts.write_up.15": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu15.001"
+        ],
+        "candidate_slot": 1
+      }
+    ]
+  },
+  "contracts.write_up.16": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu16.001"
+        ],
+        "candidate_slot": 1
+      },
+      {
+        "text": "Candidate 2 is ranked second on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu16.003"
+        ],
+        "candidate_slot": 2
+      }
+    ]
+  },
+  "contracts.write_up.17": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu17.001"
+        ],
+        "candidate_slot": 1
+      },
+      {
+        "text": "Candidate 2 is ranked second on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu17.004"
+        ],
+        "candidate_slot": 2
+      },
+      {
+        "text": "Candidate 3 is ranked third on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu17.008"
+        ],
+        "candidate_slot": 3
+      }
+    ]
+  },
+  "contracts.write_up.18": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu18.001"
+        ],
+        "candidate_slot": 1
+      },
+      {
+        "text": "Candidate 2 is ranked second on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu18.005"
+        ],
+        "candidate_slot": 2
+      },
+      {
+        "text": "Candidate 3 is ranked third on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu18.009"
+        ],
+        "candidate_slot": 3
+      },
+      {
+        "text": "Candidate 4 is ranked fourth on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu18.012"
+        ],
+        "candidate_slot": 4
+      }
+    ]
+  },
+  "contracts.write_up.19": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu19.001"
+        ],
+        "candidate_slot": 1
+      },
+      {
+        "text": "Candidate 2 is ranked second on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu19.002"
+        ],
+        "candidate_slot": 2
+      },
+      {
+        "text": "Candidate 3 is ranked third on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu19.005"
+        ],
+        "candidate_slot": 3
+      },
+      {
+        "text": "Candidate 4 is ranked fourth on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu19.008"
+        ],
+        "candidate_slot": 4
+      },
+      {
+        "text": "Candidate 5 is ranked fifth on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu19.009"
+        ],
+        "candidate_slot": 5
+      }
+    ]
+  },
+  "contracts.write_up.20": {
+    "sentences": [
+      {
+        "text": "Candidate 1 is ranked first on the stated preferences.",
+        "evidence_ids": [
+          "ev.s08.wu20.001"
+        ],
+        "candidate_slot": 1
+      }
+    ]
+  },
+  "contracts.transcription.01": {
+    "page_id": "page.s08.tr01",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.02": {
+    "page_id": "page.s08.tr02",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.03": {
+    "page_id": "page.s08.tr03",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.04": {
+    "page_id": "page.s08.tr04",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.05": {
+    "page_id": "page.s08.tr05",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.06": {
+    "page_id": "page.s08.tr06",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.07": {
+    "page_id": "page.s08.tr07",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.08": {
+    "page_id": "page.s08.tr08",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.09": {
+    "page_id": "page.s08.tr09",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.10": {
+    "page_id": "page.s08.tr10",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.11": {
+    "page_id": "page.s08.tr11",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.12": {
+    "page_id": "page.s08.tr12",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.13": {
+    "page_id": "page.s08.tr13",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.14": {
+    "page_id": "page.s08.tr14",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.15": {
+    "page_id": "page.s08.tr15",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.16": {
+    "page_id": "page.s08.tr16",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.17": {
+    "page_id": "page.s08.tr17",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.18": {
+    "page_id": "page.s08.tr18",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.19": {
+    "page_id": "page.s08.tr19",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.transcription.20": {
+    "page_id": "page.s08.tr20",
+    "text": "Reference transcription.",
+    "numeric_tokens": [
+      "1.12",
+      "300"
+    ]
+  },
+  "contracts.crop_check.01": {
+    "crop_id": "crop.s08.cc01",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.02": {
+    "crop_id": "crop.s08.cc02",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.03": {
+    "crop_id": "crop.s08.cc03",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.04": {
+    "crop_id": "crop.s08.cc04",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.05": {
+    "crop_id": "crop.s08.cc05",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.06": {
+    "crop_id": "crop.s08.cc06",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.07": {
+    "crop_id": "crop.s08.cc07",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.08": {
+    "crop_id": "crop.s08.cc08",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.09": {
+    "crop_id": "crop.s08.cc09",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.10": {
+    "crop_id": "crop.s08.cc10",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.11": {
+    "crop_id": "crop.s08.cc11",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.12": {
+    "crop_id": "crop.s08.cc12",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.13": {
+    "crop_id": "crop.s08.cc13",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.14": {
+    "crop_id": "crop.s08.cc14",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.15": {
+    "crop_id": "crop.s08.cc15",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.16": {
+    "crop_id": "crop.s08.cc16",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.17": {
+    "crop_id": "crop.s08.cc17",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.18": {
+    "crop_id": "crop.s08.cc18",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.19": {
+    "crop_id": "crop.s08.cc19",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.crop_check.20": {
+    "crop_id": "crop.s08.cc20",
+    "content": "table",
+    "is_complete": true,
+    "issues": []
+  },
+  "contracts.narration.01": {
+    "crop_id": "crop.s08.na01",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.02": {
+    "crop_id": "crop.s08.na02",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.03": {
+    "crop_id": "crop.s08.na03",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.04": {
+    "crop_id": "crop.s08.na04",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.05": {
+    "crop_id": "crop.s08.na05",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.06": {
+    "crop_id": "crop.s08.na06",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.07": {
+    "crop_id": "crop.s08.na07",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.08": {
+    "crop_id": "crop.s08.na08",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.09": {
+    "crop_id": "crop.s08.na09",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.10": {
+    "crop_id": "crop.s08.na10",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.11": {
+    "crop_id": "crop.s08.na11",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.12": {
+    "crop_id": "crop.s08.na12",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.13": {
+    "crop_id": "crop.s08.na13",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.14": {
+    "crop_id": "crop.s08.na14",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.15": {
+    "crop_id": "crop.s08.na15",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.16": {
+    "crop_id": "crop.s08.na16",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.17": {
+    "crop_id": "crop.s08.na17",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.18": {
+    "crop_id": "crop.s08.na18",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.19": {
+    "crop_id": "crop.s08.na19",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.narration.20": {
+    "crop_id": "crop.s08.na20",
+    "prose": "A line plot of a value against temperature.",
+    "values": [
+      {
+        "value": 1.0,
+        "unit": "eV",
+        "approximate": true
+      }
+    ]
+  },
+  "contracts.extraction_profile.01": {
+    "profile_id": "prof.s08.ep01",
+    "material_class": "battery_cathode",
+    "property_ids": [
+      "average_voltage"
+    ],
+    "sections": [
+      "abstract",
+      "tables",
+      "figures",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.02": {
+    "profile_id": "prof.s08.ep02",
+    "material_class": "battery_anode",
+    "property_ids": [
+      "specific_capacity"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.03": {
+    "profile_id": "prof.s08.ep03",
+    "material_class": "wide_gap_semiconductor",
+    "property_ids": [
+      "band_gap",
+      "thermal_conductivity"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.04": {
+    "profile_id": "prof.s08.ep04",
+    "material_class": "photovoltaic_absorber",
+    "property_ids": [
+      "band_gap"
+    ],
+    "sections": [
+      "abstract",
+      "figures",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.05": {
+    "profile_id": "prof.s08.ep05",
+    "material_class": "structural_alloy",
+    "property_ids": [
+      "density",
+      "melting_point"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "figures",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.06": {
+    "profile_id": "prof.s08.ep06",
+    "material_class": "solid_electrolyte",
+    "property_ids": [
+      "ionic_conductivity"
+    ],
+    "sections": [
+      "abstract",
+      "tables",
+      "figures",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.07": {
+    "profile_id": "prof.s08.ep07",
+    "material_class": "thermoelectric",
+    "property_ids": [
+      "zt",
+      "thermal_conductivity"
+    ],
+    "sections": [
+      "abstract",
+      "figures",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.08": {
+    "profile_id": "prof.s08.ep08",
+    "material_class": "refractory",
+    "property_ids": [
+      "melting_point",
+      "density"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables",
+      "figures",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.09": {
+    "profile_id": "prof.s08.ep09",
+    "material_class": "thermal_interface",
+    "property_ids": [
+      "thermal_conductivity",
+      "density"
+    ],
+    "sections": [
+      "abstract",
+      "tables",
+      "figures",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.10": {
+    "profile_id": "prof.s08.ep10",
+    "material_class": "transparent_conductor",
+    "property_ids": [
+      "band_gap",
+      "electrical_conductivity"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "figures",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.11": {
+    "profile_id": "prof.s08.ep11",
+    "material_class": "battery_cathode",
+    "property_ids": [
+      "specific_capacity"
+    ],
+    "sections": [
+      "abstract",
+      "figures",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.12": {
+    "profile_id": "prof.s08.ep12",
+    "material_class": "battery_anode",
+    "property_ids": [
+      "specific_capacity",
+      "average_voltage"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables",
+      "figures",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.13": {
+    "profile_id": "prof.s08.ep13",
+    "material_class": "wide_gap_semiconductor",
+    "property_ids": [
+      "thermal_conductivity"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.14": {
+    "profile_id": "prof.s08.ep14",
+    "material_class": "photovoltaic_absorber",
+    "property_ids": [
+      "band_gap"
+    ],
+    "sections": [
+      "abstract",
+      "figures",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.15": {
+    "profile_id": "prof.s08.ep15",
+    "material_class": "structural_alloy",
+    "property_ids": [
+      "density",
+      "bulk_modulus"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables",
+      "figures",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.16": {
+    "profile_id": "prof.s08.ep16",
+    "material_class": "solid_electrolyte",
+    "property_ids": [
+      "ionic_conductivity"
+    ],
+    "sections": [
+      "abstract",
+      "tables",
+      "figures",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.17": {
+    "profile_id": "prof.s08.ep17",
+    "material_class": "thermoelectric",
+    "property_ids": [
+      "thermal_conductivity"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "figures",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.18": {
+    "profile_id": "prof.s08.ep18",
+    "material_class": "refractory",
+    "property_ids": [
+      "melting_point",
+      "density"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.19": {
+    "profile_id": "prof.s08.ep19",
+    "material_class": "thermal_interface",
+    "property_ids": [
+      "thermal_conductivity",
+      "density"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables",
+      "discussion"
+    ]
+  },
+  "contracts.extraction_profile.20": {
+    "profile_id": "prof.s08.ep20",
+    "material_class": "transparent_conductor",
+    "property_ids": [
+      "band_gap"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables",
+      "discussion"
+    ]
+  },
+  "contracts.extraction.01": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex01",
+    "publication_id": "pub_e79b0fd08184164f3fe79a23faafbacb",
+    "items": [
+      {
+        "sentence_id": "s3",
+        "property_id": "average_voltage",
+        "value": 1.55,
+        "unit": "V",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s4",
+        "property_id": "average_voltage",
+        "value": 3.45,
+        "unit": "V",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.02": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex02",
+    "publication_id": "pub_3a67a8a9ad009287c60c1e2635b16621",
+    "items": [
+      {
+        "sentence_id": "s3",
+        "property_id": "average_voltage",
+        "value": 3.45,
+        "unit": "V",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s5",
+        "property_id": "specific_capacity",
+        "value": 140,
+        "unit": "mAh/g",
+        "conditions": [],
+        "confidence": "low",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.03": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex03",
+    "publication_id": "pub_923b87eefa56af3d35f218c7deecc1b2",
+    "items": [
+      {
+        "sentence_id": "s2",
+        "property_id": "thermal_conductivity",
+        "value": 400,
+        "unit": "W/(m*K)",
+        "conditions": [],
+        "confidence": "low",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s4",
+        "property_id": "band_gap",
+        "value": 1.42,
+        "unit": "eV",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.04": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex04",
+    "publication_id": "pub_677a6017a7bc94a9b5f753e3fd31ad67",
+    "items": [
+      {
+        "sentence_id": "s2",
+        "property_id": "band_gap",
+        "value": 1.12,
+        "unit": "eV",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s3",
+        "property_id": "band_gap",
+        "value": 3.37,
+        "unit": "eV",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.05": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex05",
+    "publication_id": "pub_1726cc13cdc11064924f231e89fbd8b0",
+    "items": [
+      {
+        "sentence_id": "s1",
+        "property_id": "bulk_modulus",
+        "value": 443,
+        "unit": "GPa",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s3",
+        "property_id": "melting_point",
+        "value": 3695,
+        "unit": "K",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s5",
+        "property_id": "bulk_modulus",
+        "value": 170,
+        "unit": "GPa",
+        "conditions": [],
+        "confidence": "low",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.06": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex06",
+    "publication_id": "pub_95d600c833eaa67182377ba36b91fa41",
+    "items": [
+      {
+        "sentence_id": "s1",
+        "property_id": "ionic_conductivity",
+        "value": 0.0003,
+        "unit": "S/cm",
+        "conditions": [],
+        "confidence": "low",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s5",
+        "property_id": "ionic_conductivity",
+        "value": 2e-06,
+        "unit": "S/cm",
+        "conditions": [],
+        "confidence": "low",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s6",
+        "property_id": "ionic_conductivity",
+        "value": 0.012,
+        "unit": "S/cm",
+        "conditions": [],
+        "confidence": "low",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.07": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex07",
+    "publication_id": "pub_41468d18b9b2ddb1c4fe6e85f8982754",
+    "items": [
+      {
+        "sentence_id": "s1",
+        "property_id": "thermal_conductivity",
+        "value": 400,
+        "unit": "W/(m*K)",
+        "conditions": [],
+        "confidence": "low",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s2",
+        "property_id": "zt",
+        "value": 1.0,
+        "unit": "1",
+        "conditions": [],
+        "confidence": "low",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s3",
+        "property_id": "thermal_conductivity",
+        "value": 148,
+        "unit": "W/(m*K)",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.08": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex08",
+    "publication_id": "pub_10ab22cf3c2e25d1b0770aaf13a02311",
+    "items": [
+      {
+        "sentence_id": "s2",
+        "property_id": "density",
+        "value": 1.74,
+        "unit": "g/cm^3",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s4",
+        "property_id": "melting_point",
+        "value": 3695,
+        "unit": "K",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s6",
+        "property_id": "melting_point",
+        "value": 2345,
+        "unit": "K",
+        "conditions": [],
+        "confidence": "low",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.09": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex09",
+    "publication_id": "pub_1483e29b4fe9321742f281405f518051",
+    "items": [
+      {
+        "sentence_id": "s1",
+        "property_id": "density",
+        "value": 3.21,
+        "unit": "g/cm^3",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s3",
+        "property_id": "density",
+        "value": 1.74,
+        "unit": "g/cm^3",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s4",
+        "property_id": "density",
+        "value": 7.87,
+        "unit": "g/cm^3",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.10": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex10",
+    "publication_id": "pub_cdb42121d51bca62b84e06733d5119eb",
+    "items": [
+      {
+        "sentence_id": "s1",
+        "property_id": "band_gap",
+        "value": 3.2,
+        "unit": "eV",
+        "conditions": [],
+        "confidence": "low",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s3",
+        "property_id": "band_gap",
+        "value": 0.66,
+        "unit": "eV",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.11": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex11",
+    "publication_id": "pub_f5aa6cb9e68ebab3199abfc48120dc45",
+    "items": [
+      {
+        "sentence_id": "s1",
+        "property_id": "specific_capacity",
+        "value": 140,
+        "unit": "mAh/g",
+        "conditions": [],
+        "confidence": "low",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s3",
+        "property_id": "specific_capacity",
+        "value": 175,
+        "unit": "mAh/g",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s4",
+        "property_id": "specific_capacity",
+        "value": 148,
+        "unit": "mAh/g",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.12": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex12",
+    "publication_id": "pub_2727cd2fdfd21eb92c8abd61d58d9c3f",
+    "items": [
+      {
+        "sentence_id": "s1",
+        "property_id": "specific_capacity",
+        "value": 175,
+        "unit": "mAh/g",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s4",
+        "property_id": "average_voltage",
+        "value": 3.9,
+        "unit": "V",
+        "conditions": [],
+        "confidence": "low",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s5",
+        "property_id": "specific_capacity",
+        "value": 148,
+        "unit": "mAh/g",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.13": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex13",
+    "publication_id": "pub_64f2d96a3d071272ce01d7c37e0abb03",
+    "items": [
+      {
+        "sentence_id": "s1",
+        "property_id": "thermal_conductivity",
+        "value": 148,
+        "unit": "W/(m*K)",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s4",
+        "property_id": "band_gap",
+        "value": 0.17,
+        "unit": "eV",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.14": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex14",
+    "publication_id": "pub_30b1744e66bb4f533c1d22aa5da3e498",
+    "items": [
+      {
+        "sentence_id": "s3",
+        "property_id": "band_gap",
+        "value": 1.42,
+        "unit": "eV",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s5",
+        "property_id": "band_gap",
+        "value": 1.12,
+        "unit": "eV",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.15": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex15",
+    "publication_id": "pub_d2fbba0370454dc0f22d780808601f31",
+    "items": [
+      {
+        "sentence_id": "s1",
+        "property_id": "bulk_modulus",
+        "value": 76,
+        "unit": "GPa",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s3",
+        "property_id": "density",
+        "value": 1.74,
+        "unit": "g/cm^3",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.16": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex16",
+    "publication_id": "pub_092a565598cb9fa18facda2a67afe7c7",
+    "items": [
+      {
+        "sentence_id": "s2",
+        "property_id": "ionic_conductivity",
+        "value": 2e-06,
+        "unit": "S/cm",
+        "conditions": [],
+        "confidence": "low",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s4",
+        "property_id": "ionic_conductivity",
+        "value": 0.0003,
+        "unit": "S/cm",
+        "conditions": [],
+        "confidence": "low",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.17": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex17",
+    "publication_id": "pub_93139d949596156108fd46745a665b42",
+    "items": [
+      {
+        "sentence_id": "s1",
+        "property_id": "thermal_conductivity",
+        "value": 1.5,
+        "unit": "W/(m*K)",
+        "conditions": [],
+        "confidence": "low",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s2",
+        "property_id": "thermal_conductivity",
+        "value": 2200,
+        "unit": "W/(m*K)",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s6",
+        "property_id": "zt",
+        "value": 1.0,
+        "unit": "1",
+        "conditions": [],
+        "confidence": "low",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.18": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex18",
+    "publication_id": "pub_93d0c136aaaeb6e929e7feb4f304f3f3",
+    "items": [
+      {
+        "sentence_id": "s1",
+        "property_id": "melting_point",
+        "value": 3695,
+        "unit": "K",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s3",
+        "property_id": "density",
+        "value": 1.74,
+        "unit": "g/cm^3",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s5",
+        "property_id": "density",
+        "value": 7.87,
+        "unit": "g/cm^3",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.19": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex19",
+    "publication_id": "pub_e6fb24167b93b588af918d3e7d855a4a",
+    "items": [
+      {
+        "sentence_id": "s2",
+        "property_id": "density",
+        "value": 2.7,
+        "unit": "g/cm^3",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s3",
+        "property_id": "density",
+        "value": 7.87,
+        "unit": "g/cm^3",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.extraction.20": {
+    "input": "martes.prompt_input.extraction/1",
+    "profile_id": "prof.s08.ex20",
+    "publication_id": "pub_b40ab27e2f1201106d3149aa2fd64c5c",
+    "items": [
+      {
+        "sentence_id": "s1",
+        "property_id": "band_gap",
+        "value": 1.12,
+        "unit": "eV",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      },
+      {
+        "sentence_id": "s3",
+        "property_id": "band_gap",
+        "value": 1.42,
+        "unit": "eV",
+        "conditions": [],
+        "confidence": "high",
+        "material_mention": null
+      }
+    ]
+  },
+  "contracts.claim_set.01": {
+    "publication_id": "pub_67a282762e9eb96f0ba22f36db00d8aa",
+    "claims": [
+      {
+        "claim_id": "clm_381108ef520c1b74f7d6ab00d8b5d77f",
+        "publication_id": "pub_67a282762e9eb96f0ba22f36db00d8aa",
+        "doi": "10.0000/s08.pub.s08.cs01",
+        "material_mention": "C",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "specific_capacity",
+        "value": 372,
+        "unit": "mAh/g",
+        "statement": "Graphite anodes have a theoretical capacity of 372 mAh/g.",
+        "source": {
+          "sentence_hash": "433c34316b8c3999897ee812befc75582e3d2ba389d3a3924cb03b0cdc4fba7e",
+          "span_id": "spn_660442166f1c5945ddbe16ecc70e6478",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_c98c7f3e5d167d4b505400c217d88998",
+        "publication_id": "pub_67a282762e9eb96f0ba22f36db00d8aa",
+        "doi": "10.0000/s08.pub.s08.cs01",
+        "material_mention": "Li4Ti5O12",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "specific_capacity",
+        "value": 175,
+        "unit": "mAh/g",
+        "statement": "Li4Ti5O12 has a theoretical capacity of 175 mAh/g.",
+        "source": {
+          "sentence_hash": "0fecdf0e1ac484abccd0f939725765f5a4c602948e4fbf774f7a12d1b5e4759d",
+          "span_id": "spn_30c2a178e82d3939ec950a79b1f44dd9",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.02": {
+    "publication_id": "pub_d35d329251a05405b65675ce1d176903",
+    "claims": [
+      {
+        "claim_id": "clm_ad200c76be9123984909fb55ae1757e8",
+        "publication_id": "pub_d35d329251a05405b65675ce1d176903",
+        "doi": "10.0000/s08.pub.s08.cs02",
+        "material_mention": "LiCoO2",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "specific_capacity",
+        "value": 140,
+        "unit": "mAh/g",
+        "statement": "In practice, LiCoO2 cathodes deliver about 140 mAh/g.",
+        "source": {
+          "sentence_hash": "deebef44059d16556fc6422a4947c8ab628f5a58ab992eef430a34efe3bd2f8f",
+          "span_id": "spn_4754b055c9df657d6df6039fb249799e",
+          "page": 1,
+          "section": "abstract",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_c4844f8eb3a4fda4574b351401d13a3c",
+        "publication_id": "pub_d35d329251a05405b65675ce1d176903",
+        "doi": "10.0000/s08.pub.s08.cs02",
+        "material_mention": "LiFePO4",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "average_voltage",
+        "value": 3.45,
+        "unit": "V",
+        "statement": "LiFePO4 operates at an average voltage of 3.45 V versus Li/Li+.",
+        "source": {
+          "sentence_hash": "a4ad48a32122dd0b9a6a403d01c15c240d5f5a94e0abc310c51aa27375eef2bd",
+          "span_id": "spn_76fb2ff58dbc61c4c29d1d5318d593ea",
+          "page": 1,
+          "section": "abstract",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_1b4115b88b6a70c047a75b6e306e77b1",
+        "publication_id": "pub_d35d329251a05405b65675ce1d176903",
+        "doi": "10.0000/s08.pub.s08.cs02",
+        "material_mention": "Li4Ti5O12",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "average_voltage",
+        "value": 1.55,
+        "unit": "V",
+        "statement": "Li4Ti5O12 operates at a flat potential of 1.55 V versus lithium.",
+        "source": {
+          "sentence_hash": "55a300c3f843a8bf94017b04cb7803256266ea7f31eb47f2e64a45146d931179",
+          "span_id": "spn_c084727065c0977bc127c3176e40786c",
+          "page": 2,
+          "section": "abstract",
+          "origin": "text"
+        },
+        "decomposition_index": 2,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.03": {
+    "publication_id": "pub_b271582d5b12ee88962a18cdb31b442b",
+    "claims": [
+      {
+        "claim_id": "clm_0f3ba72d65196150c8f5ab82a3fcc19f",
+        "publication_id": "pub_b271582d5b12ee88962a18cdb31b442b",
+        "doi": "10.0000/s08.pub.s08.cs03",
+        "material_mention": "Bi2Te3",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "thermal_conductivity",
+        "value": 1.5,
+        "unit": "W/(m*K)",
+        "statement": "Bismuth telluride has a low thermal conductivity of about 1.5 W/(m*K).",
+        "source": {
+          "sentence_hash": "95643d2d7e3eddea357a5a24d8528693ed1270776f044be8d84144c0b1ae5644",
+          "span_id": "spn_d578247408d5810aaefdc87d4cbc0e4b",
+          "page": 1,
+          "section": "results",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_88aec0e3e9c49c9642ae968988f97506",
+        "publication_id": "pub_b271582d5b12ee88962a18cdb31b442b",
+        "doi": "10.0000/s08.pub.s08.cs03",
+        "material_mention": "Si",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "band_gap",
+        "value": 1.12,
+        "unit": "eV",
+        "statement": "Silicon has an indirect band gap of 1.12 eV at 300 K.",
+        "source": {
+          "sentence_hash": "6608cb2369b6a88ddc148cefae0343c007600138608de6e5e03dc89db845b6d7",
+          "span_id": "spn_bdfc5b58aa172004d6f16331c2cd056e",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_afaf63c15eff7b1e0f9a752b9a738599",
+        "publication_id": "pub_b271582d5b12ee88962a18cdb31b442b",
+        "doi": "10.0000/s08.pub.s08.cs03",
+        "material_mention": "ZnO",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "band_gap",
+        "value": 3.37,
+        "unit": "eV",
+        "statement": "Zinc oxide exhibits a direct band gap of 3.37 eV at room temperature.",
+        "source": {
+          "sentence_hash": "31a6bdf4c5af7db04b0a26dedf4e1d2ac8e2232a52963501d18b85c985208285",
+          "span_id": "spn_9c048bbfabed269ef1b0ea5ffc4268d3",
+          "page": 2,
+          "section": "abstract",
+          "origin": "text"
+        },
+        "decomposition_index": 2,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_f2aeda33ccd1ebddbbb1fd35e99b4dfd",
+        "publication_id": "pub_b271582d5b12ee88962a18cdb31b442b",
+        "doi": "10.0000/s08.pub.s08.cs03",
+        "material_mention": "Si",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "thermal_conductivity",
+        "value": 148,
+        "unit": "W/(m*K)",
+        "statement": "Silicon has a thermal conductivity of 148 W/(m*K) at 300 K.",
+        "source": {
+          "sentence_hash": "cc3cb0cf02f62a45b14367cb704aeecee8d9af6bc67587158564d13622ab9027",
+          "span_id": "spn_94dcb0451cca4f38949a7bae90fba247",
+          "page": 2,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 3,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.04": {
+    "publication_id": "pub_da09ab0404c6ae3a190a6b2f478aeaa8",
+    "claims": [
+      {
+        "claim_id": "clm_1acb389857a8a96d4fbd22596457e5de",
+        "publication_id": "pub_da09ab0404c6ae3a190a6b2f478aeaa8",
+        "doi": "10.0000/s08.pub.s08.cs04",
+        "material_mention": "InSb",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "band_gap",
+        "value": 0.17,
+        "unit": "eV",
+        "statement": "Indium antimonide has a narrow band gap of 0.17 eV at 300 K.",
+        "source": {
+          "sentence_hash": "b91c2b60c031c4fbb5cf610c53c1169b3ebf524850208a8da02ce9d210781446",
+          "span_id": "spn_fd60c34cb6f6d696daae91df6c6e4595",
+          "page": 1,
+          "section": "abstract",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_e08f04a6906de2cfbb57ec7f1057b16d",
+        "publication_id": "pub_da09ab0404c6ae3a190a6b2f478aeaa8",
+        "doi": "10.0000/s08.pub.s08.cs04",
+        "material_mention": "Si",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "band_gap",
+        "value": 1.12,
+        "unit": "eV",
+        "statement": "Silicon has an indirect band gap of 1.12 eV at 300 K.",
+        "source": {
+          "sentence_hash": "6608cb2369b6a88ddc148cefae0343c007600138608de6e5e03dc89db845b6d7",
+          "span_id": "spn_385af6030e25b1f3488c5d8a67396c27",
+          "page": 1,
+          "section": "results",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_01ca68050d2a9bbd26b5151f250701f2",
+        "publication_id": "pub_da09ab0404c6ae3a190a6b2f478aeaa8",
+        "doi": "10.0000/s08.pub.s08.cs04",
+        "material_mention": "TiO2",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "band_gap",
+        "value": 3.2,
+        "unit": "eV",
+        "statement": "Anatase TiO2 has an optical band gap near 3.2 eV.",
+        "source": {
+          "sentence_hash": "8e05b9ee901ee1e53347406cd8b95352556dea6c62de94604ad0417f3eb55edb",
+          "span_id": "spn_cd2d7b2d33a683a6b1a638c8c895b84c",
+          "page": 2,
+          "section": "abstract",
+          "origin": "text"
+        },
+        "decomposition_index": 2,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.05": {
+    "publication_id": "pub_6fd595d2673061fbd8717e074ebb5f96",
+    "claims": [
+      {
+        "claim_id": "clm_bff99048271813bdc8c4e9b974fdc9cd",
+        "publication_id": "pub_6fd595d2673061fbd8717e074ebb5f96",
+        "doi": "10.0000/s08.pub.s08.cs05",
+        "material_mention": "Al2O3",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "melting_point",
+        "value": 2345,
+        "unit": "K",
+        "statement": "Alumina has a melting point of about 2345 K.",
+        "source": {
+          "sentence_hash": "2a2c8b01e6202f77833e32cc4845a7bdae16db738534b03edd3118ddd8720e4a",
+          "span_id": "spn_d6df099bae17a29612d6504b92039867",
+          "page": 1,
+          "section": "results",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_21b0b4213a7a3971921c4f58bee60bba",
+        "publication_id": "pub_6fd595d2673061fbd8717e074ebb5f96",
+        "doi": "10.0000/s08.pub.s08.cs05",
+        "material_mention": "W",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "melting_point",
+        "value": 3695,
+        "unit": "K",
+        "statement": "Tungsten melts at 3695 K.",
+        "source": {
+          "sentence_hash": "b84415e31cbc13d3564bcf4c8a721d6a9d4b767d8340e63c118e2e87215c3fe7",
+          "span_id": "spn_f530db8f4c2535a9c070b90cd49b8b63",
+          "page": 2,
+          "section": "results",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_83c75d59b7c780823c3a99284e5ed328",
+        "publication_id": "pub_6fd595d2673061fbd8717e074ebb5f96",
+        "doi": "10.0000/s08.pub.s08.cs05",
+        "material_mention": "Al",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "density",
+        "value": 2.7,
+        "unit": "g/cm^3",
+        "statement": "Aluminium has a density of 2.70 g/cm^3.",
+        "source": {
+          "sentence_hash": "f28b8502516f11ce0ae582969ae1f88191bdc2c5c425498cc5b9cd7e1cc9eb2b",
+          "span_id": "spn_aee848e18eabf4da896f1e9728fcfc05",
+          "page": 2,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 2,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.06": {
+    "publication_id": "pub_fd35fb06faaea793ddcd517d2e585394",
+    "claims": [
+      {
+        "claim_id": "clm_0a2024eb564e7f27e81eb2e3c49dd9f0",
+        "publication_id": "pub_fd35fb06faaea793ddcd517d2e585394",
+        "doi": "10.0000/s08.pub.s08.cs06",
+        "material_mention": "Li10GeP2S12",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "ionic_conductivity",
+        "value": 0.012,
+        "unit": "S/cm",
+        "statement": "Li10GeP2S12 reaches an ionic conductivity of 12 mS/cm at room temperature.",
+        "source": {
+          "sentence_hash": "55d9e83846bb7474af76fecee87470dce27ef7b9398954d37419c29d3ff12e35",
+          "span_id": "spn_c3202db5c78b4552a8413f160b9252d9",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.07": {
+    "publication_id": "pub_e9bb4c83da4fd78ac2f124bb8f53585d",
+    "claims": [
+      {
+        "claim_id": "clm_1934b171d897bdbe0c629de09065873d",
+        "publication_id": "pub_e9bb4c83da4fd78ac2f124bb8f53585d",
+        "doi": "10.0000/s08.pub.s08.cs07",
+        "material_mention": "Cu",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "thermal_conductivity",
+        "value": 400,
+        "unit": "W/(m*K)",
+        "statement": "Copper has a thermal conductivity of about 400 W/(m*K) at room temperature.",
+        "source": {
+          "sentence_hash": "fddb0c96b9b2814a8d1ee454af36ecd08c7a72ff2949f106e030d93e18cf100e",
+          "span_id": "spn_8329ac0214ff12667f0fcabedb5eee06",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_ba52c6828921077c5b639f400abb9842",
+        "publication_id": "pub_e9bb4c83da4fd78ac2f124bb8f53585d",
+        "doi": "10.0000/s08.pub.s08.cs07",
+        "material_mention": "C",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "thermal_conductivity",
+        "value": 2200,
+        "unit": "W/(m*K)",
+        "statement": "Single-crystal diamond reaches a thermal conductivity of 2200 W/(m*K).",
+        "source": {
+          "sentence_hash": "a8bb4cb9cff30d38b617492bb8f8ba023028c6338ad258df8fe7deaf884e5163",
+          "span_id": "spn_f462db736259ba2d2bab0b9df9df3f7a",
+          "page": 2,
+          "section": "abstract",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_5afe596d6bedb55643893bf06b7419ac",
+        "publication_id": "pub_e9bb4c83da4fd78ac2f124bb8f53585d",
+        "doi": "10.0000/s08.pub.s08.cs07",
+        "material_mention": "Bi2Te3",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "zt",
+        "value": 1.0,
+        "unit": "1",
+        "statement": "Bi2Te3 alloys reach a zT of about 1.0 near room temperature.",
+        "source": {
+          "sentence_hash": "5a735ab2b40ee63bb718fc062e962ebe4526391d6936ca2d88cb877d3c358146",
+          "span_id": "spn_0154810108d6811b8df0151fe10ad8c4",
+          "page": 2,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 2,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.08": {
+    "publication_id": "pub_388320e4eca581cd341bc91621019765",
+    "claims": [
+      {
+        "claim_id": "clm_fd4b7799124cf25e3f7af9767bd9eac0",
+        "publication_id": "pub_388320e4eca581cd341bc91621019765",
+        "doi": "10.0000/s08.pub.s08.cs08",
+        "material_mention": "SiC",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "density",
+        "value": 3.21,
+        "unit": "g/cm^3",
+        "statement": "Silicon carbide has a density of 3.21 g/cm^3.",
+        "source": {
+          "sentence_hash": "7fc4cdeddd6c8425fcc0936655dbf112e0b927395b047a9250a70bc4afc1b9dd",
+          "span_id": "spn_43d9fff0075493d3f29ca91eaa6352fc",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_cb3f387efa33e34148d71de26aff2166",
+        "publication_id": "pub_388320e4eca581cd341bc91621019765",
+        "doi": "10.0000/s08.pub.s08.cs08",
+        "material_mention": "Al2O3",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "melting_point",
+        "value": 2345,
+        "unit": "K",
+        "statement": "Alumina has a melting point of about 2345 K.",
+        "source": {
+          "sentence_hash": "2a2c8b01e6202f77833e32cc4845a7bdae16db738534b03edd3118ddd8720e4a",
+          "span_id": "spn_864aa02e355d00b9876d1dfaf32d164a",
+          "page": 2,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_501cec45592be03ab03feb28217aca78",
+        "publication_id": "pub_388320e4eca581cd341bc91621019765",
+        "doi": "10.0000/s08.pub.s08.cs08",
+        "material_mention": "Fe",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "melting_point",
+        "value": 1811,
+        "unit": "K",
+        "statement": "Iron melts at 1811 K.",
+        "source": {
+          "sentence_hash": "bb75fe4fd0254e599c39e597c4cf9d82133d37f43374a25ef63bbc7d2fbe0905",
+          "span_id": "spn_6c95c9166594c481109a4105a9de2a4e",
+          "page": 2,
+          "section": "results",
+          "origin": "text"
+        },
+        "decomposition_index": 2,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_493025912233ff8b119b6c2e0b412267",
+        "publication_id": "pub_388320e4eca581cd341bc91621019765",
+        "doi": "10.0000/s08.pub.s08.cs08",
+        "material_mention": "Mg",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "density",
+        "value": 1.74,
+        "unit": "g/cm^3",
+        "statement": "Magnesium has a density of 1.74 g/cm^3.",
+        "source": {
+          "sentence_hash": "4a9486f745b023039def5febdffe512adb2e3923586733809cc3cbcb17f41dd7",
+          "span_id": "spn_d0767bdccd82781ac4baaf88d48e91a1",
+          "page": 2,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 3,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.09": {
+    "publication_id": "pub_377e385c28851bb16ddc67f1a58b4334",
+    "claims": [
+      {
+        "claim_id": "clm_bd52ab8c3cd1bfb3637107ac5432d5aa",
+        "publication_id": "pub_377e385c28851bb16ddc67f1a58b4334",
+        "doi": "10.0000/s08.pub.s08.cs09",
+        "material_mention": "Bi2Te3",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "thermal_conductivity",
+        "value": 1.5,
+        "unit": "W/(m*K)",
+        "statement": "Bismuth telluride has a low thermal conductivity of about 1.5 W/(m*K).",
+        "source": {
+          "sentence_hash": "95643d2d7e3eddea357a5a24d8528693ed1270776f044be8d84144c0b1ae5644",
+          "span_id": "spn_1d73d3a1708528af775145fd7eea1435",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_fbc96e28474d7bb956137da741c317bc",
+        "publication_id": "pub_377e385c28851bb16ddc67f1a58b4334",
+        "doi": "10.0000/s08.pub.s08.cs09",
+        "material_mention": "SiC",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "density",
+        "value": 3.21,
+        "unit": "g/cm^3",
+        "statement": "Silicon carbide has a density of 3.21 g/cm^3.",
+        "source": {
+          "sentence_hash": "7fc4cdeddd6c8425fcc0936655dbf112e0b927395b047a9250a70bc4afc1b9dd",
+          "span_id": "spn_94702fc16889c180493a403b87e343fa",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_5e9a287fbf3eceab60541b990bf7d9f3",
+        "publication_id": "pub_377e385c28851bb16ddc67f1a58b4334",
+        "doi": "10.0000/s08.pub.s08.cs09",
+        "material_mention": "Fe",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "density",
+        "value": 7.87,
+        "unit": "g/cm^3",
+        "statement": "The density of iron is 7.87 g/cm^3.",
+        "source": {
+          "sentence_hash": "93f03b33ecb3fd9938937e645f9082bd79f1f8d32f2853d4917651ce32734fe5",
+          "span_id": "spn_b588f6ba5ff99e77b4e2f0de50007a4e",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 2,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.10": {
+    "publication_id": "pub_f9080a2132f48e3c4253a469eef2766f",
+    "claims": [
+      {
+        "claim_id": "clm_0387cdc9b1fac992d8e2f640c92ba389",
+        "publication_id": "pub_f9080a2132f48e3c4253a469eef2766f",
+        "doi": "10.0000/s08.pub.s08.cs10",
+        "material_mention": "Ge",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "band_gap",
+        "value": 0.66,
+        "unit": "eV",
+        "statement": "Germanium has a band gap of 0.66 eV at 300 K.",
+        "source": {
+          "sentence_hash": "4390737bc1857a35f1cf6a78de86e9f715d8737c4e81c4296b6e77519b1c7a0f",
+          "span_id": "spn_40c1001e3c6f6df7ec76904b96a95575",
+          "page": 1,
+          "section": "results",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_b30810ed31bef13322310bd7d38b557e",
+        "publication_id": "pub_f9080a2132f48e3c4253a469eef2766f",
+        "doi": "10.0000/s08.pub.s08.cs10",
+        "material_mention": "TiO2",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "band_gap",
+        "value": 3.2,
+        "unit": "eV",
+        "statement": "Anatase TiO2 has an optical band gap near 3.2 eV.",
+        "source": {
+          "sentence_hash": "8e05b9ee901ee1e53347406cd8b95352556dea6c62de94604ad0417f3eb55edb",
+          "span_id": "spn_8008aad13c4023210049da2ed658bfc2",
+          "page": 2,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.11": {
+    "publication_id": "pub_c76627a317d9b5f4954f38d8e2e25124",
+    "claims": [
+      {
+        "claim_id": "clm_d79363e52a51d69207cd60896a47cf86",
+        "publication_id": "pub_c76627a317d9b5f4954f38d8e2e25124",
+        "doi": "10.0000/s08.pub.s08.cs11",
+        "material_mention": "LiFePO4",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "average_voltage",
+        "value": 3.45,
+        "unit": "V",
+        "statement": "LiFePO4 operates at an average voltage of 3.45 V versus Li/Li+.",
+        "source": {
+          "sentence_hash": "a4ad48a32122dd0b9a6a403d01c15c240d5f5a94e0abc310c51aa27375eef2bd",
+          "span_id": "spn_bf73ab81a489ecedf9268a0e3e01bcc2",
+          "page": 1,
+          "section": "abstract",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_9638bde7d3022289b736395320556701",
+        "publication_id": "pub_c76627a317d9b5f4954f38d8e2e25124",
+        "doi": "10.0000/s08.pub.s08.cs11",
+        "material_mention": "LiMn2O4",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "specific_capacity",
+        "value": 148,
+        "unit": "mAh/g",
+        "statement": "LiMn2O4 offers a theoretical capacity of 148 mAh/g.",
+        "source": {
+          "sentence_hash": "cf4188d0ab0acd9bc92228a0671b088f07f159678404e1aadc56fe6bd0be296e",
+          "span_id": "spn_a8446e83142b429441c208959cd88ca2",
+          "page": 1,
+          "section": "results",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_1cb13cdd3e0a3609e1762e6f54589991",
+        "publication_id": "pub_c76627a317d9b5f4954f38d8e2e25124",
+        "doi": "10.0000/s08.pub.s08.cs11",
+        "material_mention": "C",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "specific_capacity",
+        "value": 372,
+        "unit": "mAh/g",
+        "statement": "Graphite anodes have a theoretical capacity of 372 mAh/g.",
+        "source": {
+          "sentence_hash": "433c34316b8c3999897ee812befc75582e3d2ba389d3a3924cb03b0cdc4fba7e",
+          "span_id": "spn_c7425d08c4f3f3a874320bc346e92f6e",
+          "page": 1,
+          "section": "results",
+          "origin": "text"
+        },
+        "decomposition_index": 2,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_2ad3ffc3ad4a7e7a0b15ad919d8f1e2b",
+        "publication_id": "pub_c76627a317d9b5f4954f38d8e2e25124",
+        "doi": "10.0000/s08.pub.s08.cs11",
+        "material_mention": "LiCoO2",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "average_voltage",
+        "value": 3.9,
+        "unit": "V",
+        "statement": "LiCoO2 has an average discharge voltage of about 3.9 V.",
+        "source": {
+          "sentence_hash": "e466d624da128f78b9ab630962e50a77b647c6b39477fe168bf52f5a98f1eed2",
+          "span_id": "spn_f0f50a20cd4daf4cfbdd06832a1a606a",
+          "page": 2,
+          "section": "results",
+          "origin": "text"
+        },
+        "decomposition_index": 3,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.12": {
+    "publication_id": "pub_7c9794f621a49486913928b6fc512f39",
+    "claims": [
+      {
+        "claim_id": "clm_091cd6fc4f352b29997a967bac7561af",
+        "publication_id": "pub_7c9794f621a49486913928b6fc512f39",
+        "doi": "10.0000/s08.pub.s08.cs12",
+        "material_mention": "LiFePO4",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "average_voltage",
+        "value": 3.45,
+        "unit": "V",
+        "statement": "LiFePO4 operates at an average voltage of 3.45 V versus Li/Li+.",
+        "source": {
+          "sentence_hash": "a4ad48a32122dd0b9a6a403d01c15c240d5f5a94e0abc310c51aa27375eef2bd",
+          "span_id": "spn_2653d8c612a2b952ae6ba28383c83633",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_a11d0ac4b61276aaaf1a25026b8f8585",
+        "publication_id": "pub_7c9794f621a49486913928b6fc512f39",
+        "doi": "10.0000/s08.pub.s08.cs12",
+        "material_mention": "C",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "specific_capacity",
+        "value": 372,
+        "unit": "mAh/g",
+        "statement": "Graphite anodes have a theoretical capacity of 372 mAh/g.",
+        "source": {
+          "sentence_hash": "433c34316b8c3999897ee812befc75582e3d2ba389d3a3924cb03b0cdc4fba7e",
+          "span_id": "spn_925aa6151c1addc0f8a0a3be17a65a79",
+          "page": 1,
+          "section": "results",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_2793c4d54138156a51db3d6e348ad6bc",
+        "publication_id": "pub_7c9794f621a49486913928b6fc512f39",
+        "doi": "10.0000/s08.pub.s08.cs12",
+        "material_mention": "LiMn2O4",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "specific_capacity",
+        "value": 148,
+        "unit": "mAh/g",
+        "statement": "LiMn2O4 offers a theoretical capacity of 148 mAh/g.",
+        "source": {
+          "sentence_hash": "cf4188d0ab0acd9bc92228a0671b088f07f159678404e1aadc56fe6bd0be296e",
+          "span_id": "spn_03a05616e4b48e18386fdfba4eeda736",
+          "page": 2,
+          "section": "results",
+          "origin": "text"
+        },
+        "decomposition_index": 2,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.13": {
+    "publication_id": "pub_a5d7f8ab81d73f65849521c4560c513f",
+    "claims": [
+      {
+        "claim_id": "clm_c14c786f2cf763bbbe911cef2a7883a9",
+        "publication_id": "pub_a5d7f8ab81d73f65849521c4560c513f",
+        "doi": "10.0000/s08.pub.s08.cs13",
+        "material_mention": "Cu",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "thermal_conductivity",
+        "value": 400,
+        "unit": "W/(m*K)",
+        "statement": "Copper has a thermal conductivity of about 400 W/(m*K) at room temperature.",
+        "source": {
+          "sentence_hash": "fddb0c96b9b2814a8d1ee454af36ecd08c7a72ff2949f106e030d93e18cf100e",
+          "span_id": "spn_7990b83c712ac42cb3dbee401be521b4",
+          "page": 1,
+          "section": "results",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_2f86c8c89c6661453333ae26ab7d5e6b",
+        "publication_id": "pub_a5d7f8ab81d73f65849521c4560c513f",
+        "doi": "10.0000/s08.pub.s08.cs13",
+        "material_mention": "Si",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "thermal_conductivity",
+        "value": 148,
+        "unit": "W/(m*K)",
+        "statement": "Silicon has a thermal conductivity of 148 W/(m*K) at 300 K.",
+        "source": {
+          "sentence_hash": "cc3cb0cf02f62a45b14367cb704aeecee8d9af6bc67587158564d13622ab9027",
+          "span_id": "spn_9bcb2565476e9bdd54a95356d86726ba",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_274b43097edceb11d232ddb6fe05dcb0",
+        "publication_id": "pub_a5d7f8ab81d73f65849521c4560c513f",
+        "doi": "10.0000/s08.pub.s08.cs13",
+        "material_mention": "ZnO",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "band_gap",
+        "value": 3.37,
+        "unit": "eV",
+        "statement": "Zinc oxide exhibits a direct band gap of 3.37 eV at room temperature.",
+        "source": {
+          "sentence_hash": "31a6bdf4c5af7db04b0a26dedf4e1d2ac8e2232a52963501d18b85c985208285",
+          "span_id": "spn_dc6af660b79f6a932d312de2439e5574",
+          "page": 2,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 2,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.14": {
+    "publication_id": "pub_174e2d886780fc4f4a753a4dcfb1b95f",
+    "claims": [
+      {
+        "claim_id": "clm_6527ed418715c8f0d68caa7ce339ce79",
+        "publication_id": "pub_174e2d886780fc4f4a753a4dcfb1b95f",
+        "doi": "10.0000/s08.pub.s08.cs14",
+        "material_mention": "Ge",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "band_gap",
+        "value": 0.66,
+        "unit": "eV",
+        "statement": "Germanium has a band gap of 0.66 eV at 300 K.",
+        "source": {
+          "sentence_hash": "4390737bc1857a35f1cf6a78de86e9f715d8737c4e81c4296b6e77519b1c7a0f",
+          "span_id": "spn_0a36abaca1d2152866a939c07d255e6b",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_62002fbd845a16a1a03b51275acbd25a",
+        "publication_id": "pub_174e2d886780fc4f4a753a4dcfb1b95f",
+        "doi": "10.0000/s08.pub.s08.cs14",
+        "material_mention": "GaN",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "band_gap",
+        "value": 3.4,
+        "unit": "eV",
+        "statement": "The band gap of wurtzite GaN is about 3.4 eV.",
+        "source": {
+          "sentence_hash": "991e51f5126b5b96fd53ba2b6bd511ce46e8ceaae1067937b1fa03ef4d413eb9",
+          "span_id": "spn_31607d3c73684763bbdd37d31644d8ad",
+          "page": 1,
+          "section": "results",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_9118ef68955fe1a0a0894bd001d88626",
+        "publication_id": "pub_174e2d886780fc4f4a753a4dcfb1b95f",
+        "doi": "10.0000/s08.pub.s08.cs14",
+        "material_mention": "TiO2",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "band_gap",
+        "value": 3.2,
+        "unit": "eV",
+        "statement": "Anatase TiO2 has an optical band gap near 3.2 eV.",
+        "source": {
+          "sentence_hash": "8e05b9ee901ee1e53347406cd8b95352556dea6c62de94604ad0417f3eb55edb",
+          "span_id": "spn_3a3ee4102aaeb484823245d8b8bcfea4",
+          "page": 1,
+          "section": "abstract",
+          "origin": "text"
+        },
+        "decomposition_index": 2,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.15": {
+    "publication_id": "pub_6e63568bea69006540b11530474cbb30",
+    "claims": [
+      {
+        "claim_id": "clm_b1af0923f10fbb8fefb891b6e377772b",
+        "publication_id": "pub_6e63568bea69006540b11530474cbb30",
+        "doi": "10.0000/s08.pub.s08.cs15",
+        "material_mention": "Al",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "bulk_modulus",
+        "value": 76,
+        "unit": "GPa",
+        "statement": "The bulk modulus of aluminium is 76 GPa.",
+        "source": {
+          "sentence_hash": "ff2b2063fba043b03be4ddbbe824226820a9656bab391011cf04db4661ff5e85",
+          "span_id": "spn_353757a53a555ab97821c7a41ea1e405",
+          "page": 1,
+          "section": "results",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_6a3b368d0a59e6a2403a10dfbca2e57e",
+        "publication_id": "pub_6e63568bea69006540b11530474cbb30",
+        "doi": "10.0000/s08.pub.s08.cs15",
+        "material_mention": "W",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "melting_point",
+        "value": 3695,
+        "unit": "K",
+        "statement": "Tungsten melts at 3695 K.",
+        "source": {
+          "sentence_hash": "b84415e31cbc13d3564bcf4c8a721d6a9d4b767d8340e63c118e2e87215c3fe7",
+          "span_id": "spn_92bafde6854ad8bd8d27e21fa46d002d",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_8beb3bb81cde9b22f3cc62a2da9a1aad",
+        "publication_id": "pub_6e63568bea69006540b11530474cbb30",
+        "doi": "10.0000/s08.pub.s08.cs15",
+        "material_mention": "Fe",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "density",
+        "value": 7.87,
+        "unit": "g/cm^3",
+        "statement": "The density of iron is 7.87 g/cm^3.",
+        "source": {
+          "sentence_hash": "93f03b33ecb3fd9938937e645f9082bd79f1f8d32f2853d4917651ce32734fe5",
+          "span_id": "spn_5a21cc5d27712cc137029368487f45d2",
+          "page": 2,
+          "section": "abstract",
+          "origin": "text"
+        },
+        "decomposition_index": 2,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_b88d15c8df26e945509a4c84b3c43bb8",
+        "publication_id": "pub_6e63568bea69006540b11530474cbb30",
+        "doi": "10.0000/s08.pub.s08.cs15",
+        "material_mention": "Al",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "density",
+        "value": 2.7,
+        "unit": "g/cm^3",
+        "statement": "Aluminium has a density of 2.70 g/cm^3.",
+        "source": {
+          "sentence_hash": "f28b8502516f11ce0ae582969ae1f88191bdc2c5c425498cc5b9cd7e1cc9eb2b",
+          "span_id": "spn_bcefeaac1f1a0c6b147e59848dfb330e",
+          "page": 2,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 3,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.16": {
+    "publication_id": "pub_c5969a902735d408a9630043ee2d3880",
+    "claims": [
+      {
+        "claim_id": "clm_8385498578d3791efe3d39e72234f02a",
+        "publication_id": "pub_c5969a902735d408a9630043ee2d3880",
+        "doi": "10.0000/s08.pub.s08.cs16",
+        "material_mention": "Li10GeP2S12",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "ionic_conductivity",
+        "value": 0.012,
+        "unit": "S/cm",
+        "statement": "Li10GeP2S12 reaches an ionic conductivity of 12 mS/cm at room temperature.",
+        "source": {
+          "sentence_hash": "55d9e83846bb7474af76fecee87470dce27ef7b9398954d37419c29d3ff12e35",
+          "span_id": "spn_c03d8247b1f8d9658eff0f4ca4653495",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_c8926e5905c8987045e4cbb7f09ec5c1",
+        "publication_id": "pub_c5969a902735d408a9630043ee2d3880",
+        "doi": "10.0000/s08.pub.s08.cs16",
+        "material_mention": "Li7La3Zr2O12",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "ionic_conductivity",
+        "value": 0.0003,
+        "unit": "S/cm",
+        "statement": "Cubic Li7La3Zr2O12 shows a room-temperature ionic conductivity of about 3 × 10^-4 S/cm.",
+        "source": {
+          "sentence_hash": "da88ee1e8bd9f4ce39e4574b91d820ffcb05edc371ad652802cd4e1c784dc19c",
+          "span_id": "spn_beb715a9255c27b99f0b1ff78c9b47ac",
+          "page": 2,
+          "section": "results",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.17": {
+    "publication_id": "pub_a4b4416f2f965ced4d17cd97f0726a16",
+    "claims": [
+      {
+        "claim_id": "clm_ba75f0f5031be84e72d46b39b3497091",
+        "publication_id": "pub_a4b4416f2f965ced4d17cd97f0726a16",
+        "doi": "10.0000/s08.pub.s08.cs17",
+        "material_mention": "Si",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "thermal_conductivity",
+        "value": 148,
+        "unit": "W/(m*K)",
+        "statement": "Silicon has a thermal conductivity of 148 W/(m*K) at 300 K.",
+        "source": {
+          "sentence_hash": "cc3cb0cf02f62a45b14367cb704aeecee8d9af6bc67587158564d13622ab9027",
+          "span_id": "spn_b9372f85235a9c43a189b448c3fae908",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_dcd55ed208a4d273691fbba7f8055fee",
+        "publication_id": "pub_a4b4416f2f965ced4d17cd97f0726a16",
+        "doi": "10.0000/s08.pub.s08.cs17",
+        "material_mention": "C",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "thermal_conductivity",
+        "value": 2200,
+        "unit": "W/(m*K)",
+        "statement": "Single-crystal diamond reaches a thermal conductivity of 2200 W/(m*K).",
+        "source": {
+          "sentence_hash": "a8bb4cb9cff30d38b617492bb8f8ba023028c6338ad258df8fe7deaf884e5163",
+          "span_id": "spn_98bd8e5ff26dc3262ddf22bcf5ab2c36",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_5877d96438787c9d246ca38193ea755e",
+        "publication_id": "pub_a4b4416f2f965ced4d17cd97f0726a16",
+        "doi": "10.0000/s08.pub.s08.cs17",
+        "material_mention": "Bi2Te3",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "zt",
+        "value": 1.0,
+        "unit": "1",
+        "statement": "Bi2Te3 alloys reach a zT of about 1.0 near room temperature.",
+        "source": {
+          "sentence_hash": "5a735ab2b40ee63bb718fc062e962ebe4526391d6936ca2d88cb877d3c358146",
+          "span_id": "spn_7e546fa315ffb7020f706552e09a62d4",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 2,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_495364eafe5ead82d2497233ee38e4f5",
+        "publication_id": "pub_a4b4416f2f965ced4d17cd97f0726a16",
+        "doi": "10.0000/s08.pub.s08.cs17",
+        "material_mention": "Bi2Te3",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "thermal_conductivity",
+        "value": 1.5,
+        "unit": "W/(m*K)",
+        "statement": "Bismuth telluride has a low thermal conductivity of about 1.5 W/(m*K).",
+        "source": {
+          "sentence_hash": "95643d2d7e3eddea357a5a24d8528693ed1270776f044be8d84144c0b1ae5644",
+          "span_id": "spn_31e5fa47d904c63154e62a543ac9c23f",
+          "page": 2,
+          "section": "abstract",
+          "origin": "text"
+        },
+        "decomposition_index": 3,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.18": {
+    "publication_id": "pub_ef55e1300e6dfbf00af4b07091435f90",
+    "claims": [
+      {
+        "claim_id": "clm_a9e3e767057c3713774080ba24a67322",
+        "publication_id": "pub_ef55e1300e6dfbf00af4b07091435f90",
+        "doi": "10.0000/s08.pub.s08.cs18",
+        "material_mention": "Al2O3",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "melting_point",
+        "value": 2345,
+        "unit": "K",
+        "statement": "Alumina has a melting point of about 2345 K.",
+        "source": {
+          "sentence_hash": "2a2c8b01e6202f77833e32cc4845a7bdae16db738534b03edd3118ddd8720e4a",
+          "span_id": "spn_390476f2f3ea2cd7b20e50d14228d8d7",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_73d47007b99d6b313b670d8915544cc2",
+        "publication_id": "pub_ef55e1300e6dfbf00af4b07091435f90",
+        "doi": "10.0000/s08.pub.s08.cs18",
+        "material_mention": "W",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "melting_point",
+        "value": 3695,
+        "unit": "K",
+        "statement": "Tungsten melts at 3695 K.",
+        "source": {
+          "sentence_hash": "b84415e31cbc13d3564bcf4c8a721d6a9d4b767d8340e63c118e2e87215c3fe7",
+          "span_id": "spn_dc7a9e808ba052b1a14a3dfaf0ef834c",
+          "page": 2,
+          "section": "results",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_0d28ca942ea28239d7479d90b5e3fde0",
+        "publication_id": "pub_ef55e1300e6dfbf00af4b07091435f90",
+        "doi": "10.0000/s08.pub.s08.cs18",
+        "material_mention": "Si",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "melting_point",
+        "value": 1687,
+        "unit": "K",
+        "statement": "Silicon melts at 1687 K.",
+        "source": {
+          "sentence_hash": "fcdbcc6713bc64ad63f89c2f01176e23d3c4bd4645bf4dcaf45db960b3ad3722",
+          "span_id": "spn_e21138ff15ef591d64e71db8f5dc28b5",
+          "page": 2,
+          "section": "abstract",
+          "origin": "text"
+        },
+        "decomposition_index": 2,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.19": {
+    "publication_id": "pub_3766cb324a6ed6f77b9229e8565a0dd8",
+    "claims": [
+      {
+        "claim_id": "clm_4d985516c6e2dc95d8b844212e1cbae0",
+        "publication_id": "pub_3766cb324a6ed6f77b9229e8565a0dd8",
+        "doi": "10.0000/s08.pub.s08.cs19",
+        "material_mention": "C",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "thermal_conductivity",
+        "value": 2200,
+        "unit": "W/(m*K)",
+        "statement": "Single-crystal diamond reaches a thermal conductivity of 2200 W/(m*K).",
+        "source": {
+          "sentence_hash": "a8bb4cb9cff30d38b617492bb8f8ba023028c6338ad258df8fe7deaf884e5163",
+          "span_id": "spn_48fed922e004f2ae6233d0972e2fdd16",
+          "page": 1,
+          "section": "abstract",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_3eb4e0fdbaef42aa1a654672dbd7a448",
+        "publication_id": "pub_3766cb324a6ed6f77b9229e8565a0dd8",
+        "doi": "10.0000/s08.pub.s08.cs19",
+        "material_mention": "Cu",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "thermal_conductivity",
+        "value": 400,
+        "unit": "W/(m*K)",
+        "statement": "Copper has a thermal conductivity of about 400 W/(m*K) at room temperature.",
+        "source": {
+          "sentence_hash": "fddb0c96b9b2814a8d1ee454af36ecd08c7a72ff2949f106e030d93e18cf100e",
+          "span_id": "spn_9fbc0b388cbd3e11eb69767d58f65949",
+          "page": 1,
+          "section": "results",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_e87d15268e69370303408816b684f0cf",
+        "publication_id": "pub_3766cb324a6ed6f77b9229e8565a0dd8",
+        "doi": "10.0000/s08.pub.s08.cs19",
+        "material_mention": "Bi2Te3",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "thermal_conductivity",
+        "value": 1.5,
+        "unit": "W/(m*K)",
+        "statement": "Bismuth telluride has a low thermal conductivity of about 1.5 W/(m*K).",
+        "source": {
+          "sentence_hash": "95643d2d7e3eddea357a5a24d8528693ed1270776f044be8d84144c0b1ae5644",
+          "span_id": "spn_2e7c31a8b08697ad065b2974368f9097",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 2,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  },
+  "contracts.claim_set.20": {
+    "publication_id": "pub_f6f1bb857006e8fdc21a63d644feba00",
+    "claims": [
+      {
+        "claim_id": "clm_992f010d8aea7e52d0fe58c63327a787",
+        "publication_id": "pub_f6f1bb857006e8fdc21a63d644feba00",
+        "doi": "10.0000/s08.pub.s08.cs20",
+        "material_mention": "Ag",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "electrical_conductivity",
+        "value": 63000000.0,
+        "unit": "S/m",
+        "statement": "Silver has an electrical conductivity of 6.30 × 10^7 S/m.",
+        "source": {
+          "sentence_hash": "943ed342752e6fbab39482f2281b24cdd48f19a4ee920476488c8ed9f42d0aeb",
+          "span_id": "spn_00fb1cf85e300f9e82cc7fb5d07a651b",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 0,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_aedbf41b44a6cef85b7ea467e7baa19c",
+        "publication_id": "pub_f6f1bb857006e8fdc21a63d644feba00",
+        "doi": "10.0000/s08.pub.s08.cs20",
+        "material_mention": "Si",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "band_gap",
+        "value": 1.12,
+        "unit": "eV",
+        "statement": "Silicon has an indirect band gap of 1.12 eV at 300 K.",
+        "source": {
+          "sentence_hash": "6608cb2369b6a88ddc148cefae0343c007600138608de6e5e03dc89db845b6d7",
+          "span_id": "spn_240c0671540147efe131d7c42c0b5f09",
+          "page": 1,
+          "section": "abstract",
+          "origin": "text"
+        },
+        "decomposition_index": 1,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_93deb1a3b1c49684aa4b24928e27e028",
+        "publication_id": "pub_f6f1bb857006e8fdc21a63d644feba00",
+        "doi": "10.0000/s08.pub.s08.cs20",
+        "material_mention": "Ge",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "band_gap",
+        "value": 0.66,
+        "unit": "eV",
+        "statement": "Germanium has a band gap of 0.66 eV at 300 K.",
+        "source": {
+          "sentence_hash": "4390737bc1857a35f1cf6a78de86e9f715d8737c4e81c4296b6e77519b1c7a0f",
+          "span_id": "spn_11862953b32df04cb15fe93033ee9589",
+          "page": 1,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 2,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      },
+      {
+        "claim_id": "clm_afac1d0d334b877fffec25530cb18141",
+        "publication_id": "pub_f6f1bb857006e8fdc21a63d644feba00",
+        "doi": "10.0000/s08.pub.s08.cs20",
+        "material_mention": "TiO2",
+        "material_key": null,
+        "material_entity_id": null,
+        "property_id": "band_gap",
+        "value": 3.2,
+        "unit": "eV",
+        "statement": "Anatase TiO2 has an optical band gap near 3.2 eV.",
+        "source": {
+          "sentence_hash": "8e05b9ee901ee1e53347406cd8b95352556dea6c62de94604ad0417f3eb55edb",
+          "span_id": "spn_674f5961fcb142ff497d601a0a910852",
+          "page": 2,
+          "section": "discussion",
+          "origin": "text"
+        },
+        "decomposition_index": 3,
+        "claimify": {
+          "selection": "selected",
+          "disambiguation": "resolved",
+          "stage_prompt_ids": [
+            "martes.prompt.claimify_select",
+            "martes.prompt.claimify_disambiguate"
+          ]
+        },
+        "verification": "verified",
+        "withheld_reason": null,
+        "graph_node_id": null,
+        "qdrant_point_id": null,
+        "prompt_id": "martes.prompt.claim_set",
+        "prompt_version": "0.2.0",
+        "model_tag": "glm-5.3-flash:cloud"
+      }
+    ]
+  }
+}

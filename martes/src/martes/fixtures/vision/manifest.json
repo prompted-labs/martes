@@ -1,0 +1,614 @@
+{
+ "schema": "martes.fixture-manifest/1",
+ "entries": [
+  {
+   "id": "vision.page.arxiv-2601.21672v1-p03",
+   "path": "pages/arxiv-2601.21672v1-p03.png",
+   "sha256": "bd2aae7a24b3292b83e250fd1f4c567183ab224b64db96672c8c8f73d0c10805",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2601.21672"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2601.21672v1",
+    "doi": "10.48550/arXiv.2601.21672",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Page 3 of arXiv 2601.21672v1 rendered at 144 dpi, greyscale, by pypdfium2 in a no-network container. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.page.arxiv-2601.21672v1-p05",
+   "path": "pages/arxiv-2601.21672v1-p05.png",
+   "sha256": "13d4d7944387bf41056026adc0a72bd308643b5c788e49f8829560886131b768",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2601.21672"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2601.21672v1",
+    "doi": "10.48550/arXiv.2601.21672",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Page 5 of arXiv 2601.21672v1 rendered at 144 dpi, greyscale, by pypdfium2 in a no-network container. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.page.arxiv-2601.21672v1-p06",
+   "path": "pages/arxiv-2601.21672v1-p06.png",
+   "sha256": "431c1914826511816b0dd2d7a8131a85ee67d17228e70e39e29b5cafaedf8662",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2601.21672"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2601.21672v1",
+    "doi": "10.48550/arXiv.2601.21672",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Page 6 of arXiv 2601.21672v1 rendered at 144 dpi, greyscale, by pypdfium2 in a no-network container. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.page.arxiv-2601.21672v1-p12",
+   "path": "pages/arxiv-2601.21672v1-p12.png",
+   "sha256": "2582d102aae2e856c4edc394546900cf44d0aa72e0183cd8a20a1da49d9f9c01",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2601.21672"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2601.21672v1",
+    "doi": "10.48550/arXiv.2601.21672",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Page 12 of arXiv 2601.21672v1 rendered at 144 dpi, greyscale, by pypdfium2 in a no-network container. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.page.arxiv-2604.06294v1-p04",
+   "path": "pages/arxiv-2604.06294v1-p04.png",
+   "sha256": "063d97e1d3ec30681e13316233814d5c9980491d76478c5b300f506df14298a8",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2604.06294"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2604.06294v1",
+    "doi": "10.48550/arXiv.2604.06294",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Page 4 of arXiv 2604.06294v1 rendered at 144 dpi, greyscale, by pypdfium2 in a no-network container. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.page.arxiv-2604.06294v1-p05",
+   "path": "pages/arxiv-2604.06294v1-p05.png",
+   "sha256": "465f5dc170b8ec80b4edb0ff3538237120badf420a7b433e14784bcde19f4baa",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2604.06294"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2604.06294v1",
+    "doi": "10.48550/arXiv.2604.06294",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Page 5 of arXiv 2604.06294v1 rendered at 144 dpi, greyscale, by pypdfium2 in a no-network container. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.page.arxiv-2604.06294v1-p06",
+   "path": "pages/arxiv-2604.06294v1-p06.png",
+   "sha256": "5b3592a3a509ee154a1bb29b4189c7406faf6b2ab1231c9b70813054f4ed7cd8",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2604.06294"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2604.06294v1",
+    "doi": "10.48550/arXiv.2604.06294",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Page 6 of arXiv 2604.06294v1 rendered at 144 dpi, greyscale, by pypdfium2 in a no-network container. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.page.arxiv-2604.06294v1-p11",
+   "path": "pages/arxiv-2604.06294v1-p11.png",
+   "sha256": "875dd27a5eaca4e4d530791cb3b1254fb12cc8e676f2f0f7f01e600a390b6ce2",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2604.06294"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2604.06294v1",
+    "doi": "10.48550/arXiv.2604.06294",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Page 11 of arXiv 2604.06294v1 rendered at 144 dpi, greyscale, by pypdfium2 in a no-network container. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.page.arxiv-2606.28137v1-p09",
+   "path": "pages/arxiv-2606.28137v1-p09.png",
+   "sha256": "2e33c33da2eb26ead40f7390f9870f9e6b69c17f0c4b5dcb4007a5dcf65771ee",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2606.28137"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2606.28137v1",
+    "doi": "10.48550/arXiv.2606.28137",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Page 9 of arXiv 2606.28137v1 rendered at 144 dpi, greyscale, by pypdfium2 in a no-network container. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.page.arxiv-2606.28137v1-p14",
+   "path": "pages/arxiv-2606.28137v1-p14.png",
+   "sha256": "7135422a6bc3030c29723c27f0fbe2b22d452cd91ae40ca8007cb8a2e2387443",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2606.28137"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2606.28137v1",
+    "doi": "10.48550/arXiv.2606.28137",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Page 14 of arXiv 2606.28137v1 rendered at 144 dpi, greyscale, by pypdfium2 in a no-network container. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.page.arxiv-2606.28137v1-p18",
+   "path": "pages/arxiv-2606.28137v1-p18.png",
+   "sha256": "036e40386ced3e6170c38756a6b50e712e6801a2f4ad971258e036f7b30131b0",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2606.28137"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2606.28137v1",
+    "doi": "10.48550/arXiv.2606.28137",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Page 18 of arXiv 2606.28137v1 rendered at 144 dpi, greyscale, by pypdfium2 in a no-network container. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.page.arxiv-2606.28137v1-p19",
+   "path": "pages/arxiv-2606.28137v1-p19.png",
+   "sha256": "dca8b79002cf9a5252f40128a026076e635cfe1705cc625db14d414478fe312a",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2606.28137"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2606.28137v1",
+    "doi": "10.48550/arXiv.2606.28137",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Page 19 of arXiv 2606.28137v1 rendered at 144 dpi, greyscale, by pypdfium2 in a no-network container. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.crop.table-alloy-composition",
+   "path": "crops/crop-table-alloy-composition.png",
+   "sha256": "cd56eca4912babce1af347c533de81fbb86e245b2c8883a85bb52103ed13cef5",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2601.21672"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2601.21672v1",
+    "doi": "10.48550/arXiv.2601.21672",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Crop of page 3 of arXiv 2601.21672v1 (box [70, 98, 530, 281] pt, rotated 0 deg), rendered at 216 dpi. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.crop.table-alloy-composition-cut",
+   "path": "crops/crop-table-alloy-composition-cut.png",
+   "sha256": "01824944fa8982b76c480da919b8fb6c18db53d27d02e810ebf5e920b73ea53c",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2601.21672"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2601.21672v1",
+    "doi": "10.48550/arXiv.2601.21672",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Crop of page 3 of arXiv 2601.21672v1 (box [70, 98, 530, 222] pt, rotated 0 deg), rendered at 216 dpi. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.crop.table-hydrogen-content",
+   "path": "crops/crop-table-hydrogen-content.png",
+   "sha256": "15616704742985963894220c374f3681963a290529bd1bf3d93f127e0a50239a",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2601.21672"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2601.21672v1",
+    "doi": "10.48550/arXiv.2601.21672",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Crop of page 3 of arXiv 2601.21672v1 (box [70, 280, 530, 440] pt, rotated 0 deg), rendered at 216 dpi. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.crop.table-hydrogen-content-rot90",
+   "path": "crops/crop-table-hydrogen-content-rot90.png",
+   "sha256": "6e96a2801e71b8a0c43c4ea6cbf5d337037da2fcaa861221c4766a47e37f0cc5",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2601.21672"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2601.21672v1",
+    "doi": "10.48550/arXiv.2601.21672",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Crop of page 3 of arXiv 2601.21672v1 (box [70, 280, 530, 440] pt, rotated 90 deg), rendered at 216 dpi. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.crop.table-optical-alsb",
+   "path": "crops/crop-table-optical-alsb.png",
+   "sha256": "57083768c6c2a4108d98a3042d2143a3ef5beedb7ac0e139680dbcc3accf9397",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2604.06294"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2604.06294v1",
+    "doi": "10.48550/arXiv.2604.06294",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Crop of page 11 of arXiv 2604.06294v1 (box [50, 488, 550, 616] pt, rotated 0 deg), rendered at 216 dpi. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.crop.figure-xrd",
+   "path": "crops/crop-figure-xrd.png",
+   "sha256": "9cd4093aca285f7fedae6908e8c16624b62f0af9c59b708921e0a1aad90682a0",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2601.21672"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2601.21672v1",
+    "doi": "10.48550/arXiv.2601.21672",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Crop of page 6 of arXiv 2601.21672v1 (box [150, 60, 450, 262] pt, rotated 0 deg), rendered at 216 dpi. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.crop.figure-conductivity-seebeck",
+   "path": "crops/crop-figure-conductivity-seebeck.png",
+   "sha256": "43157f68d477f06a8ff67fecbfe73251936cfebf076841feb8dbc6026a398a60",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2606.28137"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2606.28137v1",
+    "doi": "10.48550/arXiv.2606.28137",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Crop of page 18 of arXiv 2606.28137v1 (box [80, 462, 525, 722] pt, rotated 0 deg), rendered at 216 dpi. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.crop.text-forging-paragraph",
+   "path": "crops/crop-text-forging-paragraph.png",
+   "sha256": "59bb323395b0f142c44730ff3396eb5d33cbd0d1183202d2f6a6ef1aa6da1ff5",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2601.21672"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2601.21672v1",
+    "doi": "10.48550/arXiv.2601.21672",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Crop of page 12 of arXiv 2601.21672v1 (box [60, 60, 535, 180] pt, rotated 0 deg), rendered at 216 dpi. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.crop.blank-margin",
+   "path": "crops/crop-blank-margin.png",
+   "sha256": "cebadb32c53c0a846e30059303664bc5786000deb4e9d99285e37161f99e270c",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2604.06294"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2604.06294v1",
+    "doi": "10.48550/arXiv.2604.06294",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Crop of page 6 of arXiv 2604.06294v1 (box [60, 640, 540, 800] pt, rotated 0 deg), rendered at 216 dpi. Attribution: ATTRIBUTION.md."
+   }
+  },
+  {
+   "id": "vision.ground_truth.pt4",
+   "path": "ground_truth.json",
+   "sha256": "9285453aabdfb3b0749881cc7bc2372b61db77b95a6181aadb64d7e6b826a5b2",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2601.21672"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-28",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2601.21672v1",
+    "doi": "10.48550/arXiv.2601.21672",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Text-layer numeric tokens (normalisation 1.1.0) and page text for the 12 fixture pages of three papers, rebuilt 2026-11-28 from sha256-matched PDFs; derived from the CC BY 4.0 papers listed in sources.json (the doi field names the first paper only)."
+   }
+  },
+  {
+   "id": "vision.crops_truth",
+   "path": "crops_truth.json",
+   "sha256": "8347021be4cc1623de6d25a2d9681d09569fffa2152bad36e05b938c83ea4ffc",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2601.21672"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-27",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2601.21672v1",
+    "doi": "10.48550/arXiv.2601.21672",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Expected CropCheck and Narration labels for the crops, with table values read from the CC BY 4.0 papers (the doi field names the first paper only). Labels are the fixture author's reading."
+   }
+  },
+  {
+   "id": "vision.normalisation.pt4",
+   "path": "normalisation.json",
+   "sha256": "d84059aa6e6f8a4a26fa82901dc62d2df58bb6707dd6de7e3cf2da4cdfbb9425",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0 AND LicenseRef-martes-synthetic",
+    "source_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-28",
+    "service": "arxiv.org",
+    "source_url": null,
+    "doi": null,
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "PT-4 fixed normalisation rule, version 1.1.0 (G2 plan amendment 3): 1.0.0 plus c1 atomic numeric run, c2 identifier segments, c3 subscript drop; 22 test vectors. The rule text and some vector inputs are written for martes (LicenseRef-martes-synthetic); other vector inputs are short quotations from the CC BY 4.0 source pages listed in sources.json, attributed per ATTRIBUTION.md (CC-BY-4.0). No vector comes from model output. Supersedes 1.0.0."
+   }
+  },
+  {
+   "id": "vision.sources",
+   "path": "sources.json",
+   "sha256": "47887e8c2ca8543520a347ef6474405d384f68f220ce006fcca50edd14f03902",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "LicenseRef-martes-synthetic",
+    "source_url": null
+   },
+   "provenance": {
+    "origin": "synthetic",
+    "captured_on": "2026-11-28",
+    "service": null,
+    "source_url": null,
+    "doi": null,
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Per-paper DOI, licence, source URLs, retrieval date, source PDF sha256, and the 2026-11-28 re-acquisition record."
+   }
+  },
+  {
+   "id": "vision.attribution",
+   "path": "ATTRIBUTION.md",
+   "sha256": "fb3854728d66878224d3f896f2c6edaa48f21cb2bb6ee58aad439690cb3b274c",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "LicenseRef-martes-synthetic",
+    "source_url": null
+   },
+   "provenance": {
+    "origin": "synthetic",
+    "captured_on": "2026-11-27",
+    "service": null,
+    "source_url": null,
+    "doi": null,
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "CC BY 4.0 attribution notice for the adapted material."
+   }
+  },
+  {
+   "id": "vision.normalisation.pt4.v1_0_0",
+   "path": "normalisation.1.0.0.json",
+   "sha256": "142ebae2779b5544e91164b70e104621df3af7cf7abcd814775ec2c78da50e2a",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0 AND LicenseRef-martes-synthetic",
+    "source_url": "https://creativecommons.org/licenses/by/4.0/"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-28",
+    "service": "arxiv.org",
+    "source_url": null,
+    "doi": null,
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "SUPERSEDED. PT-4 normalisation 1.0.0, byte-identical to its first commit (908fed3); the rule under which run p192de5zyle6s0c failed. Retained for the 1.0.0 disclosure score. Its 8 test vectors are partly short quotations from the CC BY 4.0 source pages (attributed per ATTRIBUTION.md, CC-BY-4.0) and partly written for martes (LicenseRef-martes-synthetic); none comes from model output."
+   }
+  },
+  {
+   "id": "vision.ground_truth.pt4.v1_0_0",
+   "path": "ground_truth.1.0.0.json",
+   "sha256": "09dafea688a6d388f5a852778e6e9b5522e632171d8bac1260e8df145c6256f6",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2601.21672"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-28",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2601.21672v1",
+    "doi": "10.48550/arXiv.2601.21672",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "SUPERSEDED. The 1.0.0 ground truth (278 tokens), byte-identical to its first commit (908fed3). Retained for the 1.0.0 disclosure score."
+   }
+  },
+  {
+   "id": "vision.ground_truth.diff.pt4",
+   "path": "ground_truth_diff_1.0.0_to_1.1.0.json",
+   "sha256": "fb8dc4f5c1445e3c3378ae1bea2c27969d1c30cdb9def33484ab68d9245522b7",
+   "persist_text": "allowed",
+   "licence": {
+    "spdx": "CC-BY-4.0",
+    "source_url": "https://arxiv.org/abs/2601.21672"
+   },
+   "provenance": {
+    "origin": "public_source",
+    "captured_on": "2026-11-28",
+    "service": "arxiv.org",
+    "source_url": "https://arxiv.org/pdf/2601.21672v1",
+    "doi": "10.48550/arXiv.2601.21672",
+    "model_tag": null,
+    "database_version": null,
+    "model_digest": null,
+    "notes": "Full per-page 1.0.0 to 1.1.0 token diff (added and removed multisets, by change), for the ground-truth side and for the raw text layers."
+   }
+  }
+ ]
+}

@@ -1,0 +1,211 @@
+{
+  "input": "martes.prompt_input.write_up/0",
+  "query_spec": {
+    "material_class": "wide_gap_semiconductor",
+    "hard_filters": [],
+    "preferences": [
+      {
+        "property": "band_gap",
+        "direction": "maximize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "thermal_conductivity",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "candidates": [
+    {
+      "slot": 1,
+      "properties": [
+        {
+          "property": "band_gap",
+          "value": 0.63,
+          "unit": "eV",
+          "evidence_ids": [
+            "ev.s08.wu13.001"
+          ]
+        },
+        {
+          "property": "thermal_conductivity",
+          "value": 1.4,
+          "unit": "W/(m*K)",
+          "evidence_ids": [
+            "ev.s08.wu13.002",
+            "ev.s08.wu13.003"
+          ]
+        }
+      ],
+      "caveats": [
+        "metastable_phase",
+        "value_at_elevated_temperature"
+      ],
+      "missing_fields": []
+    },
+    {
+      "slot": 2,
+      "properties": [
+        {
+          "property": "band_gap",
+          "value": 4.89,
+          "unit": "eV",
+          "evidence_ids": [
+            "ev.s08.wu13.004",
+            "ev.s08.wu13.005"
+          ]
+        },
+        {
+          "property": "thermal_conductivity",
+          "value": 77.7,
+          "unit": "W/(m*K)",
+          "evidence_ids": [
+            "ev.s08.wu13.006"
+          ]
+        }
+      ],
+      "caveats": [
+        "metastable_phase",
+        "value_at_elevated_temperature"
+      ],
+      "missing_fields": []
+    },
+    {
+      "slot": 3,
+      "properties": [
+        {
+          "property": "band_gap",
+          "value": 1.68,
+          "unit": "eV",
+          "evidence_ids": [
+            "ev.s08.wu13.007"
+          ]
+        },
+        {
+          "property": "thermal_conductivity",
+          "value": null,
+          "unit": "W/(m*K)",
+          "evidence_ids": []
+        }
+      ],
+      "caveats": [],
+      "missing_fields": [
+        "thermal_conductivity"
+      ]
+    },
+    {
+      "slot": 4,
+      "properties": [
+        {
+          "property": "band_gap",
+          "value": 3.55,
+          "unit": "eV",
+          "evidence_ids": [
+            "ev.s08.wu13.008"
+          ]
+        },
+        {
+          "property": "thermal_conductivity",
+          "value": 321.6,
+          "unit": "W/(m*K)",
+          "evidence_ids": [
+            "ev.s08.wu13.009"
+          ]
+        }
+      ],
+      "caveats": [
+        "hazard_flag_toxic_element",
+        "single_source"
+      ],
+      "missing_fields": []
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev.s08.wu13.001",
+      "slot": 1,
+      "property": "band_gap",
+      "value": 0.63,
+      "unit": "eV",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu13.002",
+      "slot": 1,
+      "property": "thermal_conductivity",
+      "value": 1.4,
+      "unit": "W/(m*K)",
+      "source_kind": "database",
+      "method": "dft_hse"
+    },
+    {
+      "evidence_id": "ev.s08.wu13.003",
+      "slot": 1,
+      "property": "thermal_conductivity",
+      "value": 1.4,
+      "unit": "W/(m*K)",
+      "source_kind": "database",
+      "method": "dft_hse"
+    },
+    {
+      "evidence_id": "ev.s08.wu13.004",
+      "slot": 2,
+      "property": "band_gap",
+      "value": 4.89,
+      "unit": "eV",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    },
+    {
+      "evidence_id": "ev.s08.wu13.005",
+      "slot": 2,
+      "property": "band_gap",
+      "value": 4.89,
+      "unit": "eV",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    },
+    {
+      "evidence_id": "ev.s08.wu13.006",
+      "slot": 2,
+      "property": "thermal_conductivity",
+      "value": 77.7,
+      "unit": "W/(m*K)",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu13.007",
+      "slot": 3,
+      "property": "band_gap",
+      "value": 1.68,
+      "unit": "eV",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    },
+    {
+      "evidence_id": "ev.s08.wu13.008",
+      "slot": 4,
+      "property": "band_gap",
+      "value": 3.55,
+      "unit": "eV",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    },
+    {
+      "evidence_id": "ev.s08.wu13.009",
+      "slot": 4,
+      "property": "thermal_conductivity",
+      "value": 321.6,
+      "unit": "W/(m*K)",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "input": "martes.prompt_input.extraction_profile/0",
+  "profile_id": "prof.s08.ep10",
+  "query": {
+    "material_class": "transparent_conductor",
+    "properties": [
+      {
+        "id": "band_gap",
+        "unit": "eV"
+      },
+      {
+        "id": "electrical_conductivity",
+        "unit": "S/m"
+      }
+    ]
+  },
+  "paper": {
+    "publication_id": "pub.s08.ep10",
+    "title": "Gap and conductivity trade-offs in transparent conductors",
+    "abstract": "Germanium has a band gap of 0.66 eV at 300 K. Silver has an electrical conductivity of 6.30 × 10^7 S/m. The electrodes were cycled between 2.5 V and 4.2 V at a rate of C/10.",
+    "outline": [
+      "abstract",
+      "introduction",
+      "methods",
+      "results",
+      "discussion",
+      "figures"
+    ]
+  }
+}

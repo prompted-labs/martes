@@ -1,0 +1,192 @@
+{
+  "policy": "martes.obs-retention/1",
+  "description": "Retention decisions for the observability state C-23 owns at M0 (design T-5 'Retention', lines 768-777; PO-R4-02 as included by plan v8 S-03a). Data only; S-03b performs the clearing.",
+  "documents": {
+    "design": { "file": "the design record", "sha256": "a21499e58e00beaf1674c80051f5d99a77a8d1bf7906be6a043090066bd48e9f" },
+    "plan": { "file": "the plan record", "sha256": "95279674df77f5665729767cef5990df7d2b96b7f6385d6cf78c094c658b57d2" },
+    "verdicts": { "file": "the design record", "sha256": "624b6ce94e8a9db92919d9063a15eb14c381733c93699ec42d2816b1986c5528" },
+    "amendment2": { "file": "the change record", "sha256": "ff8b9c89c27573e370bc354a055132079a0ae527e6bb823c58a747d0fe9791db" },
+    "m2_plan": { "file": "the plan record", "sha256": "61ef0110512bcbf09955338098d304e16130fe6e5a053be3a9468e19d933471b" },
+    "m2_g1_card": { "file": "the change record", "sha256": "2e8dedf7104fad3f0e36d98a211edf239fd38e3a8f08a12553a5a65498f73866" },
+    "m2_seam_manifest": { "file": "the plan record", "sha256": "bfaa591ab3c1c86726223bc480ad73777f3cfa757a39b96b9132f728d626cc03" },
+    "m2_robots_ruling": { "file": "the change record", "sha256": "bbe8d184159e67ca7648e5bc69252840952a48ad0b80fbc2809f46cd168c00ba" },
+    "m2_brave_ruling": { "file": "the change record", "sha256": "dc36159c1e9cc0085163c7ae971c97bb031b720f364100e9c7e34864c18d02fb" },
+    "m2_contracts": { "file": "martes/src/martes/contracts/", "section": "brief.py (martes.brief/1), inbox_job.py (martes.inbox/2), provider.py (martes.provider/1), result_v2.py (martes.result/2)" },
+    "m3_design": { "file": "the design record", "sha256": "0e77149cfb1b869175a74d038dd55eb262db3831129a5d471355c0ff51deb98e" },
+    "m3_amendment1": { "file": "the change record", "sha256": "8b749a8d7e5750e14632e2c497a63c53c907e4b9cb718da42a30454b613473db" }
+  },
+  "rules": [
+    {
+      "id": "sdk_data_dir_cleared_at_run_end",
+      "target": "telemetry_policy.json directories.sdk_data_dir",
+      "action": "remove every entry inside the directory (the directory itself stays, mode 0700)",
+      "when": "end of each run, on success and on failure (a finally path)",
+      "source": [
+        { "doc": "plan", "section": "S-03a", "line": 344, "quote": "SDK `data_dir` retention: cleared at the end of each run;" },
+        { "doc": "verdicts", "section": "PO-R4-02", "line": 229, "quote": "state its retention, either cleared at run end or under `retention.logs_days`" },
+        { "doc": "design", "section": "T-8", "line": 953, "quote": "the SDK's data (credentials) and configuration directories are set to empty, package-controlled paths under the data directory" }
+      ]
+    },
+    {
+      "id": "sdk_dirs_emptied_before_configure",
+      "target": "telemetry_policy.json directories.sdk_data_dir and directories.sdk_config_dir",
+      "action": "remove every entry inside each directory before logfire.configure, so leftovers of a crashed run are never read",
+      "when": "start of each run, before configure",
+      "rationale": "Conservative reading of 'set to empty': a run that crashed before its end-of-run clear must not leave a credentials file or pyproject.toml for the next configure to read.",
+      "source": [
+        { "doc": "design", "section": "T-8", "line": 953, "quote": "set to empty, package-controlled paths under the data directory, so no saved credentials file and no `pyproject.toml` is read" }
+      ]
+    },
+    {
+      "id": "structured_logs_30_days_job_at_m6",
+      "target": "martes.log/1 files and container logs",
+      "action": "size-capped rotation from M0 (log_rotation.json); the 30-day pruning job ships at M6 (retention.logs_days)",
+      "days": 30,
+      "source": [{ "doc": "design", "section": "T-5", "line": 773, "quote": "Structured logs: 30 days. The job ships at M6; size-capped rotation applies from M0 in both profiles." }]
+    },
+    {
+      "id": "exported_telemetry_exporter_plan",
+      "target": "spans exported to Logfire",
+      "action": "retained by the exporter's plan; only allowlisted attributes ever leave (export_allowlist.json)",
+      "source": [{ "doc": "design", "section": "T-5", "line": 775, "quote": "Exported telemetry: the exporter's plan, within the allowlist." }]
+    },
+    {
+      "id": "m2_brief_rows_are_product_records",
+      "target": "brief rows (martes.brief/1) in the run's SQLite metadata store",
+      "action": "retained as product records: written with the run and pruned with the run-row horizon; never by the structured-log horizon and never at run end",
+      "when": "at the run-row horizon (90 days), and never before the run row they belong to",
+      "days": 90,
+      "rationale": "A brief row is the run's research output and the denominator of D2's disposition predicate (martes.result/2 coverage.pending_dois[]), so it is product state, not observability state. The T-5 rule 'evidence rows: while cited' cannot govern it: C-17 rejects a brief id from every write-up and answer, so a brief row is never cited and would be deleted at once. The run-row horizon is the nearest rule T-5 states.",
+      "basis": ["m2_plan#S-87", "m2_g1_card#D2", "m2_seam_manifest#C2", "m2_contracts#martes.brief/1"],
+      "source": [
+        { "doc": "design", "section": "T-5", "line": 679, "quote": "Metadata (runs, stages, jobs, evidence rows, ledger index, audit chain, review queue, publications, config snapshots, briefs, helper queries) | SQLite (WAL) in the data directory" },
+        { "doc": "design", "section": "T-5", "line": 771, "quote": "- Run rows: 90 days." }
+      ]
+    },
+    {
+      "id": "m2_inbox_rows_outlive_run_rows",
+      "target": "inbox job rows (martes.inbox/2)",
+      "action": "never pruned by the run-row job: an inbox row is deleted only after the M3 parser has taken the job it names, and then only on its own horizon",
+      "when": "after M3 has consumed the job, at the run-row horizon counted from consumption (90 days)",
+      "days": 90,
+      "rationale": "The inbox row is the C-09↔C-10 seam: the M3 parser reads it after the M2 run's own rows are gone, so a prune that took inbox rows with the run row would delete the parser's work list. The row names the evidence id and the content hash, so it must also outlive the evidence row it points at.",
+      "basis": ["m2_plan#S-87", "m2_seam_manifest#C1", "m2_contracts#martes.inbox/2"],
+      "source": [
+        { "doc": "design", "section": "T-5", "line": 679, "quote": "Metadata (runs, stages, jobs, evidence rows, ledger index, audit chain, review queue, publications, config snapshots, briefs, helper queries) | SQLite (WAL) in the data directory" },
+        { "doc": "design", "section": "T-5", "line": 771, "quote": "- Run rows: 90 days." }
+      ]
+    },
+    {
+      "id": "m2_deletion_order",
+      "target": "the observability and metadata pruning jobs",
+      "action": "prune in this order, and never prune a row that a surviving row still names: (1) structured logs, (2) brief rows, (3) run rows, (4) inbox rows, (5) evidence rows",
+      "when": "each job runs on its own horizon; this is a dependency order, not a schedule",
+      "order": [
+        { "step": 1, "class": "structured logs", "horizon": "30 days (the job ships at M6)", "after": "nothing", "source_line": 773 },
+        { "step": 2, "class": "brief rows", "horizon": "with their run rows (90 days)", "after": "the structured-log job, so a run's research output outlives its own logs", "source_line": 679 },
+        { "step": 3, "class": "run rows", "horizon": "90 days", "after": "the brief rows that belong to it", "source_line": 771 },
+        { "step": 4, "class": "inbox rows", "horizon": "after M3 consumption, then 90 days", "after": "the run rows of the run that created them; never pruned by the run-row job", "source_line": 679 },
+        { "step": 5, "class": "evidence rows", "horizon": "while cited", "after": "the inbox rows that name them", "source_line": 770 }
+      ],
+      "rationale": "The order is the dependency order of the rows: a brief row belongs to a run row, an inbox row outlives the run row it came from and names an evidence row, and an evidence row is kept while something cites it. The audit chain is never pruned and is never a participant in the order, so a helper_query row outlives every row around it.",
+      "basis": ["m2_plan#S-87", "m2_seam_manifest#C1", "m2_seam_manifest#C2"],
+      "source": [
+        { "doc": "design", "section": "T-5", "line": 770, "quote": "- Evidence rows: while cited." },
+        { "doc": "design", "section": "T-5", "line": 771, "quote": "- Run rows: 90 days." },
+        { "doc": "design", "section": "T-5", "line": 773, "quote": "- Structured logs: 30 days. The job ships at M6; size-capped rotation applies from M0 in both profiles." },
+        { "doc": "design", "section": "T-5", "line": 774, "quote": "- Audit chain: never pruned; `audit archive` and `audit verify --archive`." }
+      ]
+    },
+    {
+      "id": "m2_helper_query_audit_rows_are_never_pruned",
+      "target": "helper_query rows in the audit chain",
+      "action": "retained with the audit chain: never pruned, archived under the chain's own archive and verify commands",
+      "when": "always",
+      "rationale": "The audit chain is never pruned, so the helper_query row is a permanent record. That is only safe because the row's query-specific key set is closed at {provider, query_id, counts} (manifest row C3; G1 amendment 2 §3): the permanent sink can hold the row without holding a query, a URL, a path, a header, a body, a file path, provider result text or a provider-issued id.",
+      "basis": ["m2_plan#S-87", "m2_seam_manifest#C3", "amendment2#§3", "m2_brave_ruling#§2.2"],
+      "source": [
+        { "doc": "design", "section": "T-5", "line": 774, "quote": "- Audit chain: never pruned; `audit archive` and `audit verify --archive`." },
+        { "doc": "amendment2", "section": "§3", "line": 58, "quote": "The helper-query audit row's query-specific key set is **exactly** `{provider, query_id, counts}`" }
+      ]
+    },
+    {
+      "id": "m2_provider_text_is_never_retained",
+      "target": "every sink in F-49's set: SQLite (all tables, the run row and the WAL), CAS, spool, logs, spans, ledger, audit rows, recordings, artifacts, the seam manifest, the config snapshot, eval fixtures, the master result, stdout/stderr",
+      "action": "no provider result text (url, title, snippet, extra_snippets) is written to any of those sinks, so there is nothing of it to prune: provider results are in-run state only",
+      "when": "always",
+      "rationale": "This is a retention decision in the strongest sense: the class is empty rather than expiring. The audit chain is the sink that never empties, which is why the helper_query row's closed key set is the load-bearing guard; the other sinks are covered by the same rule and by the C-22 kinds' closed field sets.",
+      "basis": ["m2_plan#S-87", "amendment2#§2", "m2_brave_ruling#§1", "m2_brave_ruling#§2.1"],
+      "source": [
+        { "doc": "design", "section": "T-5", "line": 774, "quote": "- Audit chain: never pruned; `audit archive` and `audit verify --archive`." },
+        { "doc": "design", "section": "T-8", "line": 925, "quote": "| `error_message` | fixed text per reason code only |" }
+      ]
+    },
+    {
+      "id": "m3_stage_rows_are_permanent",
+      "target": "stage rows (the per-stage outcome rows of martes.ingest_result/1) in the run's SQLite metadata store",
+      "action": "retained while the publication row they belong to exists: the stage rows are the run's own record of what each stage did, and they are never pruned by the structured-log horizon and never at run end",
+      "when": "while the publication row exists, and never before it",
+      "rationale": "A stage row is the evidence the run produced (D8: the stage rows must be retained for the evidence), so the horizon is the publication row's own horizon. The T-5 rule 'evidence rows: while cited' cannot govern it: a stage row is cited by the publication's graph and its claim set rather than by a write-up, so a prune that took stage rows with the run row would delete the evidence of the run's own stages. The stage row holds no provider text (the M3 rules keep the paper text in the store), so retaining it is not a disclosure.",
+      "basis": ["m3_design#B.9", "m3_design#B.10.4"],
+      "source": [
+        { "doc": "design", "section": "T-5", "line": 679, "quote": "Metadata (runs, stages, jobs, evidence rows, ledger index, audit chain, review queue, publications, config snapshots, briefs, helper queries) | SQLite (WAL) in the data directory" },
+        { "doc": "design", "section": "T-5", "line": 770, "quote": "- Evidence rows: while cited." }
+      ]
+    },
+    {
+      "id": "m3_stage_spend_follows_billing",
+      "target": "stage_spend rows (the per-stage spend split of martes.ingest_result/1)",
+      "action": "retained with the ledger row it bills: a spend row is a billing record, so its horizon is the ledger's and not the structured-log horizon",
+      "when": "with the ledger row of the same run (the run-row horizon, 90 days), and never before it",
+      "days": 90,
+      "rationale": "The per-stage spend split is the metered subset of the run's spend: it is what reconciles the run's total against its stages, so it belongs to the ledger's horizon rather than to the logs'. The T-5 rule for the ledger index (the run-row horizon) is the nearest rule T-5 states, and the split never outlives the row it bills, so a spend row is never orphaned by this rule.",
+      "basis": ["m3_design#B.9", "m3_design#B.10.4"],
+      "source": [
+        { "doc": "design", "section": "T-5", "line": 679, "quote": "Metadata (runs, stages, jobs, evidence rows, ledger index, audit chain, review queue, publications, config snapshots, briefs, helper queries) | SQLite (WAL) in the data directory" },
+        { "doc": "design", "section": "T-5", "line": 771, "quote": "- Run rows: 90 days." }
+      ]
+    },
+    {
+      "id": "term_mapping_log_is_never_pruned",
+      "target": "term_mapping log entries and their audit rows",
+      "action": "retained with the mapping log and the audit chain: never pruned; a future prune is a reviewed policy change through a new rule",
+      "when": "always",
+      "rationale": "The mapping log is an append-only, keyed-HMAC record whose head is the exported mapping_digest (term_mapping audit rows; V10). The audit chain is never pruned, so a term_mapping row is permanent too; the state table's append-only triggers keep it byte-stable. That permanence is safe because the row's closed key set names only identifier-like facts (term id, target kind/ref, relation, status, entry_seq) -- no label, definition, reviewer note or paper text is expressible. Pruning it would break the digest control and orphan the audit head, so no run-scoped horizon may take it.",
+      "basis": ["m3_design#B.9"],
+      "source": [
+        { "doc": "design", "section": "T-5", "line": 774, "quote": "- Audit chain: never pruned; `audit archive` and `audit verify --archive`." }
+      ]
+    }
+  ],
+  "m2_addition": {
+    "step": "S-87",
+    "plan_sha256": "61ef0110512bcbf09955338098d304e16130fe6e5a053be3a9468e19d933471b",
+    "note": "The five m2_* rules above are M2's additions. The edit is additive: the four M0 rules are byte-identical to the file S-87 found, and every M2 rule is a new object appended to the rules array. Nothing existing was edited, removed or reworded (the plan's A14, additive-only against M1's active files).",
+    "rules_added": [
+      "m2_brief_rows_are_product_records",
+      "m2_inbox_rows_outlive_run_rows",
+      "m2_deletion_order",
+      "m2_helper_query_audit_rows_are_never_pruned",
+      "m2_provider_text_is_never_retained"
+    ],
+    "citation_convention": "The machine-checked source arrays cite the documents the citation checker knows (design, plan, verdicts, amendment2, amendment6, ruling_s15) and every rule cites a T-5 or T-8 design line, as the checker requires. The M2 sources that the checker's document enum does not name -- the M2 plan, the G1 card, the seam manifest, the two security rulings and the shipped M2 contracts -- are named in each rule's basis list, and their files and shas are in the documents map above. The enum lives in obs/schema/decisions.py, which is outside S-87's write scope; widening it would be the cleaner fix and is recorded as a follow-up rather than done here."
+  },
+  "m3_addition": {
+    "step": "S-05",
+    "design_sha256": "0e77149cfb1b869175a74d038dd55eb262db3831129a5d471355c0ff51deb98e",
+    "note": "The two m3_* rules above are M3's additions. The edit is additive: the four M0 rules and the five m2_* rules are byte-identical to the file S-05 found, and every M3 rule is a new object appended to the rules array. Nothing existing was edited, removed or reworded.",
+    "rules_added": [
+      "m3_stage_rows_are_permanent",
+      "m3_stage_spend_follows_billing"
+    ],
+    "citation_convention": "The same convention as the M2 addition: each M3 rule cites a T-5 design line in its source array (the checker's document enum names no M3 document), and the M3 design artifact it comes from is named in the rule's basis list and in the documents map above."
+  },
+  "m3_vocabulary_addition": {
+    "step": "V11",
+    "note": "The open-vocabulary step's retention class. The edit is additive: every earlier rule (M0, M2 and the two S-05 M3 rules) is byte-identical to the file V11 found, and the mapping-log rule is a new object appended to the rules array.",
+    "rules_added": [
+      "term_mapping_log_is_never_pruned"
+    ],
+    "citation_convention": "The same convention as the M2 and M3 additions: the rule cites the T-5 audit-chain line in its source array and names m3_design#B.9 in its basis list."
+  }
+}

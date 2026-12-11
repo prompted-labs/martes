@@ -1,0 +1,54 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs05",
+  "properties": [
+    {
+      "id": "density",
+      "unit": "g/cm^3"
+    },
+    {
+      "id": "bulk_modulus",
+      "unit": "GPa"
+    },
+    {
+      "id": "melting_point",
+      "unit": "K"
+    },
+    {
+      "id": "ionic_conductivity",
+      "unit": "S/cm"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "420797b93f6672ed7646b0a19a4764d71b324a52fb7a9989225ed83f89190117",
+      "page": 1,
+      "section": "discussion",
+      "text": "The ionic conductivity of LiPON thin films is about 2 × 10^-6 S/cm."
+    },
+    {
+      "sentence_hash": "2a2c8b01e6202f77833e32cc4845a7bdae16db738534b03edd3118ddd8720e4a",
+      "page": 1,
+      "section": "results",
+      "text": "Alumina has a melting point of about 2345 K."
+    },
+    {
+      "sentence_hash": "779e4213c3d30d4977b7e4eb499239522855a92369b55cb907f506edae55d9c7",
+      "page": 1,
+      "section": "results",
+      "text": "Samples were prepared by solid-state reaction and annealed under argon."
+    },
+    {
+      "sentence_hash": "b84415e31cbc13d3564bcf4c8a721d6a9d4b767d8340e63c118e2e87215c3fe7",
+      "page": 2,
+      "section": "results",
+      "text": "Tungsten melts at 3695 K."
+    },
+    {
+      "sentence_hash": "f28b8502516f11ce0ae582969ae1f88191bdc2c5c425498cc5b9cd7e1cc9eb2b",
+      "page": 2,
+      "section": "discussion",
+      "text": "Aluminium has a density of 2.70 g/cm^3."
+    }
+  ]
+}

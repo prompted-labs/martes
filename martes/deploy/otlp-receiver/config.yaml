@@ -1,0 +1,60 @@
+# otlp-receiver: the test-only OTLP/HTTP receiver of the `proving` compose profile (design T-8;
+# plan S-10, S-24, PT-9; consult C7, SEC-R4-04).
+#
+# It accepts spans over OTLP/HTTP on 4318 (reached as http://otlp-receiver:4318 on the `internal`
+# network only; no port is published) and writes them to the file exporter's JSON-lines file in
+# /data. The test-runner mounts the same volume read-only, so PT-9 can check that the accepted
+# spans carry only allowlisted attributes.
+#
+# Per-run output (find->fix L2): both files live in /data/<MARTES_RUN_ID>/, so a later run never
+# reads an earlier run's telemetry as its own. compose.yaml passes MARTES_RUN_ID (default
+# `unassigned`, a sentinel directory no run reads); the runner sets it to the run's id, and the
+# cases read only /received/<run id>/. The exporter creates the directory on first write, so a
+# run that receives nothing has no directory or no file: that is zero records, not an error.
+#
+# "Prove it logs nothing" (consult C7): the collector's OWN log output must carry no payload or
+# attribute bytes. So: no debug exporter, no logging exporter, no processor that prints, the
+# collector's logs at `warn`, and its internal metrics off. Spans leave the receiver only into
+# the file below. S-24 checks the container log for payload bytes and canaries.
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+exporters:
+  file:
+    path: /data/${env:MARTES_RUN_ID}/spans.jsonl
+    create_directory: true
+    directory_permissions: "0750"
+    format: json
+    rotation:
+      max_megabytes: 10
+      max_backups: 2
+  # Log records go to their OWN file (S28-04). The logfire SDK appends an OTLP log exporter to
+  # <base_url>/v1/logs when it sends, and no product code emits log records, so PT-9 asserts
+  # that this file holds zero records after the keyed run. Without this pipeline the receiver
+  # would drop them unseen and that assertion could never fail.
+  file/logs:
+    path: /data/${env:MARTES_RUN_ID}/logs.jsonl
+    create_directory: true
+    directory_permissions: "0750"
+    format: json
+    rotation:
+      max_megabytes: 10
+      max_backups: 2
+
+service:
+  telemetry:
+    logs:
+      level: warn
+    metrics:
+      level: none
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [file]
+    logs:
+      receivers: [otlp]
+      exporters: [file/logs]

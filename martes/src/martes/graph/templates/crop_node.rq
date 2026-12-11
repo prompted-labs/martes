@@ -1,0 +1,8 @@
+# D7: is a graph node a Crop in this publication graph? One row when it is, none when it is
+# not — an ASK expressed as a projection so the store keeps one result type. Single graph.
+# ?node is substitutable and projected.
+PREFIX martes: <https://martes.invalid/ontology/1#>
+SELECT ?node
+WHERE {
+    ?node a martes:Crop .
+}

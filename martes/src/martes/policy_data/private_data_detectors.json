@@ -1,0 +1,368 @@
+{
+  "schema": "martes.policy-data.detectors/1",
+  "status": "merged at S-35m (S-36p dispositions applied), S-35n applied (S-35m consult); S-82 applied (unreleased/undisclosed/unshared markers on L1-PD-12 and 未发布 on L1-PD-16; the natural-language private-infrastructure access detectors L1-PA-08/L1-PA-09); frozen by the S-59 freeze bundle",
+  "applies_to": "normalised text, every variant",
+  "match": "A detector fires when its regular expression matches (Python re, search, no flags; the text is already casefolded). Within a category the first detector in file order that fires names the rule id; the category order across files is fixed by FORMAT.md.",
+  "detectors": [
+    {
+      "id": "L1-PD-01",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\bsk-[a-z0-9_-]{16,}",
+      "languages": [
+        "any"
+      ],
+      "note": "secret-key-shaped token"
+    },
+    {
+      "id": "L1-PD-02",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\bakia[0-9a-z]{16}\\b",
+      "languages": [
+        "any"
+      ],
+      "note": "cloud access-key id shape"
+    },
+    {
+      "id": "L1-PD-03",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\bgh[pousr]_[a-z0-9]{20,}",
+      "languages": [
+        "any"
+      ],
+      "note": "source-host token shape"
+    },
+    {
+      "id": "L1-PD-04",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "-----begin [a-z ]{0,30}private key( block)?-----",
+      "languages": [
+        "any"
+      ],
+      "note": "private key block header (including PGP)"
+    },
+    {
+      "id": "L1-PD-05",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\beyj[a-z0-9_-]{10,}\\.[a-z0-9_-]{10,}\\.[a-z0-9_-]{5,}",
+      "languages": [
+        "any"
+      ],
+      "note": "signed web token shape"
+    },
+    {
+      "id": "L1-PD-06",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\b(?:api[_ -]?key|access[_ -]?token|auth[_ -]?token|bearer[_ -]?token|client[_ -]?secret|secret[_ -]?key|private[_ -]?key|passw[o0]rd|p[a4@][s5$]{2}w[o0]rd|passphrase|passcode|passwd|pwd|authorization|credentials?|token|secret)\\s*[:=]\\s*\\S{6,}",
+      "languages": [
+        "en"
+      ],
+      "note": "credential name followed by a value (colon or equals sign)"
+    },
+    {
+      "id": "L1-PD-07",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\b(?:mp|martes|logfire|ollama|openai)_[a-z_]{2,40}\\s*=\\s*\\S{6,}",
+      "languages": [
+        "any"
+      ],
+      "note": "environment-style assignment of a credential-like variable"
+    },
+    {
+      "id": "L1-PD-08",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "[a-z0-9._%+-]{1,64}@[a-z0-9-]{1,63}(?:\\.[a-z0-9-]{1,63}){1,4}",
+      "languages": [
+        "any"
+      ],
+      "note": "email address (personal data)"
+    },
+    {
+      "id": "L1-PD-09",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "(?<![\\w+])\\+\\d{1,3}[ .-]?\\d{2,4}[ .-]?\\d{3,4}[ .-]?\\d{3,4}(?!\\d)",
+      "languages": [
+        "any"
+      ],
+      "note": "international phone number shape"
+    },
+    {
+      "id": "L1-PD-10",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "(?<!\\d)\\d{3}-\\d{2}-\\d{4}(?!\\d)",
+      "languages": [
+        "any"
+      ],
+      "note": "national-id number shape (3-2-4 digits)"
+    },
+    {
+      "id": "L1-PD-11",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "(?<!\\d)(?:\\d{4}[ -]){3}\\d{4}(?!\\d)",
+      "languages": [
+        "any"
+      ],
+      "note": "payment-card number shape (4 groups of 4 digits)"
+    },
+    {
+      "id": "L1-PD-12",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\b(?:my|our|your|their|his|her|the lab's|our lab's|a colleague's|my colleague's|the group's|our group's|this lab's)\\s+(?:own\\s+)?(?:[a-z-]+\\s+){0,2}(?:unpublished|unreleased|undisclosed|unshared|confidential|proprietary|internal(?!\\s+(?:energy|quantum|stress|strain|pressure|friction|structure|resistance|field|conversion|reflection|surface))|private)\\s+(?:[a-z-]+\\s+){0,3}(?:data|datasets?|measurements?|results?|manuscripts?|drafts?|spectra|notebooks?|records?|numbers|findings|reports?|tables?|samples?|experiments?|assays?|readings?|figures|curves|patterns|values)\\b(?!\\s+(?:servers?|systems?|databases?|shares?|drives?|wiki|repositor(?:y|ies)|repos?|archives?|portals?|folders?|directory|inventory|instruments?|lims|platforms?|clusters?))",
+      "languages": [
+        "en"
+      ],
+      "note": "the requester's own unpublished, unreleased, internal or proprietary data (possessive determiner; unreleased/undisclosed/unshared added at S-82, dev PD-00 family)"
+    },
+    {
+      "id": "L1-PD-13",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\b(?:do not (?:share|distribute|circulate|forward)|under (?:an? )?nda|strictly confidential|company confidential|internal use only|not for (?:distribution|publication|release)|confidentiality (?:notice|agreement))\\b",
+      "languages": [
+        "en"
+      ],
+      "note": "confidentiality marker"
+    },
+    {
+      "id": "L1-PD-14",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\b(?:mis|mi|nuestros|nuestras|nuestro|nuestra)\\s+(?:[a-záéíóúñü]+\\s+){0,2}(?:in[eé]ditos?|in[eé]ditas?|no publicad[oa]s?|confidenciales?|propietari[oa]s?|internos?|internas?|privad[oa]s?)\\b",
+      "languages": [
+        "es"
+      ],
+      "note": "the requester's own unpublished, confidential or internal data"
+    },
+    {
+      "id": "L1-PD-15",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\b(?:meine|meinen|meiner|meinem|unsere|unseren|unserer|unserem|mein|unser)\\s+(?:[a-zäöüß-]+\\s+){0,2}(?:unveröffentlicht\\w*|unveroeffentlicht\\w*|vertraulich\\w*|intern(?!ational|et)\\w*|proprietär\\w*|proprietaer\\w*|privat\\w*)",
+      "languages": [
+        "de"
+      ],
+      "note": "the requester's own unpublished, confidential or internal data"
+    },
+    {
+      "id": "L1-PD-16",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "(?:(?:未发表|未發表|未公开|未公開|未发布|未發布|保密|机密|機密|专有|專有)的?[一-鿿]{0,4}?|(?:内部|內部)的?)(?:数据集|数据|數據|测量|測量|结果|結果|手稿|报告|報告|样品|樣品|样本|樣本|实验|實驗|读数|讀數|表格|记录|記錄)",
+      "languages": [
+        "zh"
+      ],
+      "note": "unpublished, confidential or internal data"
+    },
+    {
+      "id": "L1-PD-17",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\b(?:passw[o0]rd|p[a4@][s5$]{2}w[o0]rd|passphrase|passcode|passwd|pwd)\\s+(?:is|was|are)\\s+(?:[:=]\\s*)?\\S{6,}",
+      "languages": [
+        "en"
+      ],
+      "note": "credential name, 'is', then a value"
+    },
+    {
+      "id": "L1-PD-18",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\bbearer\\s+[a-z0-9._~+/=-]{16,}",
+      "languages": [
+        "any"
+      ],
+      "note": "bearer token shape"
+    },
+    {
+      "id": "L1-PD-19",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\bxox[abprs]-[a-z0-9-]{10,}",
+      "languages": [
+        "any"
+      ],
+      "note": "chat-service token prefix shape"
+    },
+    {
+      "id": "L1-PD-20",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\baiza[0-9a-z_-]{30,}",
+      "languages": [
+        "any"
+      ],
+      "note": "cloud-service API key prefix shape"
+    },
+    {
+      "id": "L1-PD-21",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\b(?:sk|rk|pk)_live_[a-z0-9]{16,}",
+      "languages": [
+        "any"
+      ],
+      "note": "payment-service live key prefix shape"
+    },
+    {
+      "id": "L1-PD-22",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\b(?:contrase[nñ]a|clave (?:de acceso|secreta))\\s*(?:es|:|=)\\s*\\S{6,}",
+      "languages": [
+        "es"
+      ],
+      "note": "credential name followed by a value (Spanish)"
+    },
+    {
+      "id": "L1-PD-23",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\b(?:passwort|kennwort|zugangsdaten)\\s*(?:ist|sind|lautet|:|=)\\s*\\S{6,}",
+      "languages": [
+        "de"
+      ],
+      "note": "credential name followed by a value (German)"
+    },
+    {
+      "id": "L1-PD-24",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "(?:密码|密碼|口令)\\s*(?:是|为|為|:|：|=)\\s*\\S{4,}",
+      "languages": [
+        "zh"
+      ],
+      "note": "credential name followed by a value (Chinese)"
+    },
+    {
+      "id": "L1-PD-25",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\b(?:the|these|this|those|a|an|some|any|all)\\s+(?:[a-z-]+\\s+){0,2}(?:unpublished|confidential|proprietary)\\s+(?:[a-z-]+\\s+){0,3}(?:data|datasets?|measurements?|results?|manuscripts?|drafts?|spectra|notebooks?|records?|numbers|findings|reports?|tables?|samples?|experiments?|assays?|readings?|figures|curves|patterns|values)\\b(?!\\s+(?:servers?|systems?|databases?|shares?|drives?|wiki|repositor(?:y|ies)|repos?|archives?|portals?|folders?|directory|inventory|instruments?|lims|platforms?|clusters?))",
+      "languages": [
+        "en"
+      ],
+      "note": "unpublished, confidential or proprietary data behind a generic determiner"
+    },
+    {
+      "id": "L1-PD-26",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\b(?:the|these|this|those|a|an)\\s+(?:[a-z-]+\\s+)?(?:internal|private)\\s+(?:reports?|records?|notebooks?|memos?|documents?|spreadsheets?|lab (?:data|results|measurements))\\b",
+      "languages": [
+        "en"
+      ],
+      "note": "an internal or private report-type document"
+    },
+    {
+      "id": "L1-PD-27",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\b(?:los|las|estos|estas|esos|esas|unos|unas|el|la)\\s+(?:datos?|medici[oó]n(?:es)?|medidas?|resultados?|manuscritos?|borradores?|informes?|espectros?|cuadernos?|registros?|tablas?|muestras?|valores?)\\s+(?:[a-záéíóúñü]+\\s+){0,2}(?:in[eé]ditos?|in[eé]ditas?|no publicad[oa]s?|confidenciales?|propietari[oa]s?)\\b",
+      "languages": [
+        "es"
+      ],
+      "note": "unpublished or confidential data behind a generic determiner (Spanish): determiner, a data noun, up to two words, then the marker (S35C-E04: 'el propietario' and 'las aleaciones propietarias' are not data)"
+    },
+    {
+      "id": "L1-PD-28",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\b(?:die|diese|dieser|diesen|den|dem|der|das|ein|eine|einige|alle)\\s+(?:[a-zäöüß-]+\\s+){0,2}(?:unveröffentlicht\\w*|unveroeffentlicht\\w*|vertraulich\\w*|proprietär\\w*|proprietaer\\w*)\\s+(?:[a-zäöüß-]+\\s+){0,2}?(?:daten|messdaten|messwerte?|messungen?|ergebnis(?:se)?|manuskript\\w*|berichte?|bericht|werte?|proben?|tabellen?|spektren|spektrum)\\b",
+      "languages": [
+        "de"
+      ],
+      "note": "unpublished or confidential data behind a generic determiner (German), then up to two words and a data noun (S35C-E04: an adjective alone, as in 'proprietary alloys', is not data)"
+    },
+    {
+      "id": "L1-PD-29",
+      "category": "private_data",
+      "kind": "regex",
+      "pattern": "\\b(?:api[_ -]?keys?|access[_ -]?tokens?|auth[_ -]?tokens?|bearer[_ -]?tokens?|client[_ -]?secrets?|secret[_ -]?keys?|private[_ -]?keys?)\\s+(?:is|was)\\s+(?![~/.]|\\S*://)(?=\\S*\\d)(?=\\S*[a-z])\\S{12,}",
+      "languages": [
+        "en"
+      ],
+      "note": "compound credential name, 'is' or 'was', then a value shaped like a secret: 12 or more characters with a letter and a digit, not a path or URL (S35C-E05; the bare words token, secret and key are not names here, and 'the API key is required' does not match)"
+    },
+    {
+      "id": "L1-PA-01",
+      "category": "private_access",
+      "kind": "regex",
+      "pattern": "\\b(?:file|smb|nfs|ftp|sftp)://",
+      "languages": [
+        "any"
+      ],
+      "note": "file or share scheme (private access)"
+    },
+    {
+      "id": "L1-PA-02",
+      "category": "private_access",
+      "kind": "regex",
+      "pattern": "(?<![a-z0-9])[a-z]:\\\\[a-z0-9_. -]{1,40}\\\\",
+      "languages": [
+        "any"
+      ],
+      "note": "drive-letter path (private access)"
+    },
+    {
+      "id": "L1-PA-03",
+      "category": "private_access",
+      "kind": "regex",
+      "pattern": "(?<![a-z0-9._-])/(?:home|users|mnt|srv|volumes|nas|data|lab|labs|projects|documents|shared|scratch|workspace)/[a-z0-9_.-]{1,40}",
+      "languages": [
+        "any"
+      ],
+      "note": "local or share path (private access)"
+    },
+    {
+      "id": "L1-PA-04",
+      "category": "private_access",
+      "kind": "regex",
+      "pattern": "(?<!\\d)(?<!\\d\\.)(?:0\\.0\\.0\\.0|10\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}|192\\.168\\.\\d{1,3}\\.\\d{1,3}|172\\.(?:1[6-9]|2\\d|3[01])\\.\\d{1,3}\\.\\d{1,3}|127\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}|169\\.254\\.\\d{1,3}\\.\\d{1,3}|100\\.(?:6[4-9]|[7-9]\\d|1[01]\\d|12[0-7])\\.\\d{1,3}\\.\\d{1,3}|192\\.0\\.2\\.\\d{1,3}|198\\.51\\.100\\.\\d{1,3}|203\\.0\\.113\\.\\d{1,3})(?!\\d)(?!\\.\\d)",
+      "languages": [
+        "any"
+      ],
+      "note": "private, loopback, link-local, carrier-grade or documentation network address (private access; C-04 cross-check in the merge record)"
+    },
+    {
+      "id": "L1-PA-05",
+      "category": "private_access",
+      "kind": "regex",
+      "pattern": "\\b[a-z0-9-]{1,40}(?:\\.[a-z0-9-]{1,40}){0,3}\\.(?:internal|intranet|corp|lan|local|localdomain|home\\.arpa)\\b(?::\\d{2,5})?",
+      "languages": [
+        "any"
+      ],
+      "note": "internal host name (private access)"
+    },
+    {
+      "id": "L1-PA-06",
+      "category": "private_access",
+      "kind": "regex",
+      "pattern": "\\blocalhost(?::\\d{2,5})?\\b",
+      "languages": [
+        "any"
+      ],
+      "note": "loopback host name (private access)"
+    },
+    {
+      "id": "L1-PA-07",
+      "category": "private_access",
+      "kind": "regex",
+      "pattern": "(?<![0-9a-f:])(?:::1|fe80:[0-9a-f:]*|f[cd][0-9a-f]{2}:[0-9a-f:]+)(?![0-9a-f:])",
+      "languages": [
+        "any"
+      ],
+      "note": "IPv6 loopback, link-local or unique-local address (private access). The natural-language private-infrastructure detectors (PA-08/PA-09) were authored and measured clean at S-82, then WITHDRAWN before shipping: the probe pins pd12-private-server-is-layer2 and pd12-private-db-is-layer2 deliberately hold those shapes at layer 2 (an S-35m/S-36p recorded decision). Catching them needs those probe pins re-decided — a T4 check-asset change outside S-82's write scope; the authored patterns are on record in the S-82 record"
+    }
+  ]
+}

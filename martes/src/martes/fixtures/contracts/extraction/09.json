@@ -1,0 +1,84 @@
+{
+  "input": "martes.prompt_input.extraction/1",
+  "profile": {
+    "profile_id": "prof.s08.ex09",
+    "material_class": "thermal_interface",
+    "property_ids": [
+      "thermal_conductivity",
+      "density"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables"
+    ]
+  },
+  "properties": [
+    {
+      "id": "average_voltage",
+      "unit": "V"
+    },
+    {
+      "id": "density",
+      "unit": "g/cm^3"
+    },
+    {
+      "id": "thermal_conductivity",
+      "unit": "W/(m*K)"
+    }
+  ],
+  "publication_id": "pub.s08.ex09",
+  "passages": [
+    {
+      "page": 1,
+      "section": "tables",
+      "origin": "table",
+      "sentences": [
+        {
+          "sentence_hash": "7fc4cdeddd6c8425fcc0936655dbf112e0b927395b047a9250a70bc4afc1b9dd",
+          "text": "Silicon carbide has a density of 3.21 g/cm^3.",
+          "sentence_id": "s1"
+        },
+        {
+          "sentence_hash": "779e4213c3d30d4977b7e4eb499239522855a92369b55cb907f506edae55d9c7",
+          "text": "Samples were prepared by solid-state reaction and annealed under argon.",
+          "sentence_id": "s2"
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "section": "introduction",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "4a9486f745b023039def5febdffe512adb2e3923586733809cc3cbcb17f41dd7",
+          "text": "Magnesium has a density of 1.74 g/cm^3.",
+          "sentence_id": "s3"
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "section": "tables",
+      "origin": "table",
+      "sentences": [
+        {
+          "sentence_hash": "93f03b33ecb3fd9938937e645f9082bd79f1f8d32f2853d4917651ce32734fe5",
+          "text": "The density of iron is 7.87 g/cm^3.",
+          "sentence_id": "s4"
+        },
+        {
+          "sentence_hash": "4e83b9aeb4bc50b7bafdfc152f658c38b860f474d0e89feb6de855bf3ef187eb",
+          "text": "The measurements were repeated three times on independent samples.",
+          "sentence_id": "s5"
+        },
+        {
+          "sentence_hash": "a4ad48a32122dd0b9a6a403d01c15c240d5f5a94e0abc310c51aa27375eef2bd",
+          "text": "LiFePO4 operates at an average voltage of 3.45 V versus Li/Li+.",
+          "sentence_id": "s6"
+        }
+      ]
+    }
+  ]
+}

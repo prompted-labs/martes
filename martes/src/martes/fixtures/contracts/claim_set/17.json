@@ -1,0 +1,46 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs17",
+  "properties": [
+    {
+      "id": "zt",
+      "unit": "1"
+    },
+    {
+      "id": "thermal_conductivity",
+      "unit": "W/(m*K)"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "cc3cb0cf02f62a45b14367cb704aeecee8d9af6bc67587158564d13622ab9027",
+      "page": 1,
+      "section": "discussion",
+      "text": "Silicon has a thermal conductivity of 148 W/(m*K) at 300 K."
+    },
+    {
+      "sentence_hash": "a8bb4cb9cff30d38b617492bb8f8ba023028c6338ad258df8fe7deaf884e5163",
+      "page": 1,
+      "section": "discussion",
+      "text": "Single-crystal diamond reaches a thermal conductivity of 2200 W/(m*K)."
+    },
+    {
+      "sentence_hash": "5a735ab2b40ee63bb718fc062e962ebe4526391d6936ca2d88cb877d3c358146",
+      "page": 1,
+      "section": "discussion",
+      "text": "Bi2Te3 alloys reach a zT of about 1.0 near room temperature."
+    },
+    {
+      "sentence_hash": "a1fd4b72e90c1c3f2c4e54f2b4d05044dcd091ceb3fb430b22d32748eb63b473",
+      "page": 2,
+      "section": "abstract",
+      "text": "These results suggest that further doping could improve performance."
+    },
+    {
+      "sentence_hash": "95643d2d7e3eddea357a5a24d8528693ed1270776f044be8d84144c0b1ae5644",
+      "page": 2,
+      "section": "abstract",
+      "text": "Bismuth telluride has a low thermal conductivity of about 1.5 W/(m*K)."
+    }
+  ]
+}

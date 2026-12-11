@@ -1,0 +1,256 @@
+{
+  "input": "martes.prompt_input.write_up/0",
+  "query_spec": {
+    "material_class": "wide_gap_semiconductor",
+    "hard_filters": [],
+    "preferences": [
+      {
+        "property": "band_gap",
+        "direction": "maximize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "thermal_conductivity",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "energy_above_hull",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "candidates": [
+    {
+      "slot": 1,
+      "properties": [
+        {
+          "property": "band_gap",
+          "value": 1.45,
+          "unit": "eV",
+          "evidence_ids": [
+            "ev.s08.wu03.001"
+          ]
+        },
+        {
+          "property": "thermal_conductivity",
+          "value": null,
+          "unit": "W/(m*K)",
+          "evidence_ids": []
+        },
+        {
+          "property": "energy_above_hull",
+          "value": null,
+          "unit": "eV/atom",
+          "evidence_ids": []
+        }
+      ],
+      "caveats": [
+        "computed_not_measured",
+        "metastable_phase"
+      ],
+      "missing_fields": [
+        "thermal_conductivity",
+        "energy_above_hull"
+      ]
+    },
+    {
+      "slot": 2,
+      "properties": [
+        {
+          "property": "band_gap",
+          "value": 3.4,
+          "unit": "eV",
+          "evidence_ids": [
+            "ev.s08.wu03.002",
+            "ev.s08.wu03.003"
+          ]
+        },
+        {
+          "property": "thermal_conductivity",
+          "value": 263.7,
+          "unit": "W/(m*K)",
+          "evidence_ids": [
+            "ev.s08.wu03.004"
+          ]
+        },
+        {
+          "property": "energy_above_hull",
+          "value": null,
+          "unit": "eV/atom",
+          "evidence_ids": []
+        }
+      ],
+      "caveats": [
+        "hazard_flag_toxic_element"
+      ],
+      "missing_fields": [
+        "energy_above_hull"
+      ]
+    },
+    {
+      "slot": 3,
+      "properties": [
+        {
+          "property": "band_gap",
+          "value": 2.08,
+          "unit": "eV",
+          "evidence_ids": [
+            "ev.s08.wu03.005",
+            "ev.s08.wu03.006"
+          ]
+        },
+        {
+          "property": "thermal_conductivity",
+          "value": null,
+          "unit": "W/(m*K)",
+          "evidence_ids": []
+        },
+        {
+          "property": "energy_above_hull",
+          "value": null,
+          "unit": "eV/atom",
+          "evidence_ids": []
+        }
+      ],
+      "caveats": [],
+      "missing_fields": [
+        "thermal_conductivity",
+        "energy_above_hull"
+      ]
+    },
+    {
+      "slot": 4,
+      "properties": [
+        {
+          "property": "band_gap",
+          "value": 4.47,
+          "unit": "eV",
+          "evidence_ids": [
+            "ev.s08.wu03.007",
+            "ev.s08.wu03.008"
+          ]
+        },
+        {
+          "property": "thermal_conductivity",
+          "value": 470.0,
+          "unit": "W/(m*K)",
+          "evidence_ids": [
+            "ev.s08.wu03.009",
+            "ev.s08.wu03.010"
+          ]
+        },
+        {
+          "property": "energy_above_hull",
+          "value": null,
+          "unit": "eV/atom",
+          "evidence_ids": []
+        }
+      ],
+      "caveats": [
+        "hazard_flag_toxic_element"
+      ],
+      "missing_fields": [
+        "energy_above_hull"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev.s08.wu03.001",
+      "slot": 1,
+      "property": "band_gap",
+      "value": 1.45,
+      "unit": "eV",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu03.002",
+      "slot": 2,
+      "property": "band_gap",
+      "value": 3.4,
+      "unit": "eV",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu03.003",
+      "slot": 2,
+      "property": "band_gap",
+      "value": 3.4,
+      "unit": "eV",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    },
+    {
+      "evidence_id": "ev.s08.wu03.004",
+      "slot": 2,
+      "property": "thermal_conductivity",
+      "value": 263.7,
+      "unit": "W/(m*K)",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    },
+    {
+      "evidence_id": "ev.s08.wu03.005",
+      "slot": 3,
+      "property": "band_gap",
+      "value": 2.08,
+      "unit": "eV",
+      "source_kind": "database",
+      "method": "dft_hse"
+    },
+    {
+      "evidence_id": "ev.s08.wu03.006",
+      "slot": 3,
+      "property": "band_gap",
+      "value": 2.08,
+      "unit": "eV",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    },
+    {
+      "evidence_id": "ev.s08.wu03.007",
+      "slot": 4,
+      "property": "band_gap",
+      "value": 4.47,
+      "unit": "eV",
+      "source_kind": "database",
+      "method": "dft_hse"
+    },
+    {
+      "evidence_id": "ev.s08.wu03.008",
+      "slot": 4,
+      "property": "band_gap",
+      "value": 4.47,
+      "unit": "eV",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu03.009",
+      "slot": 4,
+      "property": "thermal_conductivity",
+      "value": 470.0,
+      "unit": "W/(m*K)",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu03.010",
+      "slot": 4,
+      "property": "thermal_conductivity",
+      "value": 470.0,
+      "unit": "W/(m*K)",
+      "source_kind": "paper",
+      "method": "experiment"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "input": "martes.prompt_input.extraction/1",
+  "profile": {
+    "profile_id": "prof.s08.ex07",
+    "material_class": "thermoelectric",
+    "property_ids": [
+      "zt",
+      "thermal_conductivity"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables"
+    ]
+  },
+  "properties": [
+    {
+      "id": "specific_capacity",
+      "unit": "mAh/g"
+    },
+    {
+      "id": "thermal_conductivity",
+      "unit": "W/(m*K)"
+    },
+    {
+      "id": "zt",
+      "unit": "1"
+    }
+  ],
+  "publication_id": "pub.s08.ex07",
+  "passages": [
+    {
+      "page": 2,
+      "section": "tables",
+      "origin": "table",
+      "sentences": [
+        {
+          "sentence_hash": "fddb0c96b9b2814a8d1ee454af36ecd08c7a72ff2949f106e030d93e18cf100e",
+          "text": "Copper has a thermal conductivity of about 400 W/(m*K) at room temperature.",
+          "sentence_id": "s1"
+        },
+        {
+          "sentence_hash": "5a735ab2b40ee63bb718fc062e962ebe4526391d6936ca2d88cb877d3c358146",
+          "text": "Bi2Te3 alloys reach a zT of about 1.0 near room temperature.",
+          "sentence_id": "s2"
+        },
+        {
+          "sentence_hash": "cc3cb0cf02f62a45b14367cb704aeecee8d9af6bc67587158564d13622ab9027",
+          "text": "Silicon has a thermal conductivity of 148 W/(m*K) at 300 K.",
+          "sentence_id": "s3"
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "section": "tables",
+      "origin": "table",
+      "sentences": [
+        {
+          "sentence_hash": "a7c580f97dc231808ad42feb6d34b879a2543b4f1c9f2aa76716c3e1b588cbfd",
+          "text": "Error bars show one standard deviation.",
+          "sentence_id": "s4"
+        },
+        {
+          "sentence_hash": "0fecdf0e1ac484abccd0f939725765f5a4c602948e4fbf774f7a12d1b5e4759d",
+          "text": "Li4Ti5O12 has a theoretical capacity of 175 mAh/g.",
+          "sentence_id": "s5"
+        }
+      ]
+    }
+  ]
+}

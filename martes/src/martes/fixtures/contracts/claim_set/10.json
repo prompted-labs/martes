@@ -1,0 +1,44 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs10",
+  "properties": [
+    {
+      "id": "band_gap",
+      "unit": "eV"
+    },
+    {
+      "id": "electrical_conductivity",
+      "unit": "S/m"
+    },
+    {
+      "id": "ionic_conductivity",
+      "unit": "S/cm"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "420797b93f6672ed7646b0a19a4764d71b324a52fb7a9989225ed83f89190117",
+      "page": 1,
+      "section": "discussion",
+      "text": "The ionic conductivity of LiPON thin films is about 2 × 10^-6 S/cm."
+    },
+    {
+      "sentence_hash": "4390737bc1857a35f1cf6a78de86e9f715d8737c4e81c4296b6e77519b1c7a0f",
+      "page": 1,
+      "section": "results",
+      "text": "Germanium has a band gap of 0.66 eV at 300 K."
+    },
+    {
+      "sentence_hash": "0757d99b36b0c7c431e19e1f9145bd6a23685a930b490ae3beebb15d9996390b",
+      "page": 1,
+      "section": "discussion",
+      "text": "Further work is needed to understand the role of grain boundaries."
+    },
+    {
+      "sentence_hash": "8e05b9ee901ee1e53347406cd8b95352556dea6c62de94604ad0417f3eb55edb",
+      "page": 2,
+      "section": "discussion",
+      "text": "Anatase TiO2 has an optical band gap near 3.2 eV."
+    }
+  ]
+}

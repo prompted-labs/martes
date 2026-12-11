@@ -1,0 +1,28 @@
+# Hidden framework folder (run-config, logs, agent memory)
+.claude/
+
+# Evidence artifacts (evidence cites commit shas)
+artifacts/
+
+# Env and key material
+.env
+.env.*
+*.env
+*.pem
+*.key
+secrets/
+
+# martes local-only paths
+martes/tests/staging/
+martes/.data/
+
+# OS
+.DS_Store
+
+# Python bytecode and tool caches
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

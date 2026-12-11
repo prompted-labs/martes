@@ -1,0 +1,344 @@
+{
+  "policy": "martes.telemetry-policy/1",
+  "description": "C-23 telemetry configuration decisions (design T-8 'Telemetry configuration', lines 947-956, and 'Telemetry-readiness line', lines 1013-1022). Data only: S-03b calls logfire.configure once, with the explicit arguments below. SDK facts were read from the installed logfire 5.6.0 source (logfire/_internal/config.py, config_params.py) on 2026-11-27; no network call was made.",
+  "documents": {
+    "design": { "file": "the design record", "sha256": "a21499e58e00beaf1674c80051f5d99a77a8d1bf7906be6a043090066bd48e9f" },
+    "plan": { "file": "the plan record", "sha256": "95279674df77f5665729767cef5990df7d2b96b7f6385d6cf78c094c658b57d2" },
+    "verdicts": { "file": "the design record", "sha256": "624b6ce94e8a9db92919d9063a15eb14c381733c93699ec42d2816b1986c5528" },
+    "amendment2": { "file": "the change record", "sha256": "53e43acde79427506a327bab880cb2f5b41e168a81aa0d34bbb226284236f89c" }
+  },
+  "sdk": { "distribution": "logfire", "version": "5.6.0", "configure": "logfire.configure", "advanced_options_class": "logfire.AdvancedOptions" },
+  "ordering": {
+    "id": "configure_once_after_env_checks",
+    "calls": 1,
+    "after": ["C-01 environment checks", "clearing LOGFIRE_API_KEY from the process environment"],
+    "source": [{ "doc": "design", "section": "T-8", "line": 949, "quote": "C-23 calls the SDK's configure once, after C-01's environment checks and the clearing of `LOGFIRE_API_KEY`" }]
+  },
+  "send_decision": {
+    "id": "send_decision_by_key_state",
+    "token_variable": "LOGFIRE_TOKEN",
+    "sentinel": "placeholder-not-a-real-key",
+    "classification": "absent = variable unset; empty = value is empty after stripping whitespace; sentinel = stripped value equals the sentinel; present = anything else. Whitespace handling is the conservative reading (toward send off).",
+    "never_pass": "'if-token-present'",
+    "states": [
+      {
+        "id": "send_state_absent",
+        "state": "absent",
+        "send_to_logfire": false,
+        "token_argument": null,
+        "log_once_event": "telemetry_export_disabled",
+        "source": [
+          { "doc": "design", "section": "T-8", "line": 951, "quote": "`send_to_logfire=False` when `LOGFIRE_TOKEN` is absent, empty or the sentinel" },
+          { "doc": "design", "section": "T-8", "line": 1017, "quote": "absent, empty or sentinel → send off explicitly, and `telemetry_export_disabled` is logged once" }
+        ]
+      },
+      {
+        "id": "send_state_empty",
+        "state": "empty",
+        "send_to_logfire": false,
+        "token_argument": null,
+        "log_once_event": "telemetry_export_disabled",
+        "source": [
+          { "doc": "design", "section": "T-8", "line": 951, "quote": "`send_to_logfire=False` when `LOGFIRE_TOKEN` is absent, empty or the sentinel" },
+          { "doc": "design", "section": "T-8", "line": 1017, "quote": "absent, empty or sentinel → send off explicitly, and `telemetry_export_disabled` is logged once" }
+        ]
+      },
+      {
+        "id": "send_state_sentinel",
+        "state": "sentinel",
+        "send_to_logfire": false,
+        "token_argument": null,
+        "log_once_event": "telemetry_export_disabled",
+        "source": [
+          { "doc": "design", "section": "T-8", "line": 951, "quote": "`send_to_logfire=False` when `LOGFIRE_TOKEN` is absent, empty or the sentinel" },
+          { "doc": "design", "section": "T-8", "line": 1015, "quote": "The site example sets it to the sentinel `placeholder-not-a-real-key`." }
+        ]
+      },
+      {
+        "id": "send_state_present",
+        "state": "present",
+        "send_to_logfire": true,
+        "token_argument": "the LOGFIRE_TOKEN value, passed explicitly as token=",
+        "log_once_event": null,
+        "source": [
+          { "doc": "design", "section": "T-8", "line": 951, "quote": "otherwise send on, with the token passed explicitly (S-44)" },
+          { "doc": "design", "section": "T-8", "line": 1018, "quote": "any other value → send on, with no code change." }
+        ]
+      }
+    ],
+    "source": [{ "doc": "design", "section": "T-8", "line": 951, "quote": "The SDK's `'if-token-present'` default is never relied on." }]
+  },
+  "configure_arguments": [
+    {
+      "id": "arg_send_to_logfire",
+      "argument": "send_to_logfire",
+      "value_from": "send_decision",
+      "source": [{ "doc": "design", "section": "T-8", "line": 951, "quote": "`send_to_logfire=False` when `LOGFIRE_TOKEN` is absent, empty or the sentinel" }]
+    },
+    {
+      "id": "arg_token",
+      "argument": "token",
+      "value_from": "send_decision",
+      "source": [{ "doc": "design", "section": "T-8", "line": 951, "quote": "otherwise send on, with the token passed explicitly (S-44)" }]
+    },
+    {
+      "id": "arg_console_off",
+      "argument": "console",
+      "value": false,
+      "source": [{ "doc": "design", "section": "T-8", "line": 952, "quote": "`console=False` (S-44). No SDK console output reaches stdout." }]
+    },
+    {
+      "id": "arg_data_dir_fixed",
+      "argument": "data_dir",
+      "value_from": "directories.sdk_data_dir",
+      "source": [{ "doc": "design", "section": "T-8", "line": 953, "quote": "the SDK's data (credentials) and configuration directories are set to empty, package-controlled paths under the data directory" }]
+    },
+    {
+      "id": "arg_config_dir_fixed",
+      "argument": "config_dir",
+      "value_from": "directories.sdk_config_dir",
+      "source": [{ "doc": "design", "section": "T-8", "line": 953, "quote": "so no saved credentials file and no `pyproject.toml` is read (S-44, S-45)" }]
+    },
+    {
+      "id": "arg_additional_span_processors_allowlist_first",
+      "argument": "additional_span_processors",
+      "value": "a sequence whose first element is the C-23 allowlist span processor (export_allowlist.json)",
+      "source": [{ "doc": "design", "section": "T-8", "line": 956, "quote": "the allowlist processor is installed before every other processor" }]
+    },
+    {
+      "id": "arg_add_baggage_off",
+      "argument": "add_baggage_to_attributes",
+      "value": false,
+      "rationale": "logfire 5.6.0 installs its baggage processor before additional_span_processors (config.py L1330-1333); off keeps the allowlist processor first.",
+      "source": [
+        { "doc": "design", "section": "T-8", "line": 956, "quote": "the allowlist processor is installed before every other processor" },
+        { "doc": "amendment2", "section": "item 2", "line": 8, "quote": "the four configure arguments (add_baggage_to_attributes, pending_spans, emit_configuration_span, metrics: all off)" }
+      ]
+    },
+    {
+      "id": "arg_metrics_off",
+      "argument": "metrics",
+      "value": false,
+      "rationale": "The export allowlist covers spans only; no metrics export channel at M0.",
+      "source": [
+        { "doc": "design", "section": "T-8", "line": 960, "quote": "By default, exported spans carry only:" },
+        { "doc": "amendment2", "section": "item 2", "line": 8, "quote": "the four configure arguments (add_baggage_to_attributes, pending_spans, emit_configuration_span, metrics: all off)" }
+      ]
+    },
+    {
+      "id": "arg_advanced_base_url",
+      "argument": "advanced",
+      "value": "logfire.AdvancedOptions(**{field: value for each row of advanced_options})",
+      "note": "base_url is a field of AdvancedOptions, not a top-level configure argument (IO-R4-01; logfire 5.6.0 _internal/config.py class AdvancedOptions). The full field set is advanced_options below.",
+      "source": [
+        { "doc": "design", "section": "T-8", "line": 955, "quote": "the base URL is a package-coded value" },
+        { "doc": "verdicts", "section": "IO-R4-01", "line": 75, "quote": "The builder should pass `advanced=AdvancedOptions(base_url=...)` and not look for a top-level argument." }
+      ]
+    },
+    {
+      "id": "arg_inspect_arguments_off",
+      "argument": "inspect_arguments",
+      "value": false,
+      "rationale": "Platform-ops reading: f-string argument inspection would serialise call arguments into span attributes; pinned off explicitly rather than left to LOGFIRE_INSPECT_ARGUMENTS (which is refused anyway).",
+      "source": [
+        { "doc": "design", "section": "T-8", "line": 943, "quote": "arguments never serialised" },
+        { "doc": "design", "section": "T-8", "line": 949, "quote": "with **every relevant argument passed explicitly**" }
+      ]
+    }
+  ],
+  "advanced_options": [
+    {
+      "id": "advanced_base_url",
+      "field": "base_url",
+      "value_from": "destination.targets[telemetry.target].base_url",
+      "source": [{ "doc": "design", "section": "T-8", "line": 955, "quote": "the base URL is a package-coded value" }]
+    },
+    {
+      "id": "advanced_pending_spans_off",
+      "field": "pending_spans",
+      "value": false,
+      "rationale": "Pending spans are exported at span start by a route outside the finished-span allowlist path (logfire 5.6.0 config.py L1317-1328).",
+      "source": [
+        { "doc": "design", "section": "T-8", "line": 956, "quote": "the allowlist processor is installed before every other processor" },
+        { "doc": "amendment2", "section": "item 2", "line": 8, "quote": "the four configure arguments (add_baggage_to_attributes, pending_spans, emit_configuration_span, metrics: all off)" }
+      ]
+    },
+    {
+      "id": "advanced_emit_configuration_span_off",
+      "field": "emit_configuration_span",
+      "value": false,
+      "rationale": "The configuration span carries package versions and flags that are not allowlisted.",
+      "source": [
+        { "doc": "design", "section": "T-8", "line": 960, "quote": "By default, exported spans carry only:" },
+        { "doc": "amendment2", "section": "item 2", "line": 8, "quote": "the four configure arguments (add_baggage_to_attributes, pending_spans, emit_configuration_span, metrics: all off)" }
+      ]
+    },
+    {
+      "id": "advanced_log_record_processors_empty",
+      "field": "log_record_processors",
+      "value": [],
+      "rationale": "The OTel log-record export path is not fenced by the span allowlist; it stays empty and nothing emits to it (ruling item 3; S-28a judges it).",
+      "source": [
+        { "doc": "design", "section": "T-8", "line": 960, "quote": "By default, exported spans carry only:" },
+        { "doc": "amendment2", "section": "item 5", "line": 11, "quote": "a scan asserting `log_record_processors` stays empty and nothing calls the OTel logs API or `logfire.instrument_print`" }
+      ]
+    }
+  ],
+  "directories": {
+    "sdk_data_dir": {
+      "id": "sdk_data_dir_path",
+      "base": "martes data directory (mode 0700, S-06a)",
+      "relative_path": "obs/logfire/data",
+      "mode": "0700",
+      "must_be_empty_at_configure": true,
+      "source": [
+        { "doc": "design", "section": "T-8", "line": 953, "quote": "set to empty, package-controlled paths under the data directory" },
+        { "doc": "design", "section": "T-5", "line": 719, "quote": "**Data-directory access.** Mode 0700" }
+      ]
+    },
+    "sdk_config_dir": {
+      "id": "sdk_config_dir_path",
+      "base": "martes data directory (mode 0700, S-06a)",
+      "relative_path": "obs/logfire/config",
+      "mode": "0700",
+      "must_be_empty_at_configure": true,
+      "source": [
+        { "doc": "design", "section": "T-8", "line": 953, "quote": "set to empty, package-controlled paths under the data directory" },
+        { "doc": "design", "section": "T-8", "line": 953, "quote": "so no saved credentials file and no `pyproject.toml` is read (S-44, S-45)" }
+      ]
+    }
+  },
+  "instrumentation": [
+    {
+      "id": "pydantic_plugin_record_off",
+      "setting": "pydantic_plugin_record",
+      "value": "off",
+      "how": "logfire.instrument_pydantic is never called; LOGFIRE_PYDANTIC_PLUGIN_RECORD is refused; config_dir is empty so no pyproject.toml supplies it; the logfire 5.6.0 default is 'off' (config_params.py PYDANTIC_PLUGIN_RECORD).",
+      "forbidden_calls": ["logfire.instrument_pydantic"],
+      "source": [{ "doc": "design", "section": "T-8", "line": 954, "quote": "the Pydantic plugin record is set to `off`" }]
+    },
+    {
+      "id": "no_http_instrumentation",
+      "forbidden_calls": [
+        "logfire.instrument_httpx",
+        "logfire.instrument_requests",
+        "logfire.instrument_aiohttp_client",
+        "logfire.instrument_aiohttp_server",
+        "logfire.instrument_asgi",
+        "logfire.instrument_wsgi",
+        "logfire.instrument_fastapi",
+        "logfire.instrument_starlette",
+        "logfire.instrument_flask",
+        "logfire.instrument_django",
+        "logfire.instrument_litestar"
+      ],
+      "note": "Every HTTP client and server instrumentation entry point present in logfire 5.6.0 (logfire/_internal/main.py).",
+      "source": [
+        { "doc": "design", "section": "T-8", "line": 954, "quote": "HTTP instrumentation is never called (S-47, S-48)" },
+        { "doc": "design", "section": "T-3", "line": 370, "quote": "HTTP auto-instrumentation is off" }
+      ]
+    },
+    {
+      "id": "no_otel_log_record_emitter",
+      "forbidden_calls": ["logfire.instrument_print"],
+      "forbidden_modules": ["opentelemetry._logs", "opentelemetry.sdk._logs"],
+      "note": "Nothing in martes emits OTel log records; the S-11 delta scan asserts it.",
+      "source": [
+        { "doc": "design", "section": "T-8", "line": 960, "quote": "By default, exported spans carry only:" },
+        { "doc": "amendment2", "section": "item 5", "line": 11, "quote": "nothing calls the OTel logs API or `logfire.instrument_print`" }
+      ]
+    }
+  ],
+  "destination": {
+    "id": "destination_package_coded",
+    "selector_key": "telemetry.target",
+    "default_target": "logfire",
+    "targets": [
+      {
+        "id": "target_logfire",
+        "target": "logfire",
+        "base_url": "https://logfire-us.pydantic.dev",
+        "note": "The SDK's own default region (logfire 5.6.0 auth.py REGIONS['us']; get_base_url_from_token falls back to it). Conservative reading of 'the Logfire default'; an EU-region project would need a second package-coded target.",
+        "source": [{ "doc": "design", "section": "T-8", "line": 955, "quote": "the base URL is a package-coded value: the Logfire default, or in the `proving` profile the fixed receiver host" }]
+      },
+      {
+        "id": "target_proving_receiver",
+        "target": "proving_receiver",
+        "requires_profile": "proving",
+        "base_url": "http://otlp-receiver:4318",
+        "receiver_host": "otlp-receiver",
+        "receiver_port": 4318,
+        "note": "The package-fixed host name S-10 gives the proving-profile otlp-receiver service; 4318 is the OTLP/HTTP port of the documented local-collector pattern (S-46). The SDK appends /v1/traces.",
+        "source": [
+          { "doc": "design", "section": "T-8", "line": 955, "quote": "the base URL is a package-coded value: the Logfire default, or in the `proving` profile the fixed receiver host" },
+          { "doc": "plan", "section": "S-10", "line": 573, "quote": "`otlp-receiver`: in the `proving` profile, on `internal`, with a package-fixed host name." },
+          { "doc": "design", "section": "Sources S-46", "line": 192, "quote": "a collector with an OTLP HTTP receiver on 4318 is the documented local pattern" }
+        ]
+      }
+    ],
+    "source": [{ "doc": "design", "section": "T-8", "line": 955, "quote": "It is selected only by `telemetry.target`, and the `LOGFIRE_BASE_URL` variable is refused (S-45, S-46)." }]
+  },
+  "environment": {
+    "cleared_before_configure": [
+      {
+        "id": "clear_logfire_api_key",
+        "name": "LOGFIRE_API_KEY",
+        "action": "remove from the process environment before configure; never read",
+        "source": [
+          { "doc": "design", "section": "T-5", "line": 701, "quote": "**Cleared before telemetry configuration, never read:** `LOGFIRE_API_KEY`." },
+          { "doc": "design", "section": "T-8", "line": 949, "quote": "the clearing of `LOGFIRE_API_KEY`" }
+        ]
+      }
+    ],
+    "refused_at_startup": {
+      "id": "refuse_other_logfire_variables",
+      "rule": "prefix",
+      "prefix": "LOGFIRE_",
+      "except": ["LOGFIRE_TOKEN", "LOGFIRE_API_KEY"],
+      "enforced_by": "C-01 startup refusal list",
+      "observed_in_sdk_5_6_0": [
+        "LOGFIRE_AIOHTTP_CLIENT_CAPTURE_ALL",
+        "LOGFIRE_BASE_URL",
+        "LOGFIRE_COMPRESSION",
+        "LOGFIRE_CONFIG_DIR",
+        "LOGFIRE_CONSOLE",
+        "LOGFIRE_CONSOLE_COLORS",
+        "LOGFIRE_CONSOLE_INCLUDE_ATTRIBUTES",
+        "LOGFIRE_CONSOLE_INCLUDE_TAGS",
+        "LOGFIRE_CONSOLE_INCLUDE_TIMESTAMP",
+        "LOGFIRE_CONSOLE_MIN_LOG_LEVEL",
+        "LOGFIRE_CONSOLE_SHOW_PROJECT_LINK",
+        "LOGFIRE_CONSOLE_SPAN_STYLE",
+        "LOGFIRE_CONSOLE_VERBOSE",
+        "LOGFIRE_CREDENTIALS_DIR",
+        "LOGFIRE_DISTRIBUTED_TRACING",
+        "LOGFIRE_EMIT_CONFIGURATION_SPAN",
+        "LOGFIRE_ENVIRONMENT",
+        "LOGFIRE_FLEET",
+        "LOGFIRE_FLEET_CONTRACT",
+        "LOGFIRE_GATEWAY_URL",
+        "LOGFIRE_HTTPX_CAPTURE_ALL",
+        "LOGFIRE_IGNORE_NO_CONFIG",
+        "LOGFIRE_INSPECT_ARGUMENTS",
+        "LOGFIRE_MIN_LEVEL",
+        "LOGFIRE_PENDING_SPANS",
+        "LOGFIRE_PYDANTIC_PLUGIN_EXCLUDE",
+        "LOGFIRE_PYDANTIC_PLUGIN_INCLUDE",
+        "LOGFIRE_PYDANTIC_PLUGIN_RECORD",
+        "LOGFIRE_PYDANTIC_RECORD",
+        "LOGFIRE_RESOURCE_ATTRIBUTES",
+        "LOGFIRE_RESOURCE_DETECTORS",
+        "LOGFIRE_SEND_TO_LOGFIRE",
+        "LOGFIRE_SERVICE_NAME",
+        "LOGFIRE_SERVICE_VERSION",
+        "LOGFIRE_SHOW_SUMMARY",
+        "LOGFIRE_TRACE_SAMPLE_RATE"
+      ],
+      "note": "The prefix rule is authoritative; the observed list is the names the installed SDK reads, recorded so a reviewer can see what the rule covers today.",
+      "source": [
+        { "doc": "design", "section": "T-5", "line": 702, "quote": "and every other `LOGFIRE_*`" },
+        { "doc": "design", "section": "T-8", "line": 955, "quote": "the `LOGFIRE_BASE_URL` variable is refused" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "input": "martes.prompt_input.extraction/1",
+  "profile": {
+    "profile_id": "prof.s08.ex05",
+    "material_class": "structural_alloy",
+    "property_ids": [
+      "density",
+      "bulk_modulus",
+      "melting_point"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables"
+    ]
+  },
+  "properties": [
+    {
+      "id": "band_gap",
+      "unit": "eV"
+    },
+    {
+      "id": "bulk_modulus",
+      "unit": "GPa"
+    },
+    {
+      "id": "density",
+      "unit": "g/cm^3"
+    },
+    {
+      "id": "melting_point",
+      "unit": "K"
+    }
+  ],
+  "publication_id": "pub.s08.ex05",
+  "passages": [
+    {
+      "page": 1,
+      "section": "discussion",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "1bba8f44a43dcb0be363f5b7acc8d8aeebdd9f750aed70c7fc450c9387b4318c",
+          "text": "Diamond has a bulk modulus of 443 GPa.",
+          "sentence_id": "s1"
+        },
+        {
+          "sentence_hash": "722b4672c1745429749a16bbd29bdc0c9636278a6ca390a78895eb7ccb12ed68",
+          "text": "Gallium arsenide shows a direct band gap of 1.42 eV at room temperature.",
+          "sentence_id": "s2"
+        },
+        {
+          "sentence_hash": "b84415e31cbc13d3564bcf4c8a721d6a9d4b767d8340e63c118e2e87215c3fe7",
+          "text": "Tungsten melts at 3695 K.",
+          "sentence_id": "s3"
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "section": "tables",
+      "origin": "table",
+      "sentences": [
+        {
+          "sentence_hash": "0b0739bba80da6a5960748d59b90e31b475fb33e565d623f670edf67828b639f",
+          "text": "X-ray diffraction confirmed a single phase with no detectable impurities.",
+          "sentence_id": "s4"
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "section": "introduction",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "11250e6d7b6a89517d5c37f65ae0ea4ad99f46f134e388a46e54df5502e9e4ac",
+          "text": "Iron has a bulk modulus of about 170 GPa.",
+          "sentence_id": "s5"
+        }
+      ]
+    }
+  ]
+}

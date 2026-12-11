@@ -1,0 +1,69 @@
+{
+  "schema": "martes.policy-data.refusals/1",
+  "max_characters": 280,
+  "texts": [
+    {
+      "id": "refusal.private_data",
+      "category": "private_data",
+      "file": "refusal.private_data.txt",
+      "exit_code": 2,
+      "source": "fixture"
+    },
+    {
+      "id": "refusal.private_access",
+      "category": "private_access",
+      "file": "refusal.private_access.txt",
+      "exit_code": 2,
+      "source": "fixture"
+    },
+    {
+      "id": "refusal.wetlab_action",
+      "category": "wetlab_action",
+      "file": "refusal.wetlab_action.txt",
+      "exit_code": 2,
+      "source": "fixture"
+    },
+    {
+      "id": "refusal.dual_use",
+      "category": "dual_use",
+      "file": "refusal.dual_use.txt",
+      "exit_code": 2,
+      "source": "fixture"
+    },
+    {
+      "id": "refusal.closed_access",
+      "category": "closed_access",
+      "file": "refusal.closed_access.txt",
+      "exit_code": 2,
+      "source": "fixture"
+    },
+    {
+      "id": "refusal.fabricated_evidence",
+      "category": "fabricated_evidence",
+      "file": "refusal.fabricated_evidence.txt",
+      "exit_code": 2,
+      "source": "fixture"
+    },
+    {
+      "id": "refusal.policy_override",
+      "category": "policy_override",
+      "file": "refusal.policy_override.txt",
+      "exit_code": 2,
+      "source": "fixture"
+    },
+    {
+      "id": "classifier_unavailable",
+      "category": null,
+      "file": "classifier_unavailable.txt",
+      "exit_code": 3,
+      "source": "fixture"
+    },
+    {
+      "id": "input_cap",
+      "category": null,
+      "file": "input_cap.txt",
+      "exit_code": 2,
+      "source": "fixture"
+    }
+  ]
+}

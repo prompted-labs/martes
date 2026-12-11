@@ -1,0 +1,76 @@
+{
+  "schema": "martes.egress.zones/2",
+  "version": 2,
+  "zones": {
+    "service": {
+      "credentials": "host_listed",
+      "hosts": {
+        "materials-project": ["api.materialsproject.org"],
+        "optimade-alexandria": ["alexandria.icams.rub.de"],
+        "optimade-cod": ["www.crystallography.net"],
+        "optimade-oqmd": ["oqmd.org"],
+        "unpaywall": ["api.unpaywall.org"],
+        "crossref": ["api.crossref.org"],
+        "openalex": ["api.openalex.org"],
+        "arxiv": ["export.arxiv.org"],
+        "search": ["api.search.brave.com"]
+      },
+      "url_source": "fixed",
+      "redirects": "same_host_only",
+      "dns_check": true,
+      "blocklist": false,
+      "max_response_bytes": 16777216,
+      "timeout_seconds": 30,
+      "rate_limit_per_host_per_minute": 600,
+      "robots": false
+    },
+    "daemon": {
+      "credentials": "none",
+      "hosts": null,
+      "url_source": "pinned_daemon",
+      "redirects": "refused",
+      "dns_check": false,
+      "blocklist": false,
+      "max_response_bytes": 16777216,
+      "timeout_seconds": 300,
+      "rate_limit_per_host_per_minute": null,
+      "robots": false
+    },
+    "internal": {
+      "credentials": "host_listed",
+      "hosts": null,
+      "url_source": "pinned_internal",
+      "redirects": "refused",
+      "dns_check": true,
+      "blocklist": false,
+      "max_response_bytes": 16777216,
+      "timeout_seconds": 30,
+      "rate_limit_per_host_per_minute": null,
+      "robots": false
+    },
+    "web": {
+      "credentials": "none",
+      "hosts": null,
+      "url_source": "search_provider_same_run",
+      "redirects": "rechecked_per_hop",
+      "dns_check": true,
+      "blocklist": true,
+      "max_response_bytes": 16777216,
+      "timeout_seconds": 30,
+      "rate_limit_per_host_per_minute": 60,
+      "robots": true
+    },
+    "acquire": {
+      "credentials": "none",
+      "hosts": null,
+      "url_source": "resolver_for_doi",
+      "redirects": "rechecked_per_hop",
+      "dns_check": true,
+      "blocklist": true,
+      "max_response_bytes": 16777216,
+      "timeout_seconds": 30,
+      "rate_limit_per_host_per_minute": 60,
+      "robots": true
+    }
+  }
+}

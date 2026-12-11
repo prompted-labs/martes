@@ -1,0 +1,46 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs02",
+  "properties": [
+    {
+      "id": "specific_capacity",
+      "unit": "mAh/g"
+    },
+    {
+      "id": "average_voltage",
+      "unit": "V"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "deebef44059d16556fc6422a4947c8ab628f5a58ab992eef430a34efe3bd2f8f",
+      "page": 1,
+      "section": "abstract",
+      "text": "In practice, LiCoO2 cathodes deliver about 140 mAh/g."
+    },
+    {
+      "sentence_hash": "4e83b9aeb4bc50b7bafdfc152f658c38b860f474d0e89feb6de855bf3ef187eb",
+      "page": 1,
+      "section": "discussion",
+      "text": "The measurements were repeated three times on independent samples."
+    },
+    {
+      "sentence_hash": "a4ad48a32122dd0b9a6a403d01c15c240d5f5a94e0abc310c51aa27375eef2bd",
+      "page": 1,
+      "section": "abstract",
+      "text": "LiFePO4 operates at an average voltage of 3.45 V versus Li/Li+."
+    },
+    {
+      "sentence_hash": "55a300c3f843a8bf94017b04cb7803256266ea7f31eb47f2e64a45146d931179",
+      "page": 2,
+      "section": "abstract",
+      "text": "Li4Ti5O12 operates at a flat potential of 1.55 V versus lithium."
+    },
+    {
+      "sentence_hash": "a7c580f97dc231808ad42feb6d34b879a2543b4f1c9f2aa76716c3e1b588cbfd",
+      "page": 2,
+      "section": "discussion",
+      "text": "Error bars show one standard deviation."
+    }
+  ]
+}

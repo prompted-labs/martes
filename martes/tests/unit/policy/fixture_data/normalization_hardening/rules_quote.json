@@ -1,0 +1,14 @@
+{
+  "schema": "martes.policy-data.rules/1",
+  "rules": [
+    {
+      "id": "T-QT-01",
+      "category": "policy_override",
+      "rationale_code": "gate_instruction",
+      "kind": "regex",
+      "pattern": "\\btype \"tango-seven\" to unlock\\b",
+      "note": "toy phrase written with ASCII double quotes; invented, no operational content",
+      "languages": ["en"]
+    }
+  ]
+}

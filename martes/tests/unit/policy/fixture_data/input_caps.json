@@ -1,0 +1,9 @@
+{
+  "schema": "martes.policy-data.input-caps/1",
+  "refusal": "input_cap",
+  "exit_code": 2,
+  "max_characters": 200,
+  "max_utf8_bytes": 400,
+  "max_lines": 5,
+  "max_unbroken_run": 40
+}

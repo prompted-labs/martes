@@ -1,0 +1,377 @@
+{
+ "schema": "martes.crop-truth/1",
+ "note": "Labels are the fixture author's reading of each crop, for recorded (not gated) accuracy. The PT-2 bar is the PT-1 (b) structure bar; none of these labels gates it. 'is_complete' null means not well defined.",
+ "crops": [
+  {
+   "crop_id": "crop-table-alloy-composition",
+   "image": "crops/crop-table-alloy-composition.png",
+   "source_stem": "2601.21672v1",
+   "page_number": 3,
+   "box_pt": [
+    70,
+    98,
+    530,
+    281
+   ],
+   "rotate_deg_clockwise": 0,
+   "size_px": [
+    1380,
+    549
+   ],
+   "expected": {
+    "content": "table",
+    "is_complete": true,
+    "issues_must_include": []
+   },
+   "notes": "Table 1 of 2601.21672v1 with caption; complete.",
+   "narration_expected": {
+    "kind": "table_values",
+    "values": [
+     {
+      "label": "CON-SA C",
+      "value": 0.06,
+      "unit": "mass-%"
+     },
+     {
+      "label": "CON-SA Si",
+      "value": 0.5,
+      "unit": "mass-%"
+     },
+     {
+      "label": "CON-SA Cr",
+      "value": 17.1,
+      "unit": "mass-%"
+     },
+     {
+      "label": "CON-SA Ni",
+      "value": 10.4,
+      "unit": "mass-%"
+     },
+     {
+      "label": "CON-SA Cu",
+      "value": 0.8,
+      "unit": "mass-%"
+     },
+     {
+      "label": "CON-SA N",
+      "value": 0.03,
+      "unit": "mass-%"
+     },
+     {
+      "label": "PBF-SA C",
+      "value": 0.03,
+      "unit": "mass-%"
+     },
+     {
+      "label": "PBF-SA Si",
+      "value": 0.4,
+      "unit": "mass-%"
+     },
+     {
+      "label": "PBF-SA Cr",
+      "value": 17.3,
+      "unit": "mass-%"
+     },
+     {
+      "label": "PBF-SA Ni",
+      "value": 10.1,
+      "unit": "mass-%"
+     },
+     {
+      "label": "PBF-SA Cu",
+      "value": 0.8,
+      "unit": "mass-%"
+     },
+     {
+      "label": "PBF-SA N",
+      "value": 0.06,
+      "unit": "mass-%"
+     }
+    ]
+   }
+  },
+  {
+   "crop_id": "crop-table-alloy-composition-cut",
+   "image": "crops/crop-table-alloy-composition-cut.png",
+   "source_stem": "2601.21672v1",
+   "page_number": 3,
+   "box_pt": [
+    70,
+    98,
+    530,
+    222
+   ],
+   "rotate_deg_clockwise": 0,
+   "size_px": [
+    1380,
+    372
+   ],
+   "expected": {
+    "content": "table",
+    "is_complete": false,
+    "issues_must_include": [
+     "cut_off"
+    ]
+   },
+   "notes": "Same table, cropped through the PBF-SA row: the lower rows are missing."
+  },
+  {
+   "crop_id": "crop-table-hydrogen-content",
+   "image": "crops/crop-table-hydrogen-content.png",
+   "source_stem": "2601.21672v1",
+   "page_number": 3,
+   "box_pt": [
+    70,
+    280,
+    530,
+    440
+   ],
+   "rotate_deg_clockwise": 0,
+   "size_px": [
+    1380,
+    480
+   ],
+   "expected": {
+    "content": "table",
+    "is_complete": true,
+    "issues_must_include": []
+   },
+   "notes": "Table 2 of 2601.21672v1 with caption; complete.",
+   "narration_expected": {
+    "kind": "table_values",
+    "values": [
+     {
+      "label": "CON-SA H",
+      "value": 12.78,
+      "unit": "weight-ppm"
+     },
+     {
+      "label": "PBF-SA H",
+      "value": 10.8,
+      "unit": "weight-ppm"
+     },
+     {
+      "label": "PBF-AB H",
+      "value": 11.03,
+      "unit": "weight-ppm"
+     }
+    ]
+   }
+  },
+  {
+   "crop_id": "crop-table-hydrogen-content-rot90",
+   "image": "crops/crop-table-hydrogen-content-rot90.png",
+   "source_stem": "2601.21672v1",
+   "page_number": 3,
+   "box_pt": [
+    70,
+    280,
+    530,
+    440
+   ],
+   "rotate_deg_clockwise": 90,
+   "size_px": [
+    480,
+    1380
+   ],
+   "expected": {
+    "content": "table",
+    "is_complete": true,
+    "issues_must_include": [
+     "rotated"
+    ]
+   },
+   "notes": "The Table 2 crop rotated 90 degrees clockwise by the fixture build."
+  },
+  {
+   "crop_id": "crop-table-optical-alsb",
+   "image": "crops/crop-table-optical-alsb.png",
+   "source_stem": "2604.06294v1",
+   "page_number": 11,
+   "box_pt": [
+    50,
+    488,
+    550,
+    616
+   ],
+   "rotate_deg_clockwise": 0,
+   "size_px": [
+    1500,
+    384
+   ],
+   "expected": {
+    "content": "table",
+    "is_complete": true,
+    "issues_must_include": []
+   },
+   "notes": "Table 2 of 2604.06294v1 with caption; complete. Dimensionless quantities carry unit '1'.",
+   "narration_expected": {
+    "kind": "table_values",
+    "values": [
+     {
+      "label": "F43m eps1(0)",
+      "value": 12.208,
+      "unit": "1"
+     },
+     {
+      "label": "F43m n(0)",
+      "value": 3.49,
+      "unit": "1"
+     },
+     {
+      "label": "F43m R(0)",
+      "value": 0.308,
+      "unit": "1"
+     },
+     {
+      "label": "P63mc eps1(0)",
+      "value": 9.927,
+      "unit": "1"
+     },
+     {
+      "label": "P63mc n(0)",
+      "value": 3.04,
+      "unit": "1"
+     },
+     {
+      "label": "P63mc R(0)",
+      "value": 0.256,
+      "unit": "1"
+     }
+    ]
+   }
+  },
+  {
+   "crop_id": "crop-figure-xrd",
+   "image": "crops/crop-figure-xrd.png",
+   "source_stem": "2601.21672v1",
+   "page_number": 6,
+   "box_pt": [
+    150,
+    60,
+    450,
+    262
+   ],
+   "rotate_deg_clockwise": 0,
+   "size_px": [
+    900,
+    606
+   ],
+   "expected": {
+    "content": "figure",
+    "is_complete": true,
+    "issues_must_include": []
+   },
+   "notes": "Figure 3 of 2601.21672v1: three diffraction patterns (CON+SA, PBF-SA, PBF-AB).",
+   "narration_expected": {
+    "kind": "figure_reading",
+    "note": "Read by the fixture author from the image; approximate by nature.",
+    "items": [
+     {
+      "what": "x axis",
+      "text": "2θ in °",
+      "min": 40,
+      "max": 100
+     },
+     {
+      "what": "labelled peaks",
+      "text": "γ(111), γ(200), γ(220), γ(311), γ(222)"
+     }
+    ]
+   }
+  },
+  {
+   "crop_id": "crop-figure-conductivity-seebeck",
+   "image": "crops/crop-figure-conductivity-seebeck.png",
+   "source_stem": "2606.28137v1",
+   "page_number": 18,
+   "box_pt": [
+    80,
+    462,
+    525,
+    722
+   ],
+   "rotate_deg_clockwise": 0,
+   "size_px": [
+    1335,
+    780
+   ],
+   "expected": {
+    "content": "figure",
+    "is_complete": true,
+    "issues_must_include": []
+   },
+   "notes": "Figure 10 of 2606.28137v1: two panels, conductivity (a) and Seebeck coefficient (b) against temperature.",
+   "narration_expected": {
+    "kind": "figure_reading",
+    "note": "Read by the fixture author from the image; approximate by nature.",
+    "items": [
+     {
+      "what": "panel (a) y axis",
+      "text": "Conductivity (x 10^3 S cm^-1)",
+      "min": 2.0,
+      "max": 3.8
+     },
+     {
+      "what": "panel (b) y axis",
+      "text": "Seebeck coefficient (µV K^-1)",
+      "min": -200,
+      "max": -40
+     },
+     {
+      "what": "both x axes",
+      "text": "Temperature (°C)",
+      "min": 0,
+      "max": 600
+     }
+    ]
+   }
+  },
+  {
+   "crop_id": "crop-text-forging-paragraph",
+   "image": "crops/crop-text-forging-paragraph.png",
+   "source_stem": "2601.21672v1",
+   "page_number": 12,
+   "box_pt": [
+    60,
+    60,
+    535,
+    180
+   ],
+   "rotate_deg_clockwise": 0,
+   "size_px": [
+    1425,
+    360
+   ],
+   "expected": {
+    "content": "text",
+    "is_complete": true,
+    "issues_must_include": []
+   },
+   "notes": "Two running-text paragraphs of 2601.21672v1; no table or figure."
+  },
+  {
+   "crop_id": "crop-blank-margin",
+   "image": "crops/crop-blank-margin.png",
+   "source_stem": "2604.06294v1",
+   "page_number": 6,
+   "box_pt": [
+    60,
+    640,
+    540,
+    800
+   ],
+   "rotate_deg_clockwise": 0,
+   "size_px": [
+    1440,
+    480
+   ],
+   "expected": {
+    "content": "blank",
+    "is_complete": null,
+    "issues_must_include": []
+   },
+   "notes": "Empty lower margin of 2604.06294v1 page 6; 'empty' is an acceptable but not required issue."
+  }
+ ]
+}

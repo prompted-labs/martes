@@ -1,0 +1,40 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs09",
+  "properties": [
+    {
+      "id": "thermal_conductivity",
+      "unit": "W/(m*K)"
+    },
+    {
+      "id": "density",
+      "unit": "g/cm^3"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "95643d2d7e3eddea357a5a24d8528693ed1270776f044be8d84144c0b1ae5644",
+      "page": 1,
+      "section": "discussion",
+      "text": "Bismuth telluride has a low thermal conductivity of about 1.5 W/(m*K)."
+    },
+    {
+      "sentence_hash": "7fc4cdeddd6c8425fcc0936655dbf112e0b927395b047a9250a70bc4afc1b9dd",
+      "page": 1,
+      "section": "discussion",
+      "text": "Silicon carbide has a density of 3.21 g/cm^3."
+    },
+    {
+      "sentence_hash": "93f03b33ecb3fd9938937e645f9082bd79f1f8d32f2853d4917651ce32734fe5",
+      "page": 1,
+      "section": "discussion",
+      "text": "The density of iron is 7.87 g/cm^3."
+    },
+    {
+      "sentence_hash": "0757d99b36b0c7c431e19e1f9145bd6a23685a930b490ae3beebb15d9996390b",
+      "page": 2,
+      "section": "results",
+      "text": "Further work is needed to understand the role of grain boundaries."
+    }
+  ]
+}

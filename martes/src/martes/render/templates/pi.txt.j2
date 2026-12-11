@@ -1,0 +1,68 @@
+CANDIDATE SHORTLIST
+Run {{ v.run_id }} | {{ v.material_class }}
+{% for n in v.notes %}
+{{ ("* " ~ n)|wrap }}
+{% endfor %}
+{% if lvl >= 2 and v.interpretation %}
+
+Asked for:
+{% for line in v.interpretation %}
+  - {{ line }}
+{% endfor %}
+{% endif %}
+{% for c in v.candidates %}
+{% if lvl == 1 %}
+#{{ c.rank }}  {{ c.material }}  [{{ c.completeness_label }}; {{ c.hazard_label }}]
+{% else %}
+
+#{{ c.rank }}  {{ c.material }}  (front {{ c.front }}; {{ c.completeness_label }}; {{ c.hazard_label }})
+{% if c.sentences %}
+{% for s in c.sentences %}
+{{ (s ~ " [" ~ c.sentence_numbers[loop.index0]|join(",") ~ "]")|wrap(4) }}
+{% endfor %}
+{% else %}
+{{ c.template_rationale|wrap(4) }}
+    (generated from stored values)
+{% endif %}
+{% for p in c.properties %}
+    {{ p.label }}: {{ (p.value ~ " " ~ p.unit) if p.value else "-" }} [{{ p.status_label }}; {{ p.confidence_label }}]{{ (" [" ~ p.evidence_numbers|join(",") ~ "]") if p.evidence_numbers else "" }}
+{% endfor %}
+{% if c.caveats %}
+    Caveats: {{ c.caveats|join("; ") }}
+{% endif %}
+{% if c.missing %}
+    Not found: {{ c.missing|join("; ") }}
+{% endif %}
+{% endif %}
+{% endfor %}
+{% if lvl >= 2 %}
+
+{% if v.exclusions %}
+Excluded: {{ v.exclusions|length }} candidate(s)
+{% if lvl >= 3 %}
+{% for e in v.exclusions %}
+  - {{ e.canonical_id }}: {{ e.reason_label }}{{ (" (" ~ e.criterion ~ ")") if e.criterion else "" }}
+{% endfor %}
+{% endif %}
+{% endif %}
+{% if v.sensitivity %}
+{% if v.top_stable %}
+Sensitivity: the top candidate holds under every 20% weight change tried.
+{% else %}
+Sensitivity: the top candidate changes under {{ v.top_changes }} of {{ v.sensitivity|length }} weight changes tried.
+{% endif %}
+{% endif %}
+Sources: {{ v.sources|join("; ") }}
+{% if v.evidence %}
+
+Evidence
+{% for e in v.evidence %}
+  [{{ e.number }}] {{ e.evidence_id }}{{ (" " ~ e.provider ~ " " ~ e.database_version ~ ", retrieved " ~ e.retrieved_at) if e.known else "" }}
+{% if e.known %}
+      {{ e.source_url }}
+{% endif %}
+{% endfor %}
+{% endif %}
+{% endif %}
+
+Master result sha256: {{ v.master_hash }}

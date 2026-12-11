@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "martes.fixture-manifest-fragment/1",
+  "title": "martes fixture manifest fragment",
+  "description": "One manifest fragment per fixture directory. A loader merges all fragments; ids must be unique across fragments. A fragment lists the fixtures stored beside it. Paths are relative to the fragment's own directory.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "entries"],
+  "properties": {
+    "schema": { "const": "martes.fixture-manifest/1" },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "path", "sha256", "persist_text", "licence", "provenance"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$",
+          "description": "Stable fixture id, unique across all fragments (for example canary.request_text)."
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+$",
+          "description": "Relative path from the fragment's directory. No absolute path and no parent traversal."
+        },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "persist_text": {
+          "enum": ["never", "allowed"],
+          "description": "'never': no text of a call using this fixture is kept in the ledger, CAS or capture tool, and capture of such a call is refused. 'allowed': text may be kept. The attribute can only narrow what is stored."
+        },
+        "licence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["spdx", "source_url"],
+          "properties": {
+            "spdx": {
+              "type": "string",
+              "minLength": 1,
+              "description": "SPDX identifier, or 'LicenseRef-martes-synthetic' for fixtures authored in this repository."
+            },
+            "source_url": { "type": ["string", "null"], "format": "uri" }
+          }
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["origin", "captured_on"],
+          "properties": {
+            "origin": { "enum": ["synthetic", "public_source", "live_capture"] },
+            "captured_on": { "type": "string", "format": "date" },
+            "service": { "type": ["string", "null"], "description": "Service name for live captures and public sources." },
+            "source_url": { "type": ["string", "null"], "format": "uri" },
+            "doi": { "type": ["string", "null"] },
+            "model_tag": { "type": ["string", "null"], "description": "Model tag for captures from a model call." },
+            "database_version": { "type": ["string", "null"] },
+            "model_digest": {
+              "type": ["string", "null"],
+              "description": "Digest for captures from a local-role model."
+            },
+            "notes": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

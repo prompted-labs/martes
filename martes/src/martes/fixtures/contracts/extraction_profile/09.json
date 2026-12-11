@@ -1,0 +1,29 @@
+{
+  "input": "martes.prompt_input.extraction_profile/0",
+  "profile_id": "prof.s08.ep09",
+  "query": {
+    "material_class": "thermal_interface",
+    "properties": [
+      {
+        "id": "thermal_conductivity",
+        "unit": "W/(m*K)"
+      },
+      {
+        "id": "density",
+        "unit": "g/cm^3"
+      }
+    ]
+  },
+  "paper": {
+    "publication_id": "pub.s08.ep09",
+    "title": "Thermal conductivity of filler materials for interfaces",
+    "abstract": "Bismuth telluride has a low thermal conductivity of about 1.5 W/(m*K). The density of iron is 7.87 g/cm^3. Density functional theory calculations used the PBE functional.",
+    "outline": [
+      "abstract",
+      "introduction",
+      "discussion",
+      "tables",
+      "figures"
+    ]
+  }
+}

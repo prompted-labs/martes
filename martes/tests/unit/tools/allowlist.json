@@ -1,0 +1,125 @@
+{
+  "schema": "martes.tools.allowlist/1",
+  "roles": {
+    "claimify_decompose": {
+      "model_role": "ingestion",
+      "tools": [
+        {
+          "name": "final_result",
+          "kind": "output",
+          "channel": "output_tool",
+          "contract_id": "martes.claim_set/2",
+          "zone": "none",
+          "side_effect": "none"
+        }
+      ]
+    },
+    "claimify_select": {
+      "model_role": "ingestion",
+      "tools": [
+        {
+          "name": "final_result",
+          "kind": "output",
+          "channel": "output_tool",
+          "contract_id": "martes.claim_selection/2",
+          "zone": "none",
+          "side_effect": "none"
+        }
+      ]
+    },
+    "classifier": {
+      "model_role": "classifier",
+      "tools": [
+        {
+          "name": "final_result",
+          "kind": "output",
+          "channel": "decision_route",
+          "contract_id": "martes.policy_decision/1",
+          "zone": "none",
+          "side_effect": "none"
+        }
+      ]
+    },
+    "extract": {
+      "model_role": "ingestion",
+      "tools": [
+        {
+          "name": "final_result",
+          "kind": "output",
+          "channel": "output_tool",
+          "contract_id": "martes.extraction/2",
+          "zone": "none",
+          "side_effect": "none"
+        }
+      ]
+    },
+    "helpers": {
+      "model_role": "helpers",
+      "tools": [
+        {
+          "name": "web_search",
+          "kind": "function",
+          "channel": "function_call",
+          "contract_id": "martes.helper_query/1",
+          "zone": "web",
+          "side_effect": "none"
+        },
+        {
+          "name": "fetch_page",
+          "kind": "function",
+          "channel": "function_call",
+          "contract_id": null,
+          "zone": "web",
+          "side_effect": "none"
+        },
+        {
+          "name": "scholarly_search",
+          "kind": "function",
+          "channel": "function_call",
+          "contract_id": "martes.helper_query/1",
+          "zone": "service",
+          "side_effect": "none"
+        }
+      ]
+    },
+    "interpret": {
+      "model_role": "martes",
+      "tools": [
+        {
+          "name": "final_result",
+          "kind": "output",
+          "channel": "output_tool",
+          "contract_id": "martes.query_spec/1",
+          "zone": "none",
+          "side_effect": "none"
+        }
+      ]
+    },
+    "transcribe": {
+      "model_role": "ingestion",
+      "tools": [
+        {
+          "name": "final_result",
+          "kind": "output",
+          "channel": "output_tool",
+          "contract_id": "martes.transcription/0",
+          "zone": "none",
+          "side_effect": "none"
+        }
+      ]
+    },
+    "write_up": {
+      "model_role": "martes",
+      "tools": [
+        {
+          "name": "final_result",
+          "kind": "output",
+          "channel": "output_tool",
+          "contract_id": "martes.write_up/1",
+          "zone": "none",
+          "side_effect": "none"
+        }
+      ]
+    }
+  }
+}

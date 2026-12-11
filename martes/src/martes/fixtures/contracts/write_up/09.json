@@ -1,0 +1,345 @@
+{
+  "input": "martes.prompt_input.write_up/0",
+  "query_spec": {
+    "material_class": "thermal_interface",
+    "hard_filters": [],
+    "preferences": [
+      {
+        "property": "thermal_conductivity",
+        "direction": "maximize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "density",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "energy_above_hull",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "candidates": [
+    {
+      "slot": 1,
+      "properties": [
+        {
+          "property": "thermal_conductivity",
+          "value": 253.5,
+          "unit": "W/(m*K)",
+          "evidence_ids": [
+            "ev.s08.wu09.001",
+            "ev.s08.wu09.002"
+          ]
+        },
+        {
+          "property": "density",
+          "value": null,
+          "unit": "g/cm^3",
+          "evidence_ids": []
+        },
+        {
+          "property": "energy_above_hull",
+          "value": 0.063,
+          "unit": "eV/atom",
+          "evidence_ids": [
+            "ev.s08.wu09.003"
+          ]
+        }
+      ],
+      "caveats": [
+        "metastable_phase"
+      ],
+      "missing_fields": [
+        "density"
+      ]
+    },
+    {
+      "slot": 2,
+      "properties": [
+        {
+          "property": "thermal_conductivity",
+          "value": 329.3,
+          "unit": "W/(m*K)",
+          "evidence_ids": [
+            "ev.s08.wu09.004",
+            "ev.s08.wu09.005"
+          ]
+        },
+        {
+          "property": "density",
+          "value": 5.99,
+          "unit": "g/cm^3",
+          "evidence_ids": [
+            "ev.s08.wu09.006"
+          ]
+        },
+        {
+          "property": "energy_above_hull",
+          "value": 0.038,
+          "unit": "eV/atom",
+          "evidence_ids": [
+            "ev.s08.wu09.007"
+          ]
+        }
+      ],
+      "caveats": [
+        "metastable_phase"
+      ],
+      "missing_fields": []
+    },
+    {
+      "slot": 3,
+      "properties": [
+        {
+          "property": "thermal_conductivity",
+          "value": 126.1,
+          "unit": "W/(m*K)",
+          "evidence_ids": [
+            "ev.s08.wu09.008"
+          ]
+        },
+        {
+          "property": "density",
+          "value": 5.84,
+          "unit": "g/cm^3",
+          "evidence_ids": [
+            "ev.s08.wu09.009"
+          ]
+        },
+        {
+          "property": "energy_above_hull",
+          "value": null,
+          "unit": "eV/atom",
+          "evidence_ids": []
+        }
+      ],
+      "caveats": [
+        "computed_not_measured",
+        "value_at_elevated_temperature"
+      ],
+      "missing_fields": [
+        "energy_above_hull"
+      ]
+    },
+    {
+      "slot": 4,
+      "properties": [
+        {
+          "property": "thermal_conductivity",
+          "value": 302.9,
+          "unit": "W/(m*K)",
+          "evidence_ids": [
+            "ev.s08.wu09.010"
+          ]
+        },
+        {
+          "property": "density",
+          "value": 2.55,
+          "unit": "g/cm^3",
+          "evidence_ids": [
+            "ev.s08.wu09.011"
+          ]
+        },
+        {
+          "property": "energy_above_hull",
+          "value": 0.009,
+          "unit": "eV/atom",
+          "evidence_ids": [
+            "ev.s08.wu09.012"
+          ]
+        }
+      ],
+      "caveats": [
+        "metastable_phase",
+        "value_at_elevated_temperature"
+      ],
+      "missing_fields": []
+    },
+    {
+      "slot": 5,
+      "properties": [
+        {
+          "property": "thermal_conductivity",
+          "value": 430.1,
+          "unit": "W/(m*K)",
+          "evidence_ids": [
+            "ev.s08.wu09.013"
+          ]
+        },
+        {
+          "property": "density",
+          "value": 8.58,
+          "unit": "g/cm^3",
+          "evidence_ids": [
+            "ev.s08.wu09.014"
+          ]
+        },
+        {
+          "property": "energy_above_hull",
+          "value": 0.009,
+          "unit": "eV/atom",
+          "evidence_ids": [
+            "ev.s08.wu09.015",
+            "ev.s08.wu09.016"
+          ]
+        }
+      ],
+      "caveats": [],
+      "missing_fields": []
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev.s08.wu09.001",
+      "slot": 1,
+      "property": "thermal_conductivity",
+      "value": 253.5,
+      "unit": "W/(m*K)",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    },
+    {
+      "evidence_id": "ev.s08.wu09.002",
+      "slot": 1,
+      "property": "thermal_conductivity",
+      "value": 253.5,
+      "unit": "W/(m*K)",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu09.003",
+      "slot": 1,
+      "property": "energy_above_hull",
+      "value": 0.063,
+      "unit": "eV/atom",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    },
+    {
+      "evidence_id": "ev.s08.wu09.004",
+      "slot": 2,
+      "property": "thermal_conductivity",
+      "value": 329.3,
+      "unit": "W/(m*K)",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    },
+    {
+      "evidence_id": "ev.s08.wu09.005",
+      "slot": 2,
+      "property": "thermal_conductivity",
+      "value": 329.3,
+      "unit": "W/(m*K)",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu09.006",
+      "slot": 2,
+      "property": "density",
+      "value": 5.99,
+      "unit": "g/cm^3",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    },
+    {
+      "evidence_id": "ev.s08.wu09.007",
+      "slot": 2,
+      "property": "energy_above_hull",
+      "value": 0.038,
+      "unit": "eV/atom",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    },
+    {
+      "evidence_id": "ev.s08.wu09.008",
+      "slot": 3,
+      "property": "thermal_conductivity",
+      "value": 126.1,
+      "unit": "W/(m*K)",
+      "source_kind": "database",
+      "method": "dft_hse"
+    },
+    {
+      "evidence_id": "ev.s08.wu09.009",
+      "slot": 3,
+      "property": "density",
+      "value": 5.84,
+      "unit": "g/cm^3",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu09.010",
+      "slot": 4,
+      "property": "thermal_conductivity",
+      "value": 302.9,
+      "unit": "W/(m*K)",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu09.011",
+      "slot": 4,
+      "property": "density",
+      "value": 2.55,
+      "unit": "g/cm^3",
+      "source_kind": "database",
+      "method": "dft_hse"
+    },
+    {
+      "evidence_id": "ev.s08.wu09.012",
+      "slot": 4,
+      "property": "energy_above_hull",
+      "value": 0.009,
+      "unit": "eV/atom",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    },
+    {
+      "evidence_id": "ev.s08.wu09.013",
+      "slot": 5,
+      "property": "thermal_conductivity",
+      "value": 430.1,
+      "unit": "W/(m*K)",
+      "source_kind": "database",
+      "method": "dft_hse"
+    },
+    {
+      "evidence_id": "ev.s08.wu09.014",
+      "slot": 5,
+      "property": "density",
+      "value": 8.58,
+      "unit": "g/cm^3",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu09.015",
+      "slot": 5,
+      "property": "energy_above_hull",
+      "value": 0.009,
+      "unit": "eV/atom",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    },
+    {
+      "evidence_id": "ev.s08.wu09.016",
+      "slot": 5,
+      "property": "energy_above_hull",
+      "value": 0.009,
+      "unit": "eV/atom",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    }
+  ]
+}

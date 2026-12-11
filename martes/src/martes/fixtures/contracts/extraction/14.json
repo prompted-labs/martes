@@ -1,0 +1,81 @@
+{
+  "input": "martes.prompt_input.extraction/1",
+  "profile": {
+    "profile_id": "prof.s08.ex14",
+    "material_class": "photovoltaic_absorber",
+    "property_ids": [
+      "band_gap"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables"
+    ]
+  },
+  "properties": [
+    {
+      "id": "band_gap",
+      "unit": "eV"
+    },
+    {
+      "id": "thermal_conductivity",
+      "unit": "W/(m*K)"
+    }
+  ],
+  "publication_id": "pub.s08.ex14",
+  "passages": [
+    {
+      "page": 3,
+      "section": "tables",
+      "origin": "table",
+      "sentences": [
+        {
+          "sentence_hash": "fddb0c96b9b2814a8d1ee454af36ecd08c7a72ff2949f106e030d93e18cf100e",
+          "text": "Copper has a thermal conductivity of about 400 W/(m*K) at room temperature.",
+          "sentence_id": "s1"
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "section": null,
+      "origin": "figure",
+      "sentences": [
+        {
+          "sentence_hash": "0b0739bba80da6a5960748d59b90e31b475fb33e565d623f670edf67828b639f",
+          "text": "X-ray diffraction confirmed a single phase with no detectable impurities.",
+          "sentence_id": "s2"
+        }
+      ]
+    },
+    {
+      "page": 5,
+      "section": "discussion",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "722b4672c1745429749a16bbd29bdc0c9636278a6ca390a78895eb7ccb12ed68",
+          "text": "Gallium arsenide shows a direct band gap of 1.42 eV at room temperature.",
+          "sentence_id": "s3"
+        }
+      ]
+    },
+    {
+      "page": 6,
+      "section": "tables",
+      "origin": "table",
+      "sentences": [
+        {
+          "sentence_hash": "779e4213c3d30d4977b7e4eb499239522855a92369b55cb907f506edae55d9c7",
+          "text": "Samples were prepared by solid-state reaction and annealed under argon.",
+          "sentence_id": "s4"
+        },
+        {
+          "sentence_hash": "6608cb2369b6a88ddc148cefae0343c007600138608de6e5e03dc89db845b6d7",
+          "text": "Silicon has an indirect band gap of 1.12 eV at 300 K.",
+          "sentence_id": "s5"
+        }
+      ]
+    }
+  ]
+}

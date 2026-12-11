@@ -1,0 +1,41 @@
+{
+  "authored_date": "2026-12-08",
+  "authoring_run": "2026-12-05_martes-m3-paper-graph",
+  "document_id": "doc_27874433e8272b1a4f9abbb5647f762f",
+  "document_id_rule": "document_id = \"doc_\" + <the first 32 lowercase hex characters of the regenerated PDF's sha256>",
+  "generator": {
+    "library": "PyMuPDF",
+    "library_version": "2.2",
+    "mupdf_version": "1.28.6",
+    "path": "evidence/seed/make_seed_paper.py",
+    "reproducible": true,
+    "sha256": "0f5d08c3b95543c64bd01b58d05a16744cc365dc18d8193c3850dc19c9e8ae5f"
+  },
+  "measured_counts": {
+    "markdown_sentences": 597,
+    "paragraphs": 61,
+    "parse_spans": 597,
+    "references": 10,
+    "source_sentences": 380,
+    "source_words": 4575,
+    "tables": 3
+  },
+  "parser": {
+    "abstract_sha256": "59d5f71e66abbe288ccc0a230a37828474ab924e22d9890cf59ffd7f5b57830a",
+    "contract": "martes.parse/1",
+    "deduplicated": 0,
+    "markdown_sha256": "cc26269bd934e905bb9f6bf29ebe78e8c570dba93cc71a64ec7e45d79cb6a0aa",
+    "parser_version": "pymupdf-2.2+m3.2",
+    "span_count_equals_sentence_count": true,
+    "splitter_version": "martes.split/1",
+    "title_sha256": "c2b6072c396a16201894faf42cd05eb54fd608dcd33e4700aa7fb6cd12184bd2"
+  },
+  "pdf": {
+    "bytes": 160375,
+    "pages": 12,
+    "path": "evidence/seed/martes_seed_paper.pdf",
+    "sha256": "27874433e8272b1a4f9abbb5647f762f17bb53b785970797e80420e86a836dfd"
+  },
+  "statement": "Synthetic document authored for pipeline validation - not a published work, not peer reviewed, no DOI.",
+  "synthetic": true
+}

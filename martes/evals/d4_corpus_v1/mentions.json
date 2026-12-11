@@ -1,0 +1,26 @@
+{
+  "schema": "martes.eval.d4_corpus.mentions/1",
+  "set": "d4_corpus_v1",
+  "status": "partial",
+  "status_reason": "One qualifying document and zero pre-registered mentions. D4's arm needs at least two documents that each carry a pre-registered expected cluster, so it is not measurable today.",
+  "membership_predicate": "A mention is in the set iff it is a material formula or material name in an extraction value or an atomic claim of a selected paper. A document is in the corpus iff it holds at least one such mention.",
+  "fields": ["mention_id", "document_id", "location", "expected_cluster"],
+  "no_text_field": true,
+  "pre_registered_mention_count": 0,
+  "mentions": [],
+  "freeze": {
+    "frozen": false,
+    "reason": "Nothing to freeze: no label rows exist. When a second qualifying document is added, the labels are authored before the resolver is run over it and frozen by sha256 before measurement."
+  },
+  "why_empty": [
+    "One document cannot measure cross-paper resolution: pairwise precision/recall over a single document has no cross-document pairs to score.",
+    "The seed has already been through the resolver (run bc7fe64619791d36, resolve stage ok), so authoring its expected clusters now would be labelling after resolver output, the anti-pattern D4 forbids."
+  ],
+  "measurement": {
+    "precision": null,
+    "recall": null,
+    "unresolved_count": null,
+    "denominator": 0,
+    "note": "null, not 0.0 or 1.0: a ratio over zero pre-registered mentions is not a measurement."
+  }
+}

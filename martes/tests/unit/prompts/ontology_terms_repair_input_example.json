@@ -1,0 +1,115 @@
+{
+  "input": "martes.prompt_input.ontology/0",
+  "publication_id": "pub_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "spine": {
+    "values": [
+      {
+        "id": "val_cccccccccccccccccccccccccccccccc",
+        "property": "average_voltage",
+        "unit": "V",
+        "conditions": [
+          {
+            "kind": "rate",
+            "amount": 0.2,
+            "unit": "C",
+            "qualifier": "charge"
+          }
+        ]
+      }
+    ],
+    "crops": [
+      {
+        "id": "crp_dddddddddddddddddddddddddddddddd"
+      }
+    ]
+  },
+  "repair": {
+    "previous_reply": [
+      {
+        "id": "t1",
+        "kind": "class",
+        "applies_to": "value",
+        "canonical_label": "Olivine framework",
+        "canonical_surface_forms": ["olivine framework"],
+        "definition": null,
+        "grounding": {
+          "sentence_hash": "fa81a4b45f9875ab4588e9f89cb334e8044cffb7549a18dea0b81a3516ed8145",
+          "span_id": "spn_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "page": 4,
+          "origin": "text"
+        },
+        "domain_class": null,
+        "spine_anchor": null
+      },
+      {
+        "id": "t2",
+        "kind": "predicate",
+        "applies_to": "value",
+        "canonical_label": "Flat plateau",
+        "canonical_surface_forms": ["flat plateau"],
+        "definition": null,
+        "grounding": {
+          "sentence_hash": "fd80ce45a9f7b46aee23142524f6868caeb489689d9e3e6db3f3ee84d840dc2c",
+          "span_id": "spn_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "page": 4,
+          "origin": "text"
+        },
+        "domain_class": "t1",
+        "spine_anchor": null
+      },
+      {
+        "id": "t3",
+        "kind": "unit",
+        "applies_to": "value",
+        "canonical_label": "Milliampere hour per gram",
+        "canonical_surface_forms": ["mAh/g"],
+        "definition": null,
+        "grounding": {
+          "sentence_hash": "fd80ce45a9f7b46aee23142524f6868caeb489689d9e3e6db3f3ee84d840dc2c",
+          "span_id": "spn_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "page": 4,
+          "origin": "text"
+        },
+        "domain_class": null,
+        "spine_anchor": null
+      },
+      {
+        "id": "t4",
+        "kind": "condition",
+        "applies_to": "value",
+        "canonical_label": "0.2 C charge",
+        "canonical_surface_forms": ["0.2 C"],
+        "definition": null,
+        "grounding": {
+          "sentence_hash": "fd80ce45a9f7b46aee23142524f6868caeb489689d9e3e6db3f3ee84d840dc2c",
+          "span_id": "spn_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "page": 4,
+          "origin": "text"
+        },
+        "domain_class": null,
+        "spine_anchor": {
+          "value_id": "val_cccccccccccccccccccccccccccccccc",
+          "condition_index": 0
+        }
+      }
+    ],
+    "failing": [
+      {
+        "collection": "terms",
+        "index": 1,
+        "detail": "term_surface_form_unmatched",
+        "item": {"id": "t2", "kind": "predicate"}
+      }
+    ],
+    "cited": [
+      {
+        "sentence_hash": "fa81a4b45f9875ab4588e9f89cb334e8044cffb7549a18dea0b81a3516ed8145",
+        "text": "LiFePO4 adopts an olivine framework with a flat plateau near 3.45 V."
+      },
+      {
+        "sentence_hash": "fd80ce45a9f7b46aee23142524f6868caeb489689d9e3e6db3f3ee84d840dc2c",
+        "text": "The cathode delivers 150 mAh/g at 0.2 C in the first charge."
+      }
+    ]
+  }
+}

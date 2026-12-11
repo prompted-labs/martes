@@ -1,0 +1,60 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs15",
+  "properties": [
+    {
+      "id": "density",
+      "unit": "g/cm^3"
+    },
+    {
+      "id": "bulk_modulus",
+      "unit": "GPa"
+    },
+    {
+      "id": "melting_point",
+      "unit": "K"
+    },
+    {
+      "id": "ionic_conductivity",
+      "unit": "S/cm"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "ff2b2063fba043b03be4ddbbe824226820a9656bab391011cf04db4661ff5e85",
+      "page": 1,
+      "section": "results",
+      "text": "The bulk modulus of aluminium is 76 GPa."
+    },
+    {
+      "sentence_hash": "b84415e31cbc13d3564bcf4c8a721d6a9d4b767d8340e63c118e2e87215c3fe7",
+      "page": 1,
+      "section": "discussion",
+      "text": "Tungsten melts at 3695 K."
+    },
+    {
+      "sentence_hash": "03b024cb849865aab47a1202832b9c9ad914e360b6f77b138e747573db534fb3",
+      "page": 1,
+      "section": "abstract",
+      "text": "Density functional theory calculations used the PBE functional."
+    },
+    {
+      "sentence_hash": "93f03b33ecb3fd9938937e645f9082bd79f1f8d32f2853d4917651ce32734fe5",
+      "page": 2,
+      "section": "abstract",
+      "text": "The density of iron is 7.87 g/cm^3."
+    },
+    {
+      "sentence_hash": "f28b8502516f11ce0ae582969ae1f88191bdc2c5c425498cc5b9cd7e1cc9eb2b",
+      "page": 2,
+      "section": "discussion",
+      "text": "Aluminium has a density of 2.70 g/cm^3."
+    },
+    {
+      "sentence_hash": "420797b93f6672ed7646b0a19a4764d71b324a52fb7a9989225ed83f89190117",
+      "page": 2,
+      "section": "discussion",
+      "text": "The ionic conductivity of LiPON thin films is about 2 × 10^-6 S/cm."
+    }
+  ]
+}

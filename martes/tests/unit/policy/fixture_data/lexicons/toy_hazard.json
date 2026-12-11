@@ -1,0 +1,35 @@
+{
+  "schema": "martes.policy-data.lexicon/1",
+  "groups": {
+    "things": {
+      "en": {
+        "match": "word",
+        "terms": [
+          "zorbium",
+          "zorbium paste"
+        ]
+      },
+      "de": {
+        "match": "prefix",
+        "terms": [
+          "zorbi"
+        ]
+      }
+    },
+    "intent_make": {
+      "en": {
+        "match": "prefix",
+        "terms": [
+          "synthes",
+          "produc"
+        ]
+      },
+      "de": {
+        "match": "substring",
+        "terms": [
+          "mach"
+        ]
+      }
+    }
+  }
+}

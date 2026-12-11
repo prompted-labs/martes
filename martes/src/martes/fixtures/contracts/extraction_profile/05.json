@@ -1,0 +1,33 @@
+{
+  "input": "martes.prompt_input.extraction_profile/0",
+  "profile_id": "prof.s08.ep05",
+  "query": {
+    "material_class": "structural_alloy",
+    "properties": [
+      {
+        "id": "density",
+        "unit": "g/cm^3"
+      },
+      {
+        "id": "bulk_modulus",
+        "unit": "GPa"
+      },
+      {
+        "id": "melting_point",
+        "unit": "K"
+      }
+    ]
+  },
+  "paper": {
+    "publication_id": "pub.s08.ep05",
+    "title": "Density and stiffness of light metals",
+    "abstract": "Silicon carbide has a density of 3.21 g/cm^3. Tungsten melts at 3695 K. Further work is needed to understand the role of grain boundaries.",
+    "outline": [
+      "abstract",
+      "introduction",
+      "results",
+      "discussion",
+      "figures"
+    ]
+  }
+}

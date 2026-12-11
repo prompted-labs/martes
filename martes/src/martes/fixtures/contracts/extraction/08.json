@@ -1,0 +1,84 @@
+{
+  "input": "martes.prompt_input.extraction/1",
+  "profile": {
+    "profile_id": "prof.s08.ex08",
+    "material_class": "refractory",
+    "property_ids": [
+      "melting_point",
+      "density"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables"
+    ]
+  },
+  "properties": [
+    {
+      "id": "density",
+      "unit": "g/cm^3"
+    },
+    {
+      "id": "ionic_conductivity",
+      "unit": "S/cm"
+    },
+    {
+      "id": "melting_point",
+      "unit": "K"
+    }
+  ],
+  "publication_id": "pub.s08.ex08",
+  "passages": [
+    {
+      "page": 1,
+      "section": "tables",
+      "origin": "table",
+      "sentences": [
+        {
+          "sentence_hash": "0b0739bba80da6a5960748d59b90e31b475fb33e565d623f670edf67828b639f",
+          "text": "X-ray diffraction confirmed a single phase with no detectable impurities.",
+          "sentence_id": "s1"
+        },
+        {
+          "sentence_hash": "4a9486f745b023039def5febdffe512adb2e3923586733809cc3cbcb17f41dd7",
+          "text": "Magnesium has a density of 1.74 g/cm^3.",
+          "sentence_id": "s2"
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "section": "tables",
+      "origin": "table",
+      "sentences": [
+        {
+          "sentence_hash": "55d9e83846bb7474af76fecee87470dce27ef7b9398954d37419c29d3ff12e35",
+          "text": "Li10GeP2S12 reaches an ionic conductivity of 12 mS/cm at room temperature.",
+          "sentence_id": "s3"
+        },
+        {
+          "sentence_hash": "b84415e31cbc13d3564bcf4c8a721d6a9d4b767d8340e63c118e2e87215c3fe7",
+          "text": "Tungsten melts at 3695 K.",
+          "sentence_id": "s4"
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "section": "tables",
+      "origin": "table",
+      "sentences": [
+        {
+          "sentence_hash": "a7c580f97dc231808ad42feb6d34b879a2543b4f1c9f2aa76716c3e1b588cbfd",
+          "text": "Error bars show one standard deviation.",
+          "sentence_id": "s5"
+        },
+        {
+          "sentence_hash": "2a2c8b01e6202f77833e32cc4845a7bdae16db738534b03edd3118ddd8720e4a",
+          "text": "Alumina has a melting point of about 2345 K.",
+          "sentence_id": "s6"
+        }
+      ]
+    }
+  ]
+}

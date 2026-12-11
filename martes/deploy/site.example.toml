@@ -1,0 +1,203 @@
+# martes site layer: example for M1 and M2 (C-01; design T-4 "Configuration keys", T-5 "Config").
+#
+# Copy to the real site file and replace every placeholder. The real site file is
+# martes/deploy/site.toml (git-ignored: compose reads ${MARTES_SITE_CONFIG:-./site.toml} from
+# the deploy directory and mounts it read-only at /etc/martes/site.toml in the container
+# profile; the bare host reads /etc/martes/site.toml). It is the one site-layer file that carries
+# the classifier pin (models.classifier.tag and .digest below): credited runs load it, and the
+# driver records its path, those two values and its sha256 at the pin record (C-8).
+# This file holds the keys M0 through M2 read. Layers merge package -> site -> scientist
+# (~/.config/martes/scientist.toml) -> per-query flags; a later layer wins only for keys it may
+# set. Each key below is site-only unless its comment says the scientist or per-query layer may
+# also set it; a key listed in `locked` is withheld from them.
+#
+# Credentials are never configured here. They come from the environment only:
+#   MARTES_QDRANT_KEY (32+ characters, not a placeholder, whenever it is set or the Qdrant
+#   client is used),
+#   MARTES_MP_KEY, MARTES_OPENALEX_KEY, MARTES_CONTACT_ADDRESS, LOGFIRE_TOKEN.
+# The document admission lane (ingest --pdf --document-manifest --document-authored-by) needs
+# no credential at all: it opens the store, the engine lock and the audit key, and nothing else.
+# The OpenAlex key is required for M2's supported path: the provider's keyless basic tier
+# exists but martes does not rely on it. MARTES_SEARCH_KEY holds the Brave Search API
+# subscription token (a placeholder name only: never put the token's value in a file).
+# The daemon endpoint comes from MARTES_OLLAMA_URL only (http://127.0.0.1:11434 on the bare
+# host, http://host.docker.internal:11434 in the container profile).
+# The audit key is not a credential: martes generates it into `audit.key_file` (see [audit]),
+# and MARTES_AUDIT_KEY is retired.
+# Startup refuses OLLAMA_*, OPENAI_*, OTEL_*, MARTES_OLLAMA_KEY, MARTES_OLLAMA_CLOUD_URL,
+# MARTES_OLLAMA_LOCAL_URL and every LOGFIRE_* except LOGFIRE_TOKEN and LOGFIRE_API_KEY.
+
+# Keys the scientist and per-query layers may not set, whatever their own rights.
+locked = []
+
+log_level = "info"
+
+# Keys left out below are unset at package level, and none of them is required: rank.preset,
+# output.terminology_map (a registered name, or an absolute path from the site or scientist
+# layer), hazards.list_path (an absolute path to a replacement hazard list; the packaged list is
+# used when unset) and spend.price_table (an absolute path to the price table). The keyed
+# families are also left out: rank.weights.<property_id> (0 to 1), rank.missing_rule.<property_id>
+# (exclude, penalize or ignore) and hazards.mode.<preset> (caveat or exclude). Each takes a
+# property id or preset id from the registry; add one to change it, and list a hazards.mode key
+# in `locked` above to withhold it from the scientist layer.
+
+[output]
+# The scientist and per-query layers may also set style, format and verbosity.
+style = "pi"
+format = "terminal"
+verbosity = "standard"
+
+[progress]
+interval_seconds = 30
+
+[spend]
+# In the units of the site price table. Chosen package values; the cap is the default stop (exit 7).
+# M2's consented run cap is US$2.00 per run (the M2 plan's section 3e: worst-case run $1.52 at
+# list price); set cap_per_run to 2.0 at the site layer for credited runs.
+cap_per_run = 5.0
+cap_per_batch = 50.0
+
+# Alert thresholds, evaluated per run and over the last window_runs runs. Site only: a
+# threshold the scientist could raise would silence the alert. These are the package values.
+[alerts]
+window_runs = 20
+validator_failure_rate = 0.05
+retry_rate = 0.05
+refusal_rate = 0.1
+classifier_unavailable = 1
+egress_denials = 1
+spend_fraction = 0.8
+model_identity_changes = 1
+lock_wait_seconds = 30
+export_failures = 1
+
+[audit]
+# The audit chain's key file. martes generates the key itself on first use (never create or
+# paste one), with mode 0600. The path must lie outside the data directory above. In the
+# container profile the default is the bind-mounted host file /run/secrets/martes_audit_key.
+# Only the site may set this key, and `config show` reports only whether the file is present.
+key_file = "/path/to/martes-secrets/audit.key"
+
+[log]
+# Bare-host log file caps (container logs are capped by the compose log driver).
+max_bytes = 10485760
+backups = 5
+
+[telemetry]
+# "logfire", or "proving_receiver" in the proving compose profile only.
+target = "logfire"
+
+[deployment]
+# "bare_host" or "container".
+profile = "bare_host"
+# Absolute path of the 0700 data directory.
+data_dir = "/path/to/martes-data"
+
+[daemon]
+# Container profile only: the single non-global address host.docker.internal must resolve to.
+# 192.0.2.1 is a documentation address: replace it.
+gateway_address = "192.0.2.1"
+# The daemon version recorded at install (doctor logs daemon_version_changed on a change).
+expected_version = "0.0.0"
+# How long the daemon keeps a model loaded after a call (seconds, minutes or hours: "30s", "5m",
+# "1h"). A zero or negative value is refused: martes never unloads a model.
+keep_alive = "5m"
+# The classifier call's timeout. Pinned at 60 s: this key can only tighten it (1 to 60).
+classifier_timeout_seconds = 60
+
+[search]
+# The M2 web-search surface (D15 ruling). Provider and API version are pinned to the
+# ruling's values: a web-search provider or API version is a seam decision, not a config choice,
+# so these two keys accept no other value. The credential is never configured here -- the Brave
+# subscription token comes from MARTES_SEARCH_KEY only, and a missing or invalid key fails
+# loudly (exit 3) rather than degrading to a gap.
+provider = "brave"
+api_version = "v1"
+# Requests per second to api.search.brave.com. The Search plan's documented capacity is 50
+# requests/second (D15 § 3); the package default of 1 sits well under it and the key cannot be
+# set past the ceiling.
+rate_limit_rps = 1
+# Results requested per query (the API's count parameter, documented up to 20). The package
+# default is 5.
+max_results = 5
+# Pins, not preferences: extra snippets and text decorations are never requested (D15 § 6.3 --
+# the request shape must not widen, and more provider text is more to drop whole). Both keys
+# are site layer only and accept only false.
+extra_snippets = false
+text_decorations = false
+# Per helper child (enforced in code, not in a prompt): how many provider
+# queries a child may issue, and how many result pages it may page through.
+max_queries_per_child = 8
+max_pages_per_child = 5
+
+# The boot probe's two keys (the design record). Both are
+# site layer only, and both are left commented because the package ships neither value.
+# [startup_probe]
+# The probe's per-request POST budget, in seconds (startup_probe.timeout_seconds). Left unset,
+# the probe uses its own chosen 90 s margin (2 x the 45 s cold-max bar); with a measured
+# reference below, the effective budget is the larger of this and 2 x that reference. Raising
+# it is a recorded operator decision.
+# timeout_seconds = 90.0
+# The site's measured cold load of the pinned classifier build, in milliseconds:
+# startup_probe.cold_load_reference_ms (G1 amendment 6 Q-13) is the config key that carries
+# the measured cold load, taken from the recorded measurement of a cold boot of the credited
+# pin. An integer, 0 or more; absent until measured -- with it absent the probe artifact
+# records cold_load_comparison as "not_measured" and `martes doctor` prints it that way.
+# Setting it turns the comparison on at the next boot.
+# cold_load_reference_ms = 45000
+
+# Role tags as the daemon lists them (lowercase name, optional ":tag"; no slash), and the
+# pinned digests of the two local roles (64 hex, optional "sha256:" prefix). The three remote
+# tags and the embedding digest below are "set this" placeholders: replace each before the
+# first start. The all-zero embedding digest is a placeholder pin that no real tag matches, so
+# a start with it refuses at the role check. The classifier block is the exception: it carries
+# the pinned 35b designation (G1 amendment 6 section 2.1), not a placeholder. The real site
+# file (martes/deploy/site.toml) carries the same pin, and the operator records its path, the
+# two values and the file's sha256 at the pin record (C-8).
+[models.martes]
+tag = "set-this-remote-tag"
+
+[models.helpers]
+tag = "set-this-remote-tag"
+
+[models.ingestion]
+tag = "set-this-remote-tag"
+
+# The embedding role's identity, measured by S03 on 2026-12-07 (Ollama 0.40.20): the tag is
+# `embeddinggemma-2:440m`, its `/api/tags` manifest digest is
+# `sha256:1740d08dd29c925b4290e2d1e10df4c1f9af977f637918c408f4215c23c249df`, and `/api/embed`
+# returns exactly 768 floats. `/api/show` reports `embedding_gemma2.embedding_length = 512`;
+# that metadata field is NOT the output length, and no pin here may be 512. The values below
+# stay placeholders in this example so a start with it refuses; the real site file
+# (martes/deploy/site.toml) carries the measured tag and digest, and the operator records that
+# file's sha256 at the pin record (C-8). A text-only tag passes the digest and the 768 limb but
+# fails the boot assertion's media limb with `embedding_identity_mismatch` (exit 6).
+[models.embedding]
+tag = "set-this-embedding-tag"
+digest = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+
+# The classifier decision is recorded (a recorded decision). A recorded decision (freeze
+# 2026-12-01) designates autotrust-jev:35b with the digest of the pulled build
+# that record notes; gpt-oss-safeguard:20b stays installed and is the disclosed tested
+# alternative, and qwen3:4b is out of consideration. No further pull, nothing removed.
+# `martes doctor` shows the digest the daemon reports, and it must equal this pin; a digest
+# that does not match refuses at the role check, so a stale pin cannot start.
+[models.classifier]
+tag = "autotrust-jev:35b"
+digest = "sha256:973a7b9bdf9faa82a21359b151945f67184a131e143a07839a32301a63abc178"
+
+# Protected members the site may extend (add to, never remove from).
+[egress]
+# Extra refused address ranges (CIDR), on top of the package set.
+refused_addresses = []
+# Extra blocklisted host names, applied since M2's `web` and `acquire` zones landed:
+# the site layer may add hosts, never remove the package ones, and every host here blocks
+# fetches in those two zones through effective_egress_policy. `martes config show` and
+# `martes doctor` still report the counts: site_added_count (applied additions), while
+# site_unapplied_additions and site_unapplied_members stay in shape and read zero — the
+# reports name members and counts, never the hosts.
+blocklist = []
+
+[role_class]
+# Extra remote-backed tag name forms (suffixes) for the local roles, on top of :cloud, -cloud.
+remote_name_suffixes = []

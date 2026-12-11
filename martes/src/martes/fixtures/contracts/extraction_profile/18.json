@@ -1,0 +1,28 @@
+{
+  "input": "martes.prompt_input.extraction_profile/0",
+  "profile_id": "prof.s08.ep18",
+  "query": {
+    "material_class": "refractory",
+    "properties": [
+      {
+        "id": "melting_point",
+        "unit": "K"
+      },
+      {
+        "id": "density",
+        "unit": "g/cm^3"
+      }
+    ]
+  },
+  "paper": {
+    "publication_id": "pub.s08.ep18",
+    "title": "High-temperature stability of refractory metals and oxides",
+    "abstract": "Tungsten melts at 3695 K. Silicon carbide has a density of 3.21 g/cm^3. Error bars show one standard deviation.",
+    "outline": [
+      "abstract",
+      "introduction",
+      "results",
+      "discussion"
+    ]
+  }
+}

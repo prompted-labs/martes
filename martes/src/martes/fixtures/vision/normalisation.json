@@ -1,0 +1,312 @@
+{
+  "schema": "martes.pt4-normalisation/1",
+  "id": "pt4.normalisation",
+  "version": "1.1.0",
+  "purpose": "Fixed normalisation rule for PT-4 (glm-5.3-flash numeric transcription), version 1.1.0. Supersedes 1.0.0 (kept unchanged as normalisation.1.0.0.json; it is the rule under which run p192de5zyle6s0c FAILED, recall 265/278). Pinned by G2 plan amendment 3 before the first run scored under it. The same rule is applied to the ground-truth page text and to the model's transcription text. Changing any step after a PT-4 run has started voids that run; 1.1.0 is frozen for M0.",
+  "scoring": {
+    "unit": "token (a numeric token produced by the steps below)",
+    "per_page": "Multiset of ground-truth tokens G and multiset of model tokens M for the page; matched = size of the multiset intersection of G and M (token strings compared for exact equality, order ignored).",
+    "pass_metric": "recall = sum(matched) / sum(|G|) over all pages of the fixture set",
+    "pass_threshold": 0.98,
+    "also_reported_not_gated": [
+      "precision = sum(matched) / sum(|M|)",
+      "per-page recall",
+      "list of missed ground-truth tokens"
+    ]
+  },
+  "steps": [
+    {
+      "n": 1,
+      "name": "scale_shift_runs",
+      "rule": "Replace each maximal run of Unicode superscript or subscript characters with one space followed by the run's ASCII equivalent (digits, '-', '+', '=', '(', ')'), EXCEPT a run of subscript characters whose directly preceding character is a letter (Python str.isalpha()) or ')': that run is deleted (replaced by nothing). Superscript runs are always detached.",
+      "superscripts": "⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺⁼⁽⁾",
+      "superscripts_ascii": "0123456789-+=()",
+      "subscripts": "₀₁₂₃₄₅₆₇₈₉₋₊₌₍₎",
+      "subscripts_ascii": "0123456789-+=()",
+      "subscript_run_dropped_after": "a letter (str.isalpha()) or the character ')'"
+    },
+    {
+      "n": 2,
+      "name": "nfkc",
+      "rule": "Unicode normalisation form NFKC."
+    },
+    {
+      "n": 3,
+      "name": "dash_map",
+      "rule": "Map U+2010, U+2011, U+2012, U+2013, U+2212 (hyphen variants, en dash, minus sign) to ASCII '-'. Map U+2014 (em dash) to a space.",
+      "to_hyphen": [
+        "‐",
+        "‑",
+        "‒",
+        "–",
+        "−"
+      ],
+      "to_space": [
+        "—"
+      ]
+    },
+    {
+      "n": 4,
+      "name": "markup_to_space",
+      "rule": "Replace every LaTeX command word (backslash followed by letters) with a space, then replace each of ^ _ { } $ \\ with a space.",
+      "command_regex": "\\\\[A-Za-z]+",
+      "chars": "^_{}$\\"
+    },
+    {
+      "n": 5,
+      "name": "thousands_separators",
+      "rule": "Delete a comma that sits between a digit and exactly three following digits (digit-comma-ddd not followed by a digit).",
+      "regex": "(?<=\\d),(?=\\d{3}(?!\\d))"
+    },
+    {
+      "n": 6,
+      "name": "tokenise",
+      "rule": "Find all matches left to right. A token is an optional sign, digits, and an optional decimal part, matched as one atomic run (the engine never gives back part of the run: a run that fails the right-hand check yields no token, not a shorter one). A sign counts only when it is not directly preceded by a word character, '.', ')' or ']'. A token may not touch a word character or '.' on its left (the sign counts as part of the token), and may not touch a word character on its right. A decimal comma is not supported. Tokens are kept as written after steps 1 to 5 (no numeric value conversion, no stripping of '+').",
+      "regex": "(?<![\\w\\uE000.])(?:(?<![\\w\\uE000)\\]])[-+])?(?>\\d+(?:\\.\\d+)?)(?![\\w\\uE000])",
+      "regex_flags": "Unicode (the default for Python str patterns)",
+      "min_python": "3.11 (atomic group syntax); the scorer runs Python 3.12"
+    },
+    {
+      "n": 7,
+      "name": "identifier_segments",
+      "rule": "Applied to each step 6 match that carries no sign (its first character is a digit). Take the whitespace-delimited chunk of the step 5 text that holds the match (a chunk is a maximal run of characters other than space, tab, CR, LF, FF and VT). Let c be the index of the match's first digit inside that chunk. Drop the match when c > 0, the chunk character at c-1 is '-' or '/', and at least one character of the chunk before position c-1 is a letter (str.isalpha()). A signed match is never dropped by this step (its '-' is its sign). A match at the start of a chunk, or with no letter earlier in the chunk, is kept.",
+      "separators": "-/",
+      "letter_test": "str.isalpha()"
+    }
+  ],
+  "ground_truth_only": {
+    "note": "Applied only when the ground truth is built from a PDF text layer; the model side never carries the marker.",
+    "scale_shift_mask": "Before step 1, each character of the text layer whose font size is below 0.85 times the modal font size of its text line is replaced by U+E000. Step 6 treats U+E000 as a word character, so a number that touches a superscript or subscript glyph (for example the exponent of 10^13, or the 3 in P6_3mc) is dropped from the ground truth. The text layer does not encode that relation, so those tokens cannot be graded fairly."
+  },
+  "test_vectors": [
+    {
+      "input": "ΔG = -3100 J/mol",
+      "tokens": [
+        "-3100"
+      ]
+    },
+    {
+      "input": "ΔG = −3190 J/mol",
+      "tokens": [
+        "-3190"
+      ]
+    },
+    {
+      "input": "T = 3×10^{-3} Pa and 3×10⁻³ Pa",
+      "tokens": [
+        "3",
+        "10",
+        "-3",
+        "3",
+        "10",
+        "-3"
+      ]
+    },
+    {
+      "input": "2,411,585 locations on a 1345 x 1793 map",
+      "tokens": [
+        "2411585",
+        "1345",
+        "1793"
+      ]
+    },
+    {
+      "input": "particle sizes of 20–63 µm and 0.06±0.001 wt.%",
+      "tokens": [
+        "20",
+        "63",
+        "0.06",
+        "0.001"
+      ]
+    },
+    {
+      "input": "cubic F-43m phase, ε1(0)=12.21 and band gap 1.63[39]",
+      "tokens": [
+        "0",
+        "12.21",
+        "1.63",
+        "39"
+      ]
+    },
+    {
+      "input": "T=300 K, 42% strain; CrN film (220 nm); 3.04 *10¹³ 1/m²",
+      "tokens": [
+        "300",
+        "42",
+        "220",
+        "3.04",
+        "10",
+        "13",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "input": "H₂O and N2 at 30 bar, <0.03 and +5",
+      "tokens": [
+        "30",
+        "0.03",
+        "+5"
+      ]
+    },
+    {
+      "input": "1.63, 1.75",
+      "tokens": [],
+      "kind": "exclude",
+      "change": "c1",
+      "reason": "a decimal whose right-hand check fails (touching a masked scale-shift glyph) yields no token, not its integer prefix; 1.0.0 gave ['1','1']"
+    },
+    {
+      "input": "1.5mm and 12.5M",
+      "tokens": [],
+      "kind": "exclude",
+      "change": "c1",
+      "reason": "a decimal touching a letter on its right yields no token; 1.0.0 gave ['1','12']"
+    },
+    {
+      "input": "7.4.1 [35]",
+      "tokens": [
+        "7.4",
+        "35"
+      ],
+      "kind": "include",
+      "change": "c1",
+      "reason": "a version-like run keeps its first decimal run (7.4); the match is atomic, not stricter"
+    },
+    {
+      "input": "range 1.63-1.81 eV and ends 1.5.",
+      "tokens": [
+        "1.63",
+        "1.81",
+        "1.5"
+      ],
+      "kind": "include",
+      "change": "c1",
+      "reason": "a clean decimal, a decimal range and a sentence-final decimal are unchanged"
+    },
+    {
+      "input": "DIN EN X2CrNi18-9 steel",
+      "tokens": [],
+      "kind": "exclude",
+      "change": "c2",
+      "reason": "the 9 follows letters inside one chunk joined by '-': an identifier segment, like the digits in LiFePO4"
+    },
+    {
+      "input": "DOI s11661-025-08102-x done",
+      "tokens": [],
+      "kind": "exclude",
+      "change": "c2",
+      "reason": "025 and 08102 lie after the letter s in one chunk, joined by '-'"
+    },
+    {
+      "input": "see ref/2026 now",
+      "tokens": [],
+      "kind": "exclude",
+      "change": "c2",
+      "reason": "the '/' limb on its own: 2026 follows a letter in the chunk and a '/'"
+    },
+    {
+      "input": "DOI: 10.1007/s11661-025-08102-x, CC BY 4.0",
+      "tokens": [
+        "10.1007",
+        "4.0"
+      ],
+      "kind": "include",
+      "change": "c2",
+      "reason": "10.1007 is kept: it opens its chunk, so no letter precedes it and it is not inside a word. The prompt's examples (LiFePO4, TiO2) put the excluded digits after letters; this line is drawn by that reading, not by what any model returned"
+    },
+    {
+      "input": "band 1.63-1.81 eV and 20–63 µm",
+      "tokens": [
+        "1.63",
+        "1.81",
+        "20",
+        "63"
+      ],
+      "kind": "include",
+      "change": "c2",
+      "reason": "ranges have no letter before the hyphen and stay"
+    },
+    {
+      "input": "ΔG = -3100 J/mol and G=-5 K",
+      "tokens": [
+        "-3100",
+        "-5"
+      ],
+      "kind": "include",
+      "change": "c2",
+      "reason": "a signed number keeps its sign: the '-' is the token's sign, not a separator, even after a letter and '='"
+    },
+    {
+      "input": "pages 10/12 and [39-41]",
+      "tokens": [
+        "10",
+        "12",
+        "39",
+        "41"
+      ],
+      "kind": "include",
+      "change": "c2",
+      "reason": "'/' or '-' with no letter earlier in the chunk is not a separator inside a word"
+    },
+    {
+      "input": "nitrogen (N₂) as the gas",
+      "tokens": [],
+      "kind": "exclude",
+      "change": "c3",
+      "reason": "a subscript right after a letter is a formula index and is dropped, even when ')' follows; 1.0.0 detached it and gave ['2']"
+    },
+    {
+      "input": "H₂O and P6₃mc and Ti(O₂)₃",
+      "tokens": [],
+      "kind": "exclude",
+      "change": "c3",
+      "reason": "H₂O: after a letter; P6₃mc: its 3 is kept by the digit rule but touches mc; (O₂)₃: the first run follows a letter, the second follows ')'"
+    },
+    {
+      "input": "x 5₂ y and 7₃ z",
+      "tokens": [
+        "5",
+        "2",
+        "7",
+        "3"
+      ],
+      "kind": "include",
+      "change": "c3",
+      "reason": "a subscript right after a digit is kept and detached as in 1.0.0"
+    }
+  ],
+  "supersedes": {
+    "version": "1.0.0",
+    "file": "normalisation.1.0.0.json",
+    "sha256": "142ebae2779b5544e91164b70e104621df3af7cf7abcd814775ec2c78da50e2a",
+    "status": "superseded; retained, not deleted; its credited FAIL on run p192de5zyle6s0c stands"
+  },
+  "changes_from_1_0_0": [
+    {
+      "id": "c1",
+      "step": 6,
+      "change": "Atomic numeric-run match: the digits-and-decimal run is matched as a whole and is never shortened to a prefix when the right-hand check fails.",
+      "basis": "1.0.0's own prose for step 6 ('may not touch a word character on its right') and the Transcription prompt's 'continues through digits, one decimal point' (commit fa29e33): the candidate is the whole run, so a number printed nowhere on the page (the 1 of 1.63) is not a token."
+    },
+    {
+      "id": "c2",
+      "step": 7,
+      "change": "A digit run preceded, inside one whitespace-delimited chunk, by '-' or '/' with a letter earlier in that chunk is not a token.",
+      "basis": "The Transcription prompt's 'Digits inside a chemical formula or a word (the 4 in LiFePO4, the 2 in TiO2) are not tokens' (commit fa29e33): both examples place the excluded digits after letters inside one word. A run that opens its chunk has no letter before it and is not inside a word, so it is kept (10.1007 in 10.1007/s11661-025-08102-x)."
+    },
+    {
+      "id": "c3",
+      "step": 1,
+      "change": "A run of subscript characters directly preceded by a letter or ')' is dropped in step 1, not detached.",
+      "basis": "The same prompt sentence (digits inside a chemical formula) and 1.0.0's own treatment of P63mc, whose attached digits yield nothing; a Unicode subscript at full font size escaped the ground-truth scale-shift mask."
+    }
+  ],
+  "not_adopted": [
+    {
+      "id": "c4",
+      "what": "unit-numerator rule (a bare 1 before '/' and a letter)",
+      "ruling": "S-19_PT-4_pin_ruling.md section 2: no definition written before the run supports it"
+    }
+  ]
+}

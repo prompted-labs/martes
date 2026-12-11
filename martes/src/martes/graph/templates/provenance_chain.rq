@@ -1,0 +1,19 @@
+# D5: the paper's claims, each with a provenance path claim -> sentence hash -> page ->
+# markdown hash -> DOI. Single graph: the store binds this publication's named graph as the
+# default graph, so the template needs no GRAPH clause. Every variable a caller may substitute
+# (?claim, ?publication) is projected.
+PREFIX martes: <https://martes.invalid/ontology/1#>
+SELECT ?claim ?claimId ?claimText ?sentenceHash ?page ?markdownSha256 ?doi
+WHERE {
+    ?publication a martes:Publication ;
+        martes:publicationDoi ?doi ;
+        martes:markdownSha256 ?markdownSha256 .
+    ?claim a martes:Claim ;
+        martes:claimId ?claimId ;
+        martes:claimText ?claimText ;
+        martes:publication ?publication ;
+        martes:sourceSentence ?sentence ;
+        martes:page ?page .
+    ?sentence martes:sentenceHash ?sentenceHash .
+}
+ORDER BY ?claim

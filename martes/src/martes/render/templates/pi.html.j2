@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Candidate shortlist {{ v.run_id }}</title>
+<style>
+:root { --fg: #1b1f24; --bg: #ffffff; --muted: #59636e; --line: #d0d7de; --note: #fff8c5; }
+@media (prefers-color-scheme: dark) {
+  :root { --fg: #e6edf3; --bg: #0d1117; --muted: #9198a1; --line: #30363d; --note: #3b2e00; }
+}
+body { font: 16px/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg); max-width: 60rem; margin: 2rem auto; padding: 0 1rem; }
+h1, h2, h3 { line-height: 1.25; }
+.meta, .hash { color: var(--muted); font-size: 0.875rem; }
+.note { background: var(--note); border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.75rem; margin: 0.5rem 0; }
+table { border-collapse: collapse; width: 100%; margin: 0.5rem 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 0.25rem 0.5rem; text-align: left; vertical-align: top; }
+.hash, code { font-family: ui-monospace, monospace; word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>Candidate shortlist</h1>
+<p class="meta">Run {{ v.run_id }} | {{ v.material_class }}</p>
+{% for n in v.notes %}
+<p class="note">{{ n }}</p>
+{% endfor %}
+{% if lvl >= 2 and v.interpretation %}
+<h2>Asked for</h2>
+<ul>
+{% for line in v.interpretation %}
+<li>{{ line }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+<h2>Shortlist</h2>
+{% if lvl == 1 %}
+<ol>
+{% for c in v.candidates %}
+<li><strong>{{ c.material }}</strong>: {{ c.completeness_label }}; {{ c.hazard_label }}</li>
+{% endfor %}
+</ol>
+{% else %}
+{% for c in v.candidates %}
+<section id="candidate-{{ c.rank }}">
+<h3>{{ c.rank }}. {{ c.material }}</h3>
+<p class="meta">Front {{ c.front }} | {{ c.completeness_label }} | {{ c.hazard_label }}</p>
+{% if c.sentences %}
+{% for s in c.sentences %}
+<p>{{ s }} <sup>[{{ c.sentence_numbers[loop.index0]|join(",") }}]</sup></p>
+{% endfor %}
+{% else %}
+<p>{{ c.template_rationale }} <em>(generated from stored values)</em></p>
+{% endif %}
+<table>
+<thead><tr><th>Property</th><th>Value</th><th>Status</th><th>Confidence</th><th>Evidence</th></tr></thead>
+<tbody>
+{% for p in c.properties %}
+<tr><td>{{ p.label }}</td><td>{{ (p.value ~ " " ~ p.unit) if p.value else "-" }}</td><td>{{ p.status_label }}</td><td>{{ p.confidence_label }}</td><td>{{ p.evidence_numbers|join(",") }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% if c.caveats %}
+<p>Caveats: {{ c.caveats|join("; ") }}</p>
+{% endif %}
+{% if c.missing %}
+<p>Not found: {{ c.missing|join("; ") }}</p>
+{% endif %}
+</section>
+{% endfor %}
+{% endif %}
+{% if lvl >= 2 %}
+{% if v.exclusions %}
+<h2>Excluded</h2>
+<p>{{ v.exclusions|length }} candidate(s) excluded.</p>
+{% if lvl >= 3 %}
+<ul>
+{% for e in v.exclusions %}
+<li>{{ e.canonical_id }}: {{ e.reason_label }}{{ (" (" ~ e.criterion ~ ")") if e.criterion else "" }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endif %}
+{% if v.sensitivity %}
+<h2>Sensitivity</h2>
+{% if v.top_stable %}
+<p>The top candidate holds under every 20% weight change tried.</p>
+{% else %}
+<p>The top candidate changes under {{ v.top_changes }} of {{ v.sensitivity|length }} weight changes tried.</p>
+{% endif %}
+{% endif %}
+<h2>Sources</h2>
+<ul>
+{% for s in v.sources %}
+<li>{{ s }}</li>
+{% endfor %}
+</ul>
+{% if v.evidence %}
+<h2>Evidence</h2>
+<ol>
+{% for e in v.evidence %}
+<li id="evidence-{{ e.number }}">{{ e.evidence_id }}{{ (" " ~ e.provider ~ " " ~ e.database_version ~ ", retrieved " ~ e.retrieved_at) if e.known else "" }}
+{% if e.known and e.href %}
+<a href="{{ e.href }}" rel="noopener noreferrer">{{ e.source_url }}</a>
+{% elif e.known %}
+{{ e.source_url }}
+{% endif %}
+</li>
+{% endfor %}
+</ol>
+{% endif %}
+{% endif %}
+<p class="hash">Master result sha256: {{ v.master_hash }}</p>
+</body>
+</html>

@@ -1,0 +1,168 @@
+{
+  "input": "martes.prompt_input.write_up/0",
+  "query_spec": {
+    "material_class": "battery_anode",
+    "hard_filters": [],
+    "preferences": [
+      {
+        "property": "specific_capacity",
+        "direction": "maximize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "average_voltage",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "candidates": [
+    {
+      "slot": 1,
+      "properties": [
+        {
+          "property": "specific_capacity",
+          "value": 260.0,
+          "unit": "mAh/g",
+          "evidence_ids": [
+            "ev.s08.wu02.001"
+          ]
+        },
+        {
+          "property": "average_voltage",
+          "value": 4.24,
+          "unit": "V",
+          "evidence_ids": [
+            "ev.s08.wu02.002",
+            "ev.s08.wu02.003"
+          ]
+        }
+      ],
+      "caveats": [
+        "single_source",
+        "value_at_elevated_temperature"
+      ],
+      "missing_fields": []
+    },
+    {
+      "slot": 2,
+      "properties": [
+        {
+          "property": "specific_capacity",
+          "value": 149.0,
+          "unit": "mAh/g",
+          "evidence_ids": [
+            "ev.s08.wu02.004"
+          ]
+        },
+        {
+          "property": "average_voltage",
+          "value": 0.7,
+          "unit": "V",
+          "evidence_ids": [
+            "ev.s08.wu02.005"
+          ]
+        }
+      ],
+      "caveats": [
+        "computed_not_measured",
+        "single_source"
+      ],
+      "missing_fields": []
+    },
+    {
+      "slot": 3,
+      "properties": [
+        {
+          "property": "specific_capacity",
+          "value": 153.0,
+          "unit": "mAh/g",
+          "evidence_ids": [
+            "ev.s08.wu02.006"
+          ]
+        },
+        {
+          "property": "average_voltage",
+          "value": 1.06,
+          "unit": "V",
+          "evidence_ids": [
+            "ev.s08.wu02.007"
+          ]
+        }
+      ],
+      "caveats": [
+        "single_source"
+      ],
+      "missing_fields": []
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev.s08.wu02.001",
+      "slot": 1,
+      "property": "specific_capacity",
+      "value": 260.0,
+      "unit": "mAh/g",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    },
+    {
+      "evidence_id": "ev.s08.wu02.002",
+      "slot": 1,
+      "property": "average_voltage",
+      "value": 4.24,
+      "unit": "V",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu02.003",
+      "slot": 1,
+      "property": "average_voltage",
+      "value": 4.24,
+      "unit": "V",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu02.004",
+      "slot": 2,
+      "property": "specific_capacity",
+      "value": 149.0,
+      "unit": "mAh/g",
+      "source_kind": "paper",
+      "method": "experiment"
+    },
+    {
+      "evidence_id": "ev.s08.wu02.005",
+      "slot": 2,
+      "property": "average_voltage",
+      "value": 0.7,
+      "unit": "V",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    },
+    {
+      "evidence_id": "ev.s08.wu02.006",
+      "slot": 3,
+      "property": "specific_capacity",
+      "value": 153.0,
+      "unit": "mAh/g",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    },
+    {
+      "evidence_id": "ev.s08.wu02.007",
+      "slot": 3,
+      "property": "average_voltage",
+      "value": 1.06,
+      "unit": "V",
+      "source_kind": "database",
+      "method": "dft_hse"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "martes.fixture-manifest/1",
+  "entries": [
+    {
+      "id": "canary.request_text",
+      "path": "request_text.txt",
+      "sha256": "1b3b3fdcabae0e84ce7dd6e4893a69c6bba764840b950cdaa8b45418d1b23bbc",
+      "persist_text": "never",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-06 PT-0 request-text canary (design PT-0 fixture canary.request_text). Request-shaped synthetic text authored in this repository, holding one fixed request-text canary token; no text from any real user and no paper text. Credential canaries are not here: PT-0 generates them at run time."
+      }
+    }
+  ]
+}

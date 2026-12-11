@@ -1,0 +1,20 @@
+# Build tool for the engine and test-runner images: uv 0.9.0 (the version that wrote ../../uv.lock;
+# the host has the same version), installed with pip under --require-hashes --only-binary.
+# The hashes are the sha256 of every Linux wheel PyPI lists for uv 0.9.0
+# (https://pypi.org/pypi/uv/0.9.0/json, read 2026-11-27). pip picks the wheel for the build
+# platform (linux/arm64 or linux/amd64); a wheel whose hash is not listed here is refused.
+# uv is a build-stage tool only: it is not copied into the final images.
+uv==0.9.0 \
+    --hash=sha256:431856f10a8fea6e10f6194a0cc1410d9e0d007e484c2259fea50524e904e1ae \
+    --hash=sha256:4e0b226ed5d061ff9001547f59ca4a76af427d5f28d1d50ae245c6916ea026d7 \
+    --hash=sha256:54e14d2b5dce68930e76dc1b61a7d9920cc5f08dee68074e02e828b515cbe565 \
+    --hash=sha256:57ea8d38cbc44bb0a19facb2a953015c1e7f8445c7c007913c6de615ff976270 \
+    --hash=sha256:5ff5954dc403b408d30470d499a40286bc549e2f9623dc05c93d5bb05af80340 \
+    --hash=sha256:8d9654d8953303402ec88e95474da1533ea309c3086f3f8375b7a56492273530 \
+    --hash=sha256:8fcd2f0d52ab16faa055ca2969d1d94ae1b1397ba5a0962332c500dd81b0f893 \
+    --hash=sha256:ab1c25094cd298ad82d331abb80ab56ad0e49a3c18c6c1c25413389be7432158 \
+    --hash=sha256:ac6ec2b69dbf61ddd725d10626db2d9401c2687b1c71077217d097214bb9665d \
+    --hash=sha256:c447a5f49f3d75d65c91d3ab286d52f3bcc054256c31725c6a60ab7b2b180797 \
+    --hash=sha256:c68fa7c8cd172d11bcb2fa0adac2ddb53bd51264be3f52e02840c00feb0f0572 \
+    --hash=sha256:d9234efcd64d09be3cdd5482a5fc5ca824715533f8ad064d9c14d4ae844584f7 \
+    --hash=sha256:dc7ae35d33174aa5861182ca44ddc3a68146eeae11fbda10f306c1924b4057a1

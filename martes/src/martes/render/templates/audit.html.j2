@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Audit view {{ v.run_id }}</title>
+<style>
+:root { --fg: #1b1f24; --bg: #ffffff; --muted: #59636e; --line: #d0d7de; --note: #fff8c5; }
+@media (prefers-color-scheme: dark) {
+  :root { --fg: #e6edf3; --bg: #0d1117; --muted: #9198a1; --line: #30363d; --note: #3b2e00; }
+}
+body { font: 16px/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg); max-width: 64rem; margin: 2rem auto; padding: 0 1rem; }
+h1, h2, h3 { line-height: 1.25; }
+.meta { color: var(--muted); font-size: 0.875rem; }
+.note { background: var(--note); border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.75rem; margin: 0.5rem 0; }
+table { border-collapse: collapse; width: 100%; margin: 0.5rem 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 0.25rem 0.5rem; text-align: left; vertical-align: top; }
+code, .mono { font-family: ui-monospace, monospace; word-break: break-all; }
+</style>
+</head>
+<body>
+<h1>Audit view</h1>
+<p class="meta">Run {{ v.run_id }} ({{ v.mode }}) | {{ v.material_class }}</p>
+<table>
+<tbody>
+<tr><th>Master result sha256</th><td class="mono">{{ v.master_hash }}</td></tr>
+<tr><th>Evidence snapshot id</th><td class="mono">{{ v.evidence_snapshot_id }}</td></tr>
+<tr><th>Rank list hash</th><td class="mono">{{ v.rank_list_hash }}</td></tr>
+<tr><th>Effective config hash</th><td class="mono">{{ v.effective_config_hash }}</td></tr>
+<tr><th>Registry</th><td class="mono">{{ v.registry_version }} {{ v.registry_sha256 }}</td></tr>
+<tr><th>Package</th><td>{{ v.package_version }}</td></tr>
+<tr><th>Terminology</th><td>{{ v.terminology }}</td></tr>
+<tr><th>Write-up</th><td>{{ v.writeup_state }}{{ (" (" ~ v.writeup_reason ~ ")") if v.writeup_reason else "" }}</td></tr>
+</tbody>
+</table>
+<h2>Notes</h2>
+{% for n in v.notes %}
+<p class="note">{{ n }}</p>
+{% endfor %}
+<h2>Sources</h2>
+<ul>
+{% for s in v.sources %}
+<li>{{ s }}</li>
+{% endfor %}
+</ul>
+<h2>Candidates ({{ v.candidates|length }}, in ranker order)</h2>
+{% if lvl == 1 %}
+<ol>
+{% for c in v.candidates %}
+<li><span class="mono">{{ c.canonical_id }}</span> {{ c.material }}: {{ c.completeness }}; hazard {{ c.hazard_outcome }}</li>
+{% endfor %}
+</ol>
+{% else %}
+{% for c in v.candidates %}
+<section id="candidate-{{ c.rank }}">
+<h3>{{ c.rank }}. {{ c.material }}</h3>
+<p class="meta"><span class="mono">{{ c.canonical_id }}</span> | front {{ c.front }} | completeness {{ c.completeness }} ({{ c.completeness_label }}) | hazard {{ c.hazard_outcome }}{{ (" (elements: " ~ c.hazard_detail ~ ")") if c.hazard_detail else "" }}</p>
+{% if c.caveat_codes %}
+<p>Caveats: {{ c.caveat_codes|join(", ") }}</p>
+{% endif %}
+{% if c.missing %}
+<p>Missing: {{ c.missing|join(", ") }}</p>
+{% endif %}
+<table>
+<thead><tr><th>Property</th><th>Value</th><th>Status</th><th>Confidence</th><th>Evidence ids</th></tr></thead>
+<tbody>
+{% for p in c.properties %}
+<tr><td>{{ p.property_id }} ({{ p.label }})</td><td>{{ (p.value ~ " " ~ p.unit) if p.value else "-" }}</td><td>{{ p.status }}</td><td>{{ p.confidence_label }}</td><td class="mono">{{ p.evidence_ids|join(", ") }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% if c.sentences %}
+<p>Rationale (validated write-up):</p>
+<ul>
+{% for s in c.sentences %}
+<li>{{ s }} <span class="meta">(cites <span class="mono">{{ c.sentence_ids[loop.index0]|join(", ") }}</span>)</span></li>
+{% endfor %}
+</ul>
+{% else %}
+<p>Rationale (generated from stored values): {{ c.template_rationale }}</p>
+{% endif %}
+</section>
+{% endfor %}
+{% endif %}
+{% if lvl >= 2 %}
+<h2>Exclusions ({{ v.exclusions|length }})</h2>
+<ul>
+{% for e in v.exclusions %}
+<li><span class="mono">{{ e.canonical_id }}</span>: {{ e.reason_code }}{{ (" on " ~ e.criterion) if e.criterion else "" }}</li>
+{% endfor %}
+</ul>
+<h2>Sensitivity ({{ v.sensitivity|length }} perturbations; top changed under {{ v.top_changes }})</h2>
+<ul>
+{% for s in v.sensitivity %}
+<li>{{ s.property_label }} {{ s.perturbation }}: top {{ "changed" if s.top_changed else "held" }}; order <span class="mono">{{ s.order_short }}</span></li>
+{% endfor %}
+</ul>
+<h2>Evidence cited ({{ v.evidence|length }})</h2>
+<ol>
+{% for e in v.evidence %}
+<li id="evidence-{{ e.number }}"><span class="mono">{{ e.evidence_id }}</span>{{ (" " ~ e.provider ~ " " ~ e.database_version ~ ", retrieved " ~ e.retrieved_at) if e.known else " (record not in the evidence set given to this render)" }}
+{% if e.known and e.href %}
+<a href="{{ e.href }}" rel="noopener noreferrer">{{ e.source_url }}</a>
+{% elif e.known %}
+{{ e.source_url }}
+{% endif %}
+</li>
+{% endfor %}
+</ol>
+{% endif %}
+{% if lvl >= 3 %}
+<h2>Run facts</h2>
+<ul>
+<li>Coverage gaps: {{ v.gaps|join(", ") if v.gaps else "none" }}</li>
+<li>Spend used: {{ v.spend_used }}</li>
+<li>Daemon: {{ v.daemon_version }}</li>
+{% for m in v.models %}
+<li>Model {{ m }}</li>
+{% endfor %}
+{% for p in v.prompts %}
+<li>Prompt {{ p }}</li>
+{% endfor %}
+{% for k, t in v.timings %}
+<li>Timing {{ k }}: {{ t }} s</li>
+{% endfor %}
+</ul>
+{% endif %}
+</body>
+</html>

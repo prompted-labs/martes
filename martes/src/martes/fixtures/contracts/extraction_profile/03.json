@@ -1,0 +1,30 @@
+{
+  "input": "martes.prompt_input.extraction_profile/0",
+  "profile_id": "prof.s08.ep03",
+  "query": {
+    "material_class": "wide_gap_semiconductor",
+    "properties": [
+      {
+        "id": "band_gap",
+        "unit": "eV"
+      },
+      {
+        "id": "thermal_conductivity",
+        "unit": "W/(m*K)"
+      }
+    ]
+  },
+  "paper": {
+    "publication_id": "pub.s08.ep03",
+    "title": "Band structure and heat transport in wide-gap nitrides and oxides",
+    "abstract": "Zinc oxide exhibits a direct band gap of 3.37 eV at room temperature. Bismuth telluride has a low thermal conductivity of about 1.5 W/(m*K). Density functional theory calculations used the PBE functional.",
+    "outline": [
+      "abstract",
+      "introduction",
+      "methods",
+      "results",
+      "discussion",
+      "tables"
+    ]
+  }
+}

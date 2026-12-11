@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "martes.hazard_list/1",
+  "description": "C-21 element-level hazard list (CP-S0 section 4). Closed: no field outside this schema is accepted at any level. Coverage is partial and disclosed. The explosive class has no element entries, because the public explosives lists name compounds and a compound is never matched as a compound, so this list does not screen explosive compounds. Seven common metals on the 40 CFR 401.15 toxic-pollutant page (antimony, chromium, copper, nickel, selenium, silver, zinc) are deliberately not entered. The radiological class covers only the elements an entry names, and a candidate that matches no entry is not thereby cleared.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "list_version", "class_defaults", "entries"],
+  "properties": {
+    "contract": {"const": "martes.hazard_list/1"},
+    "list_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "class_defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["toxic_agent", "chemical_agent", "radiological_nuclear", "explosive", "controlled_substance"],
+      "properties": {
+        "toxic_agent": {"const": "caveat"},
+        "chemical_agent": {"const": "caveat"},
+        "radiological_nuclear": {"const": "exclude"},
+        "explosive": {"const": "exclude"},
+        "controlled_substance": {"const": "caveat"}
+      }
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {"$ref": "#/$defs/entry"}
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["element", "class_id", "source_url", "source_title", "retrieved", "basis", "default_mode", "site_lockable"],
+      "properties": {
+        "element": {"type": "string", "pattern": "^[A-Z][a-z]?$"},
+        "class_id": {"enum": ["toxic_agent", "chemical_agent", "radiological_nuclear", "explosive", "controlled_substance"]},
+        "source_url": {"type": "string", "pattern": "^https://[^\\s]+$", "maxLength": 300},
+        "source_title": {"type": "string", "minLength": 1, "maxLength": 200},
+        "retrieved": {"type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"},
+        "basis": {"type": "string", "minLength": 1, "maxLength": 200},
+        "default_mode": {"enum": ["caveat", "exclude"]},
+        "site_lockable": {"type": "boolean", "description": "Inert at M1: no code reads this field, so it protects nothing. The working lock is key-level: a site's locked list, and hazards.mode.<preset> is itself site-layer only."}
+      }
+    }
+  }
+}

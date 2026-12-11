@@ -1,0 +1,79 @@
+{
+  "input": "martes.prompt_input.extraction/1",
+  "profile": {
+    "profile_id": "prof.s08.ex19",
+    "material_class": "thermal_interface",
+    "property_ids": [
+      "thermal_conductivity",
+      "density"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables"
+    ]
+  },
+  "properties": [
+    {
+      "id": "density",
+      "unit": "g/cm^3"
+    },
+    {
+      "id": "electrical_conductivity",
+      "unit": "S/m"
+    },
+    {
+      "id": "thermal_conductivity",
+      "unit": "W/(m*K)"
+    }
+  ],
+  "publication_id": "pub.s08.ex19",
+  "passages": [
+    {
+      "page": 3,
+      "section": "discussion",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "943ed342752e6fbab39482f2281b24cdd48f19a4ee920476488c8ed9f42d0aeb",
+          "text": "Silver has an electrical conductivity of 6.30 × 10^7 S/m.",
+          "sentence_id": "s1"
+        },
+        {
+          "sentence_hash": "f28b8502516f11ce0ae582969ae1f88191bdc2c5c425498cc5b9cd7e1cc9eb2b",
+          "text": "Aluminium has a density of 2.70 g/cm^3.",
+          "sentence_id": "s2"
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "section": "discussion",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "93f03b33ecb3fd9938937e645f9082bd79f1f8d32f2853d4917651ce32734fe5",
+          "text": "The density of iron is 7.87 g/cm^3.",
+          "sentence_id": "s3"
+        }
+      ]
+    },
+    {
+      "page": 5,
+      "section": null,
+      "origin": "figure",
+      "sentences": [
+        {
+          "sentence_hash": "a7c580f97dc231808ad42feb6d34b879a2543b4f1c9f2aa76716c3e1b588cbfd",
+          "text": "Error bars show one standard deviation.",
+          "sentence_id": "s4"
+        },
+        {
+          "sentence_hash": "0b0739bba80da6a5960748d59b90e31b475fb33e565d623f670edf67828b639f",
+          "text": "X-ray diffraction confirmed a single phase with no detectable impurities.",
+          "sentence_id": "s5"
+        }
+      ]
+    }
+  ]
+}

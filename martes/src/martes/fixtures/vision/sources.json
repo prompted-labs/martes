@@ -1,0 +1,97 @@
+{
+ "schema": "martes.vision-sources/1",
+ "retrieved_on": "2026-11-27",
+ "retrieval": {
+  "tool": "curl",
+  "client_name": "fixture-fetch/1.0 (generic; no contact address supplied)",
+  "host": "arxiv.org",
+  "requests": "GET /abs/<id> (licence read from the page), GET /pdf/<id>v1",
+  "by": "prompt-quality agent action (A1: not a martes call)"
+ },
+ "licence_confirmation": "The licence link on each arXiv abstract page (rel=license) was read on the retrieval date and is the CC BY 4.0 deed for every paper below.",
+ "papers": [
+  {
+   "stem": "2601.21672v1",
+   "arxiv_id": "2601.21672",
+   "version": "v1",
+   "title": "Impact of hydrogen incorporation on electronic and magnetic structure of X2CrNi18-9 stainless steel",
+   "authors": "Torben Tappe, Louis Becker, Gaurav Kanu, Thomas F. Headen, Dirk Honecker, Gabi Schierning, Santiago Benito, Sebastian Weber, Klara Lünser, Sabrina Disch",
+   "submitted": "2026-01-29",
+   "doi": "10.48550/arXiv.2601.21672",
+   "other_doi": "10.1002/adem.71333",
+   "licence_spdx": "CC-BY-4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "abstract_page": "https://arxiv.org/abs/2601.21672",
+   "pdf_url": "https://arxiv.org/pdf/2601.21672v1",
+   "pdf_sha256": "06147ed4c1f5a6bb0e3f99564a52c858eca8901bb5b73c26ec4ce895e0e121e1",
+   "pdf_bytes": 1239297,
+   "pdf_pages": 18,
+   "pdf_producer": "Microsoft Word LTSC",
+   "pages_used": [
+    3,
+    5,
+    6,
+    12
+   ],
+   "source_pdf_committed": false
+  },
+  {
+   "stem": "2604.06294v1",
+   "arxiv_id": "2604.06294",
+   "version": "v1",
+   "title": "Optoelectronic and Thermoelectric Properties of High-Performance AlSb Semiconductors",
+   "authors": "Dilshod Nematov, Amondulloi Burkhonzoda, Iskandar Raufov, Sherali Murodzoda, Saidjafar Murodzoda, Sakhidod Sattorzoda, Anushervon Ashurov, Makhsud Barot Islomzoda, Kholmirzo Kholmurodov",
+   "submitted": "2026-04-07",
+   "doi": "10.48550/arXiv.2604.06294",
+   "other_doi": null,
+   "licence_spdx": "CC-BY-4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "abstract_page": "https://arxiv.org/abs/2604.06294",
+   "pdf_url": "https://arxiv.org/pdf/2604.06294v1",
+   "pdf_sha256": "49461b1102ad33b921d8f1e6889ad6349778c66c3d5c2a19085bdeda4cbb9b64",
+   "pdf_bytes": 678670,
+   "pdf_pages": 21,
+   "pdf_producer": "Microsoft Word 2010",
+   "pages_used": [
+    4,
+    5,
+    6,
+    11
+   ],
+   "source_pdf_committed": false
+  },
+  {
+   "stem": "2606.28137v1",
+   "arxiv_id": "2606.28137",
+   "version": "v1",
+   "title": "A single platform with van der Pauw geometry for measurement of Seebeck coefficient, resistivity, and Hall effect of thin films",
+   "authors": "Niraj Kumar Singh, Martin Falk, Per-Anton Schön Wallander, Per Sandström, Per Eklund, Arnaud le Febvrier",
+   "submitted": "2026-06-26",
+   "doi": "10.48550/arXiv.2606.28137",
+   "other_doi": null,
+   "licence_spdx": "CC-BY-4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "abstract_page": "https://arxiv.org/abs/2606.28137",
+   "pdf_url": "https://arxiv.org/pdf/2606.28137v1",
+   "pdf_sha256": "830c0f676a906b95f93a533af3ce9c2e6bff5ff2f32d4e5105480c6267662768",
+   "pdf_bytes": 1147752,
+   "pdf_pages": 22,
+   "pdf_producer": "Microsoft Word for Microsoft 365",
+   "pages_used": [
+    9,
+    14,
+    18,
+    19
+   ],
+   "source_pdf_committed": false
+  }
+ ],
+ "reacquisition": {
+  "on": "2026-11-28",
+  "client_name": "fixture-fetch/1.0 (generic; no contact address supplied)",
+  "by": "prompt-quality agent action (S-09 fixL7)",
+  "result": "all three PDFs re-fetched from pdf_url; sha256 matched the recorded pdf_sha256 for every paper",
+  "page_text_layers_identical_to_first_build": true,
+  "page_and_crop_images_byte_identical_to_first_build": true
+ }
+}

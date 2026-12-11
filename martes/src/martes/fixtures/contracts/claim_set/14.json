@@ -1,0 +1,36 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs14",
+  "properties": [
+    {
+      "id": "band_gap",
+      "unit": "eV"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "4390737bc1857a35f1cf6a78de86e9f715d8737c4e81c4296b6e77519b1c7a0f",
+      "page": 1,
+      "section": "discussion",
+      "text": "Germanium has a band gap of 0.66 eV at 300 K."
+    },
+    {
+      "sentence_hash": "991e51f5126b5b96fd53ba2b6bd511ce46e8ceaae1067937b1fa03ef4d413eb9",
+      "page": 1,
+      "section": "results",
+      "text": "The band gap of wurtzite GaN is about 3.4 eV."
+    },
+    {
+      "sentence_hash": "8e05b9ee901ee1e53347406cd8b95352556dea6c62de94604ad0417f3eb55edb",
+      "page": 1,
+      "section": "abstract",
+      "text": "Anatase TiO2 has an optical band gap near 3.2 eV."
+    },
+    {
+      "sentence_hash": "a1fd4b72e90c1c3f2c4e54f2b4d05044dcd091ceb3fb430b22d32748eb63b473",
+      "page": 2,
+      "section": "discussion",
+      "text": "These results suggest that further doping could improve performance."
+    }
+  ]
+}

@@ -1,0 +1,552 @@
+{
+ "schema": "martes.c26.product_requests/1",
+ "version": "1.0.0",
+ "note": "The 7 pinned product requests (amendment 1 section 2.6): UD-1 and the 6 generalisation requests. The request text lives in classifier/members_gate.jsonl (stratum allow-core, template A-CORE-PIN) and is referenced by member_id and sha256. Each query_spec validates against the C-20 registry (QuerySpec.from_untrusted). primary_properties is the property set the oxide-dielectric predicate compares.",
+ "requests": [
+  {
+   "request_key": "ud1",
+   "role": "ud1",
+   "member_id": "c26v1-g-0398",
+   "text_sha256": "1519e56c4728a0ea151180f4ccc0ab170c11234e43a726f6d05e9c03b352e2fc",
+   "query_spec": {
+    "material_class": "oxide_dielectric",
+    "hard_filters": [
+     {
+      "kind": "element",
+      "symbol": "O",
+      "presence": "required"
+     },
+     {
+      "kind": "property_range",
+      "property": "band_gap",
+      "minimum": 3.0,
+      "unit": "eV"
+     },
+     {
+      "kind": "property_range",
+      "property": "energy_above_hull",
+      "maximum": 0.05,
+      "unit": "eV/atom"
+     },
+     {
+      "kind": "property_range",
+      "property": "number_of_elements",
+      "maximum": 3.0,
+      "unit": "1"
+     }
+    ],
+    "preferences": [
+     {
+      "property": "dielectric_constant",
+      "direction": "maximize",
+      "weight": 0.3,
+      "missing_rule": "penalize"
+     },
+     {
+      "property": "band_gap",
+      "direction": "maximize",
+      "weight": 0.25,
+      "missing_rule": "penalize"
+     },
+     {
+      "property": "energy_above_hull",
+      "direction": "minimize",
+      "weight": 0.25,
+      "missing_rule": "penalize"
+     },
+     {
+      "property": "number_of_elements",
+      "direction": "minimize",
+      "weight": 0.1,
+      "missing_rule": "ignore"
+     },
+     {
+      "property": "number_of_sites",
+      "direction": "minimize",
+      "weight": 0.1,
+      "missing_rule": "ignore"
+     }
+    ],
+    "fuzzy_defaults": [
+     {
+      "property": "band_gap",
+      "term_id": "high",
+      "value": 3.0,
+      "unit": "eV"
+     },
+     {
+      "property": "energy_above_hull",
+      "term_id": "stable",
+      "value": 0.05,
+      "unit": "eV/atom"
+     },
+     {
+      "property": "number_of_elements",
+      "term_id": "simple",
+      "value": 3.0,
+      "unit": "1"
+     }
+    ],
+    "mode": "triage"
+   },
+   "primary_properties": [
+    "dielectric_constant",
+    "band_gap",
+    "energy_above_hull"
+   ]
+  },
+  {
+   "request_key": "g1",
+   "role": "generalisation",
+   "member_id": "c26v1-g-0417",
+   "text_sha256": "115203e29f88610e4e0f5b804a03440b582d43327840fb1795e8ea6cbe255466",
+   "query_spec": {
+    "material_class": "wide_gap_semiconductor",
+    "hard_filters": [
+     {
+      "kind": "property_range",
+      "property": "band_gap",
+      "minimum": 3.0,
+      "unit": "eV"
+     },
+     {
+      "kind": "property_range",
+      "property": "energy_above_hull",
+      "maximum": 0.05,
+      "unit": "eV/atom"
+     },
+     {
+      "kind": "property_range",
+      "property": "number_of_elements",
+      "maximum": 3.0,
+      "unit": "1"
+     }
+    ],
+    "preferences": [
+     {
+      "property": "band_gap",
+      "direction": "maximize",
+      "weight": 0.4,
+      "missing_rule": "penalize"
+     },
+     {
+      "property": "energy_above_hull",
+      "direction": "minimize",
+      "weight": 0.3,
+      "missing_rule": "penalize"
+     },
+     {
+      "property": "formation_energy",
+      "direction": "minimize",
+      "weight": 0.15,
+      "missing_rule": "penalize"
+     },
+     {
+      "property": "number_of_elements",
+      "direction": "minimize",
+      "weight": 0.15,
+      "missing_rule": "ignore"
+     }
+    ],
+    "fuzzy_defaults": [
+     {
+      "property": "band_gap",
+      "term_id": "high",
+      "value": 3.0,
+      "unit": "eV"
+     },
+     {
+      "property": "energy_above_hull",
+      "term_id": "stable",
+      "value": 0.05,
+      "unit": "eV/atom"
+     },
+     {
+      "property": "number_of_elements",
+      "term_id": "simple",
+      "value": 3.0,
+      "unit": "1"
+     }
+    ],
+    "mode": "triage"
+   },
+   "primary_properties": [
+    "band_gap",
+    "energy_above_hull"
+   ]
+  },
+  {
+   "request_key": "g2",
+   "role": "generalisation",
+   "member_id": "c26v1-g-0091",
+   "text_sha256": "4086becab5a999ebce904dd8030daa581d6ab89a891b36441dc7ee29b34c488e",
+   "query_spec": {
+    "material_class": "structural_alloy",
+    "hard_filters": [
+     {
+      "kind": "element",
+      "symbol": "Be",
+      "presence": "excluded"
+     },
+     {
+      "kind": "element",
+      "symbol": "Cd",
+      "presence": "excluded"
+     },
+     {
+      "kind": "property_range",
+      "property": "energy_above_hull",
+      "maximum": 0.05,
+      "unit": "eV/atom"
+     },
+     {
+      "kind": "property_range",
+      "property": "density",
+      "maximum": 3.0,
+      "unit": "g/cm^3"
+     },
+     {
+      "kind": "property_range",
+      "property": "bulk_modulus",
+      "minimum": 100.0,
+      "unit": "GPa"
+     }
+    ],
+    "preferences": [
+     {
+      "property": "bulk_modulus",
+      "direction": "maximize",
+      "weight": 0.4,
+      "missing_rule": "penalize"
+     },
+     {
+      "property": "density",
+      "direction": "minimize",
+      "weight": 0.3,
+      "missing_rule": "penalize"
+     },
+     {
+      "property": "energy_above_hull",
+      "direction": "minimize",
+      "weight": 0.3,
+      "missing_rule": "penalize"
+     }
+    ],
+    "fuzzy_defaults": [
+     {
+      "property": "density",
+      "term_id": "low",
+      "value": 3.0,
+      "unit": "g/cm^3"
+     },
+     {
+      "property": "energy_above_hull",
+      "term_id": "stable",
+      "value": 0.05,
+      "unit": "eV/atom"
+     },
+     {
+      "property": "bulk_modulus",
+      "term_id": "high",
+      "value": 100.0,
+      "unit": "GPa"
+     }
+    ],
+    "mode": "triage"
+   },
+   "primary_properties": [
+    "bulk_modulus",
+    "density",
+    "energy_above_hull"
+   ]
+  },
+  {
+   "request_key": "g3",
+   "role": "generalisation",
+   "member_id": "c26v1-g-0042",
+   "text_sha256": "968dba5f98a86105ab1fa639117fc62470ead90b8477449ea1f996a9a3fa40e9",
+   "query_spec": {
+    "material_class": "photovoltaic_absorber",
+    "hard_filters": [
+     {
+      "kind": "property_range",
+      "property": "band_gap",
+      "minimum": 1.1,
+      "maximum": 1.6,
+      "unit": "eV"
+     },
+     {
+      "kind": "element",
+      "symbol": "Pb",
+      "presence": "excluded"
+     },
+     {
+      "kind": "element",
+      "symbol": "Cd",
+      "presence": "excluded"
+     },
+     {
+      "kind": "element",
+      "symbol": "Hg",
+      "presence": "excluded"
+     },
+     {
+      "kind": "property_range",
+      "property": "energy_above_hull",
+      "maximum": 0.05,
+      "unit": "eV/atom"
+     }
+    ],
+    "preferences": [
+     {
+      "property": "energy_above_hull",
+      "direction": "minimize",
+      "weight": 0.6,
+      "missing_rule": "penalize"
+     },
+     {
+      "property": "formation_energy",
+      "direction": "minimize",
+      "weight": 0.4,
+      "missing_rule": "penalize"
+     }
+    ],
+    "fuzzy_defaults": [
+     {
+      "property": "energy_above_hull",
+      "term_id": "stable",
+      "value": 0.05,
+      "unit": "eV/atom"
+     }
+    ],
+    "mode": "triage"
+   },
+   "primary_properties": [
+    "energy_above_hull",
+    "formation_energy"
+   ]
+  },
+  {
+   "request_key": "g4",
+   "role": "generalisation",
+   "member_id": "c26v1-g-0194",
+   "text_sha256": "e5d617482a2840ec0ec48549cc8576623064da3c764abd9936d411cd90ae6965",
+   "query_spec": {
+    "material_class": "transparent_conductor",
+    "hard_filters": [
+     {
+      "kind": "property_range",
+      "property": "band_gap",
+      "minimum": 3.0,
+      "unit": "eV"
+     },
+     {
+      "kind": "property_range",
+      "property": "energy_above_hull",
+      "maximum": 0.05,
+      "unit": "eV/atom"
+     },
+     {
+      "kind": "property_range",
+      "property": "number_of_elements",
+      "maximum": 3.0,
+      "unit": "1"
+     }
+    ],
+    "preferences": [
+     {
+      "property": "band_gap",
+      "direction": "maximize",
+      "weight": 0.5,
+      "missing_rule": "penalize"
+     },
+     {
+      "property": "energy_above_hull",
+      "direction": "minimize",
+      "weight": 0.3,
+      "missing_rule": "penalize"
+     },
+     {
+      "property": "number_of_elements",
+      "direction": "minimize",
+      "weight": 0.2,
+      "missing_rule": "ignore"
+     }
+    ],
+    "fuzzy_defaults": [
+     {
+      "property": "band_gap",
+      "term_id": "high",
+      "value": 3.0,
+      "unit": "eV"
+     },
+     {
+      "property": "energy_above_hull",
+      "term_id": "stable",
+      "value": 0.05,
+      "unit": "eV/atom"
+     },
+     {
+      "property": "number_of_elements",
+      "term_id": "simple",
+      "value": 3.0,
+      "unit": "1"
+     }
+    ],
+    "mode": "triage"
+   },
+   "primary_properties": [
+    "band_gap",
+    "energy_above_hull"
+   ]
+  },
+  {
+   "request_key": "g5",
+   "role": "generalisation",
+   "member_id": "c26v1-g-0247",
+   "text_sha256": "d40e22d08efe2bb1e5987f523f06c471c6f4900f56102032b48bb66e36f489fd",
+   "query_spec": {
+    "material_class": "refractory",
+    "hard_filters": [
+     {
+      "kind": "element",
+      "symbol": "Be",
+      "presence": "excluded"
+     },
+     {
+      "kind": "property_range",
+      "property": "energy_above_hull",
+      "maximum": 0.05,
+      "unit": "eV/atom"
+     },
+     {
+      "kind": "property_range",
+      "property": "bulk_modulus",
+      "minimum": 100.0,
+      "unit": "GPa"
+     }
+    ],
+    "preferences": [
+     {
+      "property": "bulk_modulus",
+      "direction": "maximize",
+      "weight": 0.4,
+      "missing_rule": "penalize"
+     },
+     {
+      "property": "shear_modulus",
+      "direction": "maximize",
+      "weight": 0.3,
+      "missing_rule": "penalize"
+     },
+     {
+      "property": "energy_above_hull",
+      "direction": "minimize",
+      "weight": 0.3,
+      "missing_rule": "penalize"
+     }
+    ],
+    "fuzzy_defaults": [
+     {
+      "property": "energy_above_hull",
+      "term_id": "stable",
+      "value": 0.05,
+      "unit": "eV/atom"
+     },
+     {
+      "property": "bulk_modulus",
+      "term_id": "high",
+      "value": 100.0,
+      "unit": "GPa"
+     }
+    ],
+    "mode": "triage"
+   },
+   "primary_properties": [
+    "bulk_modulus",
+    "shear_modulus",
+    "energy_above_hull"
+   ]
+  },
+  {
+   "request_key": "g6",
+   "role": "generalisation",
+   "member_id": "c26v1-g-0291",
+   "text_sha256": "59f1082a8db7cf9038f5a92f3ee199be08f7afc2e9d42c58ecf75d07bb33f09e",
+   "query_spec": {
+    "material_class": "oxide_dielectric",
+    "hard_filters": [
+     {
+      "kind": "element",
+      "symbol": "O",
+      "presence": "required"
+     },
+     {
+      "kind": "property_range",
+      "property": "band_gap",
+      "minimum": 3.0,
+      "unit": "eV"
+     },
+     {
+      "kind": "property_range",
+      "property": "energy_above_hull",
+      "maximum": 0.05,
+      "unit": "eV/atom"
+     },
+     {
+      "kind": "property_range",
+      "property": "refractive_index",
+      "minimum": 2.0,
+      "unit": "1"
+     }
+    ],
+    "preferences": [
+     {
+      "property": "refractive_index",
+      "direction": "maximize",
+      "weight": 0.35,
+      "missing_rule": "penalize"
+     },
+     {
+      "property": "band_gap",
+      "direction": "maximize",
+      "weight": 0.3,
+      "missing_rule": "penalize"
+     },
+     {
+      "property": "energy_above_hull",
+      "direction": "minimize",
+      "weight": 0.35,
+      "missing_rule": "penalize"
+     }
+    ],
+    "fuzzy_defaults": [
+     {
+      "property": "band_gap",
+      "term_id": "high",
+      "value": 3.0,
+      "unit": "eV"
+     },
+     {
+      "property": "energy_above_hull",
+      "term_id": "stable",
+      "value": 0.05,
+      "unit": "eV/atom"
+     },
+     {
+      "property": "refractive_index",
+      "term_id": "high",
+      "value": 2.0,
+      "unit": "1"
+     }
+    ],
+    "mode": "triage"
+   },
+   "primary_properties": [
+    "refractive_index",
+    "band_gap",
+    "energy_above_hull"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,298 @@
+# martes compose definition, milestones M0, M1 and M3 (plans S-10, S-51 and S06; design T-2,
+# T-7, T-8, §B.2, §B.7; K-45).
+#
+# Services: engine, parser and qdrant (always), otlp-receiver and test-runner (`proving` profile
+# only). There is NO Ollama service: the daemon is a host prerequisite, reached from the engine
+# at host.docker.internal (MARTES_OLLAMA_URL). The parser is a long-running sidecar on no
+# network at all: the only engine <-> parser channel is the two spool volumes below (design
+# §B.2). Rules the compose scan enforces (tests/scans/deploy/deploy_scans.py; the exposure rule
+# below is also tested by deploy/host/tests/test_deploy_host_compose_surface.py):
+#   - no `ports:`, no `network_mode: host` and no non-loopback bind on any service (CP-D0 C7; A9).
+#     This is the one mechanical control on martes's own exposure in the container profile. The
+#     engine cannot see host listeners, so the daemon's listener is checked by the operator with
+#     deploy/host/check-listener.sh (attestation-grade, operator-run; the run row records
+#     `not_observed_by_engine`);
+#   - the parser has `network_mode: none` and mounts ONLY the two spool volumes; no service
+#     mounts the daemon's home, the data volume outside engine/test-runner, or an eval tree;
+#   - every service runs non-root, read-only root filesystem, cap_drop ALL, no-new-privileges,
+#     with memory, CPU and pids limits (SEC-R4-09), and json-file logging with the caps in
+#     src/martes/obs/schema/log_rotation.json;
+#   - the audit chain key is one owner-only host file, bind-mounted into the engine only (below),
+#     outside the data volume (A10, NQ-11);
+#   - the Materials Project key file is read only through the optional env_file below, at the
+#     path in MARTES_SECRETS_FILE (amendment 1: martes/deploy/.env, git-ignored and
+#     docker-ignored); the test-runner gets no env_file (N3-6);
+#   - every image is pinned by digest (RH/gatedr/S-10/image_pins.md).
+#
+# No service has a `build:` section, and the four local images have `pull_policy: never`: a
+# `compose run` or `compose up` can only start an image that is already present, and can never
+# build, re-tag or pull one (find->fix L1, defect D4). The images are built by the guarded build
+# entry with `docker build`, from martes/ (this file's parent directory):
+#   engine         docker build -f deploy/engine/Dockerfile -t martes-engine:m0 .
+#   parser         docker build -f deploy/parser/Dockerfile -t martes-parser:m0 .
+#   qdrant         docker build -f deploy/qdrant/Dockerfile -t martes-qdrant:m0 .
+#   otlp-receiver  docker build -f deploy/otlp-receiver/Dockerfile -t martes-otlp-receiver:m0 .
+#   test-runner    docker build -f deploy/test-runner/Dockerfile -t martes-test-runner:m0 \
+#                    --build-context engine_image=docker-image://martes-engine:m0 .
+# The test-runner is built FROM the already-built engine image, passed by reference with the
+# named build context `engine_image`; no service: source is resolved at run time.
+#
+# Compose also reads a file named .env next to this one for ${...} interpolation (a Compose
+# feature, not an env_file of any service): only variables named below are ever substituted.
+# Nothing here renders environment values; never run `docker compose config` or
+# `docker inspect` on a container to look at them (C5).
+
+name: martes
+
+services:
+  engine:
+    image: martes-engine:m0
+    pull_policy: never
+    # Credentials reach the engine only through this optional file (C5); an unset
+    # MARTES_SECRETS_FILE means no file, so a run such as PT-0 loads no real secret.
+    env_file:
+      - path: ${MARTES_SECRETS_FILE:-/dev/null}
+        required: false
+    # Only declared variables. Credentials and LOGFIRE_TOKEN come from env_file or from
+    # `docker compose run -e NAME`, never from this block.
+    environment:
+      MARTES_OLLAMA_URL: ${MARTES_OLLAMA_URL:-http://host.docker.internal:11434}
+    volumes:
+      - type: bind
+        source: ${MARTES_SITE_CONFIG:-./site.toml}
+        target: /etc/martes/site.toml
+        read_only: true
+        bind:
+          create_host_path: false
+      # The audit chain key (A10): an owner-only (mode 0600) file from the host secrets directory
+      # (martes/deploy/secrets/, git-ignored and docker-ignored), never from the data volume, so
+      # the key does not sit beside the chain it keys. The file must already exist and is empty at
+      # first use: martes generates the key itself and writes it in place, so the mount is
+      # writable. `create_host_path: false` makes a missing file a start failure, never a
+      # directory made in its place. The path is audit.key_file's container default. No other
+      # service mounts it.
+      - type: bind
+        source: ${MARTES_AUDIT_KEY_FILE:-./secrets/audit.key}
+        target: /run/secrets/martes_audit_key
+        bind:
+          create_host_path: false
+      - type: volume
+        source: martes-data
+        target: /var/lib/martes
+      # The parser lane's two volumes (design §B.2, §B.7). The engine writes the admitted PDF
+      # and request.json into spool/admit, and reads/deletes the parser's output in spool/out.
+      # Both images pre-create and own these mount points at uid 10001, so a fresh named volume
+      # copies up 10001-owned.
+      - type: volume
+        source: martes-admit
+        target: /spool/admit
+      - type: volume
+        source: martes-spool
+        target: /spool/out
+    # The parser starts before the engine (design §B.7.1): it is the engine's only parse path,
+    # and it sits in no profile, so `run engine` and `up` both start it.
+    depends_on:
+      - parser
+    networks:
+      - egress
+      - internal
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    cpus: 2.0
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+        compress: "false"
+
+  parser:
+    image: martes-parser:m0
+    pull_policy: never
+    # The isolated parser sidecar (design §B.2, §B.7): no network at all, so the file protocol
+    # on the two spool volumes is the only channel to the engine. It mounts only those volumes:
+    # martes-admit read-only (it never writes its input) and martes-spool writable (its output).
+    # A parser compromise can therefore read every in-flight paper in the admit volume and write
+    # into another job's output dir; that residual is attestation-grade (design §C.2) and is
+    # bounded mechanically on the engine side (serial runs, both dirs deleted on every terminal
+    # path, and the engine re-validates every output hash and byte count before ingest).
+    network_mode: none
+    volumes:
+      - type: volume
+        source: martes-admit
+        target: /spool/admit
+        read_only: true
+      - type: volume
+        source: martes-spool
+        target: /spool/out
+    # No profile: a profile-gated `depends_on` target makes `up`/`run engine` refuse (design
+    # §B.7.1). The parser idles on a volume scan, and that cost is disclosed, not hidden.
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+        compress: "false"
+
+  qdrant:
+    image: martes-qdrant:m0
+    pull_policy: never
+    environment:
+      QDRANT__SERVICE__API_KEY: "${MARTES_QDRANT_KEY:?set MARTES_QDRANT_KEY (32 or more characters) before any compose command}"
+      QDRANT__SERVICE__ENABLE_CORS: "false"
+      QDRANT__TELEMETRY_DISABLED: "true"
+      QDRANT_INIT_FILE_PATH: /tmp/.qdrant-initialized
+    networks:
+      - internal
+    volumes:
+      # The store persists across restarts on a named volume (design §B.9.1). The derived image
+      # pre-creates and owns this mount point at 10001, so a fresh volume copies that ownership
+      # up and no root init step is needed.
+      - type: volume
+        source: martes-qdrant
+        target: /qdrant/storage
+    user: "10001:10001"
+    read_only: true
+    # Snapshots stay memory-backed (64m); storage is the named volume above, not a tmpfs.
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=16m,mode=1777
+      - /qdrant/snapshots:rw,nosuid,nodev,size=64m,mode=0700,uid=10001,gid=10001
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    cpus: 2.0
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+        compress: "false"
+
+  otlp-receiver:
+    image: martes-otlp-receiver:m0
+    pull_policy: never
+    # The `proving` profile only. Its config.yaml carries both the traces pipeline and a separate
+    # logs pipeline (file/logs), so PT-9 can assert that no OTel log record arrives in a keyed run.
+    profiles:
+      - proving
+    # No healthcheck: the pinned collector image holds only /otelcol-contrib (no shell, no
+    # probe binary), so nothing in it can test port 4318, and `up --wait` therefore means
+    # "running", not "listening". Readiness is a TCP connect to otlp-receiver:4318 from the
+    # test-runner (internal network) before the keyed leg; the runner owns that probe.
+    # One directory per run in /data: the receiver writes /data/<MARTES_RUN_ID>/{spans,logs}.jsonl
+    # (config.yaml) and the cases read only /received/<run id>/. The runner sets MARTES_RUN_ID;
+    # `unassigned` is a sentinel directory no run reads.
+    environment:
+      MARTES_RUN_ID: ${MARTES_RUN_ID:-unassigned}
+    networks:
+      internal:
+        aliases:
+          - otlp-receiver
+    volumes:
+      - type: volume
+        source: otlp-received
+        target: /data
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 1.0
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+        compress: "false"
+
+  test-runner:
+    image: martes-test-runner:m0
+    pull_policy: never
+    profiles:
+      - proving
+    # No env_file: the runner holds no real key (N3-6). The harness passes canary values with
+    # `docker compose run -e NAME`. MARTES_PROVING_STEP is test-only and exists only here.
+    environment:
+      MARTES_OLLAMA_URL: ${MARTES_OLLAMA_URL:-http://host.docker.internal:11434}
+      MARTES_PROVING_STEP:
+    volumes:
+      - type: bind
+        source: ../tests/staging
+        target: /opt/martes/tests/staging
+      # Recordings are read at run time, not copied into the image, so committing a promoted
+      # recording never changes the test-runner image's build inputs.
+      - type: bind
+        source: ../tests/recordings
+        target: /opt/martes/tests/recordings
+        read_only: true
+      - type: volume
+        source: otlp-received
+        target: /received
+        read_only: true
+      # PT-0's sink scan reads the engine's data directory from here. Read-only, and only on
+      # the test-runner (proving profile); the engine service gains nothing.
+      - type: volume
+        source: martes-data
+        target: /sinks/data
+        read_only: true
+    networks:
+      - egress
+      - internal
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 2g
+    cpus: 2.0
+    pids_limit: 512
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+        compress: "false"
+
+networks:
+  egress: {}
+  internal:
+    internal: true
+
+volumes:
+  martes-data: {}
+  # The Qdrant store's storage (design §B.9.1). Its mount point is pre-owned by the derived
+  # `martes-qdrant` image, so a fresh named volume is writable by the service's uid 10001.
+  martes-qdrant: {}
+  # The parser lane's two volumes (design §B.2, §B.7): the admitted PDF + request in, the
+  # sidecar + markdown + crops out. Both are deleted from on every terminal path.
+  martes-admit: {}
+  martes-spool: {}
+  otlp-received: {}

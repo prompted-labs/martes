@@ -1,0 +1,164 @@
+{
+  "schema": "martes.registry.properties/1",
+  "properties": [
+    {
+      "id": "band_gap",
+      "title": "band gap",
+      "unit": "eV",
+      "synonyms": ["bandgap", "electronic band gap", "energy gap"],
+      "sources": [
+        {"provider": "materials_project", "field": "band_gap", "select": null, "range_param": "band_gap", "status": "verified"}
+      ]
+    },
+    {
+      "id": "specific_capacity",
+      "title": "specific capacity",
+      "unit": "mAh/g",
+      "synonyms": ["gravimetric capacity", "charge capacity"],
+      "sources": []
+    },
+    {
+      "id": "average_voltage",
+      "title": "average voltage",
+      "unit": "V",
+      "synonyms": ["operating voltage", "mean voltage"],
+      "sources": []
+    },
+    {
+      "id": "ionic_conductivity",
+      "title": "ionic conductivity",
+      "unit": "S/cm",
+      "synonyms": ["ion conductivity", "ionic conduction"],
+      "sources": []
+    },
+    {
+      "id": "electrical_conductivity",
+      "title": "electrical conductivity",
+      "unit": "S/m",
+      "synonyms": ["electronic conductivity", "conductivity"],
+      "sources": []
+    },
+    {
+      "id": "thermal_conductivity",
+      "title": "thermal conductivity",
+      "unit": "W/(m*K)",
+      "synonyms": ["heat conductivity"],
+      "sources": []
+    },
+    {
+      "id": "density",
+      "title": "density",
+      "unit": "g/cm^3",
+      "synonyms": ["mass density"],
+      "sources": [
+        {"provider": "materials_project", "field": "density", "select": null, "range_param": "density", "status": "verified"}
+      ]
+    },
+    {
+      "id": "formation_energy",
+      "title": "formation energy per atom",
+      "unit": "eV/atom",
+      "synonyms": ["formation enthalpy", "heat of formation"],
+      "sources": [
+        {"provider": "materials_project", "field": "formation_energy_per_atom", "select": null, "range_param": "formation_energy_per_atom", "status": "verified"}
+      ]
+    },
+    {
+      "id": "energy_above_hull",
+      "title": "energy above hull",
+      "unit": "eV/atom",
+      "synonyms": ["hull distance", "thermodynamic stability", "stability"],
+      "sources": [
+        {"provider": "materials_project", "field": "energy_above_hull", "select": null, "range_param": "energy_above_hull", "status": "verified"}
+      ]
+    },
+    {
+      "id": "bulk_modulus",
+      "title": "bulk modulus",
+      "unit": "GPa",
+      "synonyms": ["incompressibility", "stiffness"],
+      "sources": [
+        {"provider": "materials_project", "field": "bulk_modulus", "select": "vrh", "range_param": "k_vrh", "status": "verified"}
+      ]
+    },
+    {
+      "id": "melting_point",
+      "title": "melting point",
+      "unit": "K",
+      "synonyms": ["melting temperature"],
+      "sources": []
+    },
+    {
+      "id": "zt",
+      "title": "thermoelectric figure of merit",
+      "unit": "1",
+      "synonyms": ["figure of merit"],
+      "sources": []
+    },
+    {
+      "id": "dielectric_constant",
+      "title": "total dielectric constant",
+      "unit": "1",
+      "synonyms": ["permittivity", "relative permittivity", "dielectric permittivity", "k value"],
+      "sources": [
+        {"provider": "materials_project", "field": "e_total", "select": null, "range_param": "e_total", "status": "verified"}
+      ]
+    },
+    {
+      "id": "dielectric_constant_ionic",
+      "title": "ionic dielectric constant",
+      "unit": "1",
+      "synonyms": ["ionic permittivity"],
+      "sources": [
+        {"provider": "materials_project", "field": "e_ionic", "select": null, "range_param": "e_ionic", "status": "verified"}
+      ]
+    },
+    {
+      "id": "dielectric_constant_electronic",
+      "title": "electronic dielectric constant",
+      "unit": "1",
+      "synonyms": ["electronic permittivity", "optical dielectric constant"],
+      "sources": [
+        {"provider": "materials_project", "field": "e_electronic", "select": null, "range_param": "e_electronic", "status": "verified"}
+      ]
+    },
+    {
+      "id": "refractive_index",
+      "title": "refractive index",
+      "unit": "1",
+      "synonyms": ["index of refraction"],
+      "sources": [
+        {"provider": "materials_project", "field": "n", "select": null, "range_param": "n", "status": "verified"}
+      ]
+    },
+    {
+      "id": "shear_modulus",
+      "title": "shear modulus",
+      "unit": "GPa",
+      "synonyms": ["rigidity modulus"],
+      "sources": [
+        {"provider": "materials_project", "field": "shear_modulus", "select": "vrh", "range_param": "g_vrh", "status": "verified"}
+      ]
+    },
+    {
+      "id": "number_of_elements",
+      "title": "number of elements",
+      "unit": "1",
+      "synonyms": ["composition complexity", "element count"],
+      "sources": [
+        {"provider": "materials_project", "field": "nelements", "select": null, "range_param": "nelements", "status": "verified"},
+        {"provider": "optimade", "field": "nelements", "select": null, "range_param": null, "status": "unverified"}
+      ]
+    },
+    {
+      "id": "number_of_sites",
+      "title": "number of sites in the cell",
+      "unit": "1",
+      "synonyms": ["cell size", "atoms per cell"],
+      "sources": [
+        {"provider": "materials_project", "field": "nsites", "select": null, "range_param": "nsites", "status": "verified"},
+        {"provider": "optimade", "field": "nsites", "select": null, "range_param": null, "status": "unverified"}
+      ]
+    }
+  ]
+}

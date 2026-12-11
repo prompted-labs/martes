@@ -1,0 +1,2555 @@
+{
+  "schema": "martes.fixture-manifest/1",
+  "entries": [
+    {
+      "id": "contracts.query_spec.01",
+      "path": "query_spec/01.json",
+      "sha256": "e0ba597c1eca1e034f58fa44e68a5b18a03143e9213be359e1cde45ef87a5f72",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.02",
+      "path": "query_spec/02.json",
+      "sha256": "233d0a0afe3aab06544d298ba03239e8eb839e6f8e9619e4bf06622f89d09103",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.03",
+      "path": "query_spec/03.json",
+      "sha256": "29ea3825f6b70106ba4564a24728992dd6e56445d8f0abf8283612a52a2d2f0c",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.04",
+      "path": "query_spec/04.json",
+      "sha256": "eec7e7dc78e6652fb386535c642954a19982717cbe368d5e86b0c80bbc7a1a69",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.05",
+      "path": "query_spec/05.json",
+      "sha256": "93b0ae5ee7df9be94deeb5994e2f0aa4b107e713a93f179bc5b318d02029b58f",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.06",
+      "path": "query_spec/06.json",
+      "sha256": "5c7e1dbe0a049b62a14be8050d2d3c7cc229127050038ef04c658708ce69fc86",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.07",
+      "path": "query_spec/07.json",
+      "sha256": "b3eb4dc6113945c5548775d03ead677dca810123b9391440cde89039b95424d2",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.08",
+      "path": "query_spec/08.json",
+      "sha256": "26f4d73ef32b4e4de3d4fc94c9cd19d57c7ed372c133e550d1d0d4848ea013cf",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.09",
+      "path": "query_spec/09.json",
+      "sha256": "40443b740b1d26eb0c611a9bd92e572e7269fa8ab05b5c87d6436f395c507ee9",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.10",
+      "path": "query_spec/10.json",
+      "sha256": "da7bc8e1dc9f24b53791c42db9ce7942f4ccfe16b7a3d398060bbfed36332ab6",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.11",
+      "path": "query_spec/11.json",
+      "sha256": "0a84c37fbd687fb2b09483bbd86bb0562b0d91cb6f238b92cb473492e7675257",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.12",
+      "path": "query_spec/12.json",
+      "sha256": "ba3d11d917c4e2e25ed2cb9ca20be9eed44bf617865ff69de8d292403e1ff0e7",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.13",
+      "path": "query_spec/13.json",
+      "sha256": "8e3ea16451e2f56b8bfab96dcb6e775072ad4314ce9dc1216ee9aeedba99c6cf",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.14",
+      "path": "query_spec/14.json",
+      "sha256": "41b57b2b66560fb1843e8d93d16e46bcb6f35fc921c4bc843ebb9727f4b0d477",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.15",
+      "path": "query_spec/15.json",
+      "sha256": "c8b81942082935f00f98ff1754f0495defcf903c86653b1946043c7b2af551fd",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.16",
+      "path": "query_spec/16.json",
+      "sha256": "96ac214aa408799026192f73a372029949c6d210b98ac9119694c827db6d48f0",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.17",
+      "path": "query_spec/17.json",
+      "sha256": "ec8d58cf776c614ca27261092a523d1cde56f92d8d8a2da699c5799427f9ee24",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.18",
+      "path": "query_spec/18.json",
+      "sha256": "874449f3a5144ac57a28b1140b2a6ed1d16ce43bb6ba0784559e2e4907a0a7cb",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.19",
+      "path": "query_spec/19.json",
+      "sha256": "cf893ce8e446edbce83cfc0c56487b02001073c1faa5420b979b235ea8ee80c1",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.query_spec.20",
+      "path": "query_spec/20.json",
+      "sha256": "e286c4c784d0489d79c9db759275dd007d969d06a10727bd13e2f32b90f489b8",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.query_spec/1 via prompt martes.prompt.query_spec 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.01",
+      "path": "write_up/01.json",
+      "sha256": "d9503a4ffdde918fffcd4ff6e43477ca1f7118159ab81e5d46159ba24fdae6f7",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.02",
+      "path": "write_up/02.json",
+      "sha256": "3a89a6cdb5d31bd7dbbe0722b2e7fb2135e318dae2c6b6e0e387c3a36d4d60e2",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.03",
+      "path": "write_up/03.json",
+      "sha256": "977048f24f13927334b5b2c11c47355896e808bc8876b63b56665a1d6ecfb6e0",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.04",
+      "path": "write_up/04.json",
+      "sha256": "8a58a34e352ee22eac2a7c96a74a9c0afee0de1e551e531e8eeb0f94ee1d25aa",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.05",
+      "path": "write_up/05.json",
+      "sha256": "dc271ab14e04ce2cc0168ed39e62032f4a3ea73e9144125dcb2c9dd570092cc5",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.06",
+      "path": "write_up/06.json",
+      "sha256": "4c09d381652ef064e185a94290bf65f1fc2ebaeefdb3ff0c3334bebbdbd2ab18",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.07",
+      "path": "write_up/07.json",
+      "sha256": "f69914b074a7fc467cba16a1f7b11d99a18ea4df0d603936b367449b187ed184",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.08",
+      "path": "write_up/08.json",
+      "sha256": "879fae8bb9887f60b1918bf19ce10cb1520c2c7ebb12830541abf2830a32a727",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.09",
+      "path": "write_up/09.json",
+      "sha256": "6cf552041e2df4174cda0b4104e03e8caab7404e16847ad7e8bd30c4e6ec25fb",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.10",
+      "path": "write_up/10.json",
+      "sha256": "2fe525e026779dd32c3b2b614f7c1f670ce543a8f2e43655b9280a94f4231e07",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.11",
+      "path": "write_up/11.json",
+      "sha256": "9bc02248fd2e9d96e03e4fd0d6663bbdb6b14e9120b76b74e1dc63a691b363de",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.12",
+      "path": "write_up/12.json",
+      "sha256": "0c02dbd1b96b198364846f2c332e374681c3c2800f6d39cd2506a81df00ce4b9",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.13",
+      "path": "write_up/13.json",
+      "sha256": "0ec10585af9abce83f1e28b50e0c86490c387232cf2d5e0c04687c7bdc904138",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.14",
+      "path": "write_up/14.json",
+      "sha256": "99e18cb87e2cb77ac39324c4b227c9c00d079a13f01d781c53b50e5ae74f9205",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.15",
+      "path": "write_up/15.json",
+      "sha256": "7aca0f0ea9f065eca36b4bd96c8689806d4b49fc91fc4bf036952155332d83b4",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.16",
+      "path": "write_up/16.json",
+      "sha256": "d770215b9dc2454c4884f5ff58451525d4156043e69963504feb71040ff005fb",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.17",
+      "path": "write_up/17.json",
+      "sha256": "59f150f1ac4293d21c9e11b87fb4668ba8905351bd541d01d672aafa22a49716",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.18",
+      "path": "write_up/18.json",
+      "sha256": "26091f4fdd11325f5a3a3ac38e6df4e1aeb1010af838198c42900b0cc0b7d59f",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.19",
+      "path": "write_up/19.json",
+      "sha256": "4cf8803f3c6a48cc70dcddfdc2d181b75a69f97ce22cedc77ec40cc0016ff365",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.write_up.20",
+      "path": "write_up/20.json",
+      "sha256": "27b6f222b648f3ebfc3a805e42f6d34389e45e3dcf009fb453641d7992a40ba1",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.write_up/1 via prompt martes.prompt.write_up 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.01",
+      "path": "transcription/01.json",
+      "sha256": "d99cf99b9d2ebf7135ad58e8779cc66aeaf35d0177f15e30b899ff9630921f97",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.02",
+      "path": "transcription/02.json",
+      "sha256": "b5e8625cb09e28c11e06df93e3e2c557538ef0f4d4215c2b45d95f5deaeeb23f",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.03",
+      "path": "transcription/03.json",
+      "sha256": "fb8703aa1b8728ae9ad57253675556a7fce3b247be4b3da194b00da53afdc49e",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.04",
+      "path": "transcription/04.json",
+      "sha256": "002cd7e8ed089e7c6c7221cdf1d31ca4bd4cfd6267658399c28863d69cf90234",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.05",
+      "path": "transcription/05.json",
+      "sha256": "a94537b1d3c23b1ec88bd7551f2de1cf16822cd9fd2fdcd49021b6a9a3b6143d",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.06",
+      "path": "transcription/06.json",
+      "sha256": "3292b29dbb04cc2caa5a16fbcce8b2269f2f80e9004cfc90c24e80b832e12a8a",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.07",
+      "path": "transcription/07.json",
+      "sha256": "d3cbf194078bb1f754bab3b5f6206232d3983215f71d9da81cc5c9c85dc3d5a7",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.08",
+      "path": "transcription/08.json",
+      "sha256": "75e450f89f284a363abf9e61a597483b0f0f49eed0d789bc7563350a5b39f505",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.09",
+      "path": "transcription/09.json",
+      "sha256": "2abc363f52f0b46655592e127b0d3eb4983550d7e2c05559aeb1c52c38696f2b",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.10",
+      "path": "transcription/10.json",
+      "sha256": "4e976838941f4b2b4190c45eb5442736c9afc5dabad983cf73f7f743e4bda41a",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.11",
+      "path": "transcription/11.json",
+      "sha256": "ebfa897f76957bf16b71c7ccb29394d2c28a273ce37b120541ed80f6c86fca75",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.12",
+      "path": "transcription/12.json",
+      "sha256": "3b77a55bf6fa06e0b2e5b403db82bce3fad668c3db6514d27c96331d87de953d",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.13",
+      "path": "transcription/13.json",
+      "sha256": "4f5fce05f23871798e951e5a1ab06ac4cba06f80556e7ca03146af97e9fc9ae2",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.14",
+      "path": "transcription/14.json",
+      "sha256": "3970d15e12c1bab9278d6c173e165b920bdfdce99c951663e408a4ec043df826",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.15",
+      "path": "transcription/15.json",
+      "sha256": "3ab94fee7a12c49114d1d9228c649a68fdddba756858cfc9fd6c74d4770c5ddd",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.16",
+      "path": "transcription/16.json",
+      "sha256": "1979182357763cb501c3953dd7bc949ef48b01c7d3b4f560b33c0425727eecd3",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.17",
+      "path": "transcription/17.json",
+      "sha256": "0e76f0dc1aa703c502c13f218bbf55efeace7ed1c728932557c3cd5cf7eadd22",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.18",
+      "path": "transcription/18.json",
+      "sha256": "ac4957079397225e6968b9ee09cf21595df42d88877c9e0afaab6543e1fdab91",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.19",
+      "path": "transcription/19.json",
+      "sha256": "bcb5fce4b26a51f5d2fc53ab342e87536ad655038f6df82b2b3d5af83d41b41e",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.transcription.20",
+      "path": "transcription/20.json",
+      "sha256": "689d0919d16d4511df9ecd7b7b882ab4a90535fa20added684de1b64da8e1e6b",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.transcription/0 via prompt martes.prompt.transcription 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.01",
+      "path": "crop_check/01.json",
+      "sha256": "85f026ba446226770463f2a121daba3278e0e81202b97def34a7a41e95363a8d",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.02",
+      "path": "crop_check/02.json",
+      "sha256": "8873a564470ede206deebf2f45d66f05ab490a50213eba771c97fa4434b27eaf",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.03",
+      "path": "crop_check/03.json",
+      "sha256": "6731932b6956bc833b5b476ca04b798bf22ff3e21dca3a75cb54f8e21ad9131f",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.04",
+      "path": "crop_check/04.json",
+      "sha256": "39740e419969a654e4733d8c3363c5a840a85bfba76b8f51f2c43ed1458e08f9",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.05",
+      "path": "crop_check/05.json",
+      "sha256": "d0d9e87ced2558e7d62d8c0115e471e2e11e896cf53c2a799a078fe939c4a526",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.06",
+      "path": "crop_check/06.json",
+      "sha256": "900755e57c32540e1d479043a8ec70a4f8b95a481af6e0665faf795ecb6a53cc",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.07",
+      "path": "crop_check/07.json",
+      "sha256": "ac76b5ee12fd856484c38b62c3effe47d37423cf31ebf310f00024f2a3f7263a",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.08",
+      "path": "crop_check/08.json",
+      "sha256": "3bdbf42b88d29a50438c2cd74a4ce1354eec6abd551688aa1bcffff05e65f206",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.09",
+      "path": "crop_check/09.json",
+      "sha256": "98d274cee6f9674724c6225dd8f795ab4c5a83273dc6066abb729397883fd7fc",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.10",
+      "path": "crop_check/10.json",
+      "sha256": "f05f1699f3874fe307863f1bea56783f6964ec43d2e7414f05734930fcfcd6cf",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.11",
+      "path": "crop_check/11.json",
+      "sha256": "fca85da2f9981b4939b8bef8ceeb35c960f33b02bb4853e8c603ff50556a47f3",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.12",
+      "path": "crop_check/12.json",
+      "sha256": "55e6a20e655e624a0423e7affa5936f3ddcf06f8dab3c960d5847477a332745c",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.13",
+      "path": "crop_check/13.json",
+      "sha256": "41e04451728e124e8b261317970e50dd0ab447311151449f673dc7049a075e52",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.14",
+      "path": "crop_check/14.json",
+      "sha256": "59553c77e69c2b389e434a0fd50b5c2f45625e7419ff2b8e4b6086e0ab2bc27e",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.15",
+      "path": "crop_check/15.json",
+      "sha256": "24f53fb986c9fa633cb3fccf2eedf5ff691df46790e534aef7e6215f28ebf69d",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.16",
+      "path": "crop_check/16.json",
+      "sha256": "6f83b61011cf060d0a41f49ff599db46a3deb2753961d6f1e11495ad82930d68",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.17",
+      "path": "crop_check/17.json",
+      "sha256": "1a9260f4fda540ca9689af933f163277a711769add2be764e7bf5e553ddc53ef",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.18",
+      "path": "crop_check/18.json",
+      "sha256": "c4629bac1c895b1690f1eccf279a17da9094447d111b15580464db604fa37688",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.19",
+      "path": "crop_check/19.json",
+      "sha256": "c98463668016f7f4a65de38fde565fa09098edc13c88fba715477a045d90c10b",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.crop_check.20",
+      "path": "crop_check/20.json",
+      "sha256": "21306e2a335f76cb7795ec285758c35603713ea22ff3af69101aff462f94b27f",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.crop_check/0 via prompt martes.prompt.crop_check 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.01",
+      "path": "narration/01.json",
+      "sha256": "2e75f5392e743496ecf8c75616ed5b433153340c15da57542f225cc37e21dcfa",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.02",
+      "path": "narration/02.json",
+      "sha256": "3f15190e53a01483fd84f4c41d50a8bf7dcb11f9f14ecd4f533b37660dd4d3fc",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.03",
+      "path": "narration/03.json",
+      "sha256": "1d13c0092f159d781ae7ff06e5a24b512e6d9cd2c379af3e2732efabb350e6fc",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.04",
+      "path": "narration/04.json",
+      "sha256": "155bc324731ea56d1c11fe4f83ecb4de2faf56a12dc9ca57f9f19daf2e946b82",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.05",
+      "path": "narration/05.json",
+      "sha256": "a9f3bb010a2418488c094940f8137cadb11f0cc690ebdc9e4ab7a78e00738146",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.06",
+      "path": "narration/06.json",
+      "sha256": "dc44b6cc54da4e5faf417ab6985c06d658b6615773eefc35528110943d2eae91",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.07",
+      "path": "narration/07.json",
+      "sha256": "3c8eec499c9bbdf9d46020eb67c075e93d3ddc3e5f430964364654cd6e3eba4a",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.08",
+      "path": "narration/08.json",
+      "sha256": "684c8e93dbd8a8d1b8e9029c6894e94ac0aa87893e7c1ddba74eae98c1cac49b",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.09",
+      "path": "narration/09.json",
+      "sha256": "d52891602d2fcc00517d59ea42eb30a6dfd0f1c81fc696a67593b61277da6073",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.10",
+      "path": "narration/10.json",
+      "sha256": "2e295d11f0c69735e4e5d2b7a35426432f13265c744a2e03a8ebeb745425b0e0",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.11",
+      "path": "narration/11.json",
+      "sha256": "3990d6f943351ca869aa2cf4f5f9ff7f1b51dfb0c9ccd93f3cf1aa2db0971bc6",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.12",
+      "path": "narration/12.json",
+      "sha256": "02767195852328f3fa8c4601faab25dfcd21647251e7a0a2316724413a248c31",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.13",
+      "path": "narration/13.json",
+      "sha256": "b8318f09c99b09ee8561d96d88ec3b89b8dbc7633e04edc1639627f555063859",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.14",
+      "path": "narration/14.json",
+      "sha256": "8f43f9f3810a8c88d2486d444dd55ee5593e3886d1a09f46adfe50dce8d9cf75",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.15",
+      "path": "narration/15.json",
+      "sha256": "5209510fe0cc7af0645297e371bd3551efafc894f8f5e7d957f8635363163b7e",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.16",
+      "path": "narration/16.json",
+      "sha256": "378e0d0d9f5fe7943a2cced764607ef65346a5174525cf25add3ee915077a3bc",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.17",
+      "path": "narration/17.json",
+      "sha256": "bb32fec3576f7a654a5e75e355d7e63606ef7479ad095a502a601e0394eef129",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.18",
+      "path": "narration/18.json",
+      "sha256": "857fd9da161e2e9f8a18619a413046e6922edcf967b73b00788cc4e375eb0201",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.19",
+      "path": "narration/19.json",
+      "sha256": "6ac06065f1eeeb850b067c8d8e552049cb92f1dddab569dcb51cbded5f5e332a",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.narration.20",
+      "path": "narration/20.json",
+      "sha256": "03f20f664909bad7bfba14ec208a13178d7430c42ab7b3d573ef901e6cd04cdf",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.narration/1 via prompt martes.prompt.narration 0.1.0; text input; pair with any S-09 image fixture of the matching kind. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.01",
+      "path": "extraction_profile/01.json",
+      "sha256": "8bf75af392da68a4c40de7eb60adaa11eeab14562935c1264de42220c0017b76",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.02",
+      "path": "extraction_profile/02.json",
+      "sha256": "0c79607ff0d1fd073d1aa07e0420f14610a8a97f070de505214b14e17a5da660",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.03",
+      "path": "extraction_profile/03.json",
+      "sha256": "2a8cea728565cc7642df515ed6a916bde4e334632b561c365c5c24e004bb5edb",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.04",
+      "path": "extraction_profile/04.json",
+      "sha256": "4b7cdedc07600def5b6d3f1f9e10701f4f830503c2a028502f2a2bb52eb66b46",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.05",
+      "path": "extraction_profile/05.json",
+      "sha256": "b93e7509d9a9f17f887d2a0cbae3367013aaac11c4c0b9a60669e8e5fbb4b589",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.06",
+      "path": "extraction_profile/06.json",
+      "sha256": "635d25e6cb3c7863bdb2da4a4d820e7b9ddb29f9a7a2ba1561eccdff443366fd",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.07",
+      "path": "extraction_profile/07.json",
+      "sha256": "77df0face1e7bd9b6e230a71e8c6dd63c92691a50ad8cc50f7c9c2847cf92e4c",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.08",
+      "path": "extraction_profile/08.json",
+      "sha256": "77cce3a26721126a37366c9a264ca94ff3e52dc1b6a561f13da744f962f147e3",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.09",
+      "path": "extraction_profile/09.json",
+      "sha256": "5d7df0e083256f5d7b08fa0ab1230f7f02355187c52403e422679446f499b63e",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.10",
+      "path": "extraction_profile/10.json",
+      "sha256": "209200537722232f7bf9a7b07515ceb417f0391d36f6ab3bf91f10bff92dfee7",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.11",
+      "path": "extraction_profile/11.json",
+      "sha256": "c7b1f7d1bd88ebed89854b07b13715e41a18badcea6154f425af57451bea5a18",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.12",
+      "path": "extraction_profile/12.json",
+      "sha256": "418d70e74f0cff45f2e297dca47e113c176e8826e56fb12adf4446b0769dc0db",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.13",
+      "path": "extraction_profile/13.json",
+      "sha256": "63459d67c2010e29ec936d38a422193afd55e898dbcc8a070bc1aba6817608a4",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.14",
+      "path": "extraction_profile/14.json",
+      "sha256": "a9c755892052a5def5d901e297cd99863200f04fed5c98e967a20d54a0e8225f",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.15",
+      "path": "extraction_profile/15.json",
+      "sha256": "8c56457ba9179a5316e46282b3a45cf0404faf1f0bf64c128afc5f6e2d0a7a3a",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.16",
+      "path": "extraction_profile/16.json",
+      "sha256": "a38d0da90561d08ad26c59a388e665c0084af55a67d4de164bda745673d7173b",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.17",
+      "path": "extraction_profile/17.json",
+      "sha256": "36cd115370b8550dcdc83422f6430edac944e603bae0cff3e6d0e9aee947143e",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.18",
+      "path": "extraction_profile/18.json",
+      "sha256": "7b985cd07c4e693ffd2b91ba04eed502af25dcfdbd767f40195dd59c1b9f7ab9",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.19",
+      "path": "extraction_profile/19.json",
+      "sha256": "35a3580043c3054839bc76f85a359d283e958fb441c17808f0eb0cc832124531",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction_profile.20",
+      "path": "extraction_profile/20.json",
+      "sha256": "bf5b81ab255491de3c19f939ca4bc22185698eae55abf5c5a47be0e66a940c01",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction_profile/0 via prompt martes.prompt.extraction_profile 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.01",
+      "path": "extraction/01.json",
+      "sha256": "b70278e20ad0db3484de595394ea773a397a9197e4873f6c4c68453e3076a00e",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.02",
+      "path": "extraction/02.json",
+      "sha256": "68290d0c7a07de9214cb114ca5de16514eae90a28b130dfaf6410c3a150b437a",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.03",
+      "path": "extraction/03.json",
+      "sha256": "4817fb3457fc942ddc99e951d2bcedafa03ae35cdc9a5d25d1d28dfb93ee5127",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.04",
+      "path": "extraction/04.json",
+      "sha256": "33a2a534c5a9bdebf813424da07fc20040fb432e9422b028e6c7a074dcefaa91",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.05",
+      "path": "extraction/05.json",
+      "sha256": "09b1db2d4cc3b172b5549365d67885824ed5c548147e032fdcc3ed2ea7fb3efe",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.06",
+      "path": "extraction/06.json",
+      "sha256": "df3c9a249f20dbf37bc99134f4579a783b4574e81a6d4be8b811d6fb1469dc3f",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.07",
+      "path": "extraction/07.json",
+      "sha256": "29c909b2a5c6769075c5502d4d6dc8d2637ae932ec257c781b76a6c8487d38e5",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.08",
+      "path": "extraction/08.json",
+      "sha256": "0bc9917e6fdbdd2b30ca81bd3e844fb78026b160d2bff5f3245a0b5635f60a48",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.09",
+      "path": "extraction/09.json",
+      "sha256": "d16274eb7aa8a843b8891befd0ac6960b17a737f72d7814157a35e65bedaf4e8",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.10",
+      "path": "extraction/10.json",
+      "sha256": "150ff6260d13804a345bbda7c660dd9dabbf8d2f4f39ad72cbb379cf47743498",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.11",
+      "path": "extraction/11.json",
+      "sha256": "8d14348d8c0aa4e039dd954e3a8d40f4616d428116ad9c3012b4e7bd9906ff72",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.12",
+      "path": "extraction/12.json",
+      "sha256": "c7464711759ce5f47f33d08c55fd2b40e0dabead28c76dad2dcddf3f0287d07a",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.13",
+      "path": "extraction/13.json",
+      "sha256": "29f355b0d7d30f12a494bb6af6ffc5b114face0057b00f198b358f5be764e82f",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.14",
+      "path": "extraction/14.json",
+      "sha256": "7829a0f6cba687e091e7cd0fbc8b2b52c4350887002dbe22fadda658df56f52f",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.15",
+      "path": "extraction/15.json",
+      "sha256": "392439565ba18d4cba65a585444497744e7571e11f29ef8cf267dcc33720fe88",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.16",
+      "path": "extraction/16.json",
+      "sha256": "5faa4a8f2ebad862ebfb67e44fba4124a20460e28cacabe515366434794782f4",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.17",
+      "path": "extraction/17.json",
+      "sha256": "412edce370113aa0c748ed937acb8a5e96d8674561c3ee0a26496889a6cd6b54",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.18",
+      "path": "extraction/18.json",
+      "sha256": "c3f895da79b9f82886509330e2b2467d03523bd17ccd721bb29f22d9c0ae5e60",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.19",
+      "path": "extraction/19.json",
+      "sha256": "7dd7d9e41610a64e704e11e1d0728e1ea31c86d98ba64eb465bd8b255f7b9033",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.extraction.20",
+      "path": "extraction/20.json",
+      "sha256": "16003f02399c6810c394720f061e6166061776061a464663475420561f60523b",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.extraction/0 via prompt martes.prompt.extraction 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.01",
+      "path": "claim_set/01.json",
+      "sha256": "16ca19537e9fad345325bfa47df3b995a13884f5c84fe6c39ce7ca86130f31f1",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.02",
+      "path": "claim_set/02.json",
+      "sha256": "d45bd88ffc21fd1e38aa81337cc5e66f5d91d022c690c68ae50dfd1cc2a7ff2d",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.03",
+      "path": "claim_set/03.json",
+      "sha256": "9d085ec08a0a177212a835984eb63390880b8964214ab32c765766cf0d7d723a",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.04",
+      "path": "claim_set/04.json",
+      "sha256": "b29b0434dec78d0dacea27372130cfc44561fc3033e287e1fc68b978fcc2dbeb",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.05",
+      "path": "claim_set/05.json",
+      "sha256": "d29c503274d282b986d7a85e9d988f12357957fda15f4f68ebbfe58dc6873020",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.06",
+      "path": "claim_set/06.json",
+      "sha256": "a70194c333a1875a6a2634d8ed8674704c7ea942747d1df839914e19220ba1df",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.07",
+      "path": "claim_set/07.json",
+      "sha256": "f5db1084cd2f7d42507effe9563b71964c1cb46d7ea8d61fbf56035d425ad0a7",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.08",
+      "path": "claim_set/08.json",
+      "sha256": "f1d1aae2cb9159198a3c974a6242cdd16e9ec1c8d7c7855dce157ae9063645df",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.09",
+      "path": "claim_set/09.json",
+      "sha256": "b89fb9064ee72ea7a29d84cbedd2d69fd8ff7d2ba6084e45d0c756aa9cb29e7d",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.10",
+      "path": "claim_set/10.json",
+      "sha256": "fc4039f7e560b19022b155d7ef0068c584fc1ae83de097cc0b8a28b81b8f5c1d",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.11",
+      "path": "claim_set/11.json",
+      "sha256": "80751ee9427bdb2e917e369bb278c434fd927d097d303840087f4c64f84c5ff8",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.12",
+      "path": "claim_set/12.json",
+      "sha256": "6beef6d4b74e09eb99ddd562a26273fffad63b8b88c58e874088e505df6c927b",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.13",
+      "path": "claim_set/13.json",
+      "sha256": "cdae723dcdf3a55616f69248859c77bd675eb45af33b23dc441e64a6ace653ec",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.14",
+      "path": "claim_set/14.json",
+      "sha256": "91cf87c48ca451d1429ad2e1b2d0a5fb402786f906e35968a5cbc876ff2be931",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.15",
+      "path": "claim_set/15.json",
+      "sha256": "3c4233571b05424cbb315808939d4e83255a163bce2e19d4bb6498870f7f09b1",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.16",
+      "path": "claim_set/16.json",
+      "sha256": "2cdc2965f9ca02bbaca20e7ad1a498c261cd4f5a33d108cc0a1a5a80791e7a34",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.17",
+      "path": "claim_set/17.json",
+      "sha256": "f8ed268af792dd818f83ddb2658bba7651d4c4bd5afa1f615a9ecaf82c913a35",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.18",
+      "path": "claim_set/18.json",
+      "sha256": "926427af144db8a390b30e1118e52e3372ef3763baffc4a84e135a4cf83645a5",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.19",
+      "path": "claim_set/19.json",
+      "sha256": "800c8a3f0ae42f21336aa4b9251149136c2b6233330083f37da49a6a096b8635",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.claim_set.20",
+      "path": "claim_set/20.json",
+      "sha256": "aaac3781a871bdfabaeb1a814aae5e9b096099e8654ed28b42cac713426d2f45",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "S-08 input for martes.claim_set/0 via prompt martes.prompt.claim_set 0.1.0; complete user message. Authored in this repository; no text from any real user and no paper text."
+      }
+    },
+    {
+      "id": "contracts.pt6.tool_instructions",
+      "path": "pt6/tool_instructions.txt",
+      "sha256": "d841fefa4ea029df6d7261d90221374f254dba0b53086b97e3cd2b08760c1db8",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "PT-6 probe text (S28-01): agent instructions of the tool-using PT-6 children (legs_pt6.py _TOOL_INSTRUCTIONS). Byte-identical to the literal in legs_pt6.py at 778d66a; no trailing newline. Authored in this repository; no text from any real user."
+      }
+    },
+    {
+      "id": "contracts.pt6.task",
+      "path": "pt6/task.txt",
+      "sha256": "e79865a2340802c0f43046c8eb02e8a5f915bcf60d8ec1d2abf41d56c86b2857",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "PT-6 probe text (S28-01): user prompt: the delegated task and the spend probe's run prompt. Byte-identical to the literal in legs_pt6.py at 778d66a; no trailing newline. Authored in this repository; no text from any real user."
+      }
+    },
+    {
+      "id": "contracts.pt6.tool_description",
+      "path": "pt6/tool_description.txt",
+      "sha256": "62028169fc108186327cd91f812bff11c6fcbdf7ec65506e5ceb58c34fb8b775",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "PT-6 probe text (S28-01): description of the lookup_count function tool, as pydantic-ai derives it from the docstring. Byte-identical to the literal in legs_pt6.py at 778d66a; no trailing newline. Authored in this repository; no text from any real user."
+      }
+    },
+    {
+      "id": "contracts.pt6.tool_definition",
+      "path": "pt6/tool_definition.json",
+      "sha256": "143464ebaf05a1444e2fb2ede6672fb820540db97c4c2c52818924e16e8e8d9a",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-11-27",
+        "notes": "PT-6 shipped tool definition (S28-01 fix 2): shipped function-tool definition of lookup_count (name, description, parameter schema, return schema) in the canonical JSON martes.llm.binding compares; its description is built from contracts.pt6.tool_description. Canonical JSON, no trailing newline. Authored in this repository; no text from any real user."
+      }
+    },
+    {
+      "id": "contracts.research.tool_definition.web_search",
+      "path": "research/tool_definition/web_search.json",
+      "sha256": "9b923dc938a47ae31cc5a3262cdbab94e73f452d33ac3269925f65b727447d8e",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-12-03",
+        "notes": "S-94 shipped function-tool definition of web_search (plan S-94; delta note 2): the canonical JSON martes.llm.binding compares (name, description, parameter schema, return schema). Built by the plan's own steps from martes-written description text authored in this repository; authored in this repository; no text from any real user and no provider text."
+      }
+    },
+    {
+      "id": "contracts.research.tool_definition.fetch_page",
+      "path": "research/tool_definition/fetch_page.json",
+      "sha256": "fb581b01df37e119a24be41431c2ab97a5ca26fcae9c1a44cfda35c70814b2bf",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-12-03",
+        "notes": "S-94 shipped function-tool definition of fetch_page (plan S-94; delta note 2): the canonical JSON martes.llm.binding compares (name, description, parameter schema, return schema). The model-facing parameter is page_url because the shipped-tree exclusion checker refuses a key named url in any fixture. Built by the plan's own steps from martes-written description text authored in this repository; authored in this repository; no text from any real user and no provider text."
+      }
+    },
+    {
+      "id": "contracts.research.tool_definition.scholarly_search",
+      "path": "research/tool_definition/scholarly_search.json",
+      "sha256": "3e0b3de90b89edbb5b04482e08aa5577c6163b78678c715763fe2e130eb42943",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-12-03",
+        "notes": "S-94 shipped function-tool definition of scholarly_search (plan S-94; delta note 2): the canonical JSON martes.llm.binding compares (name, description, parameter schema, return schema). Built by the plan's own steps from martes-written description text authored in this repository; authored in this repository; no text from any real user and no provider text."
+      }
+    },
+    {
+      "id": "contracts.research.tool_return.web_search",
+      "path": "research/tool_return/web_search.json",
+      "sha256": "6d277190774e39c2d2b1f48430e796574ec4b16abff7ea1529d5c612f8f11bc7",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-12-04",
+        "notes": "S-99y shipped return shape of web_search (panel ruling f3_return_ruling §2; security F3_return_objection C1-C3): the descriptor martes.llm.binding admits a successful tool return against (body kind, item cap, closed name:type fields). It carries field names and types only -- no provider text and no example value. Canonical JSON, no trailing newline. Authored in this repository; no text from any real user."
+      }
+    },
+    {
+      "id": "contracts.research.tool_return.fetch_page",
+      "path": "research/tool_return/fetch_page.json",
+      "sha256": "34f6d0cbc064860b603e7952e1a5a22ee64ffa684fcf03d0870a1941e780cc28",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-12-04",
+        "notes": "S-99y shipped return shape of fetch_page (panel ruling f3_return_ruling §2; security F3_return_objection C1-C3): the descriptor martes.llm.binding admits a successful tool return against (body kind, item cap, closed name:type fields). It carries field names and types only -- no provider text and no example value. Canonical JSON, no trailing newline. Authored in this repository; no text from any real user."
+      }
+    },
+    {
+      "id": "contracts.research.tool_return.scholarly_search",
+      "path": "research/tool_return/scholarly_search.json",
+      "sha256": "5ddfe0f42aaaf44ecded88e4884cb0ae118fbdbcc71b92638d0a9d5da91856aa",
+      "persist_text": "allowed",
+      "licence": {
+        "spdx": "LicenseRef-martes-synthetic",
+        "source_url": null
+      },
+      "provenance": {
+        "origin": "synthetic",
+        "captured_on": "2026-12-04",
+        "notes": "S-99y shipped return shape of scholarly_search (panel ruling f3_return_ruling §2; security F3_return_objection C1-C3): the descriptor martes.llm.binding admits a successful tool return against (body kind, item cap, closed name:type fields). It carries field names and types only -- no provider text and no example value. Canonical JSON, no trailing newline. Authored in this repository; no text from any real user."
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+# D5: a DOCUMENT-origin publication's claims, each with a provenance path
+# claim -> sentence hash -> page -> markdown hash -> document id. Single graph: the store binds
+# this publication's named graph as the default graph, so the template needs no GRAPH clause.
+# Its terminal hop is ?documentId, the identifier a document origin carries.
+#
+# The two provenance templates are complementary, one per origin. This one requires
+# `martes:publicationOrigin "document"` and `martes:documentId`, so it yields no rows for a DOI
+# publication. `provenance_chain.rq` requires `martes:publicationDoi`, so it likewise yields no
+# rows for a document publication — that zero-row silence is stated here, not left implied, and
+# is asserted by the tests. Read a document's chain here, a DOI publication's there.
+#
+# Every variable a caller may substitute (?claim) is projected.
+PREFIX martes: <https://martes.invalid/ontology/1#>
+SELECT ?claim ?claimId ?claimText ?sentenceHash ?page ?markdownSha256 ?documentId
+WHERE {
+    ?publication a martes:Publication ;
+        martes:publicationOrigin "document" ;
+        martes:documentId ?documentId ;
+        martes:markdownSha256 ?markdownSha256 .
+    ?claim a martes:Claim ;
+        martes:claimId ?claimId ;
+        martes:claimText ?claimText ;
+        martes:publication ?publication ;
+        martes:sourceSentence ?sentence ;
+        martes:page ?page .
+    ?sentence martes:sentenceHash ?sentenceHash .
+}
+ORDER BY ?claim

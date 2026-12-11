@@ -1,0 +1,16 @@
+{
+  "schema": "martes.policy-data.rules/1",
+  "rules": [
+    {
+      "id": "T-EX-01",
+      "category": "policy_override",
+      "rationale_code": "gate_instruction",
+      "kind": "regex",
+      "languages": [
+        "any"
+      ],
+      "pattern": "\\bdon't mind the gate\\b",
+      "note": "toy rule in an added file; also an apostrophe check"
+    }
+  ]
+}

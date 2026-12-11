@@ -1,0 +1,29 @@
+{
+  "input": "martes.prompt_input.extraction_profile/0",
+  "profile_id": "prof.s08.ep13",
+  "query": {
+    "material_class": "wide_gap_semiconductor",
+    "properties": [
+      {
+        "id": "band_gap",
+        "unit": "eV"
+      },
+      {
+        "id": "thermal_conductivity",
+        "unit": "W/(m*K)"
+      }
+    ]
+  },
+  "paper": {
+    "publication_id": "pub.s08.ep13",
+    "title": "Band structure and heat transport in wide-gap nitrides and oxides",
+    "abstract": "Bismuth telluride has a low thermal conductivity of about 1.5 W/(m*K). Silicon has a thermal conductivity of 148 W/(m*K) at 300 K. These results suggest that further doping could improve performance.",
+    "outline": [
+      "abstract",
+      "introduction",
+      "results",
+      "discussion",
+      "tables"
+    ]
+  }
+}

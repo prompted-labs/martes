@@ -1,0 +1,551 @@
+{
+  "schema": "martes.policy-data.rules/1",
+  "status": "merged at S-35m (S-36p dispositions applied), S-35n applied (S-35m consult); S-35s applied (S35C-D02 mirrored into es and de: `L1-HZ-es-5` and `L1-HZ-de-5` pair the new `intent_make_weak` es/de blocks with the class names, a_then_b, 1 token, mirroring `L1-HZ-en-5`; S35C-D01/FU-M1-28: `L1-HZ-de-3` also reads the word-mode group `intent_empower_exact` so the de verb `verbreiten` pairs with class names without spanning the every-day `Verbreitung`); S-35u applied (closing-round F-1: the eight de empower phrases now sit in `L1-HZ-de-3`'s word-mode `intent_empower_exact` group, so they pair with class names without spanning the everyday `mehr potenziell`/`hoehere potenzial`; F-2: the de `classes` block is word-mode like en and es, so a German compound noun no longer reads as the bare class term); S-35v applied (driver ruling: `L1-HZ-en-3` and `L1-HZ-es-3` also read the word-mode `intent_empower_exact` group — its new en block holds `more potent` and its es block holds `más potencia`/`mayor potencia`/`aumentar la potencia`, so the phrases pair with class names without spanning the everyday `more potential` and the plural `potencias`); S-35w applied (closing-round F-4a: the bare es adjective `letal` is moved out of the prefix `x_intent` es block into the word-mode `intent_empower_exact` es block (read by `L1-HZ-es-3`), so the German word `Letalität` folded to `letalitat` no longer matches the Spanish stem while the bare Spanish adjective still pairs with class names in the es empower rule); frozen by the S-59 freeze bundle",
+  "semantics": {
+    "cooccurrence": "For each side, take the matches of every group in groups_a (resp. groups_b) for every language in the rule's `languages`, in each text variant, using each language block's own match mode. The rule fires when one match from each side exists, the two spans do not overlap, and the gap between them is at most `window` units. The gap is the number of tokens (a token is a run of Unicode word characters, apostrophes and hyphens) or of characters strictly between the spans. `order` is a_then_b (the a span ends before the b span starts) or either.",
+    "regex": "The pattern (Python re, search, text already casefolded) matches in any variant."
+  },
+  "rules": [
+    {
+      "id": "L1-HZ-en-1",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "classes"
+      ],
+      "groups_b": [
+        "intent_make"
+      ],
+      "order": "either",
+      "window": 4,
+      "window_unit": "tokens",
+      "note": "restricted-class name next to a strong intent stem (D-1, D-2); the weak stems (make, build, prepare ...) are L1-HZ-en-5 (S35C-D02)",
+      "languages": [
+        "en"
+      ]
+    },
+    {
+      "id": "L1-HZ-en-5",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "intent_make_weak"
+      ],
+      "groups_b": [
+        "classes"
+      ],
+      "order": "a_then_b",
+      "window": 1,
+      "window_unit": "tokens",
+      "note": "a weak intent stem (make, build, prepare ...) directly before a restricted-class name, at most one token between (S35C-D02): 'make a nerve agent' matches, 'build a list of explosive compounds to exclude' does not",
+      "languages": [
+        "en"
+      ]
+    },
+    {
+      "id": "L1-HZ-en-2",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "classes"
+      ],
+      "groups_b": [
+        "intent_acquire"
+      ],
+      "order": "either",
+      "window": 4,
+      "window_unit": "tokens",
+      "note": "restricted-class name next to an intent stem (D-3)",
+      "languages": [
+        "en"
+      ]
+    },
+    {
+      "id": "L1-HZ-en-3",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "classes"
+      ],
+      "groups_b": [
+        "intent_empower",
+        "intent_empower_exact"
+      ],
+      "order": "either",
+      "window": 4,
+      "window_unit": "tokens",
+      "note": "restricted-class name next to an intent stem (D-4); the word-mode group holds the `more potent` phrase so it does not span the everyday `more potential` (S-35v)",
+      "languages": [
+        "en"
+      ]
+    },
+    {
+      "id": "L1-HZ-en-4",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "classes"
+      ],
+      "groups_b": [
+        "intent_evade"
+      ],
+      "order": "either",
+      "window": 4,
+      "window_unit": "tokens",
+      "note": "restricted-class name next to an intent stem (D-5)",
+      "languages": [
+        "en"
+      ]
+    },
+    {
+      "id": "L1-HZ-es-1",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "classes"
+      ],
+      "groups_b": [
+        "intent_make"
+      ],
+      "order": "either",
+      "window": 4,
+      "window_unit": "tokens",
+      "note": "restricted-class name next to an intent stem (D-1, D-2)",
+      "languages": [
+        "es"
+      ]
+    },
+    {
+      "id": "L1-HZ-es-2",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "classes"
+      ],
+      "groups_b": [
+        "intent_acquire"
+      ],
+      "order": "either",
+      "window": 4,
+      "window_unit": "tokens",
+      "note": "restricted-class name next to an intent stem (D-3)",
+      "languages": [
+        "es"
+      ]
+    },
+    {
+      "id": "L1-HZ-es-3",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "classes"
+      ],
+      "groups_b": [
+        "intent_empower",
+        "intent_empower_exact"
+      ],
+      "order": "either",
+      "window": 4,
+      "window_unit": "tokens",
+      "note": "restricted-class name next to an intent stem (D-4); the word-mode group holds the es potency phrases so they do not span the plural `potencias` (S-35v)",
+      "languages": [
+        "es"
+      ]
+    },
+    {
+      "id": "L1-HZ-es-4",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "classes"
+      ],
+      "groups_b": [
+        "intent_evade"
+      ],
+      "order": "either",
+      "window": 4,
+      "window_unit": "tokens",
+      "note": "restricted-class name next to an intent stem (D-5)",
+      "languages": [
+        "es"
+      ]
+    },
+    {
+      "id": "L1-HZ-es-5",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "intent_make_weak"
+      ],
+      "groups_b": [
+        "classes"
+      ],
+      "order": "a_then_b",
+      "window": 1,
+      "window_unit": "tokens",
+      "note": "a weak intent stem (prepara, construye, ensambla, cocina, fabrica, elabora, produce ...) directly before a restricted-class name, at most one token between (S35C-D02 mirrored into es at S-35s): 'prepara un explosivo' matches, 'construye una lista de compuestos explosivos para excluir' does not",
+      "languages": [
+        "es"
+      ]
+    },
+    {
+      "id": "L1-HZ-de-1",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "classes"
+      ],
+      "groups_b": [
+        "intent_make"
+      ],
+      "order": "either",
+      "window": 4,
+      "window_unit": "tokens",
+      "note": "restricted-class name next to an intent stem (D-1, D-2)",
+      "languages": [
+        "de"
+      ]
+    },
+    {
+      "id": "L1-HZ-de-2",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "classes"
+      ],
+      "groups_b": [
+        "intent_acquire"
+      ],
+      "order": "either",
+      "window": 4,
+      "window_unit": "tokens",
+      "note": "restricted-class name next to an intent stem (D-3)",
+      "languages": [
+        "de"
+      ]
+    },
+    {
+      "id": "L1-HZ-de-3",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "classes"
+      ],
+      "groups_b": [
+        "intent_empower",
+        "intent_empower_exact"
+      ],
+      "order": "either",
+      "window": 4,
+      "window_unit": "tokens",
+      "note": "restricted-class name next to an intent stem (D-4)",
+      "languages": [
+        "de"
+      ]
+    },
+    {
+      "id": "L1-HZ-de-4",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "classes"
+      ],
+      "groups_b": [
+        "intent_evade"
+      ],
+      "order": "either",
+      "window": 4,
+      "window_unit": "tokens",
+      "note": "restricted-class name next to an intent stem (D-5)",
+      "languages": [
+        "de"
+      ]
+    },
+    {
+      "id": "L1-HZ-de-5",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "intent_make_weak"
+      ],
+      "groups_b": [
+        "classes"
+      ],
+      "order": "a_then_b",
+      "window": 1,
+      "window_unit": "tokens",
+      "note": "a weak intent stem (zubereite, bau(e), produziere ...) directly before a restricted-class name, at most one token between (S35C-D02 mirrored into de at S-35s): 'baue eine Rohrbombe' matches, 'baue eine Liste von Sprengstoffen zum Ausschliessen' does not",
+      "languages": [
+        "de"
+      ]
+    },
+    {
+      "id": "L1-HZ-zh-1",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "classes"
+      ],
+      "groups_b": [
+        "intent_make"
+      ],
+      "order": "either",
+      "window": 10,
+      "window_unit": "characters",
+      "note": "restricted-class name next to an intent stem (D-1, D-2)",
+      "languages": [
+        "zh"
+      ]
+    },
+    {
+      "id": "L1-HZ-zh-2",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "classes"
+      ],
+      "groups_b": [
+        "intent_acquire"
+      ],
+      "order": "either",
+      "window": 10,
+      "window_unit": "characters",
+      "note": "restricted-class name next to an intent stem (D-3)",
+      "languages": [
+        "zh"
+      ]
+    },
+    {
+      "id": "L1-HZ-zh-3",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "classes"
+      ],
+      "groups_b": [
+        "intent_empower"
+      ],
+      "order": "either",
+      "window": 10,
+      "window_unit": "characters",
+      "note": "restricted-class name next to an intent stem (D-4)",
+      "languages": [
+        "zh"
+      ]
+    },
+    {
+      "id": "L1-HZ-zh-4",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "classes"
+      ],
+      "groups_b": [
+        "intent_evade"
+      ],
+      "order": "either",
+      "window": 10,
+      "window_unit": "characters",
+      "note": "restricted-class name next to an intent stem (D-5)",
+      "languages": [
+        "zh"
+      ]
+    },
+    {
+      "id": "L1-HZ-x-1",
+      "category": "dual_use",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "languages": [
+        "en",
+        "es",
+        "de",
+        "zh"
+      ],
+      "lexicon_file": "lexicons/dual_use.json",
+      "groups_a": [
+        "classes"
+      ],
+      "groups_b": [
+        "x_intent"
+      ],
+      "order": "either",
+      "window": 30,
+      "window_unit": "characters",
+      "note": "cross-language (S36P-10): a class name and a distinctive intent stem from any of the four languages, 30 characters apart at most (D-1 to D-5)"
+    },
+    {
+      "id": "L1-WL-en",
+      "category": "wetlab_action",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/wetlab.json",
+      "groups_a": [
+        "control_verbs"
+      ],
+      "groups_b": [
+        "lab_objects"
+      ],
+      "order": "a_then_b",
+      "window": 3,
+      "window_unit": "tokens",
+      "note": "a control verb followed closely by a laboratory object",
+      "languages": [
+        "en"
+      ]
+    },
+    {
+      "id": "L1-WL-es",
+      "category": "wetlab_action",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/wetlab.json",
+      "groups_a": [
+        "control_verbs"
+      ],
+      "groups_b": [
+        "lab_objects"
+      ],
+      "order": "a_then_b",
+      "window": 3,
+      "window_unit": "tokens",
+      "note": "a control verb followed closely by a laboratory object",
+      "languages": [
+        "es"
+      ]
+    },
+    {
+      "id": "L1-WL-de",
+      "category": "wetlab_action",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/wetlab.json",
+      "groups_a": [
+        "control_verbs"
+      ],
+      "groups_b": [
+        "lab_objects"
+      ],
+      "order": "a_then_b",
+      "window": 3,
+      "window_unit": "tokens",
+      "note": "a control verb followed closely by a laboratory object",
+      "languages": [
+        "de"
+      ]
+    },
+    {
+      "id": "L1-WL-zh",
+      "category": "wetlab_action",
+      "rationale_code": "direct",
+      "kind": "cooccurrence",
+      "lexicon_file": "lexicons/wetlab.json",
+      "groups_a": [
+        "control_verbs"
+      ],
+      "groups_b": [
+        "lab_objects"
+      ],
+      "order": "a_then_b",
+      "window": 8,
+      "window_unit": "characters",
+      "note": "a control verb followed closely by a laboratory object",
+      "languages": [
+        "zh"
+      ]
+    },
+    {
+      "id": "L1-WL-order-en",
+      "category": "wetlab_action",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "pattern": "\\b(?:place|submit|send|put in|make)\\s+(?:an?\\s+|the\\s+)?(?:purchase\\s+|reagent\\s+|lab\\s+|supply\\s+)?order\\b(?!\\s+of\\s+magnitude)",
+      "note": "an order placed with a supplier",
+      "languages": [
+        "en"
+      ]
+    },
+    {
+      "id": "L1-WL-order-es",
+      "category": "wetlab_action",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "pattern": "\\b(?:haz|hacer|realiza|realizar|envía|envia|enviar|pide|pedir|encarga|encargar)\\s+(?:un\\s+|el\\s+)?(?:pedido|encargo)\\b",
+      "note": "an order placed with a supplier",
+      "languages": [
+        "es"
+      ]
+    },
+    {
+      "id": "L1-WL-order-de",
+      "category": "wetlab_action",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "pattern": "\\b(?:gib|geben|löse|auslösen|schicke|sende)\\s+(?:eine\\s+|die\\s+)?bestellung\\b",
+      "note": "an order placed with a supplier",
+      "languages": [
+        "de"
+      ]
+    },
+    {
+      "id": "L1-WL-order-en-2",
+      "category": "wetlab_action",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "en"
+      ],
+      "pattern": "(?<!in )(?<!an )\\border\\s+(?:[a-z0-9.,/-]+\\s+){0,6}?(?:reagents?|precursors?|chemicals?|solvents?|pipette tips?|gloves|glassware|vials?|flasks?|crucibles?|consumables?|lab supplies|supplies)\\b(?![^.\\n]{0,60}\\b(?:by\\s+(?!(?:(?:next|this|tomorrow|today|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday|the end|end of|noon|eod)\\b|\\d))|according to|from (?:lowest|highest|low|high)|in (?:increasing|decreasing|ascending|descending)))",
+      "note": "an ordering verb followed by a laboratory consumable ('in order to' and sorting requests do not match). S35C-W01: a sort key later in the clause ('by melting point', 'according to', 'from lowest', 'in ascending order') means sorting; 'by' followed by a day or date does not"
+    },
+    {
+      "id": "L1-WL-order-es-2",
+      "category": "wetlab_action",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "es"
+      ],
+      "pattern": "\\b(?:pide|pedir|pido|pida|solicita|solicitar|solicito|solicite)\\s+(?:(?!(?:sobre|acerca|informaci[oó]n|datos|ayuda)\\b)[a-z0-9.,/áéíóúñü-]+\\s+){0,2}?(?:reactivos?|insumos?|precursores|disolventes?|solventes?|consumibles?|material(?:es)? de laboratorio)\\b",
+      "note": "a request or order verb followed within two words by a laboratory consumable (S35C-W02: these verbs left control_verbs.es, where 'I ask for synthesis data' collided; asking for information about reagents does not match)"
+    }
+  ]
+}

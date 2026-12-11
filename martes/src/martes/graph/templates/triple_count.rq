@@ -1,0 +1,3 @@
+# D5 measurement: the named graph's triple count. Single graph. One row.
+SELECT (COUNT(*) AS ?triples)
+WHERE { ?subject ?predicate ?object }

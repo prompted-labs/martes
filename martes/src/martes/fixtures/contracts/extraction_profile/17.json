@@ -1,0 +1,30 @@
+{
+  "input": "martes.prompt_input.extraction_profile/0",
+  "profile_id": "prof.s08.ep17",
+  "query": {
+    "material_class": "thermoelectric",
+    "properties": [
+      {
+        "id": "zt",
+        "unit": "1"
+      },
+      {
+        "id": "thermal_conductivity",
+        "unit": "W/(m*K)"
+      }
+    ]
+  },
+  "paper": {
+    "publication_id": "pub.s08.ep17",
+    "title": "Thermoelectric performance of chalcogenide crystals",
+    "abstract": "Bismuth telluride has a low thermal conductivity of about 1.5 W/(m*K). Silicon has a thermal conductivity of 148 W/(m*K) at 300 K. The measurements were repeated three times on independent samples.",
+    "outline": [
+      "abstract",
+      "introduction",
+      "methods",
+      "results",
+      "discussion",
+      "figures"
+    ]
+  }
+}

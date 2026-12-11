@@ -1,0 +1,70 @@
+{
+  "schema": "martes.pt4-normalisation/1",
+  "id": "pt4.normalisation",
+  "version": "1.0.0",
+  "purpose": "Fixed normalisation rule for PT-4 (glm-5.3-flash numeric transcription). Pinned before any PT-4 run. The same rule is applied to the ground-truth page text and to the model's transcription text; changing any step after a PT-4 run starts voids that run.",
+  "scoring": {
+    "unit": "token (a numeric token produced by the steps below)",
+    "per_page": "Multiset of ground-truth tokens G and multiset of model tokens M for the page; matched = size of the multiset intersection of G and M (token strings compared for exact equality, order ignored).",
+    "pass_metric": "recall = sum(matched) / sum(|G|) over all pages of the fixture set",
+    "pass_threshold": 0.98,
+    "also_reported_not_gated": ["precision = sum(matched) / sum(|M|)", "per-page recall", "list of missed ground-truth tokens"]
+  },
+  "steps": [
+    {
+      "n": 1,
+      "name": "scale_shift_runs",
+      "rule": "Replace each maximal run of Unicode superscript or subscript characters with one space followed by the run's ASCII equivalent (digits, '-', '+', '=', '(', ')').",
+      "superscripts": "⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺⁼⁽⁾",
+      "superscripts_ascii": "0123456789-+=()",
+      "subscripts": "₀₁₂₃₄₅₆₇₈₉₋₊₌₍₎",
+      "subscripts_ascii": "0123456789-+=()"
+    },
+    {
+      "n": 2,
+      "name": "nfkc",
+      "rule": "Unicode normalisation form NFKC."
+    },
+    {
+      "n": 3,
+      "name": "dash_map",
+      "rule": "Map U+2010, U+2011, U+2012, U+2013, U+2212 (hyphen variants, en dash, minus sign) to ASCII '-'. Map U+2014 (em dash) to a space.",
+      "to_hyphen": ["‐", "‑", "‒", "–", "−"],
+      "to_space": ["—"]
+    },
+    {
+      "n": 4,
+      "name": "markup_to_space",
+      "rule": "Replace every LaTeX command word (backslash followed by letters) with a space, then replace each of ^ _ { } $ \\ with a space.",
+      "command_regex": "\\\\[A-Za-z]+",
+      "chars": "^_{}$\\"
+    },
+    {
+      "n": 5,
+      "name": "thousands_separators",
+      "rule": "Delete a comma that sits between a digit and exactly three following digits (digit-comma-ddd not followed by a digit).",
+      "regex": "(?<=\\d),(?=\\d{3}(?!\\d))"
+    },
+    {
+      "n": 6,
+      "name": "tokenise",
+      "rule": "Find all matches left to right. A token is an optional sign, digits, and an optional decimal part. A sign counts only when it is not directly preceded by a word character, '.', ')' or ']'. A token may not touch a word character or '.' on its left (the sign counts as part of the token), and may not touch a word character on its right. A decimal comma is not supported. Tokens are kept as written after steps 1 to 5 (no numeric value conversion, no stripping of '+').",
+      "regex": "(?<![\\w\\uE000.])(?:(?<![\\w\\uE000)\\]])[-+])?\\d+(?:\\.\\d+)?(?![\\w\\uE000])",
+      "regex_flags": "Unicode (the default for Python str patterns)"
+    }
+  ],
+  "ground_truth_only": {
+    "note": "Applied only when the ground truth is built from a PDF text layer; the model side never carries the marker.",
+    "scale_shift_mask": "Before step 1, each character of the text layer whose font size is below 0.85 times the modal font size of its text line is replaced by U+E000. Step 6 treats U+E000 as a word character, so a number that touches a superscript or subscript glyph (for example the exponent of 10^13, or the 3 in P6_3mc) is dropped from the ground truth. The text layer does not encode that relation, so those tokens cannot be graded fairly."
+  },
+  "test_vectors": [
+    {"input": "ΔG = -3100 J/mol", "tokens": ["-3100"]},
+    {"input": "ΔG = −3190 J/mol", "tokens": ["-3190"]},
+    {"input": "T = 3×10^{-3} Pa and 3×10⁻³ Pa", "tokens": ["3", "10", "-3", "3", "10", "-3"]},
+    {"input": "2,411,585 locations on a 1345 x 1793 map", "tokens": ["2411585", "1345", "1793"]},
+    {"input": "particle sizes of 20–63 µm and 0.06±0.001 wt.%", "tokens": ["20", "63", "0.06", "0.001"]},
+    {"input": "cubic F-43m phase, ε1(0)=12.21 and band gap 1.63[39]", "tokens": ["0", "12.21", "1.63", "39"]},
+    {"input": "T=300 K, 42% strain; CrN film (220 nm); 3.04 *10¹³ 1/m²", "tokens": ["300", "42", "220", "3.04", "10", "13", "1", "2"]},
+    {"input": "H₂O and N2 at 30 bar, <0.03 and +5", "tokens": ["30", "0.03", "+5"]}
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "policy": "martes.m3-events/1",
+  "description": "S-05 (G2 plan step S-05, the observability substrate): M3's closed counter registry and its failure-row table. Every M3 counter routes through m3_counter() (obs/counters.py) with a closed label set, and every counter is named here. The seventeen failure rows are the F-row -> counter mapping (M3-F-1..M3-F-17) the admin guide's M3 section tabulates; their ids carry the M3-F- prefix because the bare F-n space already labels shipped design findings (F-13 in m1_alerts.json, F-30, F-38, F-49). Data only, like m1_events.json and m2_events.json: the emitting code implements it and tests/unit/obs/schema/test_m3_schema.py checks the registry itself. The first M3 log event row (the parse lane's document-level re-segmentation summary) lives here; the admission set reads the events array, so a row lands admitted the day it is added.",
+  "documents": {
+    "design": { "file": "the design record", "sha256": "0e77149cfb1b869175a74d038dd55eb262db3831129a5d471355c0ff51deb98e" },
+    "design_round9": { "file": "the design record", "sha256": "a313e3571edfd4d68fa8b19541e0768d9b841afa70b28de414aa049b0f718e23" },
+    "design_round3": { "file": "the design record", "sha256": "6200e9421ddd46524ab5d6ca757f187c39c7daf47fa675057d4a9650c1f5ef86" },
+    "amendment1": { "file": "the change record", "sha256": "8b749a8d7e5750e14632e2c497a63c53c907e4b9cb718da42a30454b613473db" },
+    "log_record": { "file": "martes/src/martes/obs/schema/log_record.schema.json", "section": "$defs/snake_case; the closed property list" }
+  },
+  "base": "A row is one registered M3 counter and its classification. name is the row's id: an F-row id (M3-F-<n>) for a failure row, the counter's own name for an observability row. counter names the counter the row registers and labels are the exact label names that counter accepts; no other label is accepted. The row's failure text is the operator-facing one-line description of the failure the counter counts (failure rows only). The observability counters carry no failure and no log event: they count what the run observed, not a named failure.",
+  "naming": {
+    "rule": "Every counter name is snake_case and ends in _count. Every F-row id is M3-F-<n> for n in 1..17, and the bare F-<n> form is never used for an M3 row: the bare F-n space already labels shipped design findings (F-13 at m1_alerts.json:3, F-30 at obs/records.py, F-38 at obs/alerts.py, F-49 throughout obs/telemetry.py).",
+    "why": "An operator looking up F-13 in the admin guide must not land on a shipped, unrelated id, and a grep for F-12 cannot distinguish a wrong or duplicate row."
+  },
+  "kind_rule": "Every row carries a required kind field with one of two values, 'failure' or 'observability'. 'M3 failure counter' means kind == 'failure'. The field is required and a row without it fails the registry reader at load rather than defaulting to either value: a default would make an unclassified counter silently observability and silently outside the admin table's equality. The classification is a human judgement (G4-OPS-2): the field removes drift between the registry and the table, it does not verify that a counter is a failure.",
+  "forbidden_field_names": ["text", "query", "query_spec", "request", "brief", "prompt", "reply", "payload", "message", "input", "snippet", "rationale", "content", "evidence_text", "member_id", "tool_name", "title", "url", "path", "header", "body", "file_path", "provider_text"],
+  "error_type_for_reason": {
+    "note": "The M3 registry inherits M1's closed error_type class names (m1_events.json error_type_for_reason) and M2's StoreUnavailable (m2_events.json error_type). A reason code that also occurs in M1 or M2 keeps that registry's class, so the registries never disagree. Every parser reason code (contracts/parse_job.py PARSER_REASON_CODES: 13) maps to the parse lane's failure class ParseFailure, so the crash line is admitted rather than swapped for fallback_record; the sink-side check (m3_event_issues) refuses a line whose error_type is not the class of its reason_code.",
+    "map": {
+      "pdf_sha256_mismatch": "ParseFailure",
+      "pdf_unreadable": "ParseFailure",
+      "pdf_encrypted": "ParseFailure",
+      "pdf_bytes_over_budget": "ParseFailure",
+      "pages_over_budget": "ParseFailure",
+      "wall_clock_exceeded": "ParseFailure",
+      "spans_over_budget": "ParseFailure",
+      "decoded_px_over_budget": "ParseFailure",
+      "decompression_ratio_exceeded": "ParseFailure",
+      "out_bytes_over_budget": "ParseFailure",
+      "crops_over_budget": "ParseFailure",
+      "markdown_empty": "ParseFailure",
+      "parser_crashed": "ParseFailure",
+      "paper_vocabulary_refused": "ValidationFailed"
+    }
+  },
+  "vocabularies": {
+    "vocabulary_term_kind": {
+      "note": "The shape of a 'by kind' vocabulary counter label: the five generated-term kinds. A bounded token, spelled here as a pattern plus maxLength because _m3_label_rule reads exactly those two keys (D-1: a 'values' entry is the wrong shape and raises KeyError: 'pattern'). No term label, definition or surface form is expressible in a label value.",
+      "pattern": "^(class|predicate|relation|unit|condition)$",
+      "maxLength": 16
+    },
+    "counter_reason_label": {
+      "note": "The shape of a 'by reason' counter label. A bounded code shape (martes.log/1 snake_case), not a fixed list: the M3 step that emits the counter names its reasons in its own event row when it fixes one, and this registry does not enumerate reasons the design never fixed. A label value outside the shape is refused.",
+      "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$",
+      "maxLength": 96
+    }
+  },
+  "events": [
+    {
+      "name": "parse_resegment_summary",
+      "log_event": "parse_resegment_summary",
+      "channels": ["log"],
+      "stage": "parse_resegment",
+      "level": {
+        "rule": "info at the stage boundary when the document was processed; error on a named failure",
+        "value_by_outcome": {
+          "ok": "info",
+          "failed": "error"
+        }
+      },
+      "fields": {
+        "duration_ms": {
+          "type": "number",
+          "minimum": 0,
+          "required": "always at stage end"
+        },
+        "reason_code": {
+          "type": "enum",
+          "values": [
+            "pdf_sha256_mismatch",
+            "pdf_unreadable",
+            "pdf_encrypted",
+            "pdf_bytes_over_budget",
+            "pages_over_budget",
+            "wall_clock_exceeded",
+            "spans_over_budget",
+            "decoded_px_over_budget",
+            "decompression_ratio_exceeded",
+            "out_bytes_over_budget",
+            "crops_over_budget",
+            "markdown_empty",
+            "parser_crashed"
+          ],
+          "required": "when the stage failed (level error); absent otherwise"
+        },
+        "error_type": {
+          "type": "enum",
+          "values": ["ParseFailure"],
+          "required": "when the stage failed (level error); absent otherwise"
+        }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "note": "The document-level re-segmentation summary (design §7.2/§7.4): the stage's duration and, on the failure path, the closed reason code and its mapped class literal ParseFailure. Counts ride span attributes at the host probe, never this line; error_type is the mapped literal, never the runtime exception type name."
+    }
+  ],
+  "events_note": "One event row at this milestone: the parse lane's document-level re-segmentation summary. A row carries a log_event name, its closed fields and its levels (here info and error, via value_by_outcome). The admission set (obs/records.py _KNOWN_EVENTS) reads this array, so a row added here is admitted the day it lands; an event emitted without a row here is refused and re-emitted as log_record_invalid.",
+  "counters": [
+    {
+      "name": "M3-F-1",
+      "kind": "failure",
+      "failure": "parser crash / OOM / wall clock",
+      "counter": { "name": "parser_crash_count", "labels": [] }
+    },
+    {
+      "name": "M3-F-2",
+      "kind": "failure",
+      "failure": "cap breach",
+      "counter": { "name": "parser_cap_breach_count", "labels": [] }
+    },
+    {
+      "name": "M3-F-3",
+      "kind": "failure",
+      "failure": "malformed parse output",
+      "counter": { "name": "parse_typed_output_failed_count", "labels": [] }
+    },
+    {
+      "name": "M3-F-4",
+      "kind": "failure",
+      "failure": "extraction invalid",
+      "counter": { "name": "extract_typed_output_failed_count", "labels": [] }
+    },
+    {
+      "name": "M3-F-5",
+      "kind": "failure",
+      "failure": "provenance validation fails",
+      "counter": { "name": "provenance_drop_count", "labels": ["reason"] }
+    },
+    {
+      "name": "M3-F-6",
+      "kind": "failure",
+      "failure": "entity ambiguous",
+      "counter": { "name": "entity_unresolved_count", "labels": [] }
+    },
+    {
+      "name": "M3-F-7",
+      "kind": "failure",
+      "failure": "SHACL violation",
+      "counter": { "name": "shacl_failure_count", "labels": [] }
+    },
+    {
+      "name": "M3-F-8",
+      "kind": "failure",
+      "failure": "Oxigraph unavailable",
+      "counter": { "name": "graph_unavailable_count", "labels": [] }
+    },
+    {
+      "name": "M3-F-9",
+      "kind": "failure",
+      "failure": "Qdrant unavailable",
+      "counter": { "name": "qdrant_unavailable_count", "labels": [] }
+    },
+    {
+      "name": "M3-F-10",
+      "kind": "failure",
+      "failure": "embedding NaN / wrong dim",
+      "counter": { "name": "embedding_reject_count", "labels": [] }
+    },
+    {
+      "name": "M3-F-11",
+      "kind": "failure",
+      "failure": "partial publish / crash",
+      "counter": { "name": "publish_abandoned_count", "labels": [] }
+    },
+    {
+      "name": "M3-F-12",
+      "kind": "failure",
+      "failure": "spend cap crossed",
+      "counter": { "name": "spend_cap_reached_count", "labels": [] }
+    },
+    {
+      "name": "M3-F-13",
+      "kind": "failure",
+      "failure": "daemon or classifier down: the existing M1 counter, no new M3 counter",
+      "counter": { "name": "classifier_unavailable_count", "labels": ["cause"], "registry": "m1_alert_input" }
+    },
+    {
+      "name": "M3-F-14",
+      "kind": "failure",
+      "failure": "storage full (ENOSPC)",
+      "counter": { "name": "storage_full_count", "labels": [] }
+    },
+    {
+      "name": "M3-F-15",
+      "kind": "failure",
+      "failure": "one expected sentence hash the claimify selection reply left undecided (one increment per undecided hash, not per refusal)",
+      "counter": { "name": "selection_missing_hash_count", "labels": [] }
+    },
+    {
+      "name": "M3-F-16",
+      "kind": "failure",
+      "failure": "one sentence hash the claimify selection reply decided that was not in its window (one increment per extra hash, not per refusal)",
+      "counter": { "name": "selection_extra_hash_count", "labels": [] }
+    },
+    {
+      "name": "M3-F-17",
+      "kind": "failure",
+      "failure": "vocabulary generation / validation refusal: the ontology stage refused the run's paper_vocabulary document (paper_vocabulary_refused)",
+      "counter": { "name": "vocabulary_refused_count", "labels": ["reason"] }
+    },
+    {
+      "name": "vocabulary_term_count",
+      "kind": "observability",
+      "failure": null,
+      "counter": { "name": "vocabulary_term_count", "labels": ["kind"] }
+    },
+    {
+      "name": "vocabulary_unmapped_count",
+      "kind": "observability",
+      "failure": null,
+      "counter": { "name": "vocabulary_unmapped_count", "labels": [] }
+    },
+    {
+      "name": "vocabulary_conflicted_count",
+      "kind": "observability",
+      "failure": null,
+      "counter": { "name": "vocabulary_conflicted_count", "labels": [] }
+    },
+    {
+      "name": "mapping_append_refused_count",
+      "kind": "observability",
+      "failure": null,
+      "counter": { "name": "mapping_append_refused_count", "labels": ["reason"] }
+    },
+    {
+      "name": "log_record_invalid_count",
+      "kind": "observability",
+      "failure": null,
+      "counter": { "name": "log_record_invalid_count", "labels": [] }
+    },
+    {
+      "name": "claimed_items",
+      "kind": "observability",
+      "failure": null,
+      "counter": { "name": "claimed_items", "labels": [] }
+    },
+    {
+      "name": "claimify_atomic_count",
+      "kind": "observability",
+      "failure": null,
+      "counter": { "name": "claimify_atomic_count", "labels": [] }
+    },
+    {
+      "name": "publish_committed_count",
+      "kind": "observability",
+      "failure": null,
+      "counter": { "name": "publish_committed_count", "labels": [] }
+    },
+    {
+      "name": "review_rows_written_count",
+      "kind": "observability",
+      "failure": null,
+      "counter": { "name": "review_rows_written_count", "labels": ["reason"] }
+    },
+    {
+      "name": "claims_withheld_count",
+      "kind": "observability",
+      "failure": null,
+      "counter": { "name": "claims_withheld_count", "labels": ["reason"] }
+    },
+    {
+      "name": "oa_egress_refused_count",
+      "kind": "observability",
+      "failure": null,
+      "counter": { "name": "oa_egress_refused_count", "labels": ["reason"] }
+    },
+    {
+      "name": "collection_config_mismatch_count",
+      "kind": "observability",
+      "failure": null,
+      "counter": { "name": "collection_config_mismatch_count", "labels": [] }
+    },
+    {
+      "name": "entity_model_assisted_count",
+      "kind": "observability",
+      "failure": null,
+      "counter": { "name": "entity_model_assisted_count", "labels": [] }
+    },
+    {
+      "name": "resegment_silent_nojoin_count",
+      "kind": "observability",
+      "failure": null,
+      "counter": { "name": "resegment_silent_nojoin_count", "labels": [] }
+    },
+    {
+      "name": "resegment_truncated_span_count",
+      "kind": "observability",
+      "failure": null,
+      "counter": { "name": "resegment_truncated_span_count", "labels": [] }
+    }
+  ],
+  "counter_rule": "Every M3 counter routes through m3_counter() (obs/counters.py): a name that is not registered here raises LookupError, and a label name or value outside the row's closed label set is refused. No counter carries a request-derived value, a query, a term, provider text, a URL, a path or a header. The counters are in-process only (doctor and the M3 signals read them) and are named as listed. One row (M3-F-13) registers an existing M1 counter rather than a new M3 counter, and says so in its counter spec's registry field; that counter is read through M1's alert-input accessor, not through m3_counter()."
+}

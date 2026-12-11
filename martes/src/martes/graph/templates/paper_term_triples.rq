@@ -1,0 +1,24 @@
+# D-4/V10: every triple of one publication graph in which a generated term node appears. Single
+# graph. ?term is substitutable and projected: the cross-paper path runs this template once per
+# mapped local term with a typed IRI substitution and unions the rows in code. A term may be the
+# subject (its own declarations), the predicate (a generated predicate/relation) or the object
+# (an instance of a generated class).
+PREFIX martes: <https://martes.invalid/ontology/1#>
+SELECT DISTINCT ?term ?subject ?predicate ?object
+WHERE {
+    {
+        ?term ?predicate ?object .
+        BIND(?term AS ?subject)
+    }
+    UNION
+    {
+        ?subject ?term ?object .
+        BIND(?term AS ?predicate)
+    }
+    UNION
+    {
+        ?subject ?predicate ?term .
+        BIND(?term AS ?object)
+    }
+}
+ORDER BY ?subject ?predicate ?object

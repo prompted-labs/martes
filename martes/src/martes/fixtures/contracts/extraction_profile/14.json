@@ -1,0 +1,25 @@
+{
+  "input": "martes.prompt_input.extraction_profile/0",
+  "profile_id": "prof.s08.ep14",
+  "query": {
+    "material_class": "photovoltaic_absorber",
+    "properties": [
+      {
+        "id": "band_gap",
+        "unit": "eV"
+      }
+    ]
+  },
+  "paper": {
+    "publication_id": "pub.s08.ep14",
+    "title": "Optical gaps of candidate absorber compounds",
+    "abstract": "Zinc oxide exhibits a direct band gap of 3.37 eV at room temperature. Silicon has an indirect band gap of 1.12 eV at 300 K. Density functional theory calculations used the PBE functional.",
+    "outline": [
+      "abstract",
+      "introduction",
+      "methods",
+      "discussion",
+      "figures"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+# Build-context exclusions for the engine image (plan S-10: "its build context excludes
+# martes/tests/"; SEC-R4-01; amendment 1 item 2; consult C5). BuildKit uses this file instead of
+# ../../.dockerignore for deploy/engine/Dockerfile, so it repeats the secret rules.
+
+.git
+.venv
+.mypy_cache
+.pytest_cache
+.ruff_cache
+**/__pycache__
+**/*.py[cod]
+
+# No test code in the engine image, so no test-only kind or overlay can be registered there.
+tests
+
+# deploy/ never enters the context, except the hash-pinned build tool list.
+deploy/*
+!deploy/engine/
+deploy/engine/*
+!deploy/engine/uv-requirements.txt
+!deploy/engine/build-requirements.txt
+
+# Secrets and local state. These come LAST so that no negation above can re-include them.
+**/.env
+**/.env.*
+**/*.env
+**/secrets
+**/.data
+tests/staging

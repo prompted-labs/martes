@@ -1,0 +1,30 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs06",
+  "properties": [
+    {
+      "id": "ionic_conductivity",
+      "unit": "S/cm"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "779e4213c3d30d4977b7e4eb499239522855a92369b55cb907f506edae55d9c7",
+      "page": 1,
+      "section": "results",
+      "text": "Samples were prepared by solid-state reaction and annealed under argon."
+    },
+    {
+      "sentence_hash": "55d9e83846bb7474af76fecee87470dce27ef7b9398954d37419c29d3ff12e35",
+      "page": 1,
+      "section": "discussion",
+      "text": "Li10GeP2S12 reaches an ionic conductivity of 12 mS/cm at room temperature."
+    },
+    {
+      "sentence_hash": "420797b93f6672ed7646b0a19a4764d71b324a52fb7a9989225ed83f89190117",
+      "page": 1,
+      "section": "discussion",
+      "text": "The ionic conductivity of LiPON thin films is about 2 × 10^-6 S/cm."
+    }
+  ]
+}

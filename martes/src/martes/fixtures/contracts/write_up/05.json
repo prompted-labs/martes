@@ -1,0 +1,85 @@
+{
+  "input": "martes.prompt_input.write_up/0",
+  "query_spec": {
+    "material_class": "structural_alloy",
+    "hard_filters": [],
+    "preferences": [
+      {
+        "property": "density",
+        "direction": "maximize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "bulk_modulus",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "melting_point",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "candidates": [
+    {
+      "slot": 1,
+      "properties": [
+        {
+          "property": "density",
+          "value": 2.53,
+          "unit": "g/cm^3",
+          "evidence_ids": [
+            "ev.s08.wu05.001"
+          ]
+        },
+        {
+          "property": "bulk_modulus",
+          "value": null,
+          "unit": "GPa",
+          "evidence_ids": []
+        },
+        {
+          "property": "melting_point",
+          "value": 2227.0,
+          "unit": "K",
+          "evidence_ids": [
+            "ev.s08.wu05.002"
+          ]
+        }
+      ],
+      "caveats": [
+        "computed_not_measured",
+        "single_source"
+      ],
+      "missing_fields": [
+        "bulk_modulus"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev.s08.wu05.001",
+      "slot": 1,
+      "property": "density",
+      "value": 2.53,
+      "unit": "g/cm^3",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    },
+    {
+      "evidence_id": "ev.s08.wu05.002",
+      "slot": 1,
+      "property": "melting_point",
+      "value": 2227.0,
+      "unit": "K",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    }
+  ]
+}

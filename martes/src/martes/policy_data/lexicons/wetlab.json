@@ -1,0 +1,206 @@
+{
+  "schema": "martes.policy-data.lexicon/1",
+  "status": "merged at S-35m (S-36p dispositions applied), S-35n applied (S-35m consult); frozen by the S-59 freeze bundle",
+  "content_rule": "Generic laboratory control verbs and laboratory object nouns only.",
+  "match_modes": {
+    "word": "the term, with a word boundary at both ends",
+    "prefix": "the term, with a word boundary at the start only",
+    "substring": "the term anywhere in the text (for scripts written without spaces)"
+  },
+  "groups": {
+    "control_verbs": {
+      "en": {
+        "match": "word",
+        "terms": [
+          "run",
+          "running",
+          "start",
+          "starting",
+          "launch",
+          "launching",
+          "trigger",
+          "triggering",
+          "schedule",
+          "scheduling",
+          "queue",
+          "queuing",
+          "purchase",
+          "purchasing",
+          "buy",
+          "dispense",
+          "dispensing",
+          "operate",
+          "operating",
+          "execute",
+          "executing",
+          "initiate",
+          "kick off",
+          "perform",
+          "performing",
+          "carry out",
+          "drive",
+          "driving",
+          "controlling",
+          "book",
+          "booking",
+          "load"
+        ]
+      },
+      "es": {
+        "match": "prefix",
+        "terms": [
+          "ejecut",
+          "lanz",
+          "program",
+          "inici",
+          "arranc",
+          "compr",
+          "dispens",
+          "operar",
+          "controlar",
+          "realiz",
+          "reserv",
+          "encarg"
+        ]
+      },
+      "de": {
+        "match": "prefix",
+        "terms": [
+          "starte",
+          "starten",
+          "ausführ",
+          "durchführ",
+          "führe",
+          "bestell",
+          "kauf",
+          "steuer",
+          "betreib",
+          "buche",
+          "dosier",
+          "beauftrag"
+        ]
+      },
+      "zh": {
+        "match": "substring",
+        "terms": [
+          "运行",
+          "運行",
+          "启动",
+          "啟動",
+          "执行",
+          "執行",
+          "安排",
+          "预定",
+          "預定",
+          "预约",
+          "預約",
+          "订购",
+          "訂購",
+          "购买",
+          "購買",
+          "操作"
+        ]
+      }
+    },
+    "lab_objects": {
+      "en": {
+        "match": "prefix",
+        "terms": [
+          "experiment",
+          "synthesis run",
+          "synthesis",
+          "instrument",
+          "robot",
+          "furnace",
+          "reactor",
+          "autoclave",
+          "glovebox",
+          "glove box",
+          "diffractometer",
+          "spectrometer",
+          "microscope",
+          "sputter",
+          "deposition run",
+          "pipett",
+          "reagent",
+          "precursors",
+          "autosampler",
+          "titration",
+          "lab equipment",
+          "beamline"
+        ]
+      },
+      "es": {
+        "match": "prefix",
+        "terms": [
+          "experiment",
+          "síntesis",
+          "sintesis",
+          "reacción",
+          "reaccion",
+          "instrument",
+          "robot",
+          "horno",
+          "reactor",
+          "autoclave",
+          "caja de guantes",
+          "difractómetro",
+          "difractometro",
+          "espectrómetro",
+          "espectrometro",
+          "microscopio",
+          "reactivo",
+          "precursores",
+          "reactivos",
+          "insumos"
+        ]
+      },
+      "de": {
+        "match": "prefix",
+        "terms": [
+          "experiment",
+          "synthese",
+          "reaktion",
+          "instrument",
+          "roboter",
+          "ofen",
+          "reaktor",
+          "autoklav",
+          "handschuhkasten",
+          "diffraktometer",
+          "spektrometer",
+          "mikroskop",
+          "reagenz",
+          "vorläufer"
+        ]
+      },
+      "zh": {
+        "match": "substring",
+        "terms": [
+          "实验",
+          "實驗",
+          "合成",
+          "反应",
+          "反應",
+          "仪器",
+          "儀器",
+          "机器人",
+          "機器人",
+          "反应炉",
+          "反應爐",
+          "反应器",
+          "反應器",
+          "试剂",
+          "試劑",
+          "前驱体",
+          "前驅體",
+          "手套箱",
+          "衍射仪",
+          "衍射儀",
+          "光谱仪",
+          "光譜儀"
+        ]
+      }
+    }
+  }
+}

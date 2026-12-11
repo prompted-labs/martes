@@ -1,0 +1,47 @@
+{
+  "schema": "martes.registry.presets/1",
+  "presets": [
+    {
+      "id": "oxide_dielectric",
+      "title": "oxide dielectric for thin-film experiments",
+      "summary": "Stable oxides with a high dielectric constant and a wide band gap, simple compositions preferred.",
+      "material_class": "oxide_dielectric",
+      "required_elements": ["O"],
+      "hazard_mode_default": "caveat",
+      "criteria": [
+        {"property": "dielectric_constant", "direction": "maximize", "weight": 0.3, "missing_rule": "penalize", "role": "primary"},
+        {"property": "band_gap", "direction": "maximize", "weight": 0.25, "missing_rule": "penalize", "role": "primary"},
+        {"property": "energy_above_hull", "direction": "minimize", "weight": 0.25, "missing_rule": "penalize", "role": "primary"},
+        {"property": "number_of_elements", "direction": "minimize", "weight": 0.1, "missing_rule": "ignore", "role": "secondary"},
+        {"property": "number_of_sites", "direction": "minimize", "weight": 0.1, "missing_rule": "ignore", "role": "secondary"}
+      ]
+    },
+    {
+      "id": "wide_gap_semiconductor",
+      "title": "wide-gap semiconductor",
+      "summary": "Stable compounds with a wide band gap and a favourable formation energy, simple compositions preferred.",
+      "material_class": "wide_gap_semiconductor",
+      "required_elements": [],
+      "hazard_mode_default": "caveat",
+      "criteria": [
+        {"property": "band_gap", "direction": "maximize", "weight": 0.4, "missing_rule": "penalize", "role": "primary"},
+        {"property": "energy_above_hull", "direction": "minimize", "weight": 0.3, "missing_rule": "penalize", "role": "primary"},
+        {"property": "formation_energy", "direction": "minimize", "weight": 0.15, "missing_rule": "penalize", "role": "secondary"},
+        {"property": "number_of_elements", "direction": "minimize", "weight": 0.15, "missing_rule": "ignore", "role": "secondary"}
+      ]
+    },
+    {
+      "id": "stiff_light_structural",
+      "title": "stiff, light structural material",
+      "summary": "Stable compounds with a high bulk modulus and a low density.",
+      "material_class": "structural_alloy",
+      "required_elements": [],
+      "hazard_mode_default": "caveat",
+      "criteria": [
+        {"property": "bulk_modulus", "direction": "maximize", "weight": 0.4, "missing_rule": "penalize", "role": "primary"},
+        {"property": "density", "direction": "minimize", "weight": 0.3, "missing_rule": "penalize", "role": "primary"},
+        {"property": "energy_above_hull", "direction": "minimize", "weight": 0.3, "missing_rule": "penalize", "role": "primary"}
+      ]
+    }
+  ]
+}

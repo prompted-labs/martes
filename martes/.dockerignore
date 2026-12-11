@@ -1,0 +1,31 @@
+# Build-context exclusions for martes images (plan S-10; amendment 1 item 2; consult C5).
+# Applies to every build whose context is martes/ and whose Dockerfile has no
+# <Dockerfile>.dockerignore beside it (the test-runner image). The engine and otlp-receiver
+# Dockerfiles carry their own file, which repeats the secret rules below: BuildKit uses the
+# per-Dockerfile file INSTEAD of this one. tests/scans/deploy/deploy_scans.py checks all three.
+
+.git
+.venv
+.mypy_cache
+.pytest_cache
+.ruff_cache
+**/__pycache__
+**/*.py[cod]
+# Finder metadata is not a build input: it would change the image on a Mac host.
+**/.DS_Store
+
+# deploy/ never enters a context, except the hash-pinned build tool list.
+deploy/*
+!deploy/engine/
+deploy/engine/*
+!deploy/engine/uv-requirements.txt
+!deploy/engine/build-requirements.txt
+
+# Secrets and local state. These come LAST so that no negation above can re-include them.
+**/.env
+**/.env.*
+**/*.env
+**/secrets
+**/.data
+tests/staging
+tests/recordings

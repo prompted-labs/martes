@@ -1,0 +1,83 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "martes"
+version = "0.0.0"
+description = "martes: evidence-grounded materials-candidate triage engine"
+license = "AGPL-3.0-only"
+classifiers = ["License :: OSI Approved :: GNU Affero General Public License v3"]
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic-ai-slim[openai]==2.68.0",
+    "pydantic-ai-harness==0.68.0",
+    "pydantic==2.14.3",
+    "httpx2",
+    "logfire==5.6.0",
+    "logfire-sdk==5.6.0",
+    "opentelemetry-sdk==1.45.2",
+    "qdrant-client==1.20.0",
+    "pyoxigraph==0.5.13",
+    "pyshacl==0.40.2",
+    "rdflib==7.6.0",
+    "owlrl==7.6.2",
+    "jinja2==3.1.6",
+    "markupsafe==3.0.4",
+]
+
+[project.scripts]
+martes = "martes.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff",
+    "mypy",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/martes"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+    "live: exercises a real external service or the host daemon; never run by default offline lanes",
+    "daemon_mutating: changes state on the host Ollama daemon (for example temporary test tags); proving lane only",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+# Plain `uv run mypy` checks src and tests in one run. Tests have no __init__.py: package-style
+# imports (admin, capture, proving, scans) resolve from tests/, and each directory below is a
+# base because its support module is imported by bare name (pytest's rootdir-less layout).
+files = ["src", "tests"]
+explicit_package_bases = true
+mypy_path = "src,tests,tests/proving/cases/selftest,tests/unit/admin,tests/unit/cli,tests/unit/config,tests/unit/egress,tests/unit/graph,tests/unit/llm,tests/unit/m3,tests/unit/mapping,tests/unit/obs,tests/unit/ontology,tests/unit/prompts,tests/unit/testinfra"
+# Each of these directories is a base, so its conftest.py would be the module `conftest` a
+# second time; pytest fixes that file name, and no __init__.py is added, so they are excluded.
+exclude = [
+    '^tests/proving/cases/selftest/conftest\.py$',
+    '^tests/unit/(admin|cli|config|egress|llm|obs|testinfra)/conftest\.py$',
+    '^tests/unit/m3/conftest\.py$',
+    '^tests/unit/ontology/conftest\.py$',
+]
+
+# PyMuPDF is installed only in the parser image (deploy/parser/requirements.txt); the engine tree
+# and the dev test environment do not have it, and worker.py imports it inside parse_document.
+[[tool.mypy.overrides]]
+module = ["pymupdf", "fitz"]
+ignore_missing_imports = true

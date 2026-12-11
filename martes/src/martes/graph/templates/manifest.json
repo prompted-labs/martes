@@ -1,0 +1,50 @@
+{
+  "manifest_version": "1",
+  "templates": {
+    "provenance_chain": {
+      "file": "provenance_chain.rq",
+      "sha256": "bfb4074dd14407a79226e898c1faecd793a72fc5ed0a1db139b2e453c14ac968",
+      "kind": "query"
+    },
+    "provenance_chain_document": {
+      "file": "provenance_chain_document.rq",
+      "sha256": "b346426b1e8a311a2980ffdbdb7c219e44e55cbe1f401984164598e6f434eb48",
+      "kind": "query"
+    },
+    "claims_of_publication": {
+      "file": "claims_of_publication.rq",
+      "sha256": "6a1508d85e2c0f1fa7fa40be3dbf8c98cfcefe2a0471156834cb540d37a1a851",
+      "kind": "query"
+    },
+    "triple_count": {
+      "file": "triple_count.rq",
+      "sha256": "a7c744eaa2fdc785517981d75611c9d03e6559162ff1e37b44e4e64b081dcc12",
+      "kind": "query"
+    },
+    "crop_node": {
+      "file": "crop_node.rq",
+      "sha256": "b804607a4d60a0ba3d82cb1191f782bae9eb9d0d201c2022c3bdc70684894ec0",
+      "kind": "query"
+    },
+    "claim_node": {
+      "file": "claim_node.rq",
+      "sha256": "365f438ecdd217df7bc50d28199f2046f807e881e31a3e18d0945883f865bc7b",
+      "kind": "query"
+    },
+    "publication_graphs": {
+      "file": "publication_graphs.rq",
+      "sha256": "79264be7db96743aef0174e337e78dc6fa020be2b43b0f78ed5831777a715316",
+      "kind": "query"
+    },
+    "paper_vocabulary_of_publication": {
+      "file": "paper_vocabulary_of_publication.rq",
+      "sha256": "1378e72cdc5abd38ae7ba946623a5c2099e33c0dfe96bbca592e59d246db3fbf",
+      "kind": "query"
+    },
+    "paper_term_triples": {
+      "file": "paper_term_triples.rq",
+      "sha256": "60e690899d809415cda0af2bc86d1c62c618ca2a0b9e40cd21b9e33b76aa06d5",
+      "kind": "query"
+    }
+  }
+}

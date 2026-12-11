@@ -1,0 +1,174 @@
+{
+  "input": "martes.prompt_input.write_up/0",
+  "query_spec": {
+    "material_class": "thermoelectric",
+    "hard_filters": [],
+    "preferences": [
+      {
+        "property": "zt",
+        "direction": "maximize",
+        "weight": 1.0,
+        "missing_rule": "penalize"
+      },
+      {
+        "property": "thermal_conductivity",
+        "direction": "minimize",
+        "weight": 0.5,
+        "missing_rule": "penalize"
+      }
+    ],
+    "fuzzy_defaults": [],
+    "mode": "triage"
+  },
+  "candidates": [
+    {
+      "slot": 1,
+      "properties": [
+        {
+          "property": "zt",
+          "value": 1.21,
+          "unit": "1",
+          "evidence_ids": [
+            "ev.s08.wu07.001"
+          ]
+        },
+        {
+          "property": "thermal_conductivity",
+          "value": 288.3,
+          "unit": "W/(m*K)",
+          "evidence_ids": [
+            "ev.s08.wu07.002",
+            "ev.s08.wu07.003"
+          ]
+        }
+      ],
+      "caveats": [],
+      "missing_fields": []
+    },
+    {
+      "slot": 2,
+      "properties": [
+        {
+          "property": "zt",
+          "value": 0.2,
+          "unit": "1",
+          "evidence_ids": [
+            "ev.s08.wu07.004"
+          ]
+        },
+        {
+          "property": "thermal_conductivity",
+          "value": 214.5,
+          "unit": "W/(m*K)",
+          "evidence_ids": [
+            "ev.s08.wu07.005"
+          ]
+        }
+      ],
+      "caveats": [
+        "single_source"
+      ],
+      "missing_fields": []
+    },
+    {
+      "slot": 3,
+      "properties": [
+        {
+          "property": "zt",
+          "value": 1.93,
+          "unit": "1",
+          "evidence_ids": [
+            "ev.s08.wu07.006",
+            "ev.s08.wu07.007"
+          ]
+        },
+        {
+          "property": "thermal_conductivity",
+          "value": 462.1,
+          "unit": "W/(m*K)",
+          "evidence_ids": [
+            "ev.s08.wu07.008"
+          ]
+        }
+      ],
+      "caveats": [
+        "computed_not_measured"
+      ],
+      "missing_fields": []
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev.s08.wu07.001",
+      "slot": 1,
+      "property": "zt",
+      "value": 1.21,
+      "unit": "1",
+      "source_kind": "database",
+      "method": "dft_hse"
+    },
+    {
+      "evidence_id": "ev.s08.wu07.002",
+      "slot": 1,
+      "property": "thermal_conductivity",
+      "value": 288.3,
+      "unit": "W/(m*K)",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    },
+    {
+      "evidence_id": "ev.s08.wu07.003",
+      "slot": 1,
+      "property": "thermal_conductivity",
+      "value": 288.3,
+      "unit": "W/(m*K)",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    },
+    {
+      "evidence_id": "ev.s08.wu07.004",
+      "slot": 2,
+      "property": "zt",
+      "value": 0.2,
+      "unit": "1",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    },
+    {
+      "evidence_id": "ev.s08.wu07.005",
+      "slot": 2,
+      "property": "thermal_conductivity",
+      "value": 214.5,
+      "unit": "W/(m*K)",
+      "source_kind": "database",
+      "method": "dft_pbe"
+    },
+    {
+      "evidence_id": "ev.s08.wu07.006",
+      "slot": 3,
+      "property": "zt",
+      "value": 1.93,
+      "unit": "1",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    },
+    {
+      "evidence_id": "ev.s08.wu07.007",
+      "slot": 3,
+      "property": "zt",
+      "value": 1.93,
+      "unit": "1",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    },
+    {
+      "evidence_id": "ev.s08.wu07.008",
+      "slot": 3,
+      "property": "thermal_conductivity",
+      "value": 462.1,
+      "unit": "W/(m*K)",
+      "source_kind": "paper",
+      "method": "literature_compilation"
+    }
+  ]
+}

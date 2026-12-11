@@ -1,0 +1,126 @@
+{
+  "schema": "martes.extraction_profile.m3/1",
+  "profile_version": "1.2.0",
+  "profile_id": "profile.m3.1",
+  "material_class": "battery_cathode",
+  "property_ids": [
+    "specific_capacity",
+    "average_voltage",
+    "ionic_conductivity",
+    "electrical_conductivity",
+    "density"
+  ],
+  "sections": [
+    "abstract",
+    "introduction",
+    "methods",
+    "results",
+    "discussion",
+    "tables",
+    "figures"
+  ],
+  "surface_forms": {
+    "specific_capacity": [
+      "specific capacity",
+      "gravimetric capacity",
+      "charge capacity",
+      "discharge capacity",
+      "reversible capacity",
+      "specific capacities",
+      "gravimetric capacities",
+      "charge capacities",
+      "discharge capacities",
+      "reversible capacities"
+    ],
+    "average_voltage": [
+      "average voltage",
+      "operating voltage",
+      "mean voltage",
+      "plateau voltage"
+    ],
+    "ionic_conductivity": [
+      "ionic conductivity",
+      "ion conductivity",
+      "ionic conduction"
+    ],
+    "electrical_conductivity": [
+      "electrical conductivity",
+      "electronic conductivity"
+    ],
+    "density": [
+      "density",
+      "mass density",
+      "tap density"
+    ]
+  },
+  "surface_form_exclusions": {
+    "density": [
+      {
+        "id": "density.energy",
+        "pattern": "\\b(?:energy|power)[\\s-]+densit(?:y|ies)\\b",
+        "reason": "energy or power density is an energy-storage quantity, not mass density"
+      },
+      {
+        "id": "density.current_charge",
+        "pattern": "\\b(?:current|charge)[\\s-]+densit(?:y|ies)\\b",
+        "reason": "current or charge density is an electrochemical rate quantity, not mass density"
+      },
+      {
+        "id": "density.electronic",
+        "pattern": "\\b(?:electron|carrier|defect)[\\s-]+densit(?:y|ies)\\b",
+        "reason": "electron, carrier or defect density counts particles or defects, not mass per volume"
+      },
+      {
+        "id": "density.packing",
+        "pattern": "\\bpacking[\\s-]+densit(?:y|ies)\\b",
+        "reason": "packing density is a dimensionless fraction, not g/cm^3"
+      },
+      {
+        "id": "density.of_states",
+        "pattern": "\\bdensit(?:y|ies)[\\s-]+of[\\s-]+states\\b",
+        "reason": "density of states is an electronic-structure quantity"
+      },
+      {
+        "id": "density.functional",
+        "pattern": "\\bdensit(?:y|ies)[\\s-]+functional\\b",
+        "reason": "density functional theory names a computational method"
+      }
+    ]
+  },
+  "surface_form_semantics": {
+    "consumer": "S11 extraction stage, limb 5d (property-surface provenance)",
+    "pattern_kind": "regular expression, case-insensitive (re.IGNORECASE), applied to the sentence text",
+    "match_order": "within one property, match the longest declared surface form first, so 'tap density' and 'mass density' are not also counted as the bare 'density'",
+    "exclusion_effect": "a sentence that matches any exclusion pattern for a property does not evidence a value of that property, even when it also matches a declared surface form; the value is withheld fail-closed, never bound to the property",
+    "distinct_forms": {
+      "density": {
+        "tap density": "tapped powder density in g/cm^3: a genuine density surface form with its own measurement basis, never an alias of mass density and never rewritten to it"
+      }
+    },
+    "evidence": "Measured over three OA full texts: 10.3390/ijms27156797 77 density hits (54 energy density, 11 tap density with g/cm^3 values); 10.1039/d6ra06938j 47 hits (mostly energy density and density of states); 10.1007/s40820-026-02241-5 29 hits (no mass-density value). Record: the run record."
+  },
+  "unit_surface_equivalents": {
+    "mah/g": "mah/g",
+    "ma h/g": "mah/g",
+    "mah g-1": "mah/g",
+    "mah*g-1": "mah/g",
+    "v": "v",
+    "s/cm": "s/cm",
+    "s cm-1": "s/cm",
+    "s*cm-1": "s/cm",
+    "s/m": "s/m",
+    "s m-1": "s/m",
+    "s*m-1": "s/m",
+    "g/cm^3": "g/cm^3",
+    "g/cm3": "g/cm^3",
+    "g cm-3": "g/cm^3",
+    "g*cm-3": "g/cm^3"
+  },
+  "seeding": {
+    "papers_read": [
+      "10.3389/fpsyg.2014.00001",
+      "10.1186/s12302-022-00680-6"
+    ],
+    "result": "Measured over both canonical texts: no declared property surface form occurs in either paper, and no numeric value carries a declared unit (the one 'v' token is a postal code). The selected papers therefore contribute neither a surface form nor a unit spelling. Every surface form below is seeded from the frozen property registry title and synonyms, so every declared property carries a non-empty surface form. The paper-level gap is recorded in the S10a prompt notes."
+  }
+}

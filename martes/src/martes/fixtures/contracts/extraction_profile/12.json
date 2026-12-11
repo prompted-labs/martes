@@ -1,0 +1,35 @@
+{
+  "input": "martes.prompt_input.extraction_profile/0",
+  "profile_id": "prof.s08.ep12",
+  "query": {
+    "material_class": "battery_anode",
+    "properties": [
+      {
+        "id": "specific_capacity",
+        "unit": "mAh/g"
+      },
+      {
+        "id": "average_voltage",
+        "unit": "V"
+      },
+      {
+        "id": "energy_above_hull",
+        "unit": "eV/atom"
+      }
+    ]
+  },
+  "paper": {
+    "publication_id": "pub.s08.ep12",
+    "title": "Lithium storage in carbon and titanate anodes",
+    "abstract": "LiMn2O4 offers a theoretical capacity of 148 mAh/g. LiFePO4 operates at an average voltage of 3.45 V versus Li/Li+. Samples were prepared by solid-state reaction and annealed under argon.",
+    "outline": [
+      "abstract",
+      "introduction",
+      "methods",
+      "results",
+      "discussion",
+      "tables",
+      "figures"
+    ]
+  }
+}

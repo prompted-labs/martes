@@ -1,0 +1,14 @@
+# Build-context exclusions for the otlp-receiver image: an allow-list. Only the collector
+# configuration and the data directory marker enter the context. Repeats the secret rules
+# because BuildKit uses this file instead of ../../.dockerignore (consult C5).
+
+*
+!deploy/otlp-receiver/config.yaml
+!deploy/otlp-receiver/data/.keep
+
+**/.env
+**/.env.*
+**/*.env
+**/secrets
+**/.data
+tests/staging

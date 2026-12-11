@@ -1,0 +1,52 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs08",
+  "properties": [
+    {
+      "id": "melting_point",
+      "unit": "K"
+    },
+    {
+      "id": "density",
+      "unit": "g/cm^3"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "7fc4cdeddd6c8425fcc0936655dbf112e0b927395b047a9250a70bc4afc1b9dd",
+      "page": 1,
+      "section": "discussion",
+      "text": "Silicon carbide has a density of 3.21 g/cm^3."
+    },
+    {
+      "sentence_hash": "2eb743c0df1a1eee9ec9da6d8e894cb6738072678d457dfb8db197acf17fff8b",
+      "page": 1,
+      "section": "discussion",
+      "text": "The electrodes were cycled between 2.5 V and 4.2 V at a rate of C/10."
+    },
+    {
+      "sentence_hash": "4e83b9aeb4bc50b7bafdfc152f658c38b860f474d0e89feb6de855bf3ef187eb",
+      "page": 1,
+      "section": "discussion",
+      "text": "The measurements were repeated three times on independent samples."
+    },
+    {
+      "sentence_hash": "2a2c8b01e6202f77833e32cc4845a7bdae16db738534b03edd3118ddd8720e4a",
+      "page": 2,
+      "section": "discussion",
+      "text": "Alumina has a melting point of about 2345 K."
+    },
+    {
+      "sentence_hash": "bb75fe4fd0254e599c39e597c4cf9d82133d37f43374a25ef63bbc7d2fbe0905",
+      "page": 2,
+      "section": "results",
+      "text": "Iron melts at 1811 K."
+    },
+    {
+      "sentence_hash": "4a9486f745b023039def5febdffe512adb2e3923586733809cc3cbcb17f41dd7",
+      "page": 2,
+      "section": "discussion",
+      "text": "Magnesium has a density of 1.74 g/cm^3."
+    }
+  ]
+}

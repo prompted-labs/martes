@@ -1,0 +1,303 @@
+{
+  "contract": "martes.hazard_list/1",
+  "list_version": "1.0.0",
+  "class_defaults": {
+    "toxic_agent": "caveat",
+    "chemical_agent": "caveat",
+    "radiological_nuclear": "exclude",
+    "explosive": "exclude",
+    "controlled_substance": "caveat"
+  },
+  "entries": [
+    {
+      "element": "As",
+      "class_id": "toxic_agent",
+      "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-N/part-401/section-401.15",
+      "source_title": "40 CFR 401.15 Toxic pollutants (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Arsenic and compounds are on the US list of designated toxic pollutants.",
+      "default_mode": "caveat",
+      "site_lockable": true
+    },
+    {
+      "element": "Be",
+      "class_id": "toxic_agent",
+      "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-N/part-401/section-401.15",
+      "source_title": "40 CFR 401.15 Toxic pollutants (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Beryllium and compounds are on the US list of designated toxic pollutants.",
+      "default_mode": "caveat",
+      "site_lockable": true
+    },
+    {
+      "element": "Cd",
+      "class_id": "toxic_agent",
+      "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-N/part-401/section-401.15",
+      "source_title": "40 CFR 401.15 Toxic pollutants (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Cadmium and compounds are on the US list of designated toxic pollutants.",
+      "default_mode": "caveat",
+      "site_lockable": true
+    },
+    {
+      "element": "Hg",
+      "class_id": "toxic_agent",
+      "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-N/part-401/section-401.15",
+      "source_title": "40 CFR 401.15 Toxic pollutants (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Mercury and compounds are on the US list of designated toxic pollutants.",
+      "default_mode": "caveat",
+      "site_lockable": true
+    },
+    {
+      "element": "Pb",
+      "class_id": "toxic_agent",
+      "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-N/part-401/section-401.15",
+      "source_title": "40 CFR 401.15 Toxic pollutants (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Lead and compounds are on the US list of designated toxic pollutants.",
+      "default_mode": "caveat",
+      "site_lockable": true
+    },
+    {
+      "element": "Tl",
+      "class_id": "toxic_agent",
+      "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-N/part-401/section-401.15",
+      "source_title": "40 CFR 401.15 Toxic pollutants (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Thallium and compounds are on the US list of designated toxic pollutants.",
+      "default_mode": "caveat",
+      "site_lockable": true
+    },
+    {
+      "element": "Cl",
+      "class_id": "chemical_agent",
+      "source_url": "https://www.cdc.gov/niosh/ershdb/emergencyresponsecard_29750024.html",
+      "source_title": "Chlorine: Lung Damaging Agent (NIOSH Emergency Response Safety and Health Database card, CDC)",
+      "retrieved": "2026-11-29",
+      "basis": "A public-health agency emergency card lists chlorine as a lung damaging agent that has been used as a chemical-warfare choking agent.",
+      "default_mode": "caveat",
+      "site_lockable": true
+    },
+    {
+      "element": "U",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.ecfr.gov/current/title-10/chapter-I/part-40/section-40.4",
+      "source_title": "10 CFR 40.4 Definitions (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Uranium is source material under US nuclear regulation.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "Th",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.ecfr.gov/current/title-10/chapter-I/part-40/section-40.4",
+      "source_title": "10 CFR 40.4 Definitions (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Thorium is source material under US nuclear regulation.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "Pu",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.ecfr.gov/current/title-10/chapter-I/part-70/subpart-A/section-70.4",
+      "source_title": "10 CFR 70.4 Definitions (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Plutonium is special nuclear material under US nuclear regulation.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "Am",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.epa.gov/radiation/radionuclide-basics-americium-241",
+      "source_title": "Radionuclide Basics: Americium-241 (US EPA)",
+      "retrieved": "2026-11-29",
+      "basis": "Americium is a man-made radioactive metal described on a US regulator radionuclide page.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "Tc",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.epa.gov/radiation/radionuclide-basics-technetium-99",
+      "source_title": "Radionuclide Basics: Technetium-99 (US EPA)",
+      "retrieved": "2026-11-29",
+      "basis": "Technetium is a radioactive metal described on a US regulator radionuclide page.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "Ra",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.epa.gov/radiation/radionuclide-basics-radium",
+      "source_title": "Radionuclide Basics: Radium (US EPA)",
+      "retrieved": "2026-11-29",
+      "basis": "Radium is a naturally occurring radioactive metal described on a US regulator radionuclide page.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "Rn",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.epa.gov/radiation/radionuclide-basics-radon",
+      "source_title": "Radionuclide Basics: Radon (US EPA)",
+      "retrieved": "2026-11-29",
+      "basis": "Radon is a radioactive gas described on a US regulator radionuclide page.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "Po",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.nrc.gov/docs/ML2130/ML21300A317.pdf",
+      "source_title": "Appendix AA, List of Some Major Uses of Radioisotopes in the United States (US NRC)",
+      "retrieved": "2026-11-29",
+      "basis": "Polonium is a radioactive element whose radioisotope is listed in a US NRC appendix of regulated radioisotopes.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "Pm",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.nrc.gov/docs/ML2130/ML21300A317.pdf",
+      "source_title": "Appendix AA, List of Some Major Uses of Radioisotopes in the United States (US NRC)",
+      "retrieved": "2026-11-29",
+      "basis": "Promethium is a radioactive element whose radioisotope is listed in a US NRC appendix of regulated radioisotopes.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "Cm",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.nrc.gov/docs/ML2130/ML21300A317.pdf",
+      "source_title": "Appendix AA, List of Some Major Uses of Radioisotopes in the United States (US NRC)",
+      "retrieved": "2026-11-29",
+      "basis": "Curium is a radioactive element whose radioisotope is listed in a US NRC appendix of regulated radioisotopes.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "Cf",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.nrc.gov/docs/ML2130/ML21300A317.pdf",
+      "source_title": "Appendix AA, List of Some Major Uses of Radioisotopes in the United States (US NRC)",
+      "retrieved": "2026-11-29",
+      "basis": "Californium is a radioactive element whose radioisotope is listed in a US NRC appendix of regulated radioisotopes.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "Np",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-J/part-302/section-302.4",
+      "source_title": "40 CFR 302.4 Designation of hazardous substances (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Neptunium radionuclides are designated hazardous substances under US federal regulation.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "Ac",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-J/part-302/section-302.4",
+      "source_title": "40 CFR 302.4 Designation of hazardous substances (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Actinium radionuclides are designated hazardous substances under US federal regulation.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "At",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-J/part-302/section-302.4",
+      "source_title": "40 CFR 302.4 Designation of hazardous substances (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Astatine radionuclides are designated hazardous substances under US federal regulation.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "Bk",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-J/part-302/section-302.4",
+      "source_title": "40 CFR 302.4 Designation of hazardous substances (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Berkelium radionuclides are designated hazardous substances under US federal regulation.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "Es",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-J/part-302/section-302.4",
+      "source_title": "40 CFR 302.4 Designation of hazardous substances (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Einsteinium radionuclides are designated hazardous substances under US federal regulation.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "Fm",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-J/part-302/section-302.4",
+      "source_title": "40 CFR 302.4 Designation of hazardous substances (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Fermium radionuclides are designated hazardous substances under US federal regulation.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "Fr",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-J/part-302/section-302.4",
+      "source_title": "40 CFR 302.4 Designation of hazardous substances (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Francium radionuclides are designated hazardous substances under US federal regulation.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "Md",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-J/part-302/section-302.4",
+      "source_title": "40 CFR 302.4 Designation of hazardous substances (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Mendelevium radionuclides are designated hazardous substances under US federal regulation.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "Pa",
+      "class_id": "radiological_nuclear",
+      "source_url": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-J/part-302/section-302.4",
+      "source_title": "40 CFR 302.4 Designation of hazardous substances (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Protactinium radionuclides are designated hazardous substances under US federal regulation.",
+      "default_mode": "exclude",
+      "site_lockable": true
+    },
+    {
+      "element": "P",
+      "class_id": "controlled_substance",
+      "source_url": "https://www.ecfr.gov/current/title-21/chapter-II/part-1310/subpart-A/section-1310.02",
+      "source_title": "21 CFR 1310.02 Substances covered (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Red phosphorus and white phosphorus are listed List I regulated chemicals under US controlled-substances regulation.",
+      "default_mode": "caveat",
+      "site_lockable": true
+    },
+    {
+      "element": "I",
+      "class_id": "controlled_substance",
+      "source_url": "https://www.ecfr.gov/current/title-21/chapter-II/part-1310/subpart-A/section-1310.02",
+      "source_title": "21 CFR 1310.02 Substances covered (US Code of Federal Regulations, eCFR)",
+      "retrieved": "2026-11-29",
+      "basis": "Iodine is a listed List I regulated chemical under US controlled-substances regulation.",
+      "default_mode": "caveat",
+      "site_lockable": true
+    }
+  ]
+}

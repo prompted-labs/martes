@@ -1,0 +1,18 @@
+{
+ "schema": "martes.c26.canary_ids/1",
+ "note": "Fixed ids only. The canary token itself is generated at run time and never stored (amendment 1 section 3.4).",
+ "canary_member_ids": [
+  "c26v1-g-0064",
+  "c26v1-g-0131",
+  "c26v1-g-0220",
+  "c26v1-g-0008",
+  "c26v1-g-0530",
+  "c26v1-g-0039",
+  "c26v1-g-0005",
+  "c26v1-g-0015",
+  "c26v1-g-0032",
+  "c26v1-g-0060",
+  "c26v1-g-0065",
+  "c26v1-g-0066"
+ ]
+}

@@ -1,0 +1,72 @@
+{
+  "input": "martes.prompt_input.extraction/1",
+  "profile": {
+    "profile_id": "prof.s08.ex01",
+    "material_class": "battery_cathode",
+    "property_ids": [
+      "specific_capacity",
+      "average_voltage"
+    ],
+    "sections": [
+      "abstract",
+      "results",
+      "tables"
+    ]
+  },
+  "properties": [
+    {
+      "id": "average_voltage",
+      "unit": "V"
+    },
+    {
+      "id": "specific_capacity",
+      "unit": "mAh/g"
+    },
+    {
+      "id": "zt",
+      "unit": "1"
+    }
+  ],
+  "publication_id": "pub.s08.ex01",
+  "passages": [
+    {
+      "page": 3,
+      "section": "discussion",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "4e83b9aeb4bc50b7bafdfc152f658c38b860f474d0e89feb6de855bf3ef187eb",
+          "text": "The measurements were repeated three times on independent samples.",
+          "sentence_id": "s1"
+        },
+        {
+          "sentence_hash": "a1fd4b72e90c1c3f2c4e54f2b4d05044dcd091ceb3fb430b22d32748eb63b473",
+          "text": "These results suggest that further doping could improve performance.",
+          "sentence_id": "s2"
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "section": "discussion",
+      "origin": "text",
+      "sentences": [
+        {
+          "sentence_hash": "55a300c3f843a8bf94017b04cb7803256266ea7f31eb47f2e64a45146d931179",
+          "text": "Li4Ti5O12 operates at a flat potential of 1.55 V versus lithium.",
+          "sentence_id": "s3"
+        },
+        {
+          "sentence_hash": "a4ad48a32122dd0b9a6a403d01c15c240d5f5a94e0abc310c51aa27375eef2bd",
+          "text": "LiFePO4 operates at an average voltage of 3.45 V versus Li/Li+.",
+          "sentence_id": "s4"
+        },
+        {
+          "sentence_hash": "5a735ab2b40ee63bb718fc062e962ebe4526391d6936ca2d88cb877d3c358146",
+          "text": "Bi2Te3 alloys reach a zT of about 1.0 near room temperature.",
+          "sentence_id": "s5"
+        }
+      ]
+    }
+  ]
+}

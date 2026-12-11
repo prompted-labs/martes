@@ -1,0 +1,21 @@
+# Cross-graph: every publication graph in the store, with its origin and whichever identifier
+# that origin populates. A cross-graph template reads no single graph, so it takes no publication
+# id; the graph variable ?g is READ and must be projected (the loader checks, and pyoxigraph
+# rejects a substitution for an unprojected variable). ?g is substitutable and projected.
+#
+# Exactly one triple is required — `?publication a martes:Publication` — and the origin and both
+# identifiers are OPTIONAL, so a graph written before the origin predicate existed is still
+# enumerated (the store's own listing must not hide a pre-change publication). A DOI publication
+# populates ?doi and not ?documentId; a document-origin publication populates ?documentId and not
+# ?doi. Neither is fabricated: a graph with no identifier carries neither binding.
+PREFIX martes: <https://martes.invalid/ontology/1#>
+SELECT ?g ?origin ?doi ?documentId
+WHERE {
+    GRAPH ?g {
+        ?publication a martes:Publication .
+        OPTIONAL { ?publication martes:publicationOrigin ?origin }
+        OPTIONAL { ?publication martes:publicationDoi ?doi }
+        OPTIONAL { ?publication martes:documentId ?documentId }
+    }
+}
+ORDER BY ?g

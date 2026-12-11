@@ -1,0 +1,1 @@
+{"description":"Return the count recorded under ``name``.","name":"lookup_count","parameters_json_schema":{"additionalProperties":false,"properties":{"name":{"type":"string"}},"required":["name"],"type":"object"},"return_schema":{"type":"integer"}}

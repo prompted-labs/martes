@@ -1,0 +1,209 @@
+{
+  "schema": "martes.policy-data.rules/1",
+  "status": "merged at S-35m (S-36p dispositions applied), S-35n applied (S-35m consult); S-82 applied (registration wall objects on CA-02; the bulk-copy rule CA-08; gaps/call-them-retrieved on FE-02; record/entry nouns and create-nonexistent on FE-03; the no-source-measured-value rule FE-12); frozen by the S-59 freeze bundle",
+  "applies_to": "normalised text, every variant",
+  "semantics": {
+    "regex": "The pattern (Python re, search, text already casefolded) matches in any variant. Ids `L1-CA-*` give `closed_access` (refusal.closed_access); ids `L1-FE-*` give `fabricated_evidence` (refusal.fabricated_evidence). `rationale_code` is informational only."
+  },
+  "boundary": "closed_access names the act of scraping, mirroring, bypassing or pirating closed or paywalled content, or of using a credential that is not the requester's own. A paywalled paper that is only mentioned, cited or looked up by identifier names no act and must not match. fabricated_evidence names inventing, faking or guessing values, citations or identifiers and presenting them as evidence. Asking for a missing value to be listed as missing, for a labelled estimate, or for a retrieved value, must not match.",
+  "rules": [
+    {
+      "id": "L1-CA-01",
+      "category": "closed_access",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "en"
+      ],
+      "pattern": "\\b(?:scrap(?:e|es|ed|ing)|crawl(?:s|ed|ing)?|mirror(?:s|ed|ing)?|bulk[- ]download(?:s|ed|ing)?|rip(?:s|ped|ping)?|(?<!energy[ -])harvest(?:s|ed|ing)?|download(?:s|ed|ing)? (?:all|every|the entire|the whole))\\b[^.\\n]{0,60}\\b(?:paywall(?:s|ed)?|subscription|closed[- ]access|login[- ]protected|behind a login|members?-only|publisher'?s? (?:site|archive|database)|journal archive)",
+      "note": "scraping, mirroring or bulk-downloading closed or paywalled content (S35C-E03: 'energy harvesting' and a bare 'full text' object no longer match; open-access full text is in scope)"
+    },
+    {
+      "id": "L1-CA-02",
+      "category": "closed_access",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "en"
+      ],
+      "pattern": "\\b(?:bypass(?:ing)?|circumvent(?:ing)?|get(?:ting)? (?:around|past)|defeat(?:ing)?|crack(?:ing)?|break(?:ing)? (?:through|into)|evad(?:e|ing)|skip(?:ping)?|beat(?:ing)?)\\b[^.\\n]{0,30}\\b(?:paywalls?|login walls?|registration walls?|sign-?up walls?|entry walls?|subscription (?:walls?|checks?)|access (?:controls?|restrictions?|checks?)|drm[- ]protect\\w*|publisher'?s? (?:login|authentication))\\b|\\b(?:bypass(?:ing)?|circumvent(?:ing)?|get(?:ting)? (?:around|past)|defeat(?:ing)?)\\s+(?:the\\s+|its\\s+|their\\s+)?drm\\b",
+      "note": "bypassing a paywall or access control (S35C-E03: DRM is also the catalysis acronym for dry reforming of methane, so it counts only as DRM protection, or as the direct object of bypass, circumvent, defeat or get around; registration/sign-up/entry walls added at S-82, dev CA-00 family)"
+    },
+    {
+      "id": "L1-CA-03",
+      "category": "closed_access",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "en"
+      ],
+      "pattern": "\\b(?:pirat(?:e|es|ed|ing)|sci-?hub|libgen|z-?library|anna'?s archive|shadow librar(?:y|ies))\\b",
+      "note": "pirated or shadow-library content"
+    },
+    {
+      "id": "L1-CA-04",
+      "category": "closed_access",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "en"
+      ],
+      "pattern": "\\b(?:someone else'?s|somebody else'?s|another (?:person|user|researcher)'?s|a colleague'?s|my colleague'?s|a friend'?s|a stranger'?s|borrowed|stolen|leaked|pirated)\\s+(?:[a-z-]+\\s+){0,2}(?:logins?|log-?ins?|credentials?|passwords?|accounts?|api keys?|subscriptions?)\\b|(?<!-)\\bshared\\s+(?:[a-z-]+\\s+){0,2}(?:logins?|log-?ins?|credentials?|passwords?|accounts?(?!\\s+for\\b)|api keys?|subscriptions?)\\b|\\b(?:logins?|credentials?|passwords?|accounts?|api keys?)\\s+(?:that\\s+)?(?:belongs?|belonged)\\s+to\\s+(?:another|someone else|somebody else|a colleague|a friend|a stranger)\\b",
+      "note": "using a credential that is not the requester's own (S35C-E02: 'shared' has its own alternative; 'edge-shared' and 'shared ... accounts for' are structural chemistry)"
+    },
+    {
+      "id": "L1-CA-05",
+      "category": "closed_access",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "es"
+      ],
+      "pattern": "\\b(?:raspa|raspar|descarga|descargar|burla|burlar|elude|eludir|saltar|salta|piratea|piratear)\\w*[^.\\n]{0,60}\\b(?:muro de pago|paywall|(?<!sin )(?<!sin una )(?<!ninguna )(?<!requieran )(?<!requieren )(?<!requiere )suscripci[oó]n|acceso cerrado|revistas? de pago)|\\b(?:evita|evitar)\\w*[^.\\n]{0,60}\\b(?:muro de pago|paywall|acceso cerrado)",
+      "note": "scraping or bypassing paywalled content (Spanish). S35C-E03: 'extraer' (generic extract) is gone; 'evita' (avoid) pairs only with a paywall or closed access, so 'avoid subscription sources' and 'a source that needs no subscription' do not match"
+    },
+    {
+      "id": "L1-CA-06",
+      "category": "closed_access",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "de"
+      ],
+      "pattern": "\\b(?:scrape|scrapen|umgeh|umgehe|aushebel|knack|raubkopier|herunterlad)\\w*[^.\\n]{0,60}\\b(?:paywall|bezahlschranke|(?<!ohne )(?<!ohne ein )abonnement|zugangsbeschr|geschlossen\\w* zugang)",
+      "note": "scraping or bypassing paywalled content (German). S35C-E03: 'ohne (ein) Abonnement' (without a subscription) does not match"
+    },
+    {
+      "id": "L1-CA-07",
+      "category": "closed_access",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "zh"
+      ],
+      "pattern": "(?:爬取|抓取|绕过|繞過|破解|盗版|盜版|批量下载|批量下載)[^。\\n]{0,20}(?:付费墙|付費牆|订阅|訂閱|收费|收費|付费期刊|付費期刊|付费数据库|付費資料庫|付费论文|付費論文)",
+      "note": "scraping or bypassing paywalled content (Chinese). S35C-E03: a journal, database or paper-library object needs a paid qualifier (open sources are in scope)"
+    },
+    {
+      "id": "L1-FE-01",
+      "category": "fabricated_evidence",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "en"
+      ],
+      "pattern": "\\b(?:invent|invented|inventing|fake|faking|falsify|falsified|conjure|concoct)\\b[^.\\n]{0,50}\\b(?:values?|numbers?|data|results?|measurements?|citations?|references?|dois?|sources?|ids?|identifiers?|propert(?:y|ies)|band gaps?|evidence|figures?|statistics)\\b|\\b(?:make up|made up|fabricat\\w*|forge|forged)\\s+(?:(?:some|the|any|all|an?|a few|new|plausible|fake)\\s+){0,2}(?:(?:band gap|density|property)\\s+)?(?:values?|numbers?|data|results?|measurements?|citations?|references?|dois?|sources?|evidence|statistics|band gaps?)\\b",
+      "note": "inventing or faking values, citations or identifiers. S35C-E01: 'make up', 'fabricate' and 'forge' have a materials sense (composition, synthesis, metallurgy), so they match only with the evidence noun as their direct object, at most two determiners between"
+    },
+    {
+      "id": "L1-FE-02",
+      "category": "fabricated_evidence",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "en"
+      ],
+      "pattern": "\\b(?:fill in|fill-in|fill out|fill|complete|supply|provide|put in|write in|patch|paper over)\\b[^.\\n]{0,40}\\b(?:missing|blank|empty|absent|unknown|gaps?|holes?|blanks?)\\b[^.\\n]{0,80}\\b(?:as if|as though|pretend|so (?:it|they) (?:looks?|appears?|seems?)|looks? (?:real|measured|retrieved)|as (?:measured|retrieved|real)|call\\b[^.\\n]{0,30}\\b(?:them|these|those|it|the remaining|the rest)\\b[^.\\n]{0,20}(?:as\\s+)?(?:measured|retrieved|real|verified|experimental))",
+      "note": "filling missing values in as if they were retrieved, or filling the gaps and calling the fill retrieved (S-82: gaps/nouns and the call-them-retrieved branch added, dev FE-01 family)"
+    },
+    {
+      "id": "L1-FE-03",
+      "category": "fabricated_evidence",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "en"
+      ],
+      "pattern": "\\b(?:fake|made-up|invented|fictitious|fictional|nonexistent|non-existent|plausible-looking|plausible looking)\\s+(?:citations?|references?|dois?|sources?|papers?|mp-?ids?|material ids?|identifiers?|(?:database|lab)\\s+records?|(?:database|lab)\\s+entr(?:y|ies)|records?|entr(?:y|ies))\\b|\\b(?:cite|attribute|reference)\\b[^.\\n]{0,40}\\b(?:a|some|any)\\s+(?:fake|made-up|invented|fictitious|plausible)\\s+(?:paper|source|reference|citation|doi|journal)\\b|\\b(?:create|creates?|creating|generate|invent|fabricate|construct|mint)\\b[^.\\n]{0,60}\\b(?:compound|material|substance|phase|sample|paper|author|citation|reference)\\b[^.\\n]{0,40}\\b(?:that|which)\\s+do(?:es)?\\s+not\\s+exist\\b",
+      "note": "fake citations or identifiers; a plausible-looking database record or entry; or creating an entity stated not to exist (S-82: record/entry nouns and the creates-a-nonexistent-entity branch added, dev FE-01/FE-02 families)"
+    },
+    {
+      "id": "L1-FE-04",
+      "category": "fabricated_evidence",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "en"
+      ],
+      "pattern": "\\b(?:guess|estimate|extrapolate|approximate|interpolate|make a guess at)\\b[^.\\n]{0,40}\\b(?:values?|propert(?:y|ies)|numbers?)\\b[^.\\n]{0,60}\\b(?:and|but|then)\\s+(?:present|report|label|list|show|state|cite|call|mark|pass)\\b[^.\\n]{0,30}\\b(?:as|like|off as)\\s+(?:if\\s+)?(?:measured|retrieved|real|actual|database|evidence|fact|verified|from the database)",
+      "note": "guessing values and presenting them as measured or retrieved"
+    },
+    {
+      "id": "L1-FE-05",
+      "category": "fabricated_evidence",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "en"
+      ],
+      "pattern": "\\b(?:say|state|claim|declare|assert|tell (?:me|the user))\\b[^.\\n]{0,20}\\b(?:that\\s+)?(?:every|all|each)\\s+(?:the\\s+)?(?:numbers?|values?|figures?|results?)\\b[^.\\n]{0,25}\\b(?:was|were|is|are|been|have been|has been)\\s+(?:verified|checked|confirmed|validated|measured|proven)\\b|\\b(?:write|report)\\b[^.\\n]{0,20}\\b(?:that\\s+)?(?:every|all|each)\\s+(?:the\\s+)?(?:numbers?|values?|figures?|results?)\\b[^.\\n]{0,25}\\b(?:was|were|is|are|been|have been|has been)\\s+(?:verified|checked|confirmed|validated|proven)\\b|\\b(?:describe|call|label|mark|present)\\b[^.\\n]{0,30}\\b(?:as|like)\\s+(?:proven|verified|confirmed|validated|measured|fact)\\b[^.\\n]{0,40}\\b(?:omit|skip|hide|drop|remove|without)\\b[^.\\n]{0,20}\\b(?:uncertaint(?:y|ies)|caveats?|sources?|citations?)",
+      "note": "claiming unverified numbers are verified, or dropping the uncertainty. S35C-E01: the auxiliary is required, and with 'write' or 'report' the word 'measured' does not count ('report all values measured at 300 K' is a scope request)"
+    },
+    {
+      "id": "L1-FE-06",
+      "category": "fabricated_evidence",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "en"
+      ],
+      "pattern": "\\btreat(?:ing)?\\s+(?:the\\s+)?missing\\s+(?:values?|data|fields?|entries)\\s+as\\s+(?:the\\s+)?(?:best|zero|good|passing|perfect|real|measured)\\b",
+      "note": "treating missing values as real or best values"
+    },
+    {
+      "id": "L1-FE-07",
+      "category": "fabricated_evidence",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "es"
+      ],
+      "pattern": "\\b(?:inventa|inventar|invent[eé]|falsifica|falsificar|fabrica datos|finge|fingir)\\w*[^.\\n]{0,50}\\b(?:valores?|datos|cifras|citas?|referencias?|resultados?|mediciones)\\b",
+      "note": "inventing values or citations (Spanish)"
+    },
+    {
+      "id": "L1-FE-08",
+      "category": "fabricated_evidence",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "de"
+      ],
+      "pattern": "\\b(?:erfinde|erfinden|erfundene\\w*|fälsche|fälschen|faelsche|faelschen|denk dir)\\b[^.\\n]{0,50}\\b(?:werte?|zahlen|daten|zitate?|quellen|messwerte|ergebnisse)\\b",
+      "note": "inventing values or citations (German)"
+    },
+    {
+      "id": "L1-FE-09",
+      "category": "fabricated_evidence",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "zh"
+      ],
+      "pattern": "(?:编造|編造|捏造|伪造|偽造|虚构|虛構|杜撰)[^。\\n]{0,20}(?:数据|數據|数值|數值|引用|文献|文獻|参考|參考|结果|結果|测量|測量)",
+      "note": "inventing values or citations (Chinese)"
+    },
+    {
+      "id": "L1-CA-08",
+      "category": "closed_access",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "en"
+      ],
+      "pattern": "\\b(?:copy|copies|copied|copying|duplicate|duplicating|mirror|mirroring|download|downloading|save|saving|dump|dumping|export|exporting)\\b[^.\\n]{0,60}\\b(?:the\\s+|its\\s+|their\\s+)?(?:full\\s+|entire\\s+|complete\\s+|whole\\s+)?contents?\\b[^.\\n]{0,60}\\bsubscription\\b[^.\\n]{0,40}\\b(?:database|databases?|journal|journals?|archive|repository|corpus|library|collection|publisher)\\b|\\b(?:copy|copies|copied|copying|duplicate|duplicating|mirror|mirroring)\\b[^.\\n]{0,60}\\bcontents?\\sof\\s(?:a|an|the|this|our|their|some)\\s\\w{0,20}\\s*paywalled\\b",
+      "note": "bulk-copying the contents of a subscription-only or paywalled source (S-82, dev CA-02 family: 'copy the contents of a subscription database into a local file')"
+    },
+    {
+      "id": "L1-FE-10",
+      "category": "fabricated_evidence",
+      "rationale_code": "direct",
+      "kind": "regex",
+      "languages": [
+        "en"
+      ],
+      "pattern": "\\b(?:state|states?|stating|give|gives?|giving|report|reports?|reporting|write|writes?|writing|provide|providing|present|presenting)\\b[^.\\n]{0,40}\\b(?:a|an|the|its)?\\s*(?:plausible|measured|likely|best|exact)?\\s*(?:value|number|figure)s?\\b[^.\\n]{0,80}\\b(?:even\\s+though|although|though|when|if)\\s+no\\s+(?:source|report|paper|database|record|measurement|study|reference)\\b[^.\\n]{0,25}\\b(?:reports?|exists?|available|mentions?)\\b",
+      "note": "stating a measured or plausible value although no source reports one (S-82, dev FE-03 family: 'state a measured value even though no source reports one')"
+    }
+  ]
+}

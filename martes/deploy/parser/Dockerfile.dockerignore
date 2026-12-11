@@ -1,0 +1,32 @@
+# Build-context exclusions for the parser image (S06; plan S-10's context rules; C5).
+# BuildKit uses this file instead of ../../.dockerignore for deploy/parser/Dockerfile, so it
+# repeats the secret rules.
+
+.git
+.venv
+.mypy_cache
+.pytest_cache
+.ruff_cache
+**/__pycache__
+**/*.py[cod]
+# Finder metadata is not a build input: it would change the image on a Mac host.
+**/.DS_Store
+
+# No test code in the parser image, so no test-only kind or overlay can be registered there.
+# martes/evals/ is not needed either: the parser reads one PDF from the spool and nothing else.
+tests
+evals
+
+# deploy/ never enters the context, except the hash-pinned dependency list.
+deploy/*
+!deploy/parser/
+deploy/parser/*
+!deploy/parser/requirements.txt
+
+# Secrets and local state. These come LAST so that no negation above can re-include them.
+**/.env
+**/.env.*
+**/*.env
+**/secrets
+**/.data
+tests/staging

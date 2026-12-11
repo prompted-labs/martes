@@ -1,0 +1,5 @@
+{
+  "schema": "martes.registry.meta/1",
+  "registry_version": "1.0.0",
+  "note": "C-20 registry data for martes M1. The registry tree sha256 covers every file under registry/data/."
+}

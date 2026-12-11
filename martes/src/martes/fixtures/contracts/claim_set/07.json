@@ -1,0 +1,46 @@
+{
+  "input": "martes.prompt_input.claim_set/0",
+  "publication_id": "pub.s08.cs07",
+  "properties": [
+    {
+      "id": "zt",
+      "unit": "1"
+    },
+    {
+      "id": "thermal_conductivity",
+      "unit": "W/(m*K)"
+    }
+  ],
+  "sentences": [
+    {
+      "sentence_hash": "779e4213c3d30d4977b7e4eb499239522855a92369b55cb907f506edae55d9c7",
+      "page": 1,
+      "section": "discussion",
+      "text": "Samples were prepared by solid-state reaction and annealed under argon."
+    },
+    {
+      "sentence_hash": "fddb0c96b9b2814a8d1ee454af36ecd08c7a72ff2949f106e030d93e18cf100e",
+      "page": 1,
+      "section": "discussion",
+      "text": "Copper has a thermal conductivity of about 400 W/(m*K) at room temperature."
+    },
+    {
+      "sentence_hash": "2eb743c0df1a1eee9ec9da6d8e894cb6738072678d457dfb8db197acf17fff8b",
+      "page": 1,
+      "section": "discussion",
+      "text": "The electrodes were cycled between 2.5 V and 4.2 V at a rate of C/10."
+    },
+    {
+      "sentence_hash": "a8bb4cb9cff30d38b617492bb8f8ba023028c6338ad258df8fe7deaf884e5163",
+      "page": 2,
+      "section": "abstract",
+      "text": "Single-crystal diamond reaches a thermal conductivity of 2200 W/(m*K)."
+    },
+    {
+      "sentence_hash": "5a735ab2b40ee63bb718fc062e962ebe4526391d6936ca2d88cb877d3c358146",
+      "page": 2,
+      "section": "discussion",
+      "text": "Bi2Te3 alloys reach a zT of about 1.0 near room temperature."
+    }
+  ]
+}

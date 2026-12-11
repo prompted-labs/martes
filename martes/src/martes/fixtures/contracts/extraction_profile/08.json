@@ -1,0 +1,35 @@
+{
+  "input": "martes.prompt_input.extraction_profile/0",
+  "profile_id": "prof.s08.ep08",
+  "query": {
+    "material_class": "refractory",
+    "properties": [
+      {
+        "id": "melting_point",
+        "unit": "K"
+      },
+      {
+        "id": "density",
+        "unit": "g/cm^3"
+      },
+      {
+        "id": "energy_above_hull",
+        "unit": "eV/atom"
+      }
+    ]
+  },
+  "paper": {
+    "publication_id": "pub.s08.ep08",
+    "title": "High-temperature stability of refractory metals and oxides",
+    "abstract": "Silicon carbide has a density of 3.21 g/cm^3. Alumina has a melting point of about 2345 K. The measurements were repeated three times on independent samples.",
+    "outline": [
+      "abstract",
+      "introduction",
+      "methods",
+      "results",
+      "discussion",
+      "tables",
+      "figures"
+    ]
+  }
+}
