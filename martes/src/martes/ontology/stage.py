@@ -46,7 +46,7 @@ import hashlib
 import json
 import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Final, Protocol
 
 from pydantic import ValidationError
@@ -114,6 +114,14 @@ from martes.ontology.debug import (
     record_ontology_refusal,
     record_ontology_repair,
 )
+from martes.ontology.split import (
+    MergeContractError,
+    merge_assertions,
+    merge_terms,
+    partition_by_chars,
+    slice_causes,
+    subcall_count,
+)
 from martes.state.crop_schema import read_crops_for_publication
 from martes.state.database import Database
 from martes.state.inbox_schema import read_inbox_job
@@ -158,6 +166,7 @@ ONTOLOGY_STAGE_REASON_CODES: Final = (
     "egress_refused",
     "extraction_publication_mismatch",
     "markdown_unavailable",
+    "ontology_subcall_latency_exceeded",
     "paper_vocabulary_refused",
     "parse_invalid",
     "parse_unavailable",
@@ -195,6 +204,25 @@ Clock = Callable[[], float]
 # One collected refusal cause: ``collection``, closed ``detail`` code and the 0-based reply index
 # it failed at (``None`` for a set-level or contract check). Only the debug path builds these.
 RefusalCause = tuple[str, str, int | None]
+
+# The per-call observation budget and the sequential split ceiling (frozen plan §1.6, §3). A repair
+# sub-call whose measured wall reaches ``_SUBCALL_BUDGET_S`` stops the stage with
+# ``ontology_subcall_latency_exceeded``; a document needing more than ``_MAX_SUBCALLS`` sub-calls is
+# an input-reduction problem, not a bigger split, and stops before dispatch. Both mirror the pinned
+# inputs in ``ontology.split`` (``budget_s`` and ``cap``).
+_SUBCALL_BUDGET_S: Final = 240.0
+_MAX_SUBCALLS: Final = 8
+
+
+class _SubcallLatencyExceeded(Exception):
+    """A repair sub-call reached the 240 s per-call budget (V14s-L).
+
+    Deliberately subclasses none of ``DependencyUnavailable``/``ModelUnavailable``/
+    ``StoreUnavailable``: a budget stop is the stage's own wall, not a down dependency, so it must
+    not match ``failure._BY_CLASS`` (which would exit 3). It is caught in ``OntologyStage.run`` and
+    written as a failed row via ``_row`` -- never ``_refused`` -- so ``vocabulary_refused_count``
+    does not move. Its row reason maps to exit 4 in ``orchestrate.failure``.
+    """
 
 
 def _cause_order(cause: RefusalCause) -> tuple[str, int, str]:
@@ -302,6 +330,13 @@ class OntologyStage:
         started = self.clock()
         try:
             outcome = await self.build(context)
+        except _SubcallLatencyExceeded:
+            # A repair sub-call's own measured wall reached the per-call budget (V14s-L). This is a
+            # returned failed row, not a refusal: no ``_refused`` call, so the vocabulary counter
+            # does not move. The reason maps to exit 4 in ``orchestrate.failure``.
+            return self._row(
+                context, started, state="failed", reason_code="ontology_subcall_latency_exceeded"
+            )
         except OaEgressRefused:
             return self._refused(context, started, "egress_refused")
         except ExtractionError as refusal:
@@ -595,7 +630,13 @@ class OntologyStage:
         previous_reply: VocabularyReply,
         causes: Sequence[RefusalCause],
     ) -> ChatResult:
-        """Make one repair call for ``half``: its own asset and input, a ``repair`` block."""
+        """Make one repair call for ``half``: its own asset and input, a ``repair`` block.
+
+        A repair whose own document projects over the 240 s per-call budget (``ontology.split``
+        ``subcall_count``) is split into ``N`` sequential sub-calls -- each carrying the whole
+        ``spine``/``passages`` and one contiguous slice of the previous list -- and merged
+        deterministically (V14s-L). ``N == 1`` dispatches the unsplit document exactly as before.
+        """
         repair_document = ontology_repair_document(
             half=half,
             publication_id=context.publication_id,
@@ -606,7 +647,179 @@ class OntologyStage:
             causes=causes,
         )
         prompt_id = ONTOLOGY_TERMS_PROMPT_ID if half == "terms" else ONTOLOGY_ASSERTIONS_PROMPT_ID
-        return await self.chat.chat(MODEL_ROLE, prompt_id, granted.carrying(repair_document))
+        units: Sequence[ReplyTerm | ReplyAssertion] = (
+            previous_reply.terms if half == "terms" else previous_reply.assertions
+        )
+        previous_chars = len(
+            json.dumps([unit.model_dump(mode="json") for unit in units], separators=(",", ":"))
+        )
+        count = subcall_count(previous_chars)
+        if count == 1:
+            return await self.chat.chat(MODEL_ROLE, prompt_id, granted.carrying(repair_document))
+        if count > _MAX_SUBCALLS:
+            # Over the sequential ceiling: an input-reduction problem, not a bigger split. Stop
+            # before any dispatch (frozen plan §1.6).
+            raise _SubcallLatencyExceeded()
+        if half == "terms":
+            return await self._split_terms(
+                context=context,
+                granted=granted,
+                sentences=sentences,
+                asserted=asserted,
+                crops=crops,
+                previous_reply=previous_reply,
+                causes=causes,
+                count=count,
+                prompt_id=prompt_id,
+            )
+        return await self._split_assertions(
+            context=context,
+            granted=granted,
+            sentences=sentences,
+            asserted=asserted,
+            crops=crops,
+            previous_reply=previous_reply,
+            causes=causes,
+            count=count,
+            prompt_id=prompt_id,
+        )
+
+    async def _split_terms(
+        self,
+        *,
+        context: Publication,
+        granted: GatePass | DocumentPass,
+        sentences: Sequence[Sentence],
+        asserted: Sequence[ExtractedValue],
+        crops: Sequence[Crop],
+        previous_reply: VocabularyReply,
+        causes: Sequence[RefusalCause],
+        count: int,
+        prompt_id: str,
+    ) -> ChatResult:
+        """Dispatch the terms half as ``count`` sequential slices and merge them (frozen plan §1.4).
+
+        Each slice's ``previous_reply`` is exactly its terms, ``failing`` carries the slice-local
+        indices, and the whole ``spine``/``passages`` ride unchanged. A sub-call whose measured wall
+        reaches the per-call budget stops before the next dispatch and before the merge. The merged
+        reply is validated once as its own half contract; the cross-list validation still runs once,
+        later, on the merged ``VocabularyReply``.
+        """
+        units: Sequence[ReplyTerm] = previous_reply.terms
+        sized = [
+            (unit, len(json.dumps(unit.model_dump(mode="json"), separators=(",", ":"))))
+            for unit in units
+        ]
+        replies: dict[int, list[ReplyTerm]] = {}
+        previous_ids: dict[int, list[str]] = {}
+        result: ChatResult | None = None
+        for index, (start, stop) in enumerate(partition_by_chars(sized, count)):
+            slice_units = list(units[start:stop])
+            slice_document = ontology_repair_document(
+                half="terms",
+                publication_id=context.publication_id,
+                values=asserted,
+                crops=crops,
+                sentences=sentences,
+                previous_reply=VocabularyReply.model_construct(
+                    terms=slice_units, assertions=previous_reply.assertions
+                ),
+                causes=slice_causes(causes, start, stop),
+            )
+            started = self.clock()
+            result = await self.chat.chat(MODEL_ROLE, prompt_id, granted.carrying(slice_document))
+            if self.clock() - started >= _SUBCALL_BUDGET_S:
+                raise _SubcallLatencyExceeded()
+            if not isinstance(result.output, VocabularyTermsReply):
+                raise TypedOutputFailed("ontology", "typed_output_wrong_contract")
+            replies[index] = list(result.output.terms)
+            previous_ids[index] = [unit.id for unit in slice_units]
+        last = result
+        if last is None:
+            raise _SubcallLatencyExceeded()
+        if not isinstance(last.output, VocabularyTermsReply):
+            raise TypedOutputFailed("ontology", "typed_output_wrong_contract")
+        try:
+            merged_terms = merge_terms(replies, previous_ids)
+        except MergeContractError:
+            # A returned id outside its slice is a contract-class refusal, never a repair (C1).
+            raise _contract_refusal(
+                publication_id=context.publication_id,
+                term_count=len(previous_reply.terms),
+                assertion_count=len(previous_reply.assertions),
+                sentences=sentences,
+                asserted=asserted,
+                crops=crops,
+            ) from None
+        merged = VocabularyTermsReply.model_validate(
+            {
+                "input": last.output.input,
+                "publication_id": last.output.publication_id,
+                "terms": merged_terms,
+            }
+        )
+        return replace(last, output=merged)
+
+    async def _split_assertions(
+        self,
+        *,
+        context: Publication,
+        granted: GatePass | DocumentPass,
+        sentences: Sequence[Sentence],
+        asserted: Sequence[ExtractedValue],
+        crops: Sequence[Crop],
+        previous_reply: VocabularyReply,
+        causes: Sequence[RefusalCause],
+        count: int,
+        prompt_id: str,
+    ) -> ChatResult:
+        """Dispatch the assertions half as ``count`` sequential slices and merge them (§1.4).
+
+        The terms half (which ``coverage`` causes index and the assertions document carries) rides
+        every slice whole; only the assertions are partitioned, and a coverage cause rides every
+        slice, deduped to one assertion by the merge. Same wall discipline as ``_split_terms``.
+        """
+        units: Sequence[ReplyAssertion] = previous_reply.assertions
+        sized = [
+            (unit, len(json.dumps(unit.model_dump(mode="json"), separators=(",", ":"))))
+            for unit in units
+        ]
+        replies: dict[int, list[ReplyAssertion]] = {}
+        result: ChatResult | None = None
+        for index, (start, stop) in enumerate(partition_by_chars(sized, count)):
+            slice_units = list(units[start:stop])
+            slice_document = ontology_repair_document(
+                half="assertions",
+                publication_id=context.publication_id,
+                values=asserted,
+                crops=crops,
+                sentences=sentences,
+                previous_reply=VocabularyReply.model_construct(
+                    terms=previous_reply.terms, assertions=slice_units
+                ),
+                causes=slice_causes(causes, start, stop),
+            )
+            started = self.clock()
+            result = await self.chat.chat(MODEL_ROLE, prompt_id, granted.carrying(slice_document))
+            if self.clock() - started >= _SUBCALL_BUDGET_S:
+                raise _SubcallLatencyExceeded()
+            if not isinstance(result.output, VocabularyAssertionsReply):
+                raise TypedOutputFailed("ontology", "typed_output_wrong_contract")
+            replies[index] = list(result.output.assertions)
+        last = result
+        if last is None:
+            raise _SubcallLatencyExceeded()
+        if not isinstance(last.output, VocabularyAssertionsReply):
+            raise TypedOutputFailed("ontology", "typed_output_wrong_contract")
+        merged = VocabularyAssertionsReply.model_validate(
+            {
+                "input": last.output.input,
+                "publication_id": last.output.publication_id,
+                "assertions": merge_assertions(replies),
+            }
+        )
+        return replace(last, output=merged)
+
 
     def _gate_pass(self, context: Publication) -> GatePass | DocumentPass:
         row = self._inbox_row(context)

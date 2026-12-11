@@ -288,6 +288,19 @@ def test_the_vocabulary_refusal_maps_to_exit_four() -> None:
     assert status_for_exit(4) == "failed"
 
 
+def test_the_subcall_latency_stop_maps_to_exit_four() -> None:
+    """V14s-L: a self-imposed stage wall budget is exit 4, like ``wall_clock_exceeded`` (K5).
+
+    Mutation: delete the ``REASON_EXIT_CODES`` key -> ``exit_for_reason`` is ``None`` and the
+    returned-row close raises ``run_row_unclosed`` at 70. This must hit the function, not only the
+    table, because the close keys on ``REASON_EXIT_CODES`` (mechanic: the reason governs a returned
+    row), and it must NOT be exit 3 (no dependency is down, and it must not match ``_BY_CLASS``).
+    """
+    assert REASON_EXIT_CODES["ontology_subcall_latency_exceeded"] == 4
+    assert exit_for_reason("ontology_subcall_latency_exceeded") == 4
+    assert status_for_exit(4) == "failed"
+
+
 def test_every_mapped_reason_ends_in_a_status_or_the_internal_raise() -> None:
     for reason, exit_code in REASON_EXIT_CODES.items():
         if exit_code == INTERNAL_ERROR_EXIT:

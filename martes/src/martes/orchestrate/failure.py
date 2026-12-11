@@ -134,6 +134,10 @@ REASON_EXIT_CODES: Final[dict[str, int]] = {
     # path's own typed-output codes the stage forwards.
     "paper_vocabulary_refused": 4,
     "vocabulary_cas_refused": 4,
+    # The ontology stage's own 240 s per-call budget stop (V14s-L). A stage-local wall budget is the
+    # same class as ``parser_timeout``/``wall_clock_exceeded`` -- the run's own sizing is at fault,
+    # not a down dependency -- so it is exit 4, never 3.
+    "ontology_subcall_latency_exceeded": 4,
     # A generated shape that is vacuous or whose class has no instance refuses the paper before
     # the SHACL gate; it is a validation fault of the run's own plan, exit 4 (plan V9).
     "generated_shape_refused": 4,

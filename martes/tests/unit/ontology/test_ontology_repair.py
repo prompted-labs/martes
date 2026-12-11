@@ -34,6 +34,7 @@ from support import (
     World,
 )
 
+import martes.ontology.stage as ontology_stage
 from martes.audit import AuditKey, read_rows
 from martes.contracts.parse import Parse
 from martes.contracts.stage import Stage as StageRow
@@ -41,7 +42,7 @@ from martes.contracts.vocabulary_assertions import (
     ONTOLOGY_ASSERTIONS_INPUT_FORMAT,
     VocabularyAssertionsReply,
 )
-from martes.contracts.vocabulary_reply import VocabularyReply
+from martes.contracts.vocabulary_reply import ReplyTerm, VocabularyReply
 from martes.contracts.vocabulary_terms import VocabularyTermsReply
 from martes.egress import pass_scope
 from martes.extraction.passages import read_sentences
@@ -49,6 +50,7 @@ from martes.llm import ChatResult, TypedOutputFailed, gate
 from martes.obs import run_scope
 from martes.obs.counters import counters_delta, counters_snapshot, series_total
 from martes.ontology.debug import ONTOLOGY_DEBUG_ENV
+from martes.ontology.split import partition_by_chars, subcall_count
 from martes.ontology.stage import (
     ONTOLOGY_ASSERTIONS_PROMPT_ID,
     ONTOLOGY_INPUT_FORMAT,
@@ -61,6 +63,7 @@ from martes.ontology.stage import (
     collect_ontology_causes,
     ontology_repair_document,
 )
+from martes.orchestrate.failure import exit_for_reason, status_for_exit
 from martes.orchestrate.spend import SpendMeter, package_price_table
 from martes.parse.worker import sentence_hash, span_id
 from martes.state.crop_schema import read_crops_for_publication
@@ -1305,3 +1308,217 @@ def test_every_call_in_the_extended_loop_is_metered_once(world: World) -> None:
     assert (totals[0].stage, totals[0].calls) == ("ontology", 5)
     assert (totals[0].input_tokens, totals[0].output_tokens) == (500, 100)
     assert len(_persist_stage_spend(world, chat)) == 5
+
+
+# --- V14s-L: bounded split-and-merge -----------------------------------------------------------
+
+_SUBCALL_BUDGET_S = 240.0
+
+
+class _Clock:
+    """A deterministic clock the split tests advance by a fixed wall per call."""
+
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+    def advance(self, seconds: float) -> None:
+        self.now += seconds
+
+
+class TimedChat(MeteredChat):
+    """A ``MeteredChat`` that advances an injected clock by ``wall`` on every call."""
+
+    def __init__(self, replies: list[Any], clock: _Clock, wall: float) -> None:
+        super().__init__(replies)
+        self._clock = clock
+        self._wall = wall
+
+    async def chat(self, role: str, prompt_id: str, granted: Any) -> ChatResult:
+        result = await super().chat(role, prompt_id, granted)
+        self._clock.advance(self._wall)
+        return result
+
+
+def _unit_term(index: int, *, grounded: bool) -> dict[str, Any]:
+    """A large, validly-groundable ``unit`` term; ``grounded`` controls the grounding hash."""
+    surfaces = ["mAh/g"] + [f"{'z' * 100}-{index:03d}-{slot:02d}" for slot in range(15)]
+    grounding = (
+        _grounding(CAPACITY)
+        if grounded
+        else {**_grounding(CAPACITY), "sentence_hash": "0" * 64}
+    )
+    return {
+        "id": f"t{index + 1}",
+        "kind": "unit",
+        "applies_to": "claim",
+        "canonical_label": f"Unit {index:03d}",
+        "canonical_surface_forms": surfaces,
+        "definition": "y" * 1000,
+        "grounding": grounding,
+        "domain_class": None,
+        "spine_anchor": None,
+    }
+
+
+def _big_terms(
+    count: int, *, failing: int | None = None, grounded: bool = True
+) -> list[dict[str, Any]]:
+    return [
+        _unit_term(index, grounded=grounded and index != failing) for index in range(count)
+    ]
+
+
+def _previous_chars(term_dicts: list[dict[str, Any]]) -> int:
+    terms = [ReplyTerm.model_validate(item) for item in term_dicts]
+    return len(json.dumps([t.model_dump(mode="json") for t in terms], separators=(",", ":")))
+
+
+def _ranges_for(term_dicts: list[dict[str, Any]], count: int) -> list[tuple[int, int]]:
+    sized = [
+        (term, len(json.dumps(term.model_dump(mode="json"), separators=(",", ":"))))
+        for term in (ReplyTerm.model_validate(item) for item in term_dicts)
+    ]
+    return partition_by_chars(sized, count)
+
+
+def test_a_repair_under_budget_is_one_unsplit_call(world: World) -> None:
+    """``N == 1`` dispatches the unsplit repair document exactly as before the split existed."""
+    chat = MeteredChat(
+        [_terms_reply(_terms_surface_failure()), _assertions_reply(), _terms_reply()]
+    )
+    stage, sink = _stage(world, chat)
+    row = _run(world, stage)
+
+    assert row.state == "ok"
+    assert chat.prompt_ids == [
+        ONTOLOGY_TERMS_PROMPT_ID,
+        ONTOLOGY_ASSERTIONS_PROMPT_ID,
+        ONTOLOGY_TERMS_PROMPT_ID,
+    ]
+    merged = _merged(terms=_terms_surface_failure(), assertions=_assertions())
+    expected = ontology_repair_document(
+        half="terms",
+        publication_id=PUBLICATION_ID,
+        values=_asserted(world),
+        crops=_crops(world),
+        sentences=_sentences(world),
+        previous_reply=merged,
+        causes=(("terms", "term_surface_form_unmatched", 0),),
+    )
+    assert chat.calls[2][2].payload[0] == expected
+
+
+def test_an_over_budget_repair_splits_and_merges(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A 45-term half projects to N=2: two sub-calls merge to one validated vocabulary."""
+    big = _big_terms(45, failing=10)
+    assert subcall_count(_previous_chars(big)) == 2
+    ranges = _ranges_for(big, 2)
+    assert len(ranges) == 2
+    slice_replies: list[Any] = []
+    for start, stop in ranges:
+        rows: list[dict[str, Any]] = []
+        for position in range(start, stop):
+            item = dict(big[position])
+            if position == 10:
+                item["grounding"] = _grounding(CAPACITY)  # the sub-call repairs its own slice
+            rows.append(item)
+        slice_replies.append(_terms_reply(rows))
+    chat = MeteredChat([_terms_reply(big), _assertions_reply([]), *slice_replies])
+
+    merged_calls: list[int] = []
+    build_calls: list[int] = []
+    original_merged = ontology_stage._merged_reply
+    original_build = ontology_stage.build_vocabulary
+
+    def merged_wrapper(*args: Any, **kwargs: Any) -> Any:
+        merged_calls.append(1)
+        return original_merged(*args, **kwargs)
+
+    def build_wrapper(*args: Any, **kwargs: Any) -> Any:
+        if not kwargs.get("collect", False):
+            build_calls.append(1)
+        return original_build(*args, **kwargs)
+
+    monkeypatch.setattr(ontology_stage, "_merged_reply", merged_wrapper)
+    monkeypatch.setattr(ontology_stage, "build_vocabulary", build_wrapper)
+
+    stage, sink = _stage(world, chat)
+    row = _run(world, stage)
+
+    assert (row.stage, row.state) == ("ontology", "ok")
+    assert len(chat.calls) == 2 + len(ranges)  # two generation + one per slice, no extra
+    assert len(sink.latest.vocabulary.terms) == 45
+    # One cross-list validation and one successful build per attempt: the merge adds none.
+    assert len(merged_calls) == 2
+    assert len(build_calls) == 2
+
+
+def test_a_repair_subcall_wall_stops_the_stage(world: World) -> None:
+    """A sub-call >= 240 s stops before the merge: failed row, exit 4, one sub-call, no counter."""
+    big = _big_terms(45, grounded=False)
+    assert subcall_count(_previous_chars(big)) == 2
+    clock = _Clock()
+    before = counters_snapshot()
+    chat = TimedChat(
+        [_terms_reply(big), _assertions_reply([]), _terms_reply(big[:1])],
+        clock,
+        _SUBCALL_BUDGET_S + 0.001,
+    )
+    stage = OntologyStage(
+        chat=chat,
+        database=world.database,
+        store=world.store,
+        audit=world.audit,
+        extraction=world.extraction,
+        sink=InMemoryOntologySink(),
+        clock=clock,
+    )
+    row = _run(world, stage)
+
+    assert (row.state, row.reason_code) == ("failed", "ontology_subcall_latency_exceeded")
+    assert exit_for_reason("ontology_subcall_latency_exceeded") == 4
+    assert status_for_exit(4) == "failed"
+    assert len(chat.calls) == 3  # two generation + exactly one sub-call, no retry
+    delta = counters_delta(before, counters_snapshot())
+    assert (
+        series_total(delta, "vocabulary_refused_count", reason="ontology_subcall_latency_exceeded")
+        == 0
+    )
+
+
+def test_a_document_needing_more_than_eight_subcalls_stops_before_dispatch(world: World) -> None:
+    """N > 8 is an input-reduction problem: the stage stops before the first sub-call."""
+    big = _big_terms(380, grounded=False)
+    assert subcall_count(_previous_chars(big)) > 8
+    chat = MeteredChat([_terms_reply(big), _assertions_reply([])])
+    stage, _ = _stage(world, chat)
+    row = _run(world, stage)
+
+    assert (row.state, row.reason_code) == ("failed", "ontology_subcall_latency_exceeded")
+    assert len(chat.calls) == 2  # generation only; no repair sub-call was dispatched
+
+
+def test_a_terms_subcall_returning_an_outside_id_refuses(world: World) -> None:
+    """A returned id outside its slice is the contract class, never an accepted term."""
+    big = _big_terms(45, grounded=False)
+    assert subcall_count(_previous_chars(big)) == 2
+    ranges = _ranges_for(big, 2)
+    start, stop = ranges[1]
+    chat = MeteredChat(
+        [
+            _terms_reply(big),
+            _assertions_reply([]),
+            _terms_reply([_unit_term(998, grounded=True)]),  # t999 is not in slice 0
+            _terms_reply(big[start:stop]),
+        ]
+    )
+    stage, _ = _stage(world, chat)
+    row = _run(world, stage)
+
+    assert (row.state, row.reason_code) == ("failed", "paper_vocabulary_refused")
+    assert len(chat.calls) == 4  # both slices dispatched, then the merge refused
