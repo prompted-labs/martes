@@ -594,42 +594,47 @@ def test_hostile_text_in_every_printed_paper_field_is_cleaned_in_every_output(
 # result listed no evidence at all ("Evidence cited (0)" under citations ``[1]``, ``[2]``); the
 # list now holds the ids the answer cites, and nothing else on the page moved. A change to any
 # entry means a database citation or another section now prints differently.
+#
+# The ``ask`` entries were captured again when an ``ask`` report stopped saying research ran. The
+# only lines that moved: the scientist view's first heading ("Candidate shortlist" became "Answer
+# report") and its empty "Shortlist" section went, and the coverage lead and scope line now read
+# "Research did not run for this question" in both views. The ``triage`` entries are untouched.
 GOLDEN: dict[tuple[str, str, str, str], str] = {
     ("ask", "full", "audit", "html"): (
-        "df3ccbc9952c0a53eeb6253d8d78e5283dda24403cc19b94859e6b910400fb4a"
+        "0e32ea4fd392182b01a33a6f8023258fad022c3cc3f4b9b0034f63d947d16c81"
     ),
     ("ask", "full", "audit", "md"): (
-        "52da0a13823d1e7b3b76aaca6dad242d172389eac4ab0cd45f1d469807f5a0f6"
+        "a4d84df31c7acd267bfae26e95a2ff2c7cf1a459e1a820732c2d9c5575c63712"
     ),
     ("ask", "full", "audit", "terminal"): (
-        "9d7f2a71417d4a3df8d9b8d1086cd8335f112821b1c445aca16465a4a42c9bbe"
+        "ccb2d22f0fc30b5dc789e3d242b065dd414823b96d612032cbd5e3f349818afa"
     ),
     ("ask", "full", "pi", "html"): (
-        "fc642aeb876ea0435be48b00ef7ced2e2a0c3b24c707bfcd96a7bcac858d86bd"
+        "4a2ca9a742cdd7a34a305d7116fd6545314fbc208090a302f8b5f6cd4cca1ad5"
     ),
     ("ask", "full", "pi", "md"): (
-        "13a932dda6911476e97fcb6c9a1005a8d34188c003b6e7f413f75245e1d0e931"
+        "7f9142f4928bfd98f332ee5ce6d6fddd6ded115c12426d4fe9d7e1647845dced"
     ),
     ("ask", "full", "pi", "terminal"): (
-        "d3cdc29b84c5ca2fe8f5330d202241a5b0e74709d3eb1d604dda304e526f83fe"
+        "2aae31b37547710d801c2dfb46f7d5cb25c6a827e162124754532f73db0d4a49"
     ),
     ("ask", "standard", "audit", "html"): (
-        "e7a3181a95dac404df6ba7a55bcc578ebf04becf7c10f4f06969735f7bac63dc"
+        "e4c9f404b31fa39dd5af00c434c7c6efb9c8651e3d2611a69e6cd2c5440487a3"
     ),
     ("ask", "standard", "audit", "md"): (
-        "9bf0e1d3c7c6b05b2b01de503d0f9af2846b7e4866fe7348f46df74ac75029f9"
+        "68539769de13954f7223043d67982f9132deda5d8a52199532bc71e23452eb5c"
     ),
     ("ask", "standard", "audit", "terminal"): (
-        "1485613f46b8a2316f54beb682c4d9d7a58c1e789ae05c8b5b7e5c97f66a1d47"
+        "7b7d05f96afdb7d79b6f154c21ce5828326722e1b72c86d0c17c7bc84d7547c7"
     ),
     ("ask", "standard", "pi", "html"): (
-        "fc642aeb876ea0435be48b00ef7ced2e2a0c3b24c707bfcd96a7bcac858d86bd"
+        "4a2ca9a742cdd7a34a305d7116fd6545314fbc208090a302f8b5f6cd4cca1ad5"
     ),
     ("ask", "standard", "pi", "md"): (
-        "13a932dda6911476e97fcb6c9a1005a8d34188c003b6e7f413f75245e1d0e931"
+        "7f9142f4928bfd98f332ee5ce6d6fddd6ded115c12426d4fe9d7e1647845dced"
     ),
     ("ask", "standard", "pi", "terminal"): (
-        "d3cdc29b84c5ca2fe8f5330d202241a5b0e74709d3eb1d604dda304e526f83fe"
+        "2aae31b37547710d801c2dfb46f7d5cb25c6a827e162124754532f73db0d4a49"
     ),
     ("triage", "full", "audit", "html"): (
         "28a000d281989ea6e83902b33afd031aad0ddf2a3698a6721055127d2a2b9e15"

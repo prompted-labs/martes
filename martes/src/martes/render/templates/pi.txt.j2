@@ -1,4 +1,4 @@
-CANDIDATE SHORTLIST
+{{ "ANSWER REPORT" if v.mode == "ask" else "CANDIDATE SHORTLIST" }}
 Run {{ v.run_id }} | {{ v.material_class }}
 {% for n in v.notes %}
 {{ ("* " ~ n)|wrap }}

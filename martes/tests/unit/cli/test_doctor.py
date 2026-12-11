@@ -1053,6 +1053,7 @@ def test_doctor_is_registered_in_the_cli_command_table() -> None:
 
     assert COMMANDS[("doctor",)].handler is doctor.run
     assert list(COMMANDS) == [
+        ("ask",),
         ("triage",),
         ("eval",),
         ("ingest",),
@@ -1947,11 +1948,15 @@ def test_cli_help_lists_the_doctor_option_and_the_table_lets_doctor_take_it() ->
 
     outcome = capture_help(cli.run, ["--help"])
     help_line = outcome.fields
-    assert help_line["commands"] == ("audit verify, config show, doctor, eval, ingest, triage")
+    assert help_line["commands"] == ("ask, audit verify, config show, doctor, eval, ingest, triage")
     options = str(help_line["options"]).split(", ")
     # The global option leads: it is the one option every command accepts.
     assert options[0] == "--site PATH (all commands)"
     options = options[1:]
+    # Commands list in word order, so ``ask`` precedes ``doctor``.
+    ask_options = [f"ask {flag}" for flag in cli.ask.FLAGS]
+    assert options[: len(ask_options)] == ask_options
+    options = options[len(ask_options) :]
     assert options[0] == "doctor --strict"
     assert options[1] == "ingest --doi"
     assert options[2] == "ingest --pdf"

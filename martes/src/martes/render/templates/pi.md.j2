@@ -1,4 +1,4 @@
-# Candidate shortlist
+# {{ "Answer report" if v.mode == "ask" else "Candidate shortlist" }}
 
 Run {{ v.run_id }} | {{ v.material_class }}
 
@@ -62,6 +62,7 @@ Render options:
 - {{ line }}
 {% endfor %}
 {% endif %}
+{% if v.mode != "ask" or v.candidates %}
 
 ## Shortlist
 {% for c in v.candidates %}
@@ -98,6 +99,7 @@ Not found: {{ c.missing|join("; ") }}
 {% endif %}
 {% endif %}
 {% endfor %}
+{% endif %}
 {% if lvl >= 2 %}
 {% if v.exclusions %}
 

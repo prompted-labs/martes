@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-<title>Candidate shortlist {{ v.run_id }}</title>
+<title>{{ "Answer report" if v.mode == "ask" else "Candidate shortlist" }} {{ v.run_id }}</title>
 <style>
 :root { --fg: #1b1f24; --bg: #ffffff; --muted: #59636e; --line: #d0d7de; --note: #fff8c5; }
 @media (prefers-color-scheme: dark) {
@@ -20,7 +20,7 @@ th, td { border-bottom: 1px solid var(--line); padding: 0.25rem 0.5rem; text-ali
 </style>
 </head>
 <body>
-<h1>Candidate shortlist</h1>
+<h1>{{ "Answer report" if v.mode == "ask" else "Candidate shortlist" }}</h1>
 <p class="meta">Run {{ v.run_id }} | {{ v.material_class }}</p>
 {% for n in v.notes %}
 <p class="note">{{ n }}</p>
@@ -87,6 +87,7 @@ th, td { border-bottom: 1px solid var(--line); padding: 0.25rem 0.5rem; text-ali
 {% endfor %}
 </ul>
 {% endif %}
+{% if v.mode != "ask" or v.candidates %}
 <h2>Shortlist</h2>
 {% if lvl == 1 %}
 <ol>
@@ -122,6 +123,7 @@ th, td { border-bottom: 1px solid var(--line); padding: 0.25rem 0.5rem; text-ali
 {% endif %}
 </section>
 {% endfor %}
+{% endif %}
 {% endif %}
 {% if lvl >= 2 %}
 {% if v.exclusions %}

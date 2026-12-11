@@ -57,8 +57,9 @@ from martes.vector.store import VectorStore
 if TYPE_CHECKING:
     from martes.audit import AuditKey, AuditWriter
     from martes.config import LoadedConfig
+    from martes.state import DataDirectory
 
-__all__ = ["run_ingest_chain"]
+__all__ = ["open_paper_stores", "run_ingest_chain"]
 
 #: The vector store's daemon. The product has no configuration key for it yet; the evidence
 #: harnesses use the same host and port, and a configurable seam is a later decision.
@@ -67,6 +68,19 @@ QDRANT_PORT = 6333
 
 #: The DOI row's gate request; the historical runners use the same instruction.
 OPERATOR_INSTRUCTION = "Ingest the acquired open-access paper into the paper graph."
+
+
+def open_paper_stores(directory: DataDirectory) -> tuple[GraphStore, QdrantClient, VectorStore]:
+    """The embedded graph store of ``directory`` and the vector store over the local Qdrant.
+
+    The one place the product builds either store, for the ingest chain and for ``ask``. Nothing
+    is contacted here: the Qdrant client connects on first use (``VectorStore.preflight`` is the
+    first call). The Qdrant client is returned beside its store because the ingest chain's point
+    deleter uses it directly.
+    """
+    graph = GraphStore(directory)
+    qdrant = QdrantClient(host=QDRANT_HOST, port=QDRANT_PORT)
+    return graph, qdrant, VectorStore(qdrant, OxigraphNodeIndex(graph))
 
 
 @dataclass(frozen=True)
@@ -97,9 +111,7 @@ async def _open_chain(config: LoadedConfig) -> AsyncIterator[_Chain]:
         )
         try:
             directory = prepare_data_directory(config.data_dir)
-            graph = GraphStore(directory)
-            qdrant = QdrantClient(host=QDRANT_HOST, port=QDRANT_PORT)
-            vectors = VectorStore(qdrant, OxigraphNodeIndex(graph))
+            graph, qdrant, vectors = open_paper_stores(directory)
             services = PipelineServices(
                 database=ingest.database,
                 store=ContentStore(directory),

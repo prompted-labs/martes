@@ -797,3 +797,55 @@ def test_the_stage_span_carries_only_the_stage_name(monkeypatch: pytest.MonkeyPa
     finished = exporter.get_finished_spans()
     assert [s.name for s in finished] == ["render_result"]
     assert dict(finished[0].attributes or {}) == {"stage": "render"}
+
+
+# The twelve renders of the ``martes.result/1`` fixture above (every style and format, at the
+# two verbosities that differ), hashed before an ``ask`` report's wording changed. A result that
+# is not an ``ask`` result has no reason to print differently; a change to any entry means it
+# does.
+RESULT_V1_GOLDEN: dict[tuple[str, str, str], str] = {
+    ("audit", "html", "standard"): (
+        "7fb20b79c9881e3f0eb8f7a759ca1e511f6ce15a5528660e690d4a6847fb9ca2"
+    ),
+    ("audit", "md", "standard"): (
+        "e816ecacc9461ab1d38c585bf29fb66a928b268f2d7c46e3066e60997de88d4e"
+    ),
+    ("audit", "terminal", "standard"): (
+        "0e78ee9e72e9e0a1bc8e9b95c19b9ca715f4d0b40ae1d9f1eaf83ac497ed9552"
+    ),
+    ("pi", "html", "standard"): (
+        "4639e7872818b239a4ec5bf64c526349fc5f6540242185537bbfe28ea9306a4b"
+    ),
+    ("pi", "md", "standard"): ("166d19653efcc4f214761969f826acea09b43673b89acb22a7bfbc9f912983fe"),
+    ("pi", "terminal", "standard"): (
+        "e4abff0cbf33904d664c9b113727cc35205c37db554db308913b211a5255c334"
+    ),
+    ("audit", "html", "full"): ("9ab0aa48fcfb1029352152b9bbfdbceb5a6802571c8ee2c8b728a3449c411cdf"),
+    ("audit", "md", "full"): ("7ba4672dcd4ffd1f85a5ef68841bc3a84f837d13c435de579f7b90239174ba1f"),
+    ("audit", "terminal", "full"): (
+        "fabe1776625beb728850b03ea3b299b6abd161e1dda3c529fb18fe1f36cbf719"
+    ),
+    ("pi", "html", "full"): ("5b47f783fbb8dc807cac7f7e6346c337c96f58b7e497b6575cfbf3877a15e61d"),
+    ("pi", "md", "full"): ("af85a1049c255cf9727b9f9cc529d85781e0d87b5475a43afbe3491b8c0d4f85"),
+    ("pi", "terminal", "full"): (
+        "68d24d5a2c11547610ad931edb8eb8325dd6b8d286401313a24fadbce85b1294"
+    ),
+}
+
+
+def test_a_result_v1_renders_byte_for_byte_as_before_the_ask_wording_changed() -> None:
+    result = build()
+    rendered = {
+        (style, fmt, verbosity): hashlib.sha256(
+            render(
+                result,
+                RenderSettings(style=style, format=fmt, verbosity=verbosity),
+                evidence=EVIDENCE,
+                retracted=RETRACTED,
+            ).encode("utf-8")
+        ).hexdigest()
+        for verbosity in ("standard", "full")
+        for style in STYLES
+        for fmt in FORMATS
+    }
+    assert rendered == RESULT_V1_GOLDEN

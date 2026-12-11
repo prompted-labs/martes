@@ -40,14 +40,14 @@ the run.
 from __future__ import annotations
 
 import asyncio
-import os
 import secrets
-import stat
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
+from martes.cli._private_files import private_directory as _private_directory
+from martes.cli._private_files import write_private as _write_private
 from martes.cli.alerts import evaluate_run, start_monitor
 from martes.config import ConfigInvalid, LoadedConfig
 from martes.obs import emit_result, get_logger, new_event_loop
@@ -176,24 +176,6 @@ def per_query_layer(arguments: Sequence[str]) -> Mapping[str, object]:
     """The per-query configuration layer of a command line (the CLI loads the configuration
     with it)."""
     return parse_arguments(arguments).per_query
-
-
-def _private_directory(parent: Path, name: str) -> Path:
-    path = parent / name
-    try:
-        os.mkdir(path, 0o700)
-    except FileExistsError:
-        pass
-    info = os.lstat(path)
-    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
-        raise OSError("the reports directory is not a private directory")
-    return path
-
-
-def _write_private(path: Path, text: str) -> None:
-    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-    with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-        handle.write(text)
 
 
 def write_reports(data_dir: Path, outcome: TriageOutcome, fmt: str) -> tuple[Path, Path]:

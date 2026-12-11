@@ -339,17 +339,17 @@ def test_help_lists_only_working_commands(tmp_path: Path, argv: list[str]) -> No
     _assert_conforming(result)
     (record,) = result.results()
     assert record["command"] == "help"
-    # The command list is the working set: no ``ask``, ``review`` (M2 C-25 adds
-    # ``ingest``, which is a working command and therefore belongs in the exact set).
+    # The command list is the working set: no ``review`` (``ask`` and ``ingest`` are working
+    # commands and therefore belong in the exact set).
     assert record["fields"]["commands"] == (
-        "audit verify, config show, doctor, eval, ingest, triage"
+        "ask, audit verify, config show, doctor, eval, ingest, triage"
     )
 
 
 @pytest.mark.parametrize(
     ("argv", "reason"),
     [
-        (["ask", "anything"], "command_unknown"),
+        (["review", "anything"], "command_unknown"),
         (["audit"], "command_unknown"),
         (["config"], "command_unknown"),
         (["config", "show", "--verbose"], "argument_unknown"),

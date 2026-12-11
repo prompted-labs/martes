@@ -48,6 +48,8 @@ from martes.registry import package_registry
 from martes.render.terminology import Terminology
 
 __all__ = [
+    "ASK_RESEARCH_LEAD",
+    "ASK_RESEARCH_SCOPE",
     "AnswerView",
     "CandidateView",
     "DoiOutcomeView",
@@ -75,6 +77,14 @@ RETRACTION_BANNER: Final = (
 PAPER_GATE_NOTE: Final = (
     "Paper claims are published only after the source-verification gate; "
     "this report does not repeat that check."
+)
+
+# What an ``ask`` report says about research. The command answers from stored evidence and runs
+# no research round, so no line of its report may say or suggest that research ran. The scope
+# line sits under the coverage heading; the lead opens the notes.
+ASK_RESEARCH_SCOPE: Final = "Research did not run for this question."
+ASK_RESEARCH_LEAD: Final = (
+    "Research did not run for this question: the coverage section says what was and was not found."
 )
 
 _ALLOWED_SCHEMES = frozenset({"http", "https"})
@@ -396,9 +406,13 @@ def _v3_sections(
         "coverage_status": coverage.status,
         "coverage_rounds": coverage.rounds,
         "coverage_scope": (
-            "Research ran for window subjects only."
-            if coverage.research_scope == "window_subjects_only"
-            else clean(coverage.research_scope.replace("_", " "))
+            ASK_RESEARCH_SCOPE
+            if result.mode == "ask"
+            else (
+                "Research ran for window subjects only."
+                if coverage.research_scope == "window_subjects_only"
+                else clean(coverage.research_scope.replace("_", " "))
+            )
         ),
         "window_size": coverage.window.size,
         "window": tuple(clean(member) for member in coverage.window.members),
@@ -610,7 +624,15 @@ def _notes(result: MasterResult | MasterResultV3) -> tuple[str, ...]:
 
 
 def _coverage_lead(result: MasterResultV3) -> str:
-    """The one sentence a ``martes.result/3`` result leads with: what research actually read."""
+    """The one sentence a ``martes.result/3`` result leads with: what research actually read.
+
+    An ``ask`` result says that research did not run. The view cannot say *why* (switched off, or
+    nothing to research): the result records no research setting, and a gap's reason code lives
+    on the stored coverage rows, which a result does not carry. So it states the fact and no
+    cause.
+    """
+    if result.mode == "ask":
+        return ASK_RESEARCH_LEAD
     if result.coverage.research_scope == "window_subjects_only":
         return (
             "Research ran for window subjects only: the coverage section says what was and was "

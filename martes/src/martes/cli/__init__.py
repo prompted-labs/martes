@@ -19,10 +19,11 @@
 
 Results go only through ``martes.obs.emit_result``; nothing prints. The
 command list holds only commands that work: a later command is registered by one line in
-``COMMANDS``. At M1 they are ``triage``, ``eval``, ``audit verify``, ``config show`` and ``doctor``
-(and help). A command that takes flags into the configuration (``triage``) names a ``prepare``
-hook: it parses the command line **before** the configuration is loaded and returns the per-query
-layer, so the flags are a layer of the effective configuration like any other.
+``COMMANDS``. They are ``ask``, ``triage``, ``eval``, ``ingest``, ``audit verify``, ``config show``
+and ``doctor`` (and help). A command that takes flags into the configuration (``ask``,
+``triage``) names a ``prepare`` hook: it parses the command line **before** the configuration is
+loaded and returns the per-query layer, so the flags are a layer of the effective configuration
+like any other.
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Final, NoReturn, cast
 
-from martes.cli import audit_verify, config_show, doctor, eval_command, ingest, triage
+from martes.cli import ask, audit_verify, config_show, doctor, eval_command, ingest, triage
 from martes.cli.exit_codes import ExitCode, exit_code_for, monitoring_class
 from martes.cli.startup import AuditOutcome, deployment_of, prepare_data_dir, record_violation
 from martes.config import (
@@ -81,6 +82,13 @@ COMMANDS: Final[Mapping[tuple[str, ...], CommandSpec]] = MappingProxyType(
     {
         spec.words: spec
         for spec in (
+            CommandSpec(
+                ("ask",),
+                ask.run,
+                takes_arguments=True,
+                options=ask.FLAGS,
+                prepare=ask.per_query_layer,
+            ),
             CommandSpec(
                 ("triage",),
                 triage.run,
