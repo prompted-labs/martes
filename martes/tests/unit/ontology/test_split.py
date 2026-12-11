@@ -9,6 +9,7 @@ merges. The stage integration (call counts, the over-240 stop, the exit pin) liv
 from __future__ import annotations
 
 import math
+import random
 
 import pytest
 
@@ -154,6 +155,60 @@ def test_partition_rejects_no_unit_twice() -> None:
     for start, stop in partition_by_chars(units, 3):
         seen.extend(unit for unit, _size in units[start:stop])
     assert sorted(seen) == sorted(unit for unit, _size in units)
+
+
+def _assert_partition_invariants(
+    units: list[tuple[object, int]], count: int
+) -> list[tuple[int, int]]:
+    """Assert the documented partition invariant and return the ranges for further checks."""
+    size = len(units)
+    ranges = partition_by_chars(units, count)
+    assert 1 <= len(ranges) <= count, ranges
+    assert ranges[0][0] == 0, ranges
+    assert ranges[-1][1] == size, ranges
+    for start, stop in ranges:
+        assert start < stop, ranges
+    for (_start, stop), (next_start, _next_stop) in zip(ranges, ranges[1:], strict=False):
+        assert stop == next_start, ranges
+    assert sum(stop - start for start, stop in ranges) == size
+    return ranges
+
+
+def test_the_partition_invariant_holds_across_a_randomised_matrix() -> None:
+    """Every input yields ``<= count`` non-empty, contiguous ranges covering all units.
+
+    The matrix mixes small, balanced and oversized units, plants an oversized final unit in half
+    the cases, and draws ``count`` close to the unit count -- so the two reproducer shapes (a mid
+    oversized unit at ``count=2``, a final oversized unit) both fall inside it.
+    """
+    rng = random.Random(20261210)  # noqa: S311 - a deterministic test generator, not a secret
+    sizes = (1, 2, 5, 10, 100, 500)
+    for _ in range(500):
+        size = rng.randint(1, 12)
+        units = [(index, rng.choice(sizes)) for index in range(size)]
+        if rng.random() < 0.5:
+            units[-1] = (size - 1, rng.choice((100, 500)))  # a final oversized unit
+        count = rng.randint(1, size)
+        _assert_partition_invariants(units, count)
+
+
+def test_count_two_with_a_mid_oversized_unit_never_exceeds_two_ranges() -> None:
+    """Regression: an oversized unit mid-list spent both buckets and then added a third range."""
+    units = [(0, 10), (1, 100), (2, 10)]
+    assert partition_by_chars(units, 2) == [(0, 2), (2, 3)]
+
+
+def test_count_two_with_a_final_oversized_unit_has_no_empty_trailing_range() -> None:
+    """Regression: a final oversized unit closed at ``size`` and then appended ``(size, size)``."""
+    units = [(0, 10), (1, 100)]
+    assert partition_by_chars(units, 2) == [(0, 1), (1, 2)]
+
+
+def test_a_genuinely_oversized_unit_is_isolated_when_buckets_are_available() -> None:
+    """The oversized branch still gives a huge unit its own slice when a bucket can be spared."""
+    units = [(0, 10), (1, 10), (2, 500), (3, 10), (4, 10)]
+    ranges = _assert_partition_invariants(units, 5)
+    assert (2, 3) in ranges
 
 
 # --- slice_causes ------------------------------------------------------------------------------

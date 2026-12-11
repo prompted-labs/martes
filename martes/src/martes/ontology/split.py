@@ -106,11 +106,14 @@ def partition_by_chars(
     for position, (_unit, chars) in enumerate(units_with_chars):
         units_after = size - (position + 1)
         # An oversized unit (at least the target on its own) is its own slice when a bucket can be
-        # spared for it: close the current slice first, then emit the unit alone.
+        # spared for it: close the current slice first, then emit the unit alone. A bucket must
+        # remain for the trailing remainder, so this never spends the last bucket while units
+        # follow -- that is what keeps ``len(ranges) <= count``.
         if remaining > 1 and chars >= target:
-            used = (1 if running > 0 else 0) + 1
-            if remaining - used >= 0 and units_after >= remaining - used:
-                if running > 0:
+            used = (1 if position > start else 0) + 1
+            buckets_needed_after = 1 if units_after > 0 else 0
+            if remaining - used >= buckets_needed_after:
+                if position > start:
                     ranges.append((start, position))
                     remaining -= 1
                 ranges.append((position, position + 1))
@@ -126,7 +129,9 @@ def partition_by_chars(
             start = position + 1
             running = 0
             remaining -= 1
-    ranges.append((start, size))
+    # The trailing remainder is non-empty unless the last unit already closed its own slice.
+    if start < size:
+        ranges.append((start, size))
     return ranges
 
 
@@ -163,9 +168,7 @@ def merge_terms(
     """
     merged: list[ReplyTerm] = []
     for index in sorted(slice_replies):
-        order = {
-            short_id: position for position, short_id in enumerate(slice_previous_ids[index])
-        }
+        order = {short_id: position for position, short_id in enumerate(slice_previous_ids[index])}
         terms = slice_replies[index]
         for term in terms:
             if term.id not in order:
