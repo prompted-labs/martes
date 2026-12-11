@@ -212,7 +212,7 @@ EXPECTED: dict[str, dict[tuple[str, str], int]] = {
         ("assembled-string", f"{P}/evidence/stringly.py"): 4,
     },
     "CS-PARSE": {("unparseable-python", f"{P}/evidence/broken.py"): 1},
-    # M3 graph rules (plan S14). Each tree plants the violation its rule names and nothing else.
+    # M3 graph rules. Each tree plants the violation its rule names and nothing else.
     "CS-TEMPLATE": {
         ("assembled-query-text", f"{P}/graph/stage.py"): 1,
         ("assembled-query-text", f"{P}/graph/store.py"): 1,
@@ -231,7 +231,7 @@ EXPECTED: dict[str, dict[tuple[str, str], int]] = {
 }
 
 
-# Env-style files are generated at test time, never committed under a name the DoD 0 rule flags.
+# Env-style files are generated at test time, never committed under a name the git rule flags.
 GENERATED = {
     "CS-CRED": [("martes/src/martes/config/service.env", "ENVMARK_9d2c=1\n")],
 }
@@ -366,7 +366,7 @@ def test_cli_exit_codes_and_list(tmp_path: Path, capsys: pytest.CaptureFixture[s
     assert all(scan_id in listing for scan_id in ps.SCANS)
 
 
-# --- r13's twelve bypass attempts against CS-DEGRADED (the change record) ---------------------
+# --- r13's twelve bypass attempts against CS-DEGRADED ---------------------
 # The bodies (fixtures/R13-bypass) are those of the review's r13 ``bypass.py``; each goes in
 # ``cli/zz_bypass.py`` of an otherwise clean tree (the last case appends a second function to
 # ``cli/doctor.py``).
@@ -505,7 +505,7 @@ def test_the_detector_fails_closed_on_an_unresolvable_kind_name(tmp_path: Path) 
         registered_test_kinds(tmp_path)
 
 
-# --- DoD 0: git history, on throwaway repositories ------------------------------------------------
+# --- git history, on throwaway repositories ------------------------------------------------
 
 IGNORE = ".claude/\n.env\n.env.*\n*.env\n*.pem\n*.key\n"
 
@@ -877,7 +877,7 @@ def test_the_rank_scan_only_looks_at_the_rank_package(tmp_path: Path) -> None:
     assert not any(path.endswith("evidence/clock.py") for _, path in found)
 
 
-# --- S-50r / the change record: the route-literal count and the retired surfaces on the tree ---
+# --- S-50r: the route-literal count and the retired surfaces on the tree ---
 
 
 def _product_py_files() -> list[tuple[str, ast.Module]]:
@@ -892,7 +892,7 @@ def _product_py_files() -> list[tuple[str, ast.Module]]:
 
 
 def test_the_route_literal_lives_in_one_module_and_one_data_file() -> None:
-    """The round-2 O-3 restatement, as a count: the ``/v1/systemone`` literal appears in exactly
+    """The route literal, as a count: the ``/v1/systemone`` literal appears in exactly
     one product module (the constant, ``llm/roles.py``) -- every other py mention is a docstring
     -- and is bound once in the one data file (``egress/policy/daemon_binding.json``). The call
     site (``llm/client.py``) uses the imported symbol. The retired route is gone: ``/api/chat``

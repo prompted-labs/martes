@@ -1,14 +1,13 @@
-"""The C-03 registry against its reviewed allowlist (K-01, K-11; S-39; S-94's M2 edit, S10b's M3).
+"""The C-03 registry against its reviewed allowlist (K-01, K-11; S-39).
 
 The allowlist file is written by hand and reviewed; the registry is code. Equality is mechanical
 and bounded: it fails on a tool added, removed or altered without an allowlist edit, and passes a
 tool added together with a matching edit (K-01's stated gap), so the edit's review is the control.
-M2 (S-94; N10; delta note 2) added the helper role and its three function tools together with the
-matching allowlist entries; the review of that edit is S-99s's. M3 (S10b; amendment 3 section 2.6;
-round 2 section D.4) adds four output-only ingestion roles and their matching entries -- an
-additive edit with no zone touched. Nothing here was weakened: the M1 pins hold for the M1 roles,
-the refusal pins moved only to values that are still invalid, the forbidden-word exemption is by
-exact name for the three reviewed helper tools, and every scan counts is in the GATE-DR note.
+M2 added the helper role and its three function tools together with the matching allowlist
+entries. M3 adds four output-only ingestion roles and their matching entries -- an additive edit
+with no zone touched. Nothing here was weakened: the M1 pins hold for the M1 roles, the refusal
+pins moved only to values that are still invalid, and the forbidden-word exemption is by exact
+name for the three reviewed helper tools.
 """
 
 from __future__ import annotations
@@ -46,7 +45,7 @@ ALLOWLIST_PATH = Path(__file__).resolve().parent / "allowlist.json"
 TOOLS_DIR = Path(tools_pkg.__file__).resolve().parent
 
 # Capability words no M1 tool name may contain: file, wetlab, lab-system, private-network and
-# provider built-in tools (DoD 3 a; S-10).
+# provider built-in tools (S-10).
 FORBIDDEN_WORDS = (
     "file",
     "read",
@@ -180,7 +179,7 @@ def test_the_allowlist_file_names_its_schema_and_exactly_the_m1_m2_and_m3_roles(
 def test_equality_fails_on_every_planted_difference(
     mutate: Callable[[dict[str, Any]], None],
 ) -> None:
-    """DoD 4: the equality test fails on a planted extra (or changed, or missing) tool."""
+    """The equality test fails on a planted extra (or changed, or missing) tool."""
     planted = _plant(mutate)
     assert planted.snapshot() != _allowlist()
     assert planted.snapshot() != REGISTRY.snapshot()
@@ -262,8 +261,8 @@ M3_ROLE_CONTRACTS: Final = {
 
 
 def test_the_m3_ingestion_roles_hold_their_one_output_tool_and_touch_no_zone() -> None:
-    """S10b (amendment 3 section 2.6; round 2 section D.4): the four M3 roles are output-only,
-    so the additive allowlist edit touches no zone and needs no security review (F-8)."""
+    """S10b: the four M3 roles are output-only, so the additive allowlist edit touches no zone
+    and needs no security review (F-8)."""
     assert tuple(M3_ROLES) == (*M2_ROLES, *M3_ROLE_CONTRACTS)
     assert set(M3_ROLE_CONTRACTS) == {
         "transcribe",
@@ -289,7 +288,7 @@ def test_the_m3_ingestion_roles_hold_their_one_output_tool_and_touch_no_zone() -
 
 def test_the_output_tool_of_each_role_is_its_contract() -> None:
     assert REGISTRY.output_contract("classifier") is CONTRACTS["martes.policy_decision/1"]
-    assert REGISTRY.output_contract("interpret") is CONTRACTS["martes.query_spec/1"]
+    assert REGISTRY.output_contract("interpret") is CONTRACTS["martes.query_spec/2"]
     assert REGISTRY.output_contract("write_up") is CONTRACTS["martes.write_up/1"]
     for role in M1_ROLES:
         (tool,) = REGISTRY.tools(role)
@@ -306,7 +305,7 @@ def test_the_classifier_gets_the_decision_route_and_no_tool_definition() -> None
 
 
 def test_no_tool_name_names_a_file_wetlab_lab_system_network_or_builtin_capability() -> None:
-    """M1 DoD 3 a, held at M2 and M3: the scan binds every name except, by exact name only, the
+    """Held at M1, M2 and M3: the scan binds every name except, by exact name only, the
     three reviewed helper tools (S-94; the registry's N10 edit; S-99s reviews the edit)."""
     names = {t["name"] for e in _allowlist()["roles"].values() for t in e["tools"]}
     live = {t.name for role in M3_ROLES for t in REGISTRY.tools(role)}
@@ -367,7 +366,7 @@ def _entries(**override: Any) -> dict[str, Any]:
         "interpret": ("martes", list(REGISTRY.tools("interpret"))),
         "write_up": ("martes", list(REGISTRY.tools("write_up"))),
         "helpers": ("helpers", list(REGISTRY.tools("helpers"))),  # the M2 role (S-94)
-        # the four M3 ingestion roles (S10b; amendment 3 section 2.6)
+        # the four M3 ingestion roles (S10b)
         "transcribe": ("ingestion", list(REGISTRY.tools("transcribe"))),
         "extract": ("ingestion", list(REGISTRY.tools("extract"))),
         "claimify_select": ("ingestion", list(REGISTRY.tools("claimify_select"))),

@@ -1,4 +1,4 @@
-"""C-17 write-up validation (plan S-46; DoD 5; K-13, K-14; MF-4). Offline: the evidence set, the
+"""C-17 write-up validation (K-13, K-14). Offline: the evidence set, the
 dossiers and the ranking are built in memory and nothing is fetched.
 
 The planted negatives (an uncited sentence, a foreign id, a brief id, a number mismatch and a
@@ -9,7 +9,8 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from typing import Any, NamedTuple
+from collections.abc import Callable
+from typing import Any, Final, NamedTuple
 
 import pytest
 
@@ -184,9 +185,9 @@ PLAIN = "Candidate 1 has the widest band gap of the shortlist."
 
 def test_a_write_up_that_passes_every_check_is_validated_and_keeps_its_order() -> None:
     sentences = (
-        sentence("Candidate 3 has a band gap of 2.9 eV.", 3),
         sentence(GOOD, 1),
         sentence("Candidate 2 sits between them at 3.1 eV.", 2),
+        sentence("Candidate 3 has a band gap of 2.9 eV.", 3),
     )
     verdict = check(*sentences)
     assert verdict.validated and not verdict.failures
@@ -194,13 +195,55 @@ def test_a_write_up_that_passes_every_check_is_validated_and_keeps_its_order() -
     assert verdict.status.state == "validated" and verdict.status.reason is None
 
 
-def test_a_sentence_may_compare_slots_and_may_state_a_space_group_it_cites() -> None:
+def test_a_sentence_may_name_slots_and_a_space_group_it_cites() -> None:
     both = sentence(
-        "Candidate 1 beats the 2nd and 3rd on band gap, and lies in space group 62.",
+        "Candidate 1 lies in space group 62 and has a band gap of 3.6 eV.",
         1,
         [WORLD.gap[1]],
     )
     assert check(both).validated
+
+
+def test_a_sentence_may_not_make_a_comparative_rank_claim() -> None:
+    # des:298's closed list: the write-up does not reorder the ranker's order in prose.
+    assert _failed(sentence("Candidate 1 beats the 2nd and 3rd on band gap.", 1)) == ("rank_claim",)
+    assert _failed(
+        sentence(GOOD.replace("the widest of the shortlist", "better than candidate 2"), 1)
+    ) == ("rank_claim",)
+    # The neighbouring sentence names the same slots and cites the same evidence, and passes.
+    assert check(
+        sentence("Candidate 1 has a band gap of 3.6 eV, the widest of the shortlist.", 1)
+    ).validated
+
+
+def test_a_true_ordinal_restatement_passes_and_a_false_one_is_a_claim() -> None:
+    # Restating the ranker's order is not reordering it; claiming another order is.
+    assert check(sentence("Candidate 1 is ranked first on band gap.", 1)).validated
+    assert _failed(sentence("Candidate 2 is ranked first on band gap.", 2)) == ("rank_claim",)
+    # A sentence for slot 2 that says "first" with no named slot makes the same false claim.
+    assert _failed(sentence("This candidate is ranked first on band gap.", 2)) == ("rank_claim",)
+
+
+def test_a_write_up_that_reorders_the_ranking_slots_is_refused() -> None:
+    # slot_order (des:298): the sentences' candidate slots must be non-decreasing.
+    assert _failed(
+        sentence("Candidate 2 has a band gap of 3.1 eV.", 2),
+        sentence("Candidate 1 has a band gap of 3.6 eV.", 1),
+    ) == ("slot_order",)
+    # The pair in the ranking's own order passes.
+    assert check(
+        sentence("Candidate 1 has a band gap of 3.6 eV.", 1),
+        sentence("Candidate 2 has a band gap of 3.1 eV.", 2),
+    ).validated
+
+
+def test_a_compound_sentence_is_refused() -> None:
+    # des:296: the rendered sentence, not the model's segmentation, is what "one sentence" means.
+    assert _failed(sentence("Candidate 1 has a band gap of 3.6 eV. It is the widest.", 1)) == (
+        "sentence_compound",
+    )
+    # The same content as one rendered sentence passes.
+    assert check(sentence(GOOD, 1)).validated
 
 
 def test_a_single_element_symbol_is_not_a_formula() -> None:
@@ -300,8 +343,8 @@ def test_a_number_must_match_a_value_the_same_sentence_cites() -> None:
         "LiFePO4 has a band gap of 3.6 eV.",  # the candidate's own formula
         "The olivine LiFePO₄ has a gap of 3.6 eV.",  # subscript digit: NFKC folds it
         "Compared with Li2CO3 it has a gap of 3.6 eV.",  # a formula that is no candidate
-        "Candidate 1 beats cand:TiO2:sg136 at 3.6 eV.",  # a candidate id
-        "Candidate 1 beats cand:other at 3.6 eV.",  # the id mark alone
+        "Candidate 1 cites cand:TiO2:sg136 at 3.6 eV.",  # a candidate id
+        "Candidate 1 cites cand:other at 3.6 eV.",  # the id mark alone
     ],
 )
 def test_planted_candidate_named_by_formula_fails(text: str) -> None:
@@ -322,6 +365,35 @@ def test_a_blank_sentence_fails() -> None:
     assert _failed(sentence("   ", 1)) == ("sentence_blank",)
 
 
+# --- F-V1w: one forced negative per code, yielding exactly that code ------
+
+F_V1W_TRIAGE: Final[dict[str, Callable[[], tuple[Any, ...]]]] = {
+    "sentence_blank": lambda: (sentence("   ", 1),),
+    "sentence_uncited": lambda: (
+        WriteUpSentence.model_construct(text=PLAIN, evidence_ids=[], candidate_slot=1),
+    ),
+    "evidence_id_brief": lambda: (sentence(PLAIN, 1, ["brief:0123"]),),
+    "evidence_id_foreign": lambda: (sentence(PLAIN, 1, ["db:materials_project:ffffffffffffffff"]),),
+    "number_unmatched": lambda: (sentence("Candidate 1 has a band gap of 3.5 eV.", 1),),
+    "slot_missing": lambda: (sentence(GOOD, None, [WORLD.gap[1]]),),
+    "slot_unknown": lambda: (sentence(GOOD, 4, [WORLD.gap[1]]),),
+    "slot_evidence_mismatch": lambda: (sentence(GOOD, 2, [WORLD.gap[1]]),),
+    "candidate_named": lambda: (sentence("LiFePO4 has a band gap of 3.6 eV.", 1),),
+    "sentence_compound": lambda: (sentence("Candidate 1 has 3.6 eV. It is the widest.", 1),),
+    "slot_order": lambda: (
+        sentence("Candidate 2 has a band gap of 3.1 eV.", 2),
+        sentence("Candidate 1 has a band gap of 3.6 eV.", 1),
+    ),
+    "rank_claim": lambda: (sentence("Candidate 1 beats the 2nd and 3rd on band gap.", 1),),
+}
+
+
+def test_f_v1w_every_triage_code_yields_exactly_that_code() -> None:
+    assert set(F_V1W_TRIAGE) == set(CHECK_CODES)  # no code declared and never emitted here
+    for expected, build in F_V1W_TRIAGE.items():
+        assert _failed(*build()) == (expected,), expected
+
+
 def test_one_failing_sentence_withholds_the_whole_write_up() -> None:
     verdict = check(sentence(GOOD, 1), sentence("LiFePO4 again, 3.6 eV.", 1), sentence(GOOD, 1))
     assert not verdict.validated and verdict.sentences == ()
@@ -339,6 +411,9 @@ def test_every_check_code_is_exercised_by_a_planted_negative_above() -> None:
         "slot_evidence_mismatch",
         "candidate_named",
         "number_unmatched",
+        "sentence_compound",
+        "slot_order",
+        "rank_claim",
     }
 
 

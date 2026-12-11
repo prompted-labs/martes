@@ -1,4 +1,4 @@
-"""The fixture-manifest loader and the shipped canary fixture (S-06; DoD 1 manifest rule; PT-0).
+"""The fixture-manifest loader and the shipped canary fixture (S-06; PT-0).
 
 The loader reads every ``manifest.json`` fragment under ``martes/fixtures/``, checks each entry's
 closed shape and each file's SHA-256 at load, and refuses duplicate ids. ``canary.request_text``

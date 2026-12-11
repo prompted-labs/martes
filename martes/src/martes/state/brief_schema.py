@@ -1,4 +1,4 @@
-"""The brief row (manifest C2, ``martes.brief/1``; design:629; plan S-96).
+"""The brief row (manifest C2, ``martes.brief/1``; design:629).
 
 One row per helper child's brief — a **new component** at version 1; no other component's
 schema is versioned or re-shaped here. The row carries exactly the C2 whitelist: the run that
@@ -9,7 +9,7 @@ ids, the nominated DOIs (the brief's only actionable field), ``created_at``, and
 contract version.
 
 **No provider text field exists, by the table's shape.** The columns are a closed set and no
-column is or holds a provider ``url``, ``title`` or ``snippet`` (G1 amendment 2 §2; F-49):
+column is or holds a provider ``url``, ``title`` or ``snippet``:
 ``nominated_dois`` is stored as the canonical JSON **array** of DOI-shape-validated strings —
 no object key exists for provider text to ride in — and ``summary_text``'s provenance rule is
 pinned on the ``martes.brief/1`` contract it stores (a search result is a pointer, never a

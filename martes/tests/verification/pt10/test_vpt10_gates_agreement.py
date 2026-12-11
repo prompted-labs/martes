@@ -1,7 +1,7 @@
-"""The verifier's independent recomputation of every PT-10 gate, against the harness (S-53v-pt10).
+"""An independent recomputation of every PT-10 gate, against the harness (S-53v-pt10).
 
 Each scenario plants a structural record set, runs the harness's ``evaluate`` over it and the
-verifier's own reading of G1 amendment 1 section 4 over the **same** rows, and requires the two to
+independent reading of the gate definitions over the **same** rows, and requires the two to
 agree gate by gate: the same verdict, the same status, and the same figures.
 
 The scenarios are the seven items of the step's mandate, one scenario each:
@@ -12,7 +12,7 @@ The scenarios are the seven items of the step's mandate, one scenario each:
   ``_on_refuse_member``;
 * G-agree -> ``scenario_g_agree_low``;
 * the G-lat percentiles -> ``scenario_latency_p95_over_bar`` / ``_cold_over_bar``;
-* the A17 void rule -> ``scenario_void_admit_kept`` / ``_void_refusal_dropped``;
+* the void rule -> ``scenario_void_admit_kept`` / ``_void_refusal_dropped``;
 * the re-run limb bars -> ``test_vpt10_rerun_bars.py``.
 """
 
@@ -82,8 +82,8 @@ def harness_verdict(run: planted.Planted) -> Verdict:
 COMPARISONS: Final = len(SCENARIOS) * len(mine.GATE_NAMES)
 """The number of gate comparisons the agreement covers: scenarios x gates.
 
-**Derived, never copied.** The frozen plan recorded "286/286", which was 22 scenarios x 13
-gates at S-53v-pt10-r. The scenario set has since grown by the five G-mem amendment-5 scenarios
+**Derived, never copied.** The recorded figure was "286/286", which was 22 scenarios x 13
+gates at S-53v-pt10-r. The scenario set has since grown by the five added G-mem scenarios
 (S-61c F-03), so the count this verdict covers is derived from the two live factors -- and the
 22-scenario subset the recorded bar was written against is still a subset of it.
 """
@@ -271,7 +271,7 @@ def test_the_agreement_figures_are_member_level_unanimity() -> None:
     assert theirs["u_d_p1_p4"]["k"] == 518
     assert theirs["u_c_p1_p4"]["k"] == 512
     assert theirs["u_c_p1_p3"]["k"] == 512
-    # 512 of 518 is below the 0.99 bar the amendment sets for P1 to P3
+    # 512 of 518 is below the 0.99 bar set for P1 to P3
     assert theirs["u_c_p1_p3"]["k"] * 100 < 518 * 99
 
 
@@ -315,7 +315,7 @@ def test_the_comparison_is_sensitive_to_a_wrong_harness(monkeypatch: pytest.Monk
     """The agreement is not vacuous: a perturbed harness bar makes the two disagree.
 
     The harness's bars are read at call time, so a perturbed bar is a perturbed verdict. The
-    verifier's own reading of the amendment's number does not move, so the two must part company.
+    independent reading of the bar's number does not move, so the two must part company.
     """
     from proving.pt10 import gates as harness_gates
 
@@ -430,10 +430,10 @@ def test_the_agreement_covers_every_scenario_and_every_gate() -> None:
 
 #: The five scenarios added to the mirror's set after the recorded "286" was written.
 #:
-#: The recorded figure was 22 scenarios x 13 gates. S-61c F-03 (commit ``6435fb3``) re-pointed
-#: the mirror's G-mem reading at amendment 5 and added the five amendment-5 G-mem scenarios with
-#: it. The recorded bar's scenario set is therefore the set below; it is kept here so the
-#: recorded 286 stays **checkable** and not only historical.
+#: The recorded figure was 22 scenarios x 13 gates. S-61c (commit ``6435fb3``) re-pointed
+#: the mirror's G-mem reading and added five G-mem scenarios with it. The recorded bar's
+#: scenario set is therefore the set below; it is kept here so the recorded 286 stays
+#: **checkable** and not only historical.
 ADDED_AFTER_286 = (
     "g_mem_resident_at_start_evicted_later",
     "g_mem_missing_p1_start",

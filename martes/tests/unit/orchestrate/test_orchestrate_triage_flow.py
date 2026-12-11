@@ -1,4 +1,4 @@
-"""The triage state machine end to end, offline (plan S-47; DoD 2, 3, 5, 9; MF-4, MF-10, MF-11).
+"""The triage state machine end to end, offline.
 
 The fixtures are in ``conftest.py``: a real store, audit chain, gate over the toy policy tree, real
 evidence fetch over scripted sources, and the real dossier, rank, validate and render stages, with

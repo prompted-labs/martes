@@ -1,4 +1,4 @@
-"""``martes ingest --pdf``: C-09's admission order and F-40's zero-byte refusal (plan S08; D1).
+"""``martes ingest --pdf``: C-09's admission order and F-40's zero-byte refusal (D1).
 
 The order is exercised end to end against a real ``ContentStore``, a real audit chain and the
 real parser spool protocol; the parser's output is placed exactly where S06's worker publishes it
@@ -16,8 +16,11 @@ import asyncio
 import hashlib
 import json
 import os
+import stat
 from collections.abc import Sequence
+from contextlib import asynccontextmanager
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -36,16 +39,19 @@ from martes.contracts.parse_job import ParseJob
 from martes.contracts.publish import Publication
 from martes.evidence.cas import ContentStore
 from martes.obs import run_scope
+from martes.orchestrate import ingest as orchestrate_ingest
 from martes.orchestrate.ingest import (
     ADMISSION_REASON_CODES,
+    AdmissionOutcome,
     AdmissionRefused,
     AdmissionStage,
     DoiAdmission,
+    admit_from_config,
     admit_local_pdf,
 )
 from martes.orchestrate.stage import Stage
 from martes.parse import protocol as spool
-from martes.state import Database, prepare_data_directory
+from martes.state import Database, DataDirectoryUnsafe, prepare_data_directory
 
 DOI = "10.1234/abc.def"
 PUBLICATION = "pub_" + "a" * 32
@@ -69,6 +75,11 @@ MARKDOWN = f"<!-- page: 1 -->\n{TITLE}\nAbstract\n{ABSTRACT}\n".encode()
 MISMATCH_MARKDOWN = f"<!-- page: 1 -->\nA different paper entirely\nAbstract\n{ABSTRACT}\n".encode()
 MISMATCH_ABSTRACT_MARKDOWN = (
     f"<!-- page: 1 -->\n{TITLE}\nAbstract\nA different abstract with unrelated words\n".encode()
+)
+# A journal-style page 1: a running header above the title, and the title wrapped over two lines.
+WRAPPED_TITLE_MARKDOWN = (
+    "<!-- page: 1 -->\nJournal of Applied Tests\nA study of lithium iron\n"
+    f"phosphate cathodes\nAbstract\n{ABSTRACT}\n".encode()
 )
 STAGED_AT = "2026-12-07T00:00:00Z"
 
@@ -326,6 +337,18 @@ def test_an_abstract_mismatch_is_recorded_not_refused(tmp_path: Path) -> None:
 
     # Tier 2 is optional: a present-but-different abstract is recorded, never a refusal.
     assert not outcome.refused and outcome.abstract_state == "mismatch"
+    assert _cas_objects(store) != []
+    assert _gone(admit, out)
+
+
+def test_a_running_header_above_a_wrapped_title_is_admitted(tmp_path: Path) -> None:
+    target = tmp_path / "operator.pdf"
+    target.write_bytes(PDF)
+
+    outcome, store, _, admit, out = _admit(tmp_path, target, markdown=WRAPPED_TITLE_MARKDOWN)
+
+    # The title is not assumed to be page 1's first line: the exact canonical window wins.
+    assert not outcome.refused and outcome.abstract_state == "matched"
     assert _cas_objects(store) != []
     assert _gone(admit, out)
 
@@ -751,9 +774,20 @@ def test_the_attestation_flag_reaches_the_admission(
         operator_rights_attested_by: str | None = None,
     ) -> AdmissionOutcome:
         seen["attested_by"] = operator_rights_attested_by
-        return AdmissionOutcome(pdf_sha256="a" * 64, reason_code=None, byte_length=1)
+        return AdmissionOutcome(
+            pdf_sha256="a" * 64,
+            reason_code=None,
+            byte_length=1,
+            inbox_job_id="job-" + "a" * 32,
+        )
 
     monkeypatch.setattr(ingest_command, "admit_from_config", accept)
+
+    async def chain(_config: object, inbox_job_id: str, *, doi: str | None) -> int:
+        seen["chain_job"] = inbox_job_id
+        return 0
+
+    monkeypatch.setattr(ingest_command, "_chain", chain)
     sources = ConfigSources(
         site_path=world.tmp / "site" / "site.toml",
         scientist_path=world.tmp / "home" / "scientist.toml",
@@ -767,3 +801,104 @@ def test_the_attestation_flag_reaches_the_admission(
 
     assert code == 0
     assert seen["attested_by"] == "op-7"
+
+
+# ---- the spool roots: the same resolver the document lane uses (FU-M3-113) -------------------
+
+
+def _fake_ingest_services(world: Any) -> Any:
+    """Stand in for ``open_ingest_services``: no provider credential or daemon is needed.
+
+    The DOI ``--pdf`` lane's real builder demands both provider credentials; the defect under
+    test is where that lane resolves its spool roots, so the services are the world's own
+    database/audit/key and the resolution logic stays the real code.
+    """
+
+    @asynccontextmanager
+    async def open_services(_config: Any) -> Any:
+        yield SimpleNamespace(
+            database=world.database,
+            audit=world.audit,
+            key=world.key,
+            acquire=None,
+        )
+
+    return open_services
+
+
+def test_the_doi_pdf_lane_spools_under_the_data_dir_on_bare_host(
+    world: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # FU-M3-113: on bare_host the parser spool is state the data directory guards, so the DOI
+    # ``--pdf`` lane passes <data_dir>/spool/{admit,out} to admission rather than inheriting the
+    # container mount. The ``.get`` defaults make the mutation readable: a lane that omits the
+    # kwargs supplies the mounted ``/spool`` paths and the equality assertions below go red.
+    captured: dict[str, Any] = {}
+
+    async def capture(_path: str, **kwargs: Any) -> AdmissionOutcome:
+        captured.update(kwargs)
+        return AdmissionOutcome(pdf_sha256=None, reason_code="doi_not_verified", byte_length=0)
+
+    monkeypatch.setattr(orchestrate_ingest, "open_ingest_services", _fake_ingest_services(world))
+    monkeypatch.setattr(orchestrate_ingest, "admit_local_pdf", capture)
+
+    outcome = asyncio.run(
+        admit_from_config(
+            DOI,
+            str(world.tmp / "operator.pdf"),
+            world.config,
+            run_id="runspoolhost",
+            record=_record(),
+        )
+    )
+
+    assert outcome.refused  # the stubbed admission refuses; the path resolution is the subject
+    data_dir = world.config.data_dir
+    admit_root = captured.get("admit_root", Path("/spool/admit"))
+    out_root = captured.get("out_root", Path("/spool/out"))
+    assert admit_root == data_dir / "spool" / "admit"
+    assert out_root == data_dir / "spool" / "out"
+    # The container mount is never the resolved root on bare_host.
+    assert admit_root != Path("/spool/admit")
+    assert out_root != Path("/spool/out")
+    assert admit_root.is_relative_to(data_dir) and out_root.is_relative_to(data_dir)
+    for directory in (admit_root, out_root):
+        info = os.lstat(directory)
+        assert stat.S_ISDIR(info.st_mode)
+        assert stat.S_IMODE(info.st_mode) == 0o700
+
+
+def test_an_unresolvable_spool_root_is_a_typed_refusal_with_no_running_row(
+    world: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A regular file where the spool directory must be: ``prepare_data_directory`` refuses it as
+    # ``DataDirectoryUnsafe`` (a typed state error, exit 6) before the run row is started, so the
+    # failure leaves no ``running`` row and raises nothing uncaught.
+    (world.config.data_dir / "spool").write_bytes(b"not a directory")
+    monkeypatch.setattr(orchestrate_ingest, "open_ingest_services", _fake_ingest_services(world))
+
+    with pytest.raises(DataDirectoryUnsafe) as caught:
+        asyncio.run(
+            admit_from_config(
+                DOI,
+                str(world.tmp / "operator.pdf"),
+                world.config,
+                run_id="runspoolbad",
+                record=_record(),
+            )
+        )
+
+    assert caught.value.reason_code == "data_dir_not_directory"
+    # The resolution precedes ``start_run``: the refusal fires before ``ensure_runs`` even creates
+    # the ``runs`` table, so the id has no row and nothing is left ``running``.
+    tables = {
+        row[0]
+        for row in world.database.query("SELECT name FROM sqlite_master WHERE type = 'table'")
+    }
+    if "runs" in tables:
+        assert (
+            world.database.query("SELECT status FROM runs WHERE run_id = ?", ("runspoolbad",)) == []
+        )
+        assert all(
+            status != "running" for (status,) in world.database.query("SELECT status FROM runs")
+        )

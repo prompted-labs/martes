@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "martes.log/1",
   "title": "martes log record (martes.log/1)",
-  "description": "One JSON object per line on every martes log sink. Fields and their presence rules are the T-8 'Log record schema' table (design T-8 lines 909-927), less error_message. S-31i (SEC-03) removes error_message: no emitter in src sets it, and its 'fixed text' claim was not enforced by any pattern. The T-8 row needs a driver design-text delta. The record is closed: no field outside T-8 is admitted, so free text has no field to ride in. Presence rules the schema cannot see (run_id once allocated, stage inside a stage, duration_ms at stage and call end, endpoint_id/path/model_tag on daemon-zone lines) are enforced by the C-23 runtime and stated in each property's description.",
+  "description": "One JSON object per line on every martes log sink. Fields and their presence rules are the T-8 'Log record schema' table (design T-8 lines 909-927), less error_message. error_message is removed: no emitter in src sets it, and its 'fixed text' claim was not enforced by any pattern. The record is closed: no field outside T-8 is admitted, so free text has no field to ride in. Presence rules the schema cannot see (run_id once allocated, stage inside a stage, duration_ms at stage and call end, endpoint_id/path/model_tag on daemon-zone lines) are enforced by the C-23 runtime and stated in each property's description.",
   "$comment": "Validated by martes.obs.schema.validator (a dependency-free subset validator that refuses any keyword it does not implement). Patterns are anchored and ASCII-only; a trailing '$' does not admit a trailing newline.",
   "type": "object",
   "additionalProperties": false,
@@ -35,7 +35,7 @@
       "const": "martes.log/1"
     },
     "run_id": {
-      "description": "T-8 L918: always, once allocated (runtime rule). Tag-safe lowercase [0-9a-z] (plan A8).",
+      "description": "T-8 L918: always, once allocated (runtime rule). Tag-safe lowercase [0-9a-z].",
       "$ref": "#/$defs/run_id"
     },
     "stage": {

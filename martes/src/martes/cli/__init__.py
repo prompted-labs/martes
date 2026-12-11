@@ -1,4 +1,4 @@
-"""C-25 ``cli``: the thin command entry, the exit-code table and ``config show`` (T-4; plan S-04).
+"""C-25 ``cli``: the thin command entry, the exit-code table and ``config show`` (T-4).
 
 ``martes <command> [<subcommand>]``. Each start:
 
@@ -11,13 +11,13 @@
    ``protected_key_violation`` audit row (``martes.cli.startup``); a row that cannot be written
    is reported in the result and the log, and the exit code stays 6. One exception (S-48r): a
    startup-probe refusal carries ``startup_step`` and is not a protected-key violation, so it
-   writes no row and names the failed step on its result line (round-3 section 5.8);
+   writes no row and names the failed step on its result line;
 3. prepares the data directory (``state.prepare_data_directory``; bare host, where the log sink
    lives) and installs C-23 as the owner of every log path with the effective log settings
    (stdout in the container profile, the capped file under the data directory on the bare host);
 4. runs the command; a named error maps to its exit code (``martes.cli.exit_codes``).
 
-Results go only through ``martes.obs.emit_result``; nothing prints (amendment 2 item 4). The
+Results go only through ``martes.obs.emit_result``; nothing prints. The
 command list holds only commands that work: a later command is registered by one line in
 ``COMMANDS``. At M1 they are ``triage``, ``eval``, ``audit verify``, ``config show`` and ``doctor``
 (and help). A command that takes flags into the configuration (``triage``) names a ``prepare``
@@ -117,7 +117,7 @@ def _startup_step(exc: BaseException) -> str | None:
     A ``ConfigLocked`` the startup probe raised -- the boot refusal and the artifact-write
     refusal alike -- carries ``startup_step`` (``martes.obs.startup_probe``). The result line
     names the failed step with it, and no ``protected_key_violation`` row is ever written for
-    it: a probe failure is not a protected-key violation (round-3 section 5.8).
+    it: a probe failure is not a protected-key violation.
     """
     step = getattr(exc, "startup_step", None)
     return step if isinstance(step, str) and _STEP_NAME.fullmatch(step) else None
@@ -131,16 +131,46 @@ def _resolve(words: tuple[str, ...]) -> tuple[CommandSpec, tuple[str, ...]] | No
     return None
 
 
+def _take_site_option(words: tuple[str, ...]) -> tuple[tuple[str, ...], Path | None]:
+    """The global ``--site PATH`` option, removed from ``words`` (``--site=PATH`` accepted).
+
+    The site layer is otherwise fixed at ``/etc/martes/site.toml``; on a host where that path is
+    not writable the operator names the file instead. An explicit path here overrides the
+    ``sources`` argument's site, so the flag an operator typed always wins.
+    """
+    kept: list[str] = []
+    site: Path | None = None
+    index = 0
+    while index < len(words):
+        word = words[index]
+        if word == "--site":
+            if index + 1 >= len(words):
+                raise ConfigInvalid(
+                    "cli.arguments", layer="per_query", reason_code="argument_unknown"
+                )
+            site = Path(words[index + 1])
+            index += 2
+            continue
+        if word.startswith("--site="):
+            site = Path(word.split("=", 1)[1])
+            index += 1
+            continue
+        kept.append(word)
+        index += 1
+    return tuple(kept), site
+
+
 def _command_list() -> str:
     return ", ".join(" ".join(words) for words in sorted(COMMANDS))
 
 
 def _option_list() -> str:
-    return ", ".join(
+    per_command = ", ".join(
         f"{' '.join(words)} {option}"
         for words, spec in sorted(COMMANDS.items())
         for option in spec.options
     )
+    return f"--site PATH (all commands), {per_command}"
 
 
 def _usage_error(reason_code: str, setting: str = "cli.arguments") -> int:
@@ -187,7 +217,7 @@ def _failure_fields(exc: BaseException, code: int, reason_code: str) -> dict[str
     }
     step = _startup_step(exc)
     if step is not None:
-        fields["startup_step"] = step  # round-3 section 5.8: the line names the failed step
+        fields["startup_step"] = step  # the line names the failed step
     return fields
 
 
@@ -228,9 +258,9 @@ def _audit_fields(outcome: AuditOutcome) -> dict[str, ResultValue]:
 def _violation_error(error: BaseException) -> ConfigLocked | None:
     """The refusal that writes a ``protected_key_violation`` row, or ``None``.
 
-    One predicate, both refusal paths (F-02, S-60f): a ``ConfigLocked`` writes a row unless it is
+    One predicate, both refusal paths: a ``ConfigLocked`` writes a row unless it is
     a startup-probe refusal, which carries ``startup_step`` and is not a protected key, so it
-    writes no row and names the failed step on its result line (round-3 section 5.8).
+    writes no row and names the failed step on its result line.
     """
     if isinstance(error, ConfigLocked) and _startup_step(error) is None:
         return error
@@ -289,6 +319,12 @@ def _refused(spec: CommandSpec, error: ConfigError) -> int:
 def run(argv: Sequence[str], sources: ConfigSources | None = None) -> int:
     """Run one CLI invocation and return its exit code (T-4 table)."""
     words = tuple(argv)
+    try:
+        words, site_path = _take_site_option(words)
+    except ConfigInvalid as error:
+        return _usage_error(error.reason_code)
+    if site_path is not None:
+        sources = replace(ConfigSources() if sources is None else sources, site_path=site_path)
     if not words or words[0] in _HELP_WORDS:
         emit_result(
             "help",

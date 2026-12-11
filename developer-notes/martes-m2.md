@@ -135,15 +135,21 @@ Docs-only; no product or test file was touched. The tree was not re-measured bey
   residual (a byte scan cannot see it); and the D2 master result (not persisted). Each is tied to
   the source record above.
 
-## Open discrepancy: `SchemaMismatch` exit code
+## Resolved: `SchemaMismatch` exit code
 
-The plan A5 and the `runs.py` docstring say a pre-M2 data dir is refused with **exit 6**
-(`SchemaMismatch`). The shipped generic mapper returns **70** for it: `SchemaMismatch` is a
-`StateError` with no entry in `NAMED_ERROR_EXIT_CODES`, and the direct call above returns `70`. The
-refusal was never exercised live because every M2 unit used a fresh data dir. The README therefore
-states the refusal by reason code and says the exit code is not settled, rather than asserting 6 or
-70. This needs a ruling in a later review: either the mapper gains the mapping (an implementation
-fix) or the plan text is corrected.
+The plan A5 and the `runs.py` docstring said a pre-M2 data dir was refused with **exit 6**
+(`SchemaMismatch`). Both were wrong about the code. The shipped generic mapper returns **70** for
+`SchemaMismatch`: it is a `StateError` with no entry in `NAMED_ERROR_EXIT_CODES`, and the direct
+call above returns `70`. The M3 state migration added a separate named refusal,
+`StateMigrationRefused`, at exit **6**. That name, not `SchemaMismatch`, carries 6.
+
+The lane `2026-12-11_m2-gap-closure` resolved the discrepancy at 70. `runs.py:13` now states
+`(exit 70)`. The pinning test `test_schema_mismatch_is_untouched_at_seventy` stays unmodified, and
+the mapper is unchanged. The README states 70 for the generic path and 6 for the named migration
+refusal. The M2 plan's three exit-6 sentences (`:62`, `:241`, `:537`) are superseded by the lane's
+delta note, `artifacts/runs/2026-12-11_m2-gap-closure/D5_exit_code_delta_note.md` (116 L,
+sha256 `1910c44f537bed1f00a00c2b760aa5980458698ce24a66f8feceabb92e594bae`). The frozen plan is not
+edited. The refusal was never exercised live because every M2 unit used a fresh data dir.
 
 ## Follow-ups
 
@@ -153,7 +159,7 @@ No new follow-up ID was opened by this step. The material carried items already 
 |---|---|---|---|
 | FU-M2-23 | OPEN | A failing helper child's tokens are paid but not metered (F8) | the implementation (fix round) + the verification |
 | FU-M2-24 | OPEN | A refused brief's reason is not persisted | the observability work (vocabulary) + the implementation |
-| none | open | The `SchemaMismatch` exit-code discrepancy (above) | a later review |
+| FU-M2-26 | resolved here; the registry row closes at this lane's S8 | The `SchemaMismatch` exit-code discrepancy (above), corrected at 70 | the lane's D5 delta note |
 | none | pending | The three D6 doc limbs re-check | the later review |
 
 ## References

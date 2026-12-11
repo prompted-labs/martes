@@ -355,7 +355,7 @@ def _entry(key: str, value: Value, layer: str, locked: bool) -> Entry:
 
 
 def _check_key_file(snapshot: Snapshot) -> None:
-    """The audit key file must lie outside the chain's data directory (A10; NQ-7)."""
+    """The audit key file must lie outside the chain's data directory."""
     key_file = os.path.realpath(snapshot.text("audit.key_file"))
     data_dir = os.path.realpath(snapshot.text("deployment.data_dir"))
     if os.path.commonpath([key_file, data_dir]) == data_dir:

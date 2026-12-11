@@ -1,4 +1,4 @@
-"""The read-only daemon observer (G1 amendment 1 sections 3.1 and 4; plan S-52a; L9).
+"""The read-only daemon observer (L9).
 
 PT-10 needs four facts from the daemon that the product's classifier call does not hand back:
 which tags exist and with what digest (``GET /api/tags``), the daemon version
@@ -159,7 +159,7 @@ class ReadOnlyObserver:
 
     @staticmethod
     def _reduce_thinking_values(values: object) -> tuple[str, ...]:
-        """Reduce ``thinking.values`` to the plan's lowercase vocabulary (qc_report § 6).
+        """Reduce ``thinking.values`` to the lowercase vocabulary (qc_report § 6).
 
         The daemon reports setting *names*: strings matching ``_token`` are kept as-is, a JSON
         boolean is normalised to ``"true"``/``"false"`` (qwen3:4b reports ``{"values": [true]}``),

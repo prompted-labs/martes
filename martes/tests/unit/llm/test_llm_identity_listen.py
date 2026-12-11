@@ -1,4 +1,4 @@
-"""Local-role identity checks and the bare-host listen check (S-06; T-4 checks 4, 7; SEC-R4-05).
+"""Local-role identity checks and the bare-host listen check (S-06; T-4 checks 4, 7).
 
 The identity rules run in order -- entry exists, no remote fields, no remote name form, pinned
 digest -- and a before/after comparison sees any change in digest or remote fields. The listen

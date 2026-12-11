@@ -1,4 +1,4 @@
-"""C-19 orchestrate: the database-only triage state machine (design C-19; plan S-47).
+"""C-19 orchestrate: the database-only triage state machine (design C-19).
 
 ``run_triage`` runs one ``martes triage``: wrap the request, bind-check the daemon, gate (C-02),
 interpret, fetch, dossier, rank, write-up, validate and render, with the run row, spend ceiling,

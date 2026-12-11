@@ -1,4 +1,4 @@
-"""C-15 database dossiers (plan S-44; Q-D2): built from a frozen snapshot, hazard-evaluated."""
+"""C-15 database dossiers: built from a frozen snapshot, hazard-evaluated."""
 
 from __future__ import annotations
 

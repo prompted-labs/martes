@@ -14,9 +14,8 @@ Under a shipped-fixture pass:
 
 Function tools ride a pass only as shipped definitions (``canonical_tool_definition``): every
 tool here is PT-6's ``lookup_count``, whose definition is the package fixture
-``contracts.pt6.tool_definition``. Every pass is over package fixtures only (S28-14: no
-test-built manifest can stand in for the package's). The second-round tests (security R1-01,
-verifier V14-11) follow A9; the third-round tests (S28-14, V14-12) follow those.
+``contracts.pt6.tool_definition``. Every pass is over package fixtures only: no
+test-built manifest can stand in for the package's. The later tests follow the base cases.
 """
 
 from __future__ import annotations
@@ -217,7 +216,7 @@ def test_llm_a1_retry_round_is_admitted(database: Database, run: str, mode: str)
 def test_llm_a1_inner_model_serving_another_name_is_still_bound_to_the_tag(
     database: Database, run: str
 ) -> None:
-    """S-19: the reply-name rule binds to the configured tag whatever the inner model serves, so
+    """The reply-name rule binds to the configured tag whatever the inner model serves, so
     a retry carrying a reply that names anything else is refused before the second request.
     """
     fake = Fake(output_call(BAD), output_call(GOOD), name="stand-in")
@@ -242,7 +241,7 @@ def test_llm_a1_inner_model_serving_another_name_is_still_bound_to_the_tag(
     ],
 )
 def test_llm_a1_no_output_reply_is_retried(database: Database, run: str, first: str) -> None:
-    """S-15 F1: a tool-mode reply with no tool call is retried with pydantic-ai's fixed
+    """A tool-mode reply with no tool call is retried with pydantic-ai's fixed
     ``no_output`` feedback, which the gate admits; the retry yields typed output."""
     fake = Fake(text(first), output_call(GOOD))
     model = ledgered(database, fake, "tool")
@@ -653,7 +652,7 @@ def test_llm_a9_pt6_literal_texts_are_refused(
     assert fake.calls == 0 and rows(database) == []
 
 
-# ---------------------------------------------------------------- round 2: R1-01 and V14-11
+# ---------------------------------------------------------------- second-round cases
 
 SLUG = "rank_oxides_from_my_private_lab_notebook"
 BIG = int.from_bytes(REVEALED.encode())
@@ -1336,7 +1335,7 @@ def test_llm_s99y_a_return_outside_its_shipped_shape_is_refused(
 def test_llm_s99y_a_return_one_byte_over_the_cap_is_refused(
     database: Database, run: str, shipped: FixtureManifest
 ) -> None:
-    """T2 case 7 (security C3): the byte cap is a backstop measured on UTF-8 bytes."""
+    """T2 case 7: the byte cap is a backstop measured on UTF-8 bytes."""
     _refused_helper_return(
         database,
         run,

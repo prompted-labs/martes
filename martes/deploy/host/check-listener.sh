@@ -4,7 +4,7 @@
 # Run it on the Mac that hosts the daemon, before any proving or daemon-lane work. Label:
 # attestation-grade, operator-run, point-in-time and prose-dependent. The engine in the container
 # profile cannot see host listeners, so it records the bind check as `not_observed_by_engine`
-# (plan A9; security ruling CP-S0 section 3); this script is the operator's side of that check.
+# (a recorded security decision); this script is the operator's side of that check.
 #
 # It runs `lsof -nP -iTCP:<port> -sTCP:LISTEN` and nothing else: no sudo, no daemon command, no
 # write outside stdout. Port defaults to 11434.
@@ -16,7 +16,7 @@
 #      Exit 2 is a failure for the operator, not a pass: the script fails closed.
 #
 # Output names the condition only. It never prints an address, a port, a process name or any
-# lsof line, because no record may carry the host IP (plan A12).
+# lsof line, because no record may carry the host IP.
 #
 # Offline tests (deploy/host/tests) put a fake `lsof` first on PATH. Nothing here reads the
 # environment for any other purpose.

@@ -65,7 +65,7 @@ EXPECTED_FIELDS = {
     "sentence_hash",
     "outcome",
     "reason",
-    # The table-scope sentences the verifier read (V14r-C'), as 64-hex hashes or ``null``. The
+    # The table-scope sentences that were read, as 64-hex hashes or ``null``. The
     # declared check-asset extension: two text-free keys, never a weakening.
     "column_header_sentence_hash",
     "row_label_sentence_hash",
@@ -419,7 +419,7 @@ def test_a_per_publication_summary_line_is_written(
 
 
 def test_a_claim_record_carries_the_scope_sentence_hashes(tmp_path: Path) -> None:
-    """The two scope fields serialise the 64-hex sentences the verifier read (V14r-C')."""
+    """The two scope fields serialise the 64-hex sentences that were read."""
     dump_path = tmp_path / "scope.jsonl"
     column_header = "a" * 64
     row_label = "b" * 64

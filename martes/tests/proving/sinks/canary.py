@@ -1,7 +1,7 @@
-"""The exact-value canary scanner (G1 DoD 1; CP-D1 item 6; CP-D0 C5; plan S-12b).
+"""The exact-value canary scanner.
 
 ``CanarySet`` holds every canary of a proving run: the credential canaries of the run's
-``CanaryEnvironment`` (the G1 credential set plus ``LOGFIRE_API_KEY``) and the request-text
+``CanaryEnvironment`` (the credential set plus ``LOGFIRE_API_KEY``) and the request-text
 canary of the ``canary.request_text`` fixture (its ``CANARY-`` token, and its whole text in raw
 and JSON-escaped form). Values stay in memory; ``repr`` shows only how many there are.
 
@@ -11,7 +11,7 @@ database and its ``-wal``/``-shm`` files are copied to a private temporary direc
 table is dumped and scanned (``<path>#logical``), so a value stored in overflow pages, or only in
 the WAL, is not missed by the raw scan.
 
-**Reports carry a sink path and a match count only** (C5): never the matched bytes, never which
+**Reports carry a sink path and a match count only**: never the matched bytes, never which
 canary matched, never surrounding text.
 """
 

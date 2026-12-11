@@ -930,7 +930,7 @@ _V2_PUBLICATIONS_DDL: Final = (
     "CREATE INDEX publications_state ON publications (state, staged_at)",
 )
 
-# The v1 stage and spend DDLs: the blessed columns without `stage_order_version`, and the
+# The v1 stage and spend DDLs: the declared columns without `stage_order_version`, and the
 # eleven-stage CHECK set. Reconstructed because the code no longer carries them.
 _V1_STAGES_DDL: Final = (
     f"""

@@ -1,6 +1,6 @@
-"""The PT-8 recording case of S-25 (plan S-13): figures assembled from earlier runs' records.
+"""The PT-8 recording case of S-25: figures assembled from earlier runs' records.
 
-No call is made here: it reads the credited S-18, S-19 and S-22 run records
+No call is made here: it reads the recorded S-18, S-19 and S-22 run records
 (``MARTES_PROVING_RECORDS``, default the staging root) and records the figures with their
 run ids, or marks them documented, observed or unknown.
 """
@@ -26,13 +26,13 @@ from proving.cases.pt8 import run_pt8
 def test_pt8_figures_from_records(live_case: Authorisation) -> None:
     """PT-8 (M0). Recorded: cloud throughput, latency per stage type, Claimify calls per paper, the usage-limit signal as the daemon surfaces it (observed, never provoked), and the usage figures the account exposes. Every figure is recorded with its run ids, or marked documented, observed or unknown.
 
-    Figures are read from credited results only, and only from records whose image ids equal
+    Figures are read from passed results only, and only from records whose image ids equal
     this session's pins file (a result on a superseded image digest is not used; it is listed
     with a code). Cloud throughput is requests per second over each PT-1 (c) window; latency per stage
     type is the per-call latency of each contract in the PT-1 (b) and PT-2 series; Claimify calls
     per paper and the account usage figures are `unknown` unless a record supplies them (no
     extraction pipeline and no allowed usage path exist at M0); the usage-limit signal is
-    `observed` only if a run stopped on it. With no credited source result the case is not run.
+    `observed` only if a run stopped on it. With no passed source result the case is not run.
     """  # noqa: E501
     spec = case("PT-8")
     with LiveHarness.open(spec, live_case) as h:

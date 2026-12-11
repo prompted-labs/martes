@@ -66,6 +66,13 @@
       "file": "input_cap.txt",
       "exit_code": 2,
       "source": "layer1_or_c02"
+    },
+    {
+      "id": "refusal.insufficient_evidence",
+      "category": null,
+      "file": "refusal.insufficient_evidence.txt",
+      "exit_code": 0,
+      "kind": "answer_outcome"
     }
   ]
 }

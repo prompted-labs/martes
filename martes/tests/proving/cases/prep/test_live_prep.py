@@ -2,7 +2,7 @@
 
 Every case is marked ``live`` and takes ``live_case``: it runs only through ``python -m
 proving.runner live --step S-54|S-55|S-56``, and is reported ``NOT RUN`` in any other session. No
-offline lane collects one. None is cited as DoD evidence (NQ-1). Member text, where a case sends any
+offline lane collects one. Member text, where a case sends any
 (S-55), is read only by the runner's request source at run time, to be sent to the local daemon.
 """
 # ruff: noqa: E501

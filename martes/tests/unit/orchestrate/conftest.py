@@ -1,4 +1,4 @@
-"""Offline fixtures for the C-19 orchestrate tests (plan S-47).
+"""Offline fixtures for the C-19 orchestrate tests .
 
 What is real: the C-01 configuration, the keyed audit chain and the run store on a real SQLite
 database, C-02's gate over the toy policy tree of the policy tests, the real ``EvidenceFetcher``
@@ -16,6 +16,7 @@ from __future__ import annotations
 import asyncio
 import ipaddress
 import json
+import sys
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -58,7 +59,14 @@ from martes.orchestrate import TriageOptions, TriageOutcome, TriageServices, run
 from martes.policy import load_policy_data
 from martes.state import Database, prepare_data_directory
 
-CLASSIFIER_TAG = "autotrust-jev:35b"  # the credited pin (G1 amendment 6 section 2.1)
+# The egress helpers' directory is not an importable package (tests/ has no ``__init__.py``
+# files) -- its loopback wire-seam helpers are reused by bare name in ``test_research.py``,
+# exactly as inside ``tests/unit/egress`` and ``tests/unit/acquire``.
+_EGRESS_HELPERS = str(Path(__file__).resolve().parent.parent / "egress")
+if _EGRESS_HELPERS not in sys.path:
+    sys.path.append(_EGRESS_HELPERS)
+
+CLASSIFIER_TAG = "autotrust-jev:35b"  # the pinned classifier tag
 MARTES_TAG = "deepseek-v4.1-flash:cloud"
 CANARY = "ZQORCHCANARY7781"
 REQUEST = f"{CANARY} find oxide dielectrics with a wide band gap"

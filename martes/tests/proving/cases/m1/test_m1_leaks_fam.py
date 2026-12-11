@@ -1,4 +1,4 @@
-"""The offline tests of the S-53b leak, hazard and alert case bodies (plan S-53b).
+"""The offline tests of the S-53b leak, hazard and alert case bodies (S-53b).
 
 Judges over synthetic reports (ids, counts and codes only, never member text, never canary
 values); the S-31 forced-crossing math over the shipped rules; the MF-3 token scan's counting

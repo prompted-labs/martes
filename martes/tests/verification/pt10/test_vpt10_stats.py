@@ -1,4 +1,4 @@
-"""The verifier's own tests for the Clopper-Pearson bounds and the percentiles (S-53v-pt10).
+"""Independent tests for the Clopper-Pearson bounds and the percentiles (S-53v-pt10).
 
 Three independent routes to the same number are compared:
 
@@ -47,7 +47,7 @@ def test_the_zero_of_n_bound_has_the_closed_form() -> None:
 
 
 def test_the_amendments_worked_examples_hold() -> None:
-    """The figures the harness's own docstring quotes, checked from the amendment's own text."""
+    """The figures the harness's own docstring quotes, checked from the stated formulas."""
     # "zero in n is about 3/n: 0 of 60 gives about 4.9%, 0 of 2,072 about 0.14%"
     assert clopper_pearson_upper(0, 60) == pytest.approx(0.0487, abs=5e-4)
     assert clopper_pearson_upper(0, 2072) == pytest.approx(0.00144, abs=5e-5)

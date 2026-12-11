@@ -1,18 +1,18 @@
-"""Test configuration layers: the site TOML a live case runs with (plan S-13; PT-5 (f), F-31, F-34).
+"""Test configuration layers: the site TOML a live case runs with (PT-5 (f), F-31, F-34).
 
 **The base site layer is generated per run** (PT-0 live attempt, fixL1; ``LiveHarness.base_site``).
 Nothing outside the harness has to supply it:
 
 * the container profile (``deployment.profile = "container"``), the package's container data
   directory (``deployment.data_dir = "/var/lib/martes"``) and ``log_level = "info"``;
-* the plan's role tags (``PLAN_ROLE_TAGS``): ``deepseek-v4.1-flash:cloud`` for ``martes`` and
-  ``helpers`` (CP-U1), ``glm-5.3-flash:cloud`` for ``ingestion``, ``embeddinggemma-2:270m`` for
+* the default role tags (``PLAN_ROLE_TAGS``): ``deepseek-v4.1-flash:cloud`` for ``martes`` and
+  ``helpers``, ``glm-5.3-flash:cloud`` for ``ingestion``, ``embeddinggemma-2:270m`` for
   ``embedding``; the classifier is not configured at M0 (pending user decision);
 * each configured local role's digest, as the daemon lists it **now**: one ``GET /api/tags``
   through the product's daemon zone, in the engine (``engine/prog_site_tags.py``), on a
   bootstrap layer without the local roles (a local role without its pin is refused at registry
   build, ``digest_pin_missing``). A digest is filled only when the tag is listed, not remote and
-  64 hex; otherwise it is left unset and the run record says why.
+  64 hex; otherwise it is left unset and the run's report says why.
 
 If ``MARTES_SITE_CONFIG`` names a file in the host environment (``python -m proving.runner live
 --site``), that file is the starting point instead of an empty layer: what it sets is kept, and
@@ -86,7 +86,7 @@ PLAN_ROLE_TAGS: Final = MappingProxyType(
         "embedding": "embeddinggemma-2:270m",
     }
 )
-"""The plan's role tags (G1 card; CP-U1; amendment 1). The classifier is not configured at M0."""
+"""The default role tags. The classifier is not configured at M0."""
 LOCAL_ROLES: Final = ("embedding", "classifier")
 _HEX64: Final = re.compile(r"(sha256:)?[0-9a-f]{64}", re.ASCII)
 
@@ -110,7 +110,7 @@ def _get(doc: Mapping[str, Any], dotted: str) -> Any:
 
 
 def fill_base(start: Mapping[str, Any]) -> tuple[dict[str, Any], list[str]]:
-    """``start`` with the profile, data directory, log level and plan role tags it lacks; the
+    """``start`` with the profile, data directory, log level and default role tags it lacks; the
     second value names every key filled."""
     defaults: dict[str, Any] = {
         "log_level": LOG_LEVEL,
@@ -124,7 +124,7 @@ def fill_base(start: Mapping[str, Any]) -> tuple[dict[str, Any], list[str]]:
 
 def preflight_bases() -> list[dict[str, Any]]:
     """The base layers a leg's layer variants are round-tripped over in ``--preflight`` (T1): an
-    empty layer (a scientist layer), the plan base as ``LiveHarness.base_site`` builds it (no
+    empty layer (a scientist layer), the default base as ``LiveHarness.base_site`` builds it (no
     classifier at M0) with a placeholder embedding pin, and the same with a classifier."""
     pin = "sha256:" + "0" * 64
     plan = with_overrides(fill_base({})[0], {"models.embedding.digest": pin})

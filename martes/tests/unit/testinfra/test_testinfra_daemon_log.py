@@ -1,4 +1,4 @@
-"""S-12b offline tests: the daemon-log observer (CP-U3; CP-D1 items 1 and 3).
+"""S-12b offline tests: the daemon-log observer.
 
 The log here is a synthetic file in the test's temporary directory, in the format gin's default
 logger writes; the user's ``server.log`` is never read by these tests.

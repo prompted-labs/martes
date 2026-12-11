@@ -1,4 +1,4 @@
-"""Offline self-tests for the PT-7 judges, program and leg (plan S-13).
+"""Offline self-tests for the PT-7 judges, program and leg.
 
 * (a) and (b): ``prog_pt7_oxigraph`` runs for real in a subprocess (the engine's ``pyoxigraph``; no
   network), its output is read back through ``summarise_run`` and judged, so the shape the judge

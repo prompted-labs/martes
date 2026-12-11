@@ -1,6 +1,6 @@
-"""The A15 host listen pre-check (plan A15; CP-D0 C4; SEC-R4-05 (b), M0 part).
+"""The A15 host listen pre-check (A15; M0 part).
 
-Before each daemon-lane step, and again right after ``doctor`` in S-26, the review runs the
+Before each daemon-lane step, and again right after ``doctor`` in S-26, the run does the
 read-only host listen listing for the daemon's port, 11434. It runs **on the host**: inside a
 container the engine cannot see the host's sockets.
 
@@ -11,7 +11,7 @@ It binds nothing and sends nothing to the daemon.
 ``judge_listen`` holds only for a **loopback-only** listing: at least one listener, every one in
 127.0.0.0/8 or ``::1``. A listing with any other address (a wildcard included), an empty listing
 (nothing listens, so the lane cannot run), or a host where no listing tool ran, fails; the
-verifier stops the daemon lane and routes to the operator. The remedy is never a widened bind, a
+runner stops the daemon lane and reports to the operator. The remedy is never a widened bind, a
 forwarder, a proxy or a second listener (C4).
 """
 

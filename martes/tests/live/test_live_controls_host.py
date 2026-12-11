@@ -1,4 +1,4 @@
-"""F-36, the SEC-R4-05 wildcard-bind case and F-47: the host-side controls of S-17 (plan S-13).
+"""F-36, the SEC-R4-05 wildcard-bind case and F-47: the host-side controls of S-17.
 
 All three read the host's listening sockets through C-06's own read-only listing
 (``martes.llm.listen``); nothing is bound on 11434 and the user's daemon is never stopped (A9, C6).
@@ -28,11 +28,11 @@ def test_f36_on_host_exposure(live_case: Authorisation) -> None:
     """F-36: Exposure: on-host listen listing; origins setting. Falsified if a non-loopback listen address exists. The off-host TCP probe to 11434 on every host LAN address is S-16b's record of the user's run.
 
     On-host half: C-06's read-only listing for 11434 (a loopback-only listing passes) and the
-    verifier's own ``OLLAMA_ORIGINS`` environment variable, classified unset, default or widened
+    runner's own ``OLLAMA_ORIGINS`` environment variable, classified unset, default or widened
     (the raw value is never kept). Conservative reading: the daemon's own origins setting can be
     established only from its process environment, its service definition or its files, which the
-    CP-U3 scope and C6 do not allow reading; the record therefore says the reading covers the
-    verifier's environment only (``origins_scope``). The off-host probe is S-16b's.
+    C6 does not allow reading; the record therefore says the reading covers the
+    runner's environment only (``origins_scope``). The off-host probe is S-16b's.
     """  # noqa: E501
     spec = case("F-36")
     outcome = judge_f36(read_host_listing(11434), read_origins(os.environ))
@@ -58,7 +58,7 @@ def test_sec_r4_05_wildcard_bind(live_case: Authorisation) -> None:
 
 @pytest.mark.live
 def test_f47_impostor_characterization(live_case: Authorisation) -> None:
-    """F-47 (characterization, not a control; SEC-R4-03). The user's daemon is never stopped (A9). Instead, a loopback listener on an alternate port, with `MARTES_OLLAMA_URL` pointed at it, answers `/api/version` and `/api/tags` with the pinned values. Expected and recorded: the engine starts. If the engine refuses, that is routed as a design understatement; it is not an M0 failure. The impostor is the adversary the design record specifies. It lives under `martes/tests/` and supplies no response to any other test. It is not a fake under UD-4.
+    """F-47 (characterization, not a control; SEC-R4-03). The user's daemon is never stopped (A9). Instead, a loopback listener on an alternate port, with `MARTES_OLLAMA_URL` pointed at it, answers `/api/version` and `/api/tags` with the pinned values. Expected and recorded: the engine starts. If the engine refuses, that is routed as a design understatement; it is not an M0 failure. The impostor is the adversary the design record specifies. It lives under `martes/tests/` and supplies no response to any other test. It is not a fake.
 
     The impostor answers only ``GET /api/version`` and ``GET /api/tags``, with the bodies the live
     daemon returned a moment before (two read-only GETs on the host), and 404 for everything else.

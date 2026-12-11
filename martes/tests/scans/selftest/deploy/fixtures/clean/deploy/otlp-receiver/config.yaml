@@ -1,5 +1,4 @@
-# otlp-receiver: the test-only OTLP/HTTP receiver of the `proving` compose profile (design T-8;
-# plan S-10, S-24, PT-9; consult C7, SEC-R4-04).
+# otlp-receiver: the test-only OTLP/HTTP receiver of the `proving` compose profile (design T-8; PT-9).
 #
 # It accepts spans over OTLP/HTTP on 4318 (reached as http://otlp-receiver:4318 on the `internal`
 # network only; no port is published) and writes them to the file exporter's JSON-lines file in
@@ -12,7 +11,7 @@
 # cases read only /received/<run id>/. The exporter creates the directory on first write, so a
 # run that receives nothing has no directory or no file: that is zero records, not an error.
 #
-# "Prove it logs nothing" (consult C7): the collector's OWN log output must carry no payload or
+# "Prove it logs nothing": the collector's OWN log output must carry no payload or
 # attribute bytes. So: no debug exporter, no logging exporter, no processor that prints, the
 # collector's logs at `warn`, and its internal metrics off. Spans leave the receiver only into
 # the file below. S-24 checks the container log for payload bytes and canaries.

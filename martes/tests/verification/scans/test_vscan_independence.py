@@ -1,10 +1,10 @@
-"""The verifier-side planted modules for the re-pointed scans (step S-53v-pt10-r2, RC-3).
+"""The independently written planted modules for the re-pointed scans (step S-53v-pt10-r2).
 
-**Why this tree exists.** Baseline RG4-4 requires each scan to be exercised against a violation
-**its author did not choose**. S-50r (builder) authored both the re-pointed scan rules and the
-plants that test them, so its own plants cannot discharge that property: a scan written to
-satisfy its author's examples can be over-fitted to them and still look green. These are the
-**verifier's** plants, in the verifier's own tree, for the two scans S-50r re-pointed:
+**Why this tree exists.** Each scan must be exercised against a violation **its author did not
+choose**. S-50r authored both the re-pointed scan rules and the plants that test them, so its
+own plants cannot discharge that property: a scan written to satisfy its author's examples can
+be over-fitted to them and still look green. These are independent plants, in this separate
+tree, for the two scans S-50r re-pointed:
 
 * **CS-DAEMONZONE** -- the systemone route boundary (FU-M0-22): only ``llm/`` may name the route
   symbol or the route literal.
@@ -217,7 +217,7 @@ def _non_docstring_tokens(source: str) -> set[str]:
 
 @pytest.mark.parametrize("case", sorted(PLANTS))
 def test_the_scan_fires_on_the_verifiers_own_plants(case: str, tmp_path: Path) -> None:
-    """Each scan fires on the verifier's plants, with the exact rule, path and count."""
+    """Each scan fires on the independent plants, with the exact rule, path and count."""
     root = _materialise(case, "violation", tmp_path)
     expected: dict[tuple[str, str], int] = {}
     for _plant, (_token, findings) in PLANTS[case].items():
@@ -259,9 +259,9 @@ def test_every_plant_is_individually_load_bearing(case: str, tmp_path: Path) -> 
 
 
 def test_the_shapes_these_plants_rely_on_are_absent_from_the_authors_own() -> None:
-    """RG4-4, mechanically: the three shapes this tree is built on are not the author's.
+    """Mechanically: the three shapes this tree is built on are not the author's.
 
-    The scan author (S-50r, builder) planted the violations for these two scans. If the author's
+    The scan author (S-50r) planted the violations for these two scans. If the author's
     own plants already used these shapes, the plants here would not be "a violation the author
     did not choose" -- so the claim is checked against the author's files rather than asserted.
     """
@@ -328,10 +328,10 @@ def test_the_gate_pass_lookup_limb_fires_on_a_widened_name_and_not_a_stranger(
 
 
 def test_the_re_pointed_scans_clear_the_real_product_tree() -> None:
-    """The verifier's own reading: the real tree is clean for both re-pointed scans.
+    """The independent reading: the real tree is clean for both re-pointed scans.
 
-    The scan author's self-test says nothing about the real tree ("the verifier records that"),
-    so this is the verifier's record -- and it is a separate claim from the plants'."""
+    The scan author's self-test says nothing about the real tree, so this is a separate record
+    -- and it is a separate claim from the plants'."""
     tree = ps.ProductTree(REAL_TREE)
     for scan_id in ("CS-DAEMONZONE", "CS-GATEPASS"):
         [result] = ps.run_scans(tree, [scan_id])

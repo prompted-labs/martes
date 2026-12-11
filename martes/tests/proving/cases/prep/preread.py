@@ -10,7 +10,7 @@ The report holds names, digests, booleans, setting names and the licence's hash:
 The judges run on the host. ``judge_preread`` compares the digests to the pins and records ``T-min``
 per model; ``judge_reach`` is PT-11 (a): the reads succeeded from the container while the host's
 listing for 11434 is loopback-only. A reach failure is never fixed by widening the bind: it is a
-failure of this case, and the review routes it as a design re-entry (NQ-6b).
+failure of this case and calls for a design change.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ EXPECTED_VERSION: Final = "0.40.19"
 READ_CALLS: Final = ("daemon:/api/tags", "daemon:/api/version", "daemon:/api/show")
 THINKING_ORDER: Final = ("false", "off", "none", "low", "medium", "high", "true", "on")
 """Thinking setting names from the lowest to the highest; ``T-min`` is the lowest one the daemon
-lists (the change record section 3.2)."""
+lists."""
 _NOT_OBSERVABLE: Final = "not observable"
 
 

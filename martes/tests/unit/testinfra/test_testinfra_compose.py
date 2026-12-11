@@ -1,7 +1,7 @@
 """S-12b offline tests: the canary-only Compose launch never reads ``martes/deploy/.env``.
 
 No docker command is executed: a recording runner stands in for ``subprocess_runner``. The
-tests show, on the exact argv and environment the verifier's live run will use:
+tests show, on the exact argv and environment a live run will use:
 
 * ``--env-file <empty regular file>`` comes before the subcommand (an explicit env file
   replaces Compose's project-directory ``.env``), and ``COMPOSE_DISABLE_ENV_FILE=1`` is set;
@@ -203,7 +203,7 @@ def test_compose_file_is_the_deploy_definition() -> None:
     assert "${MARTES_SECRETS_FILE:-/dev/null}" in text  # the env_file the launch leaves unset
 
 
-# --- the per-launch audit key file (S-41m, NQ-7: martes generates the key; the runner holds none)
+# --- the per-launch audit key file (S-41m: martes generates the key; the runner holds none)
 
 
 def test_each_launch_has_an_empty_owner_only_audit_key_file_the_environment_names(

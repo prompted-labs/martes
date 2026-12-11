@@ -1,4 +1,4 @@
-"""The S-54/S-56 leg registrations (plan S-53a follow-up): offline checks on ``legs_prep``.
+"""The S-54/S-56 leg registrations (S-53a follow-up): offline checks on ``legs_prep``.
 
 The dispatcher resolves a leg only as ``proving.cases.runner.legs_<module>.<name>`` with
 ``LEG_PACKAGE`` fixed, and the runner's ``preflight`` enumerates exactly the ``legs_*.py``

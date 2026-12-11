@@ -1,4 +1,4 @@
-"""Hazard evaluation records (plan S-44, DoD 8): one per candidate, mode-driven, never silent."""
+"""Hazard evaluation records: one per candidate, mode-driven, never silent."""
 
 from __future__ import annotations
 

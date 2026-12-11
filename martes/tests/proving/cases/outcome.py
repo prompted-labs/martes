@@ -1,4 +1,4 @@
-"""A case's outcome, and how a pytest case settles it (plan S-13: no silent skip-as-pass).
+"""A case's outcome, and how a pytest case settles it (S-13: no silent skip-as-pass).
 
 ``CaseOutcome.status`` is one of:
 
@@ -6,7 +6,7 @@
 * ``fails`` -- at least one did not (``failures`` names each, never a value);
 * ``recorded`` -- a record-only criterion (for example PT-1 (d), PT-8): the observation was made
   and is in ``measures``; nothing is judged beyond its presence;
-* ``not_run`` -- the case did not run (no authorisation, a declined CP-U3 limb, a missing
+* ``not_run`` -- the case did not run (no authorisation, a declined optional limb, a missing
   precondition); ``reason`` says why;
 * ``incomplete`` -- the case ran and nothing it judged failed, but a limb its pinned criterion
   requires did not run; ``reason`` names each such limb and why. It is **not passed**.
@@ -27,7 +27,7 @@ an outcome built without that evidence is refused at construction.
 ``settle`` maps an outcome to pytest: ``fails`` fails the test with the failure names;
 ``incomplete`` fails it with a message that starts ``INCOMPLETE:`` and names the limbs;
 ``not_run`` skips it with a reason that starts ``NOT RUN:``; ``holds`` and ``recorded`` return.
-The verifier records the verdict; ``as_data`` is what goes into the run record.
+The proving runner records the verdict; ``as_data`` is what goes into the run record.
 """
 
 from __future__ import annotations
@@ -79,7 +79,7 @@ def record_limb(
     """Record limb ``name`` as ``state`` in ``measures`` (see the module docstring).
 
     ``optional=True`` is for a limb the pinned criterion itself marks optional (for example
-    "a recorded observation, not a gate", or a CP-U3 limb that "is not a failure" when declined);
+    "a recorded observation, not a gate", or a limb that "is not a failure" when declined);
     the conformance selftest holds every such use to a phrase in its case's pin. A ``not_run``
     limb needs a reason.
     """
@@ -123,7 +123,7 @@ _RECORD_CHECK_STEP: Final = "S-13"
 
 
 def check_recordable(name: str, data: Mapping[str, Any]) -> None:
-    """D3 (PT-0 live attempt): ``data`` must be writable into the run record under ``name``.
+    """``data`` must be writable into the run record under ``name``.
 
     ``RunRecord`` accepts plain JSON only, every mapping key matching its lowercase name rule
     (``N3-1`` is refused) and every string short and single-line. The check is the record's own:

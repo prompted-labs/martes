@@ -1,4 +1,4 @@
-"""The SEC-R4-02 delete guard, point one of two (plan A13; v6 C2; the driver's hard constraint).
+"""The delete guard, point one of two.
 
 A tag may be deleted only if **every** check below holds; the first that fails is the reported
 reason, and the tag is not deleted:
@@ -21,9 +21,9 @@ a fresh listing). There is no option, override or "force" parameter: nothing a c
 can turn a refusal into a deletion. A chain that does not verify or a list that cannot be read
 never reaches this function as data; the client turns those into refusals before it is called.
 
-**SEC-R4-02b -- the orphan rule, a separate function.** ``check_orphan_delete`` sits BESIDE
+**The orphan rule, a separate function.** ``check_orphan_delete`` sits BESIDE
 ``check_delete`` (no new parameter on either, no shared decision code): a name with **zero** chain
-rows of any kind may be deleted only when all five of these hold (G1-a9 §A.1):
+rows of any kind may be deleted only when all five of these hold:
 
 1. the name fullmatches ``^martes-test-<run_id>-[0-9a-f]+$`` and the run id it embeds equals the
    run id of the manifest that lists it;
@@ -84,7 +84,7 @@ def check_orphan_delete(
     chain_tag_names: Collection[str],
     listing: Iterable[TagEntry],
 ) -> GuardDecision:
-    """Decide whether ``tag_name`` may be deleted under SEC-R4-02b (the orphan rule).
+    """Decide whether ``tag_name`` may be deleted under the orphan rule.
 
     Data only, exactly like ``check_delete``: it reads neither the chain nor the daemon and has
     no override. It shares no decision code with ``check_delete`` -- the two points stay
@@ -131,7 +131,7 @@ def check_orphan_delete(
 def _source_digests(listing: Iterable[TagEntry]) -> frozenset[str]:
     """The live digests of the copy and drill sources that are listed now.
 
-    ``COPY_SOURCES | DRILL_SOURCES`` (G1-a9 §A.2(ii)): ``COPY_SOURCES`` alone misses the drill's
+    ``COPY_SOURCES | DRILL_SOURCES``:``COPY_SOURCES`` alone misses the drill's
     create source (``names.py:57,69``), and ``DRILL_SOURCES`` alone misses the M0 copy sources,
     which can orphan too. A source listed without a usable digest contributes nothing; if no
     source yields one the anchor set is empty and every orphan delete refuses (fail closed).

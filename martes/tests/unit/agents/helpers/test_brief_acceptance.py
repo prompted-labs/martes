@@ -1,4 +1,4 @@
-"""Brief acceptance (plan S-94; G1 amendment 2 §4; Brave ruling §3(b)(ii); S-96 schema).
+"""Brief acceptance (S-96 schema).
 
 One broken rule discards the whole brief: an angle that is not the registered template id, a
 nominated DOI stated neither in a fetched page nor in a scholarly record (the pointer case is
@@ -164,11 +164,10 @@ def test_the_stored_row_carries_no_pointer_text_and_the_summary_is_not_actionabl
 def test_the_child_outcome_reason_keeps_the_closed_codes() -> None:
     """The durable outcome row stores the closed reason pair the stage line names.
 
-    an operational ruling (ADD) admits the helper-refusal instance codes as
-    first-class ``failure_reason_code`` values, so they pass through unchanged. Every code
-    the vocabulary does not admit keeps its class's mapped code — including
-    ``url_not_provider_returned``, which needs a rename or a class decision first. A
-    ``EgressRefused`` passes its own ruling code through, unchanged.
+    The helper-refusal instance codes are first-class ``failure_reason_code`` values, so they
+    pass through unchanged. Every code the vocabulary does not admit keeps its class's mapped
+    code — including ``url_not_provider_returned``, which needs a rename or a class decision
+    first. An ``EgressRefused`` passes its own reason code through, unchanged.
     """
     assert failure_reason_of(MintingRefused("brief_doi_unsourced")) == (
         "brief_doi_unsourced",

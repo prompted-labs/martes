@@ -1,4 +1,4 @@
-"""S-62f round 2 (F-53v-01): the head-to-head equality conditions over both legs' records.
+"""S-62f: the head-to-head equality conditions over both legs' records.
 
 Planted scored legs (only structural records: ids, counts, hashes -- no member text), in the
 record shapes the live legs write. On the pre-fix tree the challenger judge read one leg only, so

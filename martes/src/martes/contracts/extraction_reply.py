@@ -4,7 +4,7 @@
 model for the record itself made it copy the sentence text, the 64-hex ``sentence_hash``, page,
 section and origin, and forbade it in words to invent the ``value_id``, material and prompt fields
 the record *requires* — a prompt and a schema that could not both be obeyed, with the fabrication
-growing as items grew (an implementation stop; a review ruling §3). The reply carries content only: the model
+growing as items grew (an implementation stop). The reply carries content only: the model
 points at a sentence by its stage-global short id (``s1..sN``, body order) and states the
 property, number, unit, typed conditions, confidence and material mention. Code resolves the id to
 exactly one sentence and supplies ``quote``, the whole ``source`` block, ``value_id``, the material

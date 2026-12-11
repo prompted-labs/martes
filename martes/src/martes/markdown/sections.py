@@ -1,7 +1,7 @@
 """The closed ``section`` vocabulary and the deterministic heading map (design §B.4).
 
 The sidecar's ``section`` is a metadata sink, so it may not carry a heading string: it is one of
-eleven words or ``None`` (round 3 §B.4). This module is the one place that decides which word a
+eleven words or ``None``. This module is the one place that decides which word a
 line earns, and it is deliberately mechanical:
 
 * the line is casefolded and stripped of leading numbering (``2.``, ``2.1``, ``IV.``) and a

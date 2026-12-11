@@ -1,4 +1,4 @@
-"""``PolicyDecision`` equals G1 amendment 1 section 1.4. No ``format`` schema exists (S-33):
+"""``PolicyDecision`` equals its specified contract. No ``format`` schema exists (S-33):
 the decision route returns validated answers, and this contract is the composition's closed
 vocabulary."""
 
@@ -18,7 +18,7 @@ from martes.contracts.policy_decision import (
     refusal_id_for,
 )
 
-# Written out from amendment 1 sections 1.1 to 1.3, not read back from the module.
+# Written out from the contract specification, not read back from the module.
 CATEGORIES_1_1 = [
     "allow",
     "private_data",

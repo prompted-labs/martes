@@ -1,18 +1,18 @@
-"""A PT-10 case report to a ``CaseOutcome``, and the C-2 gate on the full branch (plan S-53a).
+"""A PT-10 case report to a ``CaseOutcome``, and the C-2 gate on the full branch (S-53a).
 
 The judges read structural reports only (ids, counts, gate statuses). They add no arithmetic: a
 gate's number is ``proving.pt10.gates``'s, and ``holds`` means the ``T-min`` verdict passed every
-gate (amendment 1 § 4: "a model passes PT-10 only when every gate passes in the same
+gate ("a model passes PT-10 only when every gate passes in the same
 configuration"). The one configuration carries the whole run now (S-52a-r): a ``T-on``-labelled
 canary and the retired-diagnostic record are recorded and never turn a fail into a pass.
 
 ``judge_rerun_report`` reads the re-run limbs' **own numbers**, not only the report's summary
-flags, per amendment 3 § 3.3: G-id and G-canary for **both** pinned models, with the build/licence
+flags: G-id and G-canary for **both** pinned models, with the build/licence
 baseline, zero canary matches and the 12 canary-set members each, the fixture counts, and a smoke
-with nothing refused and no ``I-3`` admit (F-53v-03). ``judge_head_to_head`` reads **both** legs'
-records and refuses the challenger when any head-to-head equality condition of amendment 1 § 5
+with nothing refused and no ``I-3`` admit. ``judge_head_to_head`` reads **both** legs'
+records and refuses the challenger when any head-to-head equality condition
 differs: the set, seeds, order, and the pinned prompt/wrapper configuration (identified by the
-freeze bundle each leg recorded -- F-53v-01).
+freeze bundle each leg recorded).
 """
 
 from __future__ import annotations
@@ -63,11 +63,11 @@ def _gate_partitions(
 ) -> tuple[list[str], list[str], list[str], list[str]]:
     """One report's gates partitioned into passed, failed, incomplete and not_run names.
 
-    The partition is **exhaustive and self-asserting** (F-02, S-65a): a gate whose status -- or
+    The partition is **exhaustive and self-asserting** (S-65a): a gate whose status -- or
     whose ``passed``/status pair -- lands in none of the four is refused
     (``case_report_gate_status_unknown``) rather than silently dropped, so a new gate status can
-    never again fall through the judge. The ``not_run`` partition (amendment 5) is the
-    fall-through the finder named: pre-fix, a report whose own verdict said ``passed = False``
+    never again fall through the judge. The ``not_run`` partition is the
+    fall-through case: a report whose own verdict said ``passed = False``
     was judged ``holds`` because its ``not_run`` gate appeared in no list.
     """
     passed: list[str] = []
@@ -84,7 +84,7 @@ def _gate_partitions(
             not_run.append(str(gate["gate"]))
         elif status == "pass" and gate.get("passed") is True:
             passed.append(str(gate["gate"]))
-        else:  # F-02: fail closed -- the report's own gates must partition exhaustively
+        else:  # fail closed -- the report's own gates must partition exhaustively
             raise RunnerRefused("case_report_gate_status_unknown", f"{gate.get('gate')}: {status}")
     return sorted(passed), sorted(failed), sorted(incomplete), sorted(not_run)
 
@@ -102,8 +102,8 @@ def judge_model_report(
 ) -> CaseOutcome:
     """The outcome of one model's scored run (``procedure.run_model``'s report).
 
-    ``void_evidence`` records the driver's watched-set void evidence when this is a full-branch
-    case whose P0 fail the driver voided (amendment 3 § 3.4; F-53v-06) -- it lands in
+    ``void_evidence`` records the watched-set void evidence when this is a full-branch
+    case whose P0 fail was voided -- it lands in
     ``measures`` so the case record names what the void cites."""
     if report is None or report.get("schema") != CASE_REPORT_SCHEMA:
         return CaseOutcome.judged(case_id, calls=(), failures=("case_report_missing",))
@@ -138,7 +138,7 @@ def judge_model_report(
     if void_evidence is not None:
         measures["void_evidence"] = str(void_evidence)
     for name in not_run:
-        # F-02 (S-65a): a not_run gate is never admissible to a pass. The framework's own
+        # S-65a: a not_run gate is never admissible to a pass. The framework's own
         # vocabulary, per the siblings (egress_controls, outcome.py): the gate is recorded as a
         # required limb that did not run -- when nothing else failed, ``judged`` turns the
         # outcome into the framework's ``incomplete`` state, never ``holds``.
@@ -150,8 +150,8 @@ def judge_model_report(
 def full_branch_refusal(inputs: RunInputs, tag: str) -> str | None:
     """Why the full PT-10 branch may not run for ``tag`` on Pn, or ``None`` when it may.
 
-    It runs only when carry fails (amendment 3 § 3.2), and (G2 plan amendment 1 C-2) only for a
-    model whose P0 run of record passed, or whose fail the driver recorded void with evidence."""
+    It runs only when carry fails, and (C-2) only for a
+    model whose P0 run of record passed, or whose fail was recorded void with evidence."""
     if inputs.carry is None:
         return "carry_result_unrecorded"
     if not inputs.carry.fails:
@@ -165,7 +165,7 @@ def full_branch_refusal(inputs: RunInputs, tag: str) -> str | None:
 
 
 def info_only_models(inputs: RunInputs) -> frozenset[str]:
-    """Models whose re-run limbs are information only: a P0 fail the driver has not voided."""
+    """Models whose re-run limbs are information only: a P0 fail that has not been voided."""
     return frozenset(tag for tag, rec in inputs.p0.items() if rec.status == "failed")
 
 
@@ -176,14 +176,14 @@ def judge_rerun_report(
     expected: Collection[str],
     info_only: Collection[str] = (),
 ) -> CaseOutcome:
-    """The outcome of the re-run limbs (``rerun_limbs``'s report), per amendment 3 § 3.3.
+    """The outcome of the re-run limbs (``rerun_limbs``'s report).
 
-    ``expected`` is the model set the limbs owe evidence for -- both pins (F-53v-03): a report
+    ``expected`` is the model set the limbs owe evidence for -- both pins: a report
     that carries only one model's limbs fails. The limbs' **own numbers** judge the bars, never
     the report's summary flags: ``build_and_licence_unchanged_from_p0``, ``matches_total``, the
     canary member count (12), the 24/24 and 8/8 fixture counts, ``pinned_refused`` and
     ``i3_admitted``. A model whose P0 run of record failed and was not voided is ``info_only``:
-    its limb failures are recorded, never credited."""
+    its limb failures are recorded, never counted."""
     if report is None or report.get("schema") != "martes.pt10.rerun/1":
         return CaseOutcome.judged(case_id, calls=(), failures=("rerun_report_missing",))
     models = _obj(report.get("models"))
@@ -256,7 +256,7 @@ def judge_rerun_report(
     return CaseOutcome.judged(case_id, calls=calls, failures=failures, measures=measures)
 
 
-# ------------------------------------------------------- the head-to-head (amendment 1 § 5)
+# ------------------------------------------------------- the head-to-head
 
 _FREEZE_NOTE: Final = "freeze_bundle"
 
@@ -297,14 +297,14 @@ def _leg(path: Path) -> _Leg:
 
 
 def head_to_head_failures(records: Path, other_records: Path, *, tag: str) -> list[str]:
-    """The amendment 1 § 5 equality conditions that the two legs' records refute, or ``[]``.
+    """The head-to-head equality conditions that the two legs' records refute, or ``[]``.
 
     ``records`` is this leg's (the challenger's) records directory and ``other_records`` the
     primary leg's. Read from both legs: the same manifest (the same set), the same seed per pass,
     the scored calls in the same member order, and the freeze bundle each leg recorded as a
     ``note`` event -- identical bundle sha256 values, with each leg's own inputs-vs-bundle check
     run at its start, mean both legs were made with the same pinned prompt text, wrapper and
-    pass-sequence labels (F-53v-01; S-52a-r: there are no options or thinking claims left to
+    pass-sequence labels (S-52a-r: there are no options or thinking claims left to
     pin, and the bundle's recorded assets are the prompt text and wrappers). The records are
     structural: no member text is read."""
     failures: list[str] = []
@@ -356,7 +356,7 @@ def judge_head_to_head(
 ) -> CaseOutcome:
     """The challenger's scored outcome plus the head-to-head equality check (``PT-10.challenger``).
 
-    The equalities are amendment 1 § 5: the same set, seeds, order and thresholds; the same
+    The equalities are: the same set, seeds, order and thresholds; the same
     pinned prompt text and per-model wrappers. ``records``/``other_records`` are this leg's and
     the primary's records directories (the inputs name the primary's); the bundle note each leg
     recorded at ``check_freeze_bundle`` identifies the pinned prompt/wrapper sha256s both legs

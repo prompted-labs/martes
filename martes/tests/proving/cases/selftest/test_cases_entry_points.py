@@ -18,7 +18,7 @@ The first live attempt died on three defects no offline test executed (verdict D
 Nothing here makes a network call (the in-process runs are under the self-test network guard;
 the fresh interpreters run preflight modes, which make none).
 
-The own-run ambient-scope batch (R3-1/R3-2, the D-11 ruling, delta 14) adds three guards to
+The own-run ambient-scope batch (R3-1/R3-2) adds three guards to
 this file. **G1** proves - by dispatching every one of the 55 registered legs through the real
 dispatcher with a substituted probe body - that the branch each leg takes is the branch its
 declaration selects: the ambient run id is still bound for the 39 undeclared legs, it is
@@ -27,7 +27,7 @@ absent exactly for the 16 derived own-run legs. **G2** checks the declarations' 
 modules classified exactly once). **G3** derives the own-run set mechanically from source -
 the transitive call graph inside ``proving.cases`` reaching ``run_triage``/``run_scope``/
 ``run_eval`` - fails closed if it cannot resolve a callee, and must equal the declared set
-(the D-11 ruling §5.3 predicate; delta 14 §3.3, conditions C5/C6). The R3-2 selftest pins the
+(the own-run predicate). The R3-2 selftest pins the
 measured-read shape: a ledger read over a ledger-less services database is the mask; after
 ``ensure_ledger`` (the shipped ``legs_m1`` precedent) it is a measured count over a real table.
 """
@@ -82,7 +82,7 @@ LEG_MODULES = sorted(f"proving.cases.runner.{p.stem}" for p in LEGS_DIR.glob("le
 LEGCARRYING_MODULES = [*LEG_MODULES, "proving.cases.runner.probe_fixtures"]
 LIVE_MODULES = sorted(p.stem for p in LIVE_DIR.glob("test_live_*.py"))
 FRESH_TIMEOUT = 120.0
-# The D-11 ruling §3.2 pins the own-run set at authorship; neither the declaration (G2) nor the
+# The own-run set is pinned at authorship; neither the declaration (G2) nor the
 # derivation (G3) may drift from it. Same census, both directions, plus the pinned oracle.
 # S-98v adds the M2 leg ``f48`` (``legs_f48``): it reaches ``run_research``, so it is own-run by
 # the same mechanical derivation, and it is pinned here rather than left to round-time failure.
@@ -459,9 +459,9 @@ def test_logging_state_fixture_restores_the_root_handlers(logging_state: None) -
     assert logging.getLogger().handlers != before
 
 
-# ---------------------------------------------------------------- own-run legs (R3-1, D-11)
+# ---------------------------------------------------------------- own-run legs (R3-1)
 
-# The three guards below (G1/G2/G3, the D-11 ruling §5.2, conditions C5/C6 of delta 14) live
+# The three guards below (G1/G2/G3) live
 # here, not in the entrypoint preflight: the preflight runs inside the container at round time
 # and cannot know which legs start their own run scope. G1 is proven, not inspected - the real
 # dispatcher is driven for every registered leg with a substituted probe body, and the branch
@@ -490,7 +490,7 @@ def registered_legs(module_name: str) -> dict[str, Any]:
 
 
 class _OwnRunDerivation:
-    """The G3 derivation (D-11 ruling §5.3, delta 14 §3.3), from source, fail-closed.
+    """The G3 derivation, from source, fail-closed.
 
     **Derivation method** (recorded in the batch record so a later reader can re-derive it):
     for every registered leg of all 14 leg-carrying modules, walk the transitive call graph
@@ -779,9 +779,9 @@ def _derived_own_run() -> dict[str, dict[str, list[str]]]:
 
 
 def test_every_own_run_declaration_matches_the_mechanical_derivation_and_the_pinned_set() -> None:
-    """G3/C6: the declared set equals the predicate-derived set - mechanically derived and
-    fail-closed over the same 55-leg / 17-file census - and both equal the pinned set of the
-    D-11 ruling §3.2 (plus the S-98v/S-98w M2 legs), in both directions (no stale or extra
+    """G3: the declared set equals the predicate-derived set - mechanically derived and
+    fail-closed over the same 55-leg / 17-file census - and both equal the pinned set
+    (plus the S-98v/S-98w M2 legs), in both directions (no stale or extra
     declaration, no drift). The global total is the pinned oracle's own sum, independent of the
     tree: a leg module vanishing from `LEGCARRYING_MODULES` drops its pins from `derived` but
     not from `pinned_total`, so the total can fail on its own (the property a tree-filtered
@@ -823,8 +823,8 @@ def test_the_own_run_declaration_is_integrated_exactly_once() -> None:
         declared = frozenset(getattr(module, dispatcher.OWN_RUN_LEGS_ATTRIBUTE))
         registered_names = frozenset(registered_legs(module_name))
         # the partition into own-run and ambient is the declaration itself; its exactness
-        # against the census is the G3/C6 check, which also pins both changed modules'
-        # declared sets to the D-11 ruling §3.2 set - over-declaration fails there
+        # against the census is the G3 check, which also pins both changed modules'
+        # declared sets to the pinned set - over-declaration fails there
         assert declared and declared <= registered_names
 
 
@@ -864,8 +864,8 @@ def test_the_dispatcher_branch_is_the_declaration_oracle(
     dispatch_env: dict[str, str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """G1/C5, proven not inspected: dispatching the real name through the real dispatcher,
-    with a substituted probe body, takes the branch the derivation (C6) selects - the ambient
+    """G1, proven not inspected: dispatching the real name through the real dispatcher,
+    with a substituted probe body, takes the branch the derivation selects - the ambient
     run id still bound for the 39 undeclared legs, absent exactly for the 16 own-run legs."""
     real_function = registered_legs(module_name)[leg_name]
     derived = _derived_own_run().get(module_name, {})
@@ -913,10 +913,10 @@ def test_the_dispatcher_branch_is_the_declaration_oracle(
 
 
 def test_a_leg_ledger_read_is_measured_not_a_schema_absence(tmp_path: Path) -> None:
-    """R3-2 (D-11 ruling §6): the legs read the services database after ``ensure_ledger`` (the
+    """R3-2: the legs read the services database after ``ensure_ledger`` (the
     shipped ``legs_m1`` precedent), so a leg's read is a measured count over a real table -
     never the ``OperationalError`` that replaces or contaminates the outcome the leg records
-    (round 3's `..._error_operationalerror` labels). Red-on-old: the unchanged read raises."""
+    (the earlier `..._error_operationalerror` labels). Red-on-old: the unchanged read raises."""
     from martes.state import Database, ensure_ledger, prepare_data_directory, read_llm_calls
 
     db = Database.open(prepare_data_directory(tmp_path / "data"))
@@ -931,18 +931,18 @@ def test_a_leg_ledger_read_is_measured_not_a_schema_absence(tmp_path: Path) -> N
         db.close()
 
 
-# ---------------------------------------------------------------- R4-1 pins (delta 15)
+# ---------------------------------------------------------------- R4-1 pins
 
 
 def test_the_leg_refusal_capture_reports_the_typed_refusal_and_its_slot() -> None:
-    """R4-1 pin 1 (delta 15 §5.3; the D-12 ruling §5.3): the sanctioned leg capture
+    """R4-1 pin 1: the sanctioned leg capture
     (``refusal_facts``) propagates what a synthetic refusal itself carries - its typed class
     name, its own reason code, its key, the T-4 table's exit code and the record fields - and
     ``refused_before_open`` is true for exactly the ``DependencyUnavailable`` transport refusal.
     Expected values come from the frozen contract (the judges, the T-4 table, ``F31C_MEMBERS``),
     never from the capture's implementation. Red-on-old, in the R3-2 guard's shape: the
     pre-repair capture is reconstructed inside this test - ``failure_of``'s closed event
-    vocabulary, which round 4 measured reporting ``ConfigInvalid``/``configuration_error`` where
+    vocabulary, which was measured reporting ``ConfigInvalid``/``configuration_error`` where
     the contract and every judge read the typed refusal - and the same assertions are shown red
     against it (and green for row 5's ``PolicyRefusal``, the mask that hid the defect)."""
     from martes.cli.exit_codes import exit_code_for
@@ -1111,12 +1111,12 @@ def test_the_leg_refusal_capture_reports_the_typed_refusal_and_its_slot() -> Non
 
 
 def test_no_leg_module_captures_a_refusal_through_the_closed_vocabulary() -> None:
-    """R4-1 pin 2 (delta 15 §5.4): the leg layer's source-level pin. No module under
+    """R4-1 pin 2: the leg layer's source-level pin. No module under
     ``proving.cases/runner/`` may import, call or otherwise reference ``failure_of`` -
     ``martes.orchestrate.failure.failure_of`` or its re-export ``martes.orchestrate.failure_of`` -
-    the closed event-vocabulary capture whose shape round 4 measured as the S-69 defect. A leg
+    the closed event-vocabulary capture whose shape was measured as the S-69 defect. A leg
     captures a refusal only through ``proving.cases.runner.legs_pt1.refusal_facts`` (pin 1).
-    Round 4 measured six references across ``runner/legs_m1.py`` and ``runner/probe_fixtures.py``;
+    Six references were measured across ``runner/legs_m1.py`` and ``runner/probe_fixtures.py``;
     after the ``S-69-asset-fix-4`` repair the count is zero.
 
     **Scope, stated so the under-coverage is visible:** the guard covers every module file

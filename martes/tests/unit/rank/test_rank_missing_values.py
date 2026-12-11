@@ -1,4 +1,4 @@
-"""F-04: a missing value is never a zero and never lifts a candidate (plan S-45, DoD 6)."""
+"""F-04: a missing value is never a zero and never lifts a candidate."""
 
 from __future__ import annotations
 

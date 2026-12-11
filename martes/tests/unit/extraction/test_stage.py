@@ -1,4 +1,4 @@
-"""The ``extract`` stage end to end over a real body, sidecar, CAS and database (plan S11).
+"""The ``extract`` stage end to end over a real body, sidecar, CAS and database.
 
 Only the model reply is scripted — a ``chat`` double that returns a typed
 ``martes.extraction_reply/1`` and a ``ChatResult``. Everything else is real: the body and sidecar
@@ -100,7 +100,7 @@ def _model_item(
 def _reply(*items: ReplyItem) -> ExtractionReply:
     return ExtractionReply(
         input="martes.prompt_input.extraction/1",
-        profile_id="profile.m3.1",
+        profile_id="profile.m3.2",
         publication_id="pub_" + "a" * 32,
         items=list(items),
     )
@@ -147,7 +147,7 @@ def test_the_stage_extracts_validates_and_hands_the_record_on(world: Any) -> Non
     assert (row.stage, row.state, row.seq) == ("extract", "ok", 5)
     outcome = sink.latest
     assert outcome.publication_id == world.publication.publication_id
-    assert outcome.extraction.profile_id == "profile.m3.1"
+    assert outcome.extraction.profile_id == "profile.m3.2"
     assert sorted(item.disposition for item in outcome.extraction.items) == [
         "asserted",
         "asserted",
@@ -301,7 +301,7 @@ CONDITIONED = "The specific capacity is 150 mAh/g at 0.2 C."
 
 
 def test_a_stated_condition_is_carried_onto_the_value(world_factory: Any, tmp_path: Any) -> None:
-    """Ruling 2: a condition the sentence states persists on the value, not the empty default."""
+    """A condition the sentence states persists on the value, not the empty default."""
     world = world_factory(tmp_path, {1: [CONDITIONED]})
     item = _model_item(
         sentence_id="s1",

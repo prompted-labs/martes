@@ -1,4 +1,4 @@
-"""The model-assisted merge: deterministic failure only, provenance, review (design §2.5; plan S12).
+"""The model-assisted merge: deterministic failure only, provenance, review (design §2.5).
 
 A merge is proposed only when at least one source mention has **no** deterministic key. The merge
 is anchored to the exactly one deterministic key among its sources, so the row's key is

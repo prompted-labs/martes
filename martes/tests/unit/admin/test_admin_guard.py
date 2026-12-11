@@ -1,4 +1,4 @@
-"""The delete guard, point one (plan S-12a success criteria; A13; the driver's hard constraint).
+"""The delete guard, point one (S-12a success criteria; the hard constraint on deletes).
 
 The guard is a pure decision over data the caller has just read. These tests feed it each case
 the plan names and the further fail-closed cases, and check that only the one fully recorded

@@ -1,4 +1,4 @@
-"""The test-only ``ServiceOverlay`` for PT-0's echo leg (CP-D0 § 1; plan S-12b). Test code only:
+"""The test-only ``ServiceOverlay`` for PT-0's echo leg. Test code only:
 the engine image never holds it (S-10), and no product module imports it (S-11)."""
 
 from proving.overlay.overlay import (

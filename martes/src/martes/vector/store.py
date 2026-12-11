@@ -1,12 +1,13 @@
 """The Qdrant store: two collections, the preflight, the write and the count/round-trip checks.
 
-Milestone M3 stores vectors on the **Qdrant server** in the ``internal`` zone (G1 D7; design
+Milestone M3 stores vectors on the **Qdrant server** in the ``internal`` zone (design
 §B.5, §B.9.1–§B.9.2). This module is the store's whole contract; it never constructs a client
 (the one construction site is C-13, and a local ``:memory:`` client is a test tool, not a
-product fallback), never builds a query, and never reads a secret.
+product fallback), builds one query only (the published-set claim search, below), and never
+reads a secret.
 
 **Two collections, one kind each.** ``martes_claims`` holds claim-text points and
-``martes_crops`` holds crop-image points. The split is the G2 choice (Q-8/N8) precisely so the
+``martes_crops`` holds crop-image points. The split is deliberate, so the
 per-kind count assertion is a count of one collection, not a filtered guess over a mixed one.
 
 **The preflight is the write gate.** For each collection: absent → create with
@@ -28,6 +29,13 @@ publications; the assertion filters on the payload's ``publication_id``. ``asser
 the D7 measurement: the claim collection's count for this publication equals its publishable
 claims and the crop collection's equals its published crops.
 
+**The claim search is restricted by its argument.** ``search_claims`` takes the publication ids
+a caller may see and has no unfiltered form: the id list is required, an empty list returns
+nothing without calling the client, and a malformed one raises before any call. The filter is
+built before the client wrapper, so bad input is never reported as the store being down. Every
+returned hit is checked again against the requested set. The vectors are not the control: a
+retracted publication's points stay in the collection, and only this filter keeps them out.
+
 Failure modes, stated for the caller: a client transport or server failure is
 ``StoreUnavailable("qdrant")`` (exit 3) with ``qdrant_unavailable_count``. A preflight that
 creates the first collection and then finds the second mismatched leaves the first empty — no
@@ -44,7 +52,9 @@ from typing import Final, TypeVar
 
 from qdrant_client import QdrantClient, models
 from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
+from qdrant_client.http.models import QueryResponse
 
+from martes.contracts._base import ContractInvalid
 from martes.contracts.vector_point import PointKind, VectorPoint
 from martes.graph.iri import validate_publication_id
 from martes.llm.errors import ValidationFailed
@@ -66,6 +76,8 @@ __all__ = [
     "COLLECTION_BY_KIND",
     "COLLECTIONS",
     "CROPS_COLLECTION",
+    "MAX_PUBLICATION_IDS",
+    "MAX_SEARCH_LIMIT",
     "VECTOR_DIMENSION",
     "VECTOR_DISTANCE",
     "PendingPoint",
@@ -84,6 +96,10 @@ COLLECTION_BY_KIND: Final[Mapping[PointKind, str]] = MappingProxyType(
 # collection created at another size would be refused by the boot assertion's own number.
 VECTOR_DIMENSION: Final = EMBEDDING_DIMENSION
 VECTOR_DISTANCE: Final = models.Distance.COSINE
+
+# Bounds on a claim search: a result page and the size of the published set it may name.
+MAX_SEARCH_LIMIT: Final = 100
+MAX_PUBLICATION_IDS: Final = 10_000
 
 # The client raises one of these when it cannot reach or parse the server. Local mode raises
 # plain ``ValueError``; the remote path raises ``UnexpectedResponse``/``ResponseHandlingException``
@@ -227,6 +243,61 @@ class VectorStore:
             raise PointGraphMismatch()
         return stored
 
+    def search_claims(
+        self, vector: Sequence[float], limit: int, publication_ids: Sequence[str]
+    ) -> list[tuple[str, str, float]]:
+        """The claims most similar to ``vector``, among the named publications only.
+
+        Returns ``(claim_id, graph_node_id, score)`` tuples, best first, at most ``limit`` of
+        them. ``publication_ids`` is required and is the whole access control: an empty list
+        returns ``[]`` without calling the client, and ``None``, a bare string, a malformed id
+        or an oversized list raises before any call. There is no way to search every
+        publication. The query vector is checked like a written one (768 finite floats).
+
+        Each hit is validated again: its payload must be a claim point of this contract and its
+        publication must be one that was asked for; any other hit is dropped, never returned.
+        No payload leaves this method, and nothing is logged or counted for a search.
+        """
+        wanted = _checked_publication_ids(publication_ids)
+        count = _checked_limit(limit)
+        query = self._checked_vector(vector)
+        if not wanted:
+            return []
+        # Built here, not inside the client wrapper: a validation error in the filter must not
+        # be reported as the store being unreachable.
+        query_filter = models.Filter(
+            must=[models.FieldCondition(key="publication_id", match=models.MatchAny(any=wanted))]
+        )
+
+        def search() -> QueryResponse:
+            return self._client.query_points(
+                collection_name=CLAIMS_COLLECTION,
+                query=query,
+                query_filter=query_filter,
+                limit=count,
+                with_payload=True,
+                with_vectors=False,
+            )
+
+        response = self._call(search)
+        allowed = frozenset(wanted)
+        hits: list[tuple[str, str, float]] = []
+        for scored in response.points:
+            if scored.payload is None:
+                continue
+            try:
+                point = point_from_payload(scored.payload)
+            except ContractInvalid:
+                continue
+            if (
+                point.kind != "claim"
+                or point.claim_id is None
+                or point.publication_id not in allowed
+            ):
+                continue
+            hits.append((point.claim_id, point.graph_node_id, float(scored.score)))
+        return hits
+
     # -- the checks ------------------------------------------------------------------------
 
     def _exists(self, collection: str) -> bool:
@@ -324,6 +395,27 @@ def _vector_shape(info: models.CollectionInfo) -> tuple[int, models.Distance] | 
     if isinstance(vectors, models.VectorParams):
         return (int(vectors.size), vectors.distance)
     return None
+
+
+def _checked_publication_ids(publication_ids: object) -> list[str]:
+    """The sorted, de-duplicated, validated ids; raises on anything that is not a list of ids.
+
+    A ``str`` is a sequence of one-character strings, so it is refused by type, as is ``None``;
+    each element must be a ``pub_`` id (``validate_publication_id``).
+    """
+    if type(publication_ids) is not list and type(publication_ids) is not tuple:
+        raise TypeError("publication_ids is a list or tuple of publication ids")
+    if len(publication_ids) > MAX_PUBLICATION_IDS:
+        raise ValueError("too many publication ids for one search")
+    return sorted({validate_publication_id(value) for value in publication_ids})
+
+
+def _checked_limit(limit: object) -> int:
+    if type(limit) is not int:
+        raise TypeError("limit is an int")
+    if not 1 <= limit <= MAX_SEARCH_LIMIT:
+        raise ValueError("limit is outside the allowed range")
+    return limit
 
 
 def _publication_filter(publication_id: str | None) -> models.Filter | None:

@@ -1,4 +1,4 @@
-"""Terminology maps for the renderer (design C-18; plan S-46, S-38, NQ-4).
+"""Terminology maps for the renderer (design C-18).
 
 ``output.terminology_map`` is a registered name or, from the site and scientist layers only, an
 absolute path. The per-query layer takes a name only, so resolving it opens a packaged file and

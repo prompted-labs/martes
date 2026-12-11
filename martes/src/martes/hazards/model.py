@@ -1,4 +1,4 @@
-"""Typed shape of the hazard list file (design C-21; CP-S0 section 4; plan S-37, S-44).
+"""Typed shape of the hazard list file (design C-21).
 
 The shipped schema, ``hazard_list/hazard_list.schema.json``, is the closed definition of the
 file. ``jsonschema`` is not a project dependency, so these models restate it and the loader

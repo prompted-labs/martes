@@ -153,7 +153,7 @@ def test_p0_and_carry_are_read(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     "evidence",
     [
-        "voided per the driver",
+        "voided per the review",
         "ledger row 12",
         "defect fixed in martes/tests/nonwatched/thing.py",
         "defect in deploy/scripts/helpers.sh",
@@ -162,7 +162,7 @@ def test_p0_and_carry_are_read(tmp_path: Path) -> None:
 def test_a_void_evidence_naming_no_watched_set_file_is_refused(
     tmp_path: Path, evidence: str
 ) -> None:
-    """F-53v-06: the void is the one route by which a P0 fail is set aside; its evidence must
+    """The void is the one route by which a P0 fail is set aside; its evidence must
     name a file of the watched set (a non-empty string alone was accepted pre-fix)."""
     document = _document(p0={PRIMARY_TAG: {"status": "void", "void_evidence": evidence}})
     assert _refused(_write(tmp_path, document)) == "pt10_inputs_void_evidence_not_watched"
@@ -326,7 +326,7 @@ def test_a_legacy_two_model_designation_cannot_satisfy_the_check(tmp_path: Path)
 
 
 def test_a_bundle_whose_prompt_sha_differs_from_the_shipped_text_is_refused(tmp_path: Path) -> None:
-    """F-53v-02: the run's first scored call is made with the shipped prompt text; a bundle
+    """The run's first scored call is made with the shipped prompt text; a bundle
     naming another prompt sha is a different freeze and refuses before any call."""
     _refused_check(
         tmp_path,
@@ -396,7 +396,7 @@ def test_the_real_freeze_bundle_matches_the_live_shipped_assets(tmp_path: Path) 
     """S-59 recorded the C26v1 bundle by one route; this test re-derives the shipped assets and
     requires the recorded values to equal them (so no shipped asset can change silently).
 
-    Live on the working tree since S-53a-r round 2 (the post-freeze change record): the check now
+    Live on the working tree since S-53a-r: the check now
     reads the seam bundle shape, so the recorded bundle must pass it. The bundle lives under
     ``artifacts/``, which is gitignored, so inside a ``git archive`` export the run directory is
     absent and the environmental skip below fires -- this test's catch is S-60's working-tree
@@ -421,12 +421,12 @@ def test_the_real_freeze_bundle_matches_the_live_shipped_assets(tmp_path: Path) 
 
 
 def test_the_pinned_digests_are_the_ones_the_run_ledger_records() -> None:
-    """The governing leg's digest is the pulled build the run record records (a recorded decision;
-    N1).
+    """The governing leg's digest is the pulled build the run ledger records (a recorded
+    decision).
 
     Re-pointed by the S-53a-r addendum: ``pulls/pins.md`` carries the retired two-model pulls of
     a recorded decision and has no 35b row, so the authoritative on-record digest for
-    ``autotrust-jev:35b`` is the run record's -- where the freeze resolved the full digest. The
+    ``autotrust-jev:35b`` is the ledger's -- where the full digest was resolved. The
     retired pulls file is
     never edited to fit the re-point."""
     repo = Path(__file__).resolve().parents[5]

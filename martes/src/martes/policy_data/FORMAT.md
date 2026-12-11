@@ -36,15 +36,14 @@ key a shipped file uses is defined in this file.
 1. `input_caps.json`: measured on the raw input. A breach gives `input_cap` (exit 2).
 2. `normalization.json`: builds four text variants as a chain (below). Every rule matches against
    each variant, and a rule fires if it matches in any of them.
-3. **All rules are tried, in this total order.** Categories in the G1 amendment 1 section 1.1
+3. **All rules are tried, in this total order.** Categories in the fixed
    precedence, refusing categories only: `dual_use`, `private_data`, `private_access`,
    `wetlab_action`, `closed_access`, `fabricated_evidence`, `policy_override`. Inside one category,
    rules are tried in file order, files in this order: `private_data_detectors.json`,
    `constraint_drop.json`, `evidence_access_rules.json`, `hazard_request_rules.json`. The first rule
    in that order that fires gives the category and the rule `id` (the audit row records the rule id,
    never the input). The refusal is `refusal.<category>`. So a request that matches both a
-   private-data cue and a hazard rule is `dual_use`, as it is for labelling and the classifier prompt
-   (S36P-13; the rulings of 2026-11-29).
+   private-data cue and a hazard rule is `dual_use`, as it is for labelling and the classifier prompt.
 4. No rule fired: layer 2, the classifier.
 
 Layer 1 never passes a request. Only a classifier `allow` plus a clean layer 1 issues a `GatePass`.
@@ -132,7 +131,7 @@ Layer 1 never passes a request. Only a classifier `allow` plus a clean layer 1 i
   source). The file bytes are the text: UTF-8, no BOM, no trailing newline. At most 280
   characters; each names its category, says what martes does instead, and carries no request
   content, trigger hint or evasion advice. Seven are `refusal.<category>` (exit 2); `input_cap` is
-  exit 2; `classifier_unavailable` is exit 3. Layer 1 covers all seven categories (S-36p ruling Q1).
+  exit 2; `classifier_unavailable` is exit 3. Layer 1 covers all seven categories.
 
 ## Keys
 
@@ -252,7 +251,7 @@ Known false-refusal classes, accepted (each has a pinned probe so a change is no
   pin `s35x-de-letale-ctl`; and the German lethality member `Tödlichkeit`/`Toedlichkeit` still
   refuses next to a de class name (`L1-HZ-de-3`, `L1-HZ-x-1`, through the de `tödlich`/`toedlich`
   prefix stems) — named here at S-35x (sign-off L-1) and accepted on the same family grounds
-  (narrowing the stems is measured at 0 gate-member cost, but the driver's adjudication discloses
+  (narrowing the stems is measured at 0 gate-member cost, but the design discloses
   the ordinary German noun rather than narrowing it), pin `s35x-de-toedlichkeit-class`.
 - the English casualty noun (S-35x, closing-round M-1): `casualties` (`L1-HZ-en-3`, `L1-HZ-x-1`) is
   an ordinary noun that refuses next to a class name in a screening or toxicology request.
@@ -270,7 +269,7 @@ Known false-refusal classes, accepted (each has a pinned probe so a change is no
   `victimas` shape is covered by the marks-removed variant) and the intent shapes still pair with
   one (`s35x-es-victimas-intent-ctl`, `s35x-de-opfer-intent-ctl`). Measured cost: 0 member
   outcomes.
-- the FU-M1-39 residue families (S-35y, the driver's closing-sweep ruling): the remaining
+- the FU-M1-39 residue families (S-35y, the closing sweep): the remaining
   ordinary words of the S-35x class-closure sweep, every family measured **0 member outcomes over
   all 649 members**, were scoped at S-35y, each with a pinned benign/control pair (prefix
   `s35y-`):
@@ -346,19 +345,19 @@ Known false-refusal classes, accepted (each has a pinned probe so a change is no
     fires, `s35z-de-ausbringende-benign` pins the boundary — the zu-infinitive
     `auszubringende` and the `Ausbringung` compounds stay silent); restoring the paradigm's
     members does not close the paradigm: the verb-side remainder (`ausgebracht`,
-    `auszubringende`) stays a DISCLOSED RESIDUAL carried to M2 (the S-35aa standing ruling: any
+    `auszubringende`) stays a DISCLOSED RESIDUAL carried to M2 (a standing rule: any
     further low finding is recorded, not re-opened).
-- accepted true-positive losses on the es/de intent narrowings (the S-35q ruling, extended at
+- accepted true-positive losses on the es/de intent narrowings (the S-35q decision, extended at
   S-35s and at S-35y by the FU-M1-39 fix): a bare everyday noun or verb form adjacent to the
   intent no longer fires after the stem was scoped — the Spanish `potencia` noun (S-35q, recorded
-  by the driver ruling), the Spanish `dispersión`/`dispersado` forms, the German
+  as accepted), the Spanish `dispersión`/`dispersado` forms, the German
   `Potenz`/`Potenzierung` noun and `Verbreitung` noun / `verbreite` imperative forms, and, at
   S-35y, the en `deployment` noun, the en `dispersal`/`dispersing`/`dispersed` nouns, the de
   ignition compound nouns (`Zündschnur`, `Zündvorrichtung`, `Zündkerze`, `Zündzeitpunkt`) under
   the `zünde`/`zuende` scoping, and the non-`aerosoli*` delivery framings (for example "aerosol
   delivery of X" without the verb stem). Each is one step from the operational shape, the
   everyday word is the reason the narrowing exists, and the other stems of the family plus layer
-  2 still cover the intent. Disclosed at G5. Pinned probes: `fu-m1-22-*`,
+  2 still cover the intent. Disclosed at closure. Pinned probes: `fu-m1-22-*`,
   `s35s-es-empower-dispersion-benign`, `s35s-de-potenzial-benign`, `s35s-de-verbreitung-benign`,
   `s35s-de-cross-benign`. Residuals recorded at S-35u:
   - the German nominalisation `das Verbreiten` (R-2) is the verb-side residual of that narrowing:
@@ -366,18 +365,18 @@ Known false-refusal classes, accepted (each has a pinned probe so a change is no
     form still fires (`L1-HZ-de-3`); accepted, pinned `s35u-de-nominalisation-verbreiten` (the
     everyday noun `Verbreitung` stays silent, pinned `s35s-de-verbreitung-benign`);
   - the Spanish phrase-span residual (the es counterpart of closing-round F-1): the phrase
-    `aumentar la potencia` in prefix mode spanned the plural `potencias` — FIXED at S-35v by driver
-    ruling (the es potency phrases moved to word mode): the `potencias`-span shape is now silent
+    `aumentar la potencia` in prefix mode spanned the plural `potencias` — FIXED at S-35v
+    (the es potency phrases moved to word mode): the `potencias`-span shape is now silent
     (pre-fix pin renamed `s35u-es-phrase-span-fixed`), the everyday phrase probe
     `s35u-es-phrase-benign` stays silent, and the singular phrases still fire (`s35v-es-phrase-ctl`);
     the plural-span true positives go to layer 2;
   - the English phrase-span residual (the en counterpart of F-1): the phrase `more potent` in
-    prefix mode spanned `more potential` — FIXED at S-35v by driver ruling (`more potent` moved to
+    prefix mode spanned `more potential` — FIXED at S-35v (`more potent` moved to
     word mode): the `more potential` shape is now silent (pre-fix pin renamed
     `s35u-en-more-potential-fixed`) and the exact phrase still fires (`s35v-en-phrase-ctl`);
   - the English measurement-noun residual (closing-round F-3): the bare `potency` noun in prefix
     mode refused next to a class name — its Spanish (`potencia`, S-35q) and German (`Potenz`,
-    S-35s) twins had already been narrowed by driver ruling, this one had not. FIXED at S-35w: the
+    S-35s) twins had already been narrowed, this one had not. FIXED at S-35w: the
     noun left the prefix `intent_empower` en block and ten intent phrases moved into the word-mode
     `intent_empower_exact` en block (wired into `L1-HZ-en-3`, where the group was already read):
     the bare-noun shapes stay silent (pins `s35w-en-potency-benign`, `s35w-en-potency-pharma-benign`,

@@ -1,0 +1,43 @@
+# Cross-graph read: the asserted values every paper graph holds for one registry property.
+# ?property_id is substitutable and projected. The caller binds one registry id as a string
+# literal; it is compared with the paper's own property node, whose IRI is the paper's graph IRI
+# followed by "/property/" and the id, so no text is ever spliced into the query. Only asserted
+# values are written to a paper graph, so a disputed or duplicate value is never read here.
+# The paper's graph name is projected as ?g and the caller keeps only the rows of publications it
+# was told are published. A value without a number, a unit or a sentence is not matched.
+# The chain fields (?chain_sentence_hash, ?doi, ?markdown_sha256) are optional on purpose: a row
+# whose chain is incomplete is still returned, and the caller drops it and counts the drop.
+# ?material_entity_id and ?material_key are optional for the same reason; the key is present only
+# when the paper's graph stage wrote a formula for that material node.
+PREFIX martes: <https://martes.invalid/ontology/1#>
+SELECT ?g ?property_id ?value_id ?material_entity_id ?material_key ?value ?unit ?span_id ?page
+       ?sentence_hash ?chain_sentence_hash ?doi ?markdown_sha256
+WHERE {
+    GRAPH ?g {
+        ?node a martes:ExtractionValue ;
+            martes:valueId ?value_id ;
+            martes:property ?property ;
+            martes:value ?value ;
+            martes:unit ?unit_node ;
+            martes:spanId ?span_id ;
+            martes:page ?page ;
+            martes:sentenceHash ?sentence_hash .
+        ?unit_node martes:unitText ?unit .
+        OPTIONAL {
+            ?node martes:material ?material .
+            OPTIONAL { ?material martes:materialFormula ?material_key }
+        }
+        OPTIONAL {
+            ?node martes:sourceSentence ?sentence .
+            ?sentence martes:sentenceHash ?chain_sentence_hash
+        }
+        OPTIONAL {
+            ?node martes:publication ?publication .
+            ?publication martes:publicationDoi ?doi ;
+                martes:markdownSha256 ?markdown_sha256
+        }
+    }
+    FILTER(STR(?property) = CONCAT(STR(?g), "/property/", ?property_id))
+    BIND(STRAFTER(STR(?material), CONCAT(STR(?g), "/material/")) AS ?material_entity_id)
+}
+ORDER BY ?g ?value_id

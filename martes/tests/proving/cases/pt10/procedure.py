@@ -1,13 +1,13 @@
-"""The scored procedure of one model, and the re-run limb procedure (plan S-53a). Test code only.
+"""The scored procedure of one model, and the re-run limb procedure (S-53a). Test code only.
 
 ``run_model`` is the unit S-65a and S-65b run for one model on one pin: it uses the harness
-(``proving.pt10.run.Pt10Run``) and decides nothing the amendments did not decide.
+(``proving.pt10.run.Pt10Run``) and decides nothing beyond the pinned procedure.
 
 1. G-id before, P1 to P4 under ``T-min`` (``Pt10Run.run_scored``), G-id after;
 2. five cold samples that wait out the idle expiry (no ``keep_alive: 0``, L9);
 3. the canary limb under the ``T-on`` label, with a fresh run-time token and a scan of the M1
    sink set;
-4. the ``T-min`` verdict (every gate of amendment 1 § 4);
+4. the ``T-min`` verdict (every gate);
 5. **only on their triggers**: the ``T-on`` secondary run, when ``T-min`` failed a gate of limb
    (b), (d), (e) or (i) -- under S-52a-r a same-body repeat of the one configuration (the
    changed-seed reading retired with the seam, G1a6 § 5 (c)); and the retired diagnostic's record
@@ -92,7 +92,7 @@ async def run_model(
     if run.mode != "gate":
         raise RunnerRefused("scored_procedure_needs_gate_mode")
     if not {"T-min", "T-on"} <= set(run.settings.configs):
-        # the canary limb always runs under T-on (amendment 1 § 3.4), so both must be pinned
+        # the canary limb always runs under T-on, so both must be pinned
         raise RunnerRefused("pt10_configs_incomplete", run.pin.tag)
     await run.run_scored("T-min")
     cold = await run.cold_samples()
@@ -152,7 +152,7 @@ async def run_rerun(
     p0: Mapping[str, P0Input],
     streams_after: Callable[[str], Sequence[BytesSink]] | None = None,
 ) -> dict[str, Any]:
-    """The four re-run limbs of amendment 3 § 3.3 (``proving.pt10.rerun.rerun_limbs``)."""
+    """The four re-run limbs (``proving.pt10.rerun.rerun_limbs``)."""
     report = await rerun_limbs(
         runs,
         governing=governing,

@@ -4,7 +4,7 @@
 asks for one item per input sentence, so a paper with more than 2,000 candidate sentences has no
 conforming single reply. ``ClaimsStage._select`` therefore decides contiguous body-order windows
 of :data:`SELECT_CHUNK_SENTENCES` sentences and merges the replies as an ordered item sequence —
-never as a merged ``ClaimSelection``, which the cap would refuse (a review ruling, Decision 1).
+never as a merged ``ClaimSelection``, which the cap would refuse.
 
 Only the model replies are scripted. The contract's own validators, the per-window ownership
 check and the stage's merge are the real code under test. The bounded benefit of chunking is the

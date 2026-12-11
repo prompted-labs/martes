@@ -1,4 +1,4 @@
-# One rule table, one fixture file (plan A9). Each line: NAME <TAB> class, where NAME is the
+# One rule table, one fixture file. Each line: NAME <TAB> class, where NAME is the
 # address:port as lsof prints it for the default port 11434. Classes: loopback (accepted),
 # non_loopback (refused), unparseable (a name that is not "<address>:11434"). The engine's
 # bare-host classifier is tested against this same file. Addresses outside loopback come from the

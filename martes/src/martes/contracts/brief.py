@@ -1,9 +1,9 @@
-"""``martes.brief/1``: the helper child's typed brief (manifest C2; design:629; plan S-88).
+"""``martes.brief/1``: the helper child's typed brief (manifest C2; design:629).
 
 ``summary_text`` is synthesised from martes-fetched page content or from evidence ids —
-never from provider snippet or title text (G1 amendment 2 §4). The helper treats search
+never from provider snippet or title text. The helper treats search
 results as pointers for selection only; it may not paraphrase, summarise or quote a snippet.
-The verbatim case is F-49's S canary; the paraphrase case is a recorded residual (R1),
+The verbatim case is measurable by a canary check; the paraphrase case is a recorded residual,
 carried by the brief-synthesis prompt asset and its review — a disclosure, not a proof.
 
 The DOI list is the brief's only actionable field. ``angle`` names the registered template
@@ -11,7 +11,7 @@ the child ran under; the persisted brief row (S-96, manifest C2) resolves it to
 ``{id, version, sha256}`` from martes's own registry — never from model output, so no model
 can mint a template hash.
 
-Provenance: ``nominated_dois`` entries are the denominator of D2's terminal-disposition
+Provenance: ``nominated_dois`` entries are the denominator of the terminal-disposition
 predicate and may carry no provider ``url``/``title``/``snippet`` field — the model is a
 closed shape and cannot add one.
 """

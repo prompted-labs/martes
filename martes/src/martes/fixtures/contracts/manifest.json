@@ -2473,7 +2473,7 @@
       "provenance": {
         "origin": "synthetic",
         "captured_on": "2026-12-03",
-        "notes": "S-94 shipped function-tool definition of web_search (plan S-94; delta note 2): the canonical JSON martes.llm.binding compares (name, description, parameter schema, return schema). Built by the plan's own steps from martes-written description text authored in this repository; authored in this repository; no text from any real user and no provider text."
+        "notes": "S-94 shipped function-tool definition of web_search: the canonical JSON martes.llm.binding compares (name, description, parameter schema, return schema). Built from martes-written description text authored in this repository; authored in this repository; no text from any real user and no provider text."
       }
     },
     {
@@ -2488,7 +2488,7 @@
       "provenance": {
         "origin": "synthetic",
         "captured_on": "2026-12-03",
-        "notes": "S-94 shipped function-tool definition of fetch_page (plan S-94; delta note 2): the canonical JSON martes.llm.binding compares (name, description, parameter schema, return schema). The model-facing parameter is page_url because the shipped-tree exclusion checker refuses a key named url in any fixture. Built by the plan's own steps from martes-written description text authored in this repository; authored in this repository; no text from any real user and no provider text."
+        "notes": "S-94 shipped function-tool definition of fetch_page: the canonical JSON martes.llm.binding compares (name, description, parameter schema, return schema). The model-facing parameter is page_url because the shipped-tree exclusion checker refuses a key named url in any fixture. Built from martes-written description text authored in this repository; authored in this repository; no text from any real user and no provider text."
       }
     },
     {
@@ -2503,7 +2503,7 @@
       "provenance": {
         "origin": "synthetic",
         "captured_on": "2026-12-03",
-        "notes": "S-94 shipped function-tool definition of scholarly_search (plan S-94; delta note 2): the canonical JSON martes.llm.binding compares (name, description, parameter schema, return schema). Built by the plan's own steps from martes-written description text authored in this repository; authored in this repository; no text from any real user and no provider text."
+        "notes": "S-94 shipped function-tool definition of scholarly_search: the canonical JSON martes.llm.binding compares (name, description, parameter schema, return schema). Built from martes-written description text authored in this repository; authored in this repository; no text from any real user and no provider text."
       }
     },
     {
@@ -2518,7 +2518,7 @@
       "provenance": {
         "origin": "synthetic",
         "captured_on": "2026-12-04",
-        "notes": "S-99y shipped return shape of web_search (panel ruling f3_return_ruling §2; security F3_return_objection C1-C3): the descriptor martes.llm.binding admits a successful tool return against (body kind, item cap, closed name:type fields). It carries field names and types only -- no provider text and no example value. Canonical JSON, no trailing newline. Authored in this repository; no text from any real user."
+        "notes": "S-99y shipped return shape of web_search: the descriptor martes.llm.binding admits a successful tool return against (body kind, item cap, closed name:type fields). It carries field names and types only -- no provider text and no example value. Canonical JSON, no trailing newline. Authored in this repository; no text from any real user."
       }
     },
     {
@@ -2533,7 +2533,7 @@
       "provenance": {
         "origin": "synthetic",
         "captured_on": "2026-12-04",
-        "notes": "S-99y shipped return shape of fetch_page (panel ruling f3_return_ruling §2; security F3_return_objection C1-C3): the descriptor martes.llm.binding admits a successful tool return against (body kind, item cap, closed name:type fields). It carries field names and types only -- no provider text and no example value. Canonical JSON, no trailing newline. Authored in this repository; no text from any real user."
+        "notes": "S-99y shipped return shape of fetch_page: the descriptor martes.llm.binding admits a successful tool return against (body kind, item cap, closed name:type fields). It carries field names and types only -- no provider text and no example value. Canonical JSON, no trailing newline. Authored in this repository; no text from any real user."
       }
     },
     {
@@ -2548,7 +2548,7 @@
       "provenance": {
         "origin": "synthetic",
         "captured_on": "2026-12-04",
-        "notes": "S-99y shipped return shape of scholarly_search (panel ruling f3_return_ruling §2; security F3_return_objection C1-C3): the descriptor martes.llm.binding admits a successful tool return against (body kind, item cap, closed name:type fields). It carries field names and types only -- no provider text and no example value. Canonical JSON, no trailing newline. Authored in this repository; no text from any real user."
+        "notes": "S-99y shipped return shape of scholarly_search: the descriptor martes.llm.binding admits a successful tool return against (body kind, item cap, closed name:type fields). It carries field names and types only -- no provider text and no example value. Canonical JSON, no trailing newline. Authored in this repository; no text from any real user."
       }
     }
   ]

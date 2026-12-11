@@ -14,37 +14,37 @@ over a shipped fixture), Materials Project (``database_version``), and every OPT
 ``not_run`` is admitted only for ``daemon_listen`` (the host-side check in the container profile)
 and for a ``role_call`` with no probe for its role; any other ``not_run`` fails. Exit 0. The
 classifier line is the pinned text (``CLASSIFIER_PENDING``, no tag) and nothing describes
-classifier layer 2 as active (SEC-R4-11).
+classifier layer 2 as active.
 
-**Nothing else fails; a ``degraded`` OPTIMADE line is not a failure** (G2 plan amendment 4 item 6;
-``S-18_S-26_ruling.md`` sections 2.1 to 2.3). The judge keys on ``checks_failed`` (zero) and exit
-0, never on ``outcome == "ok"``: the summary's ``outcome`` must be ``degraded`` when it counts
-degraded lines and ``ok`` when it counts none, its ``checks_degraded`` must equal the degraded
-lines printed, and ``strict`` must be false (the run gives no option). A ``degraded`` line is
-admitted only for an ``optimade`` check of a listed provider, with reason ``egress_timeout`` in
-phase ``awaiting_response`` or ``reading_body`` (``DEGRADED_PHASES``, pinned here from the ruling,
-not read from the product) or ``dependency_server_error``; any other degraded line fails. Each
-provider's line is recorded as a code (``optimade_<provider>_status``: ``ok``, ``degraded``,
-``failed``, ``ok_without_version`` or ``missing``), with its degraded reason.
+**Nothing else fails; a ``degraded`` OPTIMADE line is not a failure.** The judge keys on
+``checks_failed`` (zero) and exit 0, never on ``outcome == "ok"``: the summary's ``outcome``
+must be ``degraded`` when it counts degraded lines and ``ok`` when it counts none, its
+``checks_degraded`` must equal the degraded lines printed, and ``strict`` must be false (the
+run gives no option). A ``degraded`` line is admitted only for an ``optimade`` check of a
+listed provider, with reason ``egress_timeout`` in phase ``awaiting_response`` or ``reading_body``
+(``DEGRADED_PHASES``, pinned here, not read from the product) or
+``dependency_server_error``; any other degraded line fails. Each provider's line is recorded
+as a code (``optimade_<provider>_status``: ``ok``, ``degraded``, ``failed``,
+``ok_without_version`` or ``missing``), with its degraded reason.
 
 **Timeout phases, every run.** In the positive run and in every negative run, every OPTIMADE
 ``egress_timeout`` line must carry a ``timeout_phase`` from the egress layer's closed set
 (``TIMEOUT_PHASES``); it is recorded as a code (``optimade_<provider>_timeout_phase``, prefixed
 ``negative_<name>_`` in a negative run). A phase not recorded fails. A ``connect``-phase timeout
-is a hard failure routed to the driver (``optimade_<provider>_routed_to_driver``), whatever line
+is a hard failure (``optimade_<provider>_routed_to_driver``), whatever line
 status the product gave it.
 
 **``policy_hash``.** Its ``ok`` line must show the effective hash equal to the package-only hash
 (``policy_hash_matches_package`` true, both hashes present and equal); a site addition that makes
 them differ fails S-26 even though doctor itself reports ``ok`` for it.
 
-**Limb ``optimade_ok_floor_<provider>`` (required; ruling section 2.1 credit floor).** Across the
+**Limb ``optimade_ok_floor_<provider>`` (required; the provider floor).** Across the
 S-26 runs, each listed OPTIMADE provider must return ``ok`` at least once. The floor holds on this
-run's ``ok`` line, or on a credited earlier S-26 ``DOCTOR`` result on the session's pins whose
+run's ``ok`` line, or on a passed earlier S-26 ``DOCTOR`` result on the session's pins whose
 recorded ``optimade_<provider>_status`` is ``ok`` (``read_prior_runs``; a record on other images,
-an uncredited result or an unusable one is skipped and counted). Otherwise the limb is ``not_run``
-with ``FLOOR_UNMET`` (unmet for provider reasons, routed to the driver), which leaves DOCTOR
-``incomplete``; it is never credited silently.
+an unpassed result or an unusable one is skipped and counted). Otherwise the limb is ``not_run``
+with ``FLOOR_UNMET`` (unmet for provider reasons), which leaves DOCTOR
+``incomplete``; it is never counted silently.
 
 **Negative runs**, each giving its named error and exit 3 (process exit and the summary's exit):
 a wrong key (the run's canary, wrong by construction) and a removed key
@@ -124,7 +124,7 @@ CONNECT_PHASE: Final = "connect"
 FLOOR_STEP: Final = "S-26"
 FLOOR_UNMET: Final = (
     "unmet for provider reasons: no ok /v1/info line from this provider in this run or in any "
-    "credited earlier S-26 run on the session's pins; routed to the driver"
+    "passed earlier S-26 run on the session's pins"
 )
 _ALLOWED_NOT_RUN: Final = {
     ("daemon_listen", "host_side_check_in_container_profile"),
@@ -231,7 +231,7 @@ def _degraded(doctor: Doctor, label: str, failures: list[str], measures: dict[st
 
 
 def _timeouts(doctor: Doctor, label: str, failures: list[str], measures: dict[str, Any]) -> None:
-    """Every OPTIMADE timeout records its phase as a code; ``connect`` is hard, to the driver."""
+    """Every OPTIMADE timeout records its phase as a code; ``connect`` is hard."""
     for line in doctor.checks("optimade"):
         if line.get("reason_code") != "egress_timeout":
             continue
@@ -341,7 +341,7 @@ def _word(value: object) -> str:
 
 
 def _package_only(doctor: Doctor, failures: list[str], measures: dict[str, Any]) -> None:
-    """``policy_hash`` equals the package-only hash (amendment 4 item 6; ruling 2.3 item 4)."""
+    """``policy_hash`` equals the package-only hash."""
     lines = [f for f in doctor.checks("policy_hash") if f.get("status") == "ok"]
     if not lines:
         return
@@ -465,7 +465,7 @@ def judge_negative(
 
 @dataclass(frozen=True)
 class PriorRun:
-    """A credited earlier S-26 ``DOCTOR`` result on the session's pins: its provider codes."""
+    """A passed earlier S-26 ``DOCTOR`` result on the session's pins: its provider codes."""
 
     run_id: str
     statuses: Mapping[str, str]
@@ -481,7 +481,7 @@ class PriorRuns:
 def prior_runs(
     records: Iterable[Mapping[str, Any]], pins: Mapping[str, str] | None, unreadable: int = 0
 ) -> PriorRuns:
-    """The credited S-26 ``DOCTOR`` results among ``records`` that ran on ``pins``; every other
+    """The passed S-26 ``DOCTOR`` results among ``records`` that ran on ``pins``; every other
     ``DOCTOR`` result of an S-26 record is skipped and counted (never silently dropped)."""
     usable = usable_pins(pins)
     name = catalog_case("DOCTOR").record_name

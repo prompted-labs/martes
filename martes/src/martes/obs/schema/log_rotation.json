@@ -1,6 +1,6 @@
 {
   "policy": "martes.log-rotation/1",
-  "description": "Size caps for every M0 log sink (design T-8 'Engine log sink', lines 932-934; T-5 line 773; PO-R4-03, M0 part, as included by plan v8). S-10 copies compose_services into each service's logging: block; S-04 uses bare_host_file as the C-01 package defaults of log.max_bytes and log.backups. The cap values are operational decisions; the design requires a cap but names no number.",
+  "description": "Size caps for every M0 log sink (design T-8 'Engine log sink', lines 932-934; T-5 line 773). S-10 copies compose_services into each service's logging: block; S-04 uses bare_host_file as the C-01 package defaults of log.max_bytes and log.backups. The cap values are operational decisions; the design requires a cap but names no number.",
   "documents": {
     "design": { "file": "the design record", "sha256": "a21499e58e00beaf1674c80051f5d99a77a8d1bf7906be6a043090066bd48e9f" },
     "plan": { "file": "the plan record", "sha256": "95279674df77f5665729767cef5990df7d2b96b7f6385d6cf78c094c658b57d2" },

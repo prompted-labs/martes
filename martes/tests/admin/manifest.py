@@ -1,4 +1,4 @@
-"""Per-session tag manifests (design T-4 steps 1, 5 and 6; plan v6 C2: **a hint, not evidence**).
+"""Per-session tag manifests (design T-4 steps 1, 5 and 6: **a hint, not evidence**).
 
 Each proving session writes ``<directory>/<run_id>.json`` and adds a name to it **before** the
 tag is created, so a session killed mid-copy still leaves the name for the next session to find.

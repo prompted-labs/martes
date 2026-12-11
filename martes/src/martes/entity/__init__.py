@@ -1,4 +1,4 @@
-"""``martes.entity``: the deterministic material key and its merge path (design §B.3; plan S12).
+"""``martes.entity``: the deterministic material key and its merge path (design §B.3).
 
 Pure functions only. :mod:`martes.entity.key` normalizes a mention to a composition key and
 derives the entity id the key names; :mod:`martes.entity.merge` proposes the one model-assisted

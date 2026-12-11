@@ -1,4 +1,4 @@
-"""The helper query vocabulary filter (plan S-94; design:641; F-25).
+"""The helper query vocabulary filter (design:641).
 
 Off-vocabulary terms are dropped in code; a filtered query that would be empty is refused;
 a multi-word synonym is not a term (it cannot travel as one ``martes.helper_query/1`` term);

@@ -10,7 +10,7 @@ therefore tautological here and **retired** (the design review and the maintaina
 * ``page_mismatch`` — code copies the sentence's own page, so the page governs the line by
   construction.
 
-A check that cannot fail must not be credited, so neither is in the verdict set. The unknown-
+A check that cannot fail must not count as a check, so neither is in the verdict set. The unknown-
 ``sentence_id`` refusal is the resolver's (``stage._resolve``), which keeps the
 ``sentence_hash_unresolved`` reason code.
 
@@ -23,10 +23,10 @@ row, never a value:
    comes from that sentence's span);
 2. ``value`` appears among the sentence's numeric tokens under the pinned normalisation;
 3. ``unit`` appears as a token, **or** is the property's registry unit;
-4. ``material_mention`` appears as a literal token sequence in the sentence;
+4. ``material_mention`` appears as a literal token sequence in the sentence, **or** (V14t) in the
+   cell's own resolved row-label sentence when the span is a table cell for the item;
 5. the sentence matches a surface form the profile declares for ``property_id`` — or, where the
-   profile declares none, the limb is **attestation-grade** and the value is kept and labelled
-   (plan D-P5).
+   profile declares none, the limb is **attestation-grade** and the value is kept and labelled.
 
 **The wrong-material guard.** Limb 5c as the design writes it (the mention is in the sentence)
 cannot catch the design's own negative fixture (iii): a two-material sentence where a value is
@@ -55,7 +55,7 @@ from martes.extraction.normalise import (
 )
 from martes.extraction.passages import Sentence
 from martes.extraction.profile import M3Profile, SurfaceVerdict
-from martes.extraction.table import TableGeometry, resolve_table_scope
+from martes.extraction.table import TableGeometry, TableScope, resolve_table_scope, row_scope_text
 
 __all__ = [
     "CROSSED_REASON",
@@ -97,9 +97,10 @@ def check_item(
 
     ``table_geometry`` is the publication's derived table geometry (``martes.extraction.table``),
     keyword-only and defaulted so every existing call site keeps today's behaviour. When supplied,
-    limb 5d reads the **union** of the cited sentence and the cell's resolved column header, and
-    the header is read only when the span is a table cell **for this item** (header and row both
-    resolve). Limb order, the closed codes and the exclusion veto are unchanged.
+    limb 5c also reads the cell's **own resolved row-label sentence** (V14t), limb 5d reads the
+    **union** of the cited sentence and the cell's resolved column header, and the header is read
+    only when the span is a table cell **for this item** (header and row both resolve). Limb order,
+    the closed codes and the exclusion veto are unchanged.
     """
     if item.property_id not in profile.property_ids:
         return _drop("property_not_in_profile")
@@ -117,12 +118,15 @@ def check_item(
         unit_stated(sentence.text, item.unit) or unit_stated(sentence.text, canonical)
     ):
         return _drop("unit_not_in_sentence")
+    # One scope resolution feeds the row-label operand (5c) and the header limb (5d). The material
+    # union reads the row side only; 5d keeps its both-sides admission.
+    scope = _table_scope(table_geometry, sentence, item, profile)
     if item.material_mention is not None and not material_stated(
-        sentence.text, item.material_mention
+        sentence.text, item.material_mention, scope_text=row_scope_text(scope)
     ):
         return _drop("material_not_in_sentence")
     surface = profile.surface_verdict(item.property_id, sentence.text)
-    header_surface = _scoping_header_surface(table_geometry, sentence, item, profile)
+    header_surface = _scoping_header_surface(scope, item, profile)
     excluded = surface.excluded or (header_surface is not None and header_surface.excluded)
     declared = surface.declared or (header_surface is not None and header_surface.declared)
     matched = (surface.declared and surface.matches) or (
@@ -135,9 +139,27 @@ def check_item(
     return ItemVerdict(ok=True, reason_code=None, attestation_grade=not declared, sentence=sentence)
 
 
-def _scoping_header_surface(
+def _table_scope(
     table_geometry: Mapping[str, TableGeometry] | None,
     sentence: Sentence,
+    item: ExtractedValue,
+    profile: M3Profile,
+) -> TableScope | None:
+    """The item's resolved table scope once, or ``None`` when its span does not participate."""
+    if table_geometry is None:
+        return None
+    geometry = table_geometry.get(sentence.span_id)
+    if geometry is None:
+        return None
+    return resolve_table_scope(
+        geometry,
+        declares=lambda text: profile.surface_verdict(item.property_id, text).matches,
+        material_check=_material_check(item.material_mention, sentence.text),
+    )
+
+
+def _scoping_header_surface(
+    scope: TableScope | None,
     item: ExtractedValue,
     profile: M3Profile,
 ) -> SurfaceVerdict | None:
@@ -145,19 +167,11 @@ def _scoping_header_surface(
 
     The header is consulted only when the span is a table cell **for the item** — its column
     resolves exactly one declaring header and its row side resolves by either route. A span that
-    fails either side contributes no scope evidence, so the caller keeps today's behaviour.
+    fails either side contributes no scope evidence, so the caller keeps today's behaviour. The
+    resolved ``scope`` is passed in from :func:`check_item`, so this limb and limb 5c read one
+    resolution.
     """
-    if table_geometry is None:
-        return None
-    geometry = table_geometry.get(sentence.span_id)
-    if geometry is None:
-        return None
-    scope = resolve_table_scope(
-        geometry,
-        declares=lambda text: profile.surface_verdict(item.property_id, text).matches,
-        material_check=_material_check(item.material_mention, sentence.text),
-    )
-    if scope.header_code is not None or scope.row_code is not None:
+    if scope is None or scope.header_code is not None or scope.row_code is not None:
         return None
     if scope.column_header is None:  # pragma: no cover - a resolved header is always present
         return None

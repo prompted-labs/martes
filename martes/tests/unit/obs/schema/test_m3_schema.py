@@ -9,13 +9,13 @@ design names:
   list is set-equal to the package's ``*.json`` files, in both directions;
 * **the rotation entry and the README equality** -- every README rotation row equals its
   ``log_rotation.json`` entry, and the parser's entry is no longer deferred. The parser half
-  is **deferred to CP-5**: the README row is written by a later step, so the group is
+  is **deferred**: the README row is written by a later step, so the group is
   skip-gated on that row and is not claimed green here;
 * **the event-union closure** -- the discovery passes over the source, the set equality, the
   admission rule, the egress rule (F1a, F1b, F2, F3, F4) and the two computed-name content
   pins (F5, F6);
 * **the admin table and the ``M3-F-`` namespace** -- the admin guide's M3 section tabulates
-  the registry's failure rows and nothing else. It is **deferred to CP-5** for the same
+  the registry's failure rows and nothing else. It is **deferred** for the same
   reason: the table is written by a later step, so the group is skip-gated on it.
 
 Two numbers are pinned here and both are measurements of the tree as it stands, not claims
@@ -23,8 +23,8 @@ about it. The partition re-derives **13/7/6** at this checkpoint (the union of t
 discovery passes is 13 names, 7 of them registry-admitted and 6 registry-free); the later
 telemetry call-site step widens it to 14/8/6, and the edit that step makes to this file is
 the count and the union triplet and nothing else. The set arithmetic is the identity
-**60−8 = 52 = 64−12**: 60 base events, 8 of them no literal scan can find, 52 literal names,
-64 literal names found, 12 of them registry events.
+**61−8 = 53 = 65−12**: 61 base events, 8 of them no literal scan can find, 53 literal names,
+65 literal names found, 12 of them registry events.
 
 The literal scan keeps a string literal only when it is an **event name** -- a string the
 shipped ``martes.log/1`` schema admits as an event. That is a deliberate narrowing of the
@@ -54,6 +54,7 @@ from martes.obs.counters import (
     m3_counters,
     m3_events,
     m3_failure_rows,
+    m4_events,
 )
 from martes.obs.records import (
     _EGRESS_METHODS,
@@ -105,11 +106,11 @@ UNION_EXPECTED = CONSTANTS_PASS_EXPECTED | HELPER_PASS_EXPECTED | JSON_PASS_EXPE
 REGISTRY_ADMITTED_EXPECTED = 7
 RESIDUE_EXPECTED = 6
 
-# The set arithmetic, as the frozen criterion writes it: 60−8 = 52 = 64−12.
-BASE_EVENTS_EXPECTED = 60
+# The set arithmetic, as the frozen criterion writes it: 61−8 = 53 = 65−12.
+BASE_EVENTS_EXPECTED = 61
 NON_LITERAL_BASE_EXPECTED = 8
-LITERAL_BASE_EXPECTED = 52
-L_EXPECTED = 64
+LITERAL_BASE_EXPECTED = 53
+L_EXPECTED = 65
 REGISTRY_INTERSECTION_EXPECTED = 12
 
 # --- the egress rule -------------------------------------------------------------------------
@@ -363,8 +364,14 @@ def _json_pass() -> set[str]:
 
 
 def _registry_event_names() -> set[str]:
-    """The four registry members of the admission set."""
-    return set(m1_events()) | set(m2_events()) | set(m3_events()) | set(event_addenda_events())
+    """The five registry members of the admission set."""
+    return (
+        set(m1_events())
+        | set(m2_events())
+        | set(m3_events())
+        | set(m4_events())
+        | set(event_addenda_events())
+    )
 
 
 def _callee_name(func: ast.expr) -> str | None:
@@ -566,7 +573,7 @@ def test_the_base_set_holds_the_pinned_number_of_names() -> None:
 def test_the_identity_is_written_verbatim() -> None:
     """The set arithmetic is stated with the frozen spelling (U+2212, not a hyphen)."""
     source = Path(__file__).read_text(encoding="utf-8")
-    assert "60−8 = 52 = 64−12" in source
+    assert "61−8 = 53 = 65−12" in source
 
 
 def test_the_set_arithmetic_re_derives() -> None:
@@ -629,6 +636,19 @@ def test_the_registry_free_names_are_base_members_directly() -> None:
 
 @pytest.mark.parametrize("name", sorted(BASE_EVENTS))
 def test_every_base_member_is_admitted(name: str) -> None:
+    assert is_admitted_event(name) is True
+
+
+def test_the_result_digest_write_failure_is_a_named_base_event() -> None:
+    """The D3 digest-write failure has its own name, in the base set and the literal scan.
+
+    A run's own result not being persisted is a distinct lifecycle failure: it is named here
+    rather than admitted through a registry or the computed egress family, so a future delete
+    of the literal fails this pin instead of silently widening the closed event set.
+    """
+    name = "result_digest_write_failed"
+    assert name in BASE_EVENTS
+    assert name in _literal_event_names(_parsed_sources())
     assert is_admitted_event(name) is True
 
 
@@ -959,7 +979,7 @@ def test_the_vocabulary_counters_load_and_their_kind_label_is_closed() -> None:
 def test_the_m3_map_admits_the_vocabulary_refusal_and_the_m1_map_stays_42() -> None:
     """T29: the refusal reason is in the **M3** map, which is what ``m3_event_issues`` reads.
 
-    P-2 put the reason in the M1 map in round 2; that broke the M1 map's own 42-key derivation
+    Putting the reason in the M1 map broke the M1 map's own 42-key derivation
     and left the M3 sink refusing the line. The M1 map is asserted untouched here.
     """
     mapping = _schema_document("m3_events.json")["error_type_for_reason"]["map"]

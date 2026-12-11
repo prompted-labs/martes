@@ -1,4 +1,4 @@
-"""Named evidence errors (design T-4 "Named errors"; plan S-43).
+"""Named evidence errors (design T-4 "Named errors").
 
 Each carries a fixed snake_case ``reason_code`` and a fixed message. Messages never embed a path,
 a value, a query term or any input: a ``QuerySpec`` is interpret output and therefore tainted

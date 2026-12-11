@@ -17,7 +17,7 @@ module consumes it; it does not edit it. What it consumes:
 
 **Limb 5d's two outcomes.** A property the profile declares a form for is mechanical: a matching
 sentence passes, anything else is dropped. A property the profile declares **no** form for is
-**attestation-grade** (design §B.4.1; plan D-P5): the value is not dropped, it is labelled wherever
+**attestation-grade** (design §B.4.1): the value is not dropped, it is labelled wherever
 it is claimed — the stage reports the set of such property ids with its outcome.
 
 The registry units are read from the C-20 property registry, which is the same source the
@@ -36,7 +36,7 @@ from typing import Final
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from martes.extraction.errors import ExtractionError
-from martes.extraction.normalise import normalise
+from martes.extraction.normalise import canonical_unit, normalise
 from martes.registry import Registry, package_registry
 
 __all__ = ["PROFILE_FILE", "M3Profile", "SurfaceVerdict"]
@@ -205,8 +205,12 @@ class M3Profile:
         }
 
     def canonical_unit(self, unit: str) -> str:
-        """A unit's canonical spelling under the profile's ``unit_surface_equivalents``."""
-        return self.unit_equivalents.get(normalise(unit), unit)
+        """A unit's canonical spelling under the profile's ``unit_surface_equivalents``.
+
+        Delegates to the one shared fold (:func:`martes.extraction.normalise.canonical_unit`) so
+        the claim gate and the ontology stage cannot disagree on unit identity.
+        """
+        return canonical_unit(unit, self.unit_equivalents)
 
     def equivalent_units(self, unit: str) -> tuple[str, ...]:
         """Every spelling that denotes the same unit as ``unit``, canonical form included.

@@ -1,4 +1,4 @@
-"""Per-child limits and budgets (design:158; phaseR § 2a; plan S-94).
+"""Per-child limits and budgets (design:158; phaseR § 2a).
 
 One helper child's outward surface is bounded **in code, never in a prompt**:
 
@@ -60,7 +60,7 @@ class ChildLimits:
 
     @classmethod
     def the_design_shape(cls, *, max_queries: int, max_pages: int) -> ChildLimits:
-        """The shipped bound set (plan S-94: per-child tools, ``max_calls``, ``usage_limits``,
+        """The shipped bound set (per-child tools, ``max_calls``, ``usage_limits``,
         ``timeout_seconds``, depth 3): one delegation per child, depth 3, and request and
         tool-call limits sized to the query and page caps — the caps themselves remain the
         refusal surface, these are the harness backstops."""

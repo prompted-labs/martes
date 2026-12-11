@@ -1,7 +1,7 @@
 """``martes.paper_vocabulary/1``: one paper's generated ontology, as two immutable documents.
 
 The core spine is unchanged: this record is the **additive** per-paper layer the open-vocabulary
-design adds (round 1 §2, round 3 §2). One contract carries two documents:
+design adds. One contract carries two documents:
 
 * ``vocabulary`` — written by the ``ontology`` stage (seq 6). Its terms are the paper's classes,
   predicates, relations, units and conditions; its assertions are the triples that instantiate
@@ -17,7 +17,7 @@ the claim document; the partition is enforced here, so the two documents cannot 
 
 A term's identity is global and publication-independent (``term_id_for``): the same kind, label
 and surface forms in two papers yield one ``term_id``. A ``class`` term with no ``type`` assertion
-is refused — a class with no instance cannot exist downstream (round 2 §2).
+is refused — a class with no instance cannot exist downstream.
 """
 
 from __future__ import annotations
@@ -76,7 +76,7 @@ SubjectKind = Literal["value", "crop", "publication", "claim"]
 
 _TERM_KINDS: Final = frozenset({"class", "predicate", "relation", "unit", "condition"})
 
-# The canonical identity of one term (Ruling 5 §1): ``trm_`` + sha256 over kind, label and the
+# The canonical identity of one term: ``trm_`` + sha256 over kind, label and the
 # sorted surface forms, each canonicalised by the shared fold. The definition and the publication
 # are deliberately not inputs, so a re-worded definition keeps the id and the same term in two
 # papers is one id.
@@ -104,7 +104,7 @@ AssertionId = Annotated[
 
 
 class Grounding(ContractModel):
-    """The cited sentence a term or assertion is grounded on (round 1 §2)."""
+    """The cited sentence a term or assertion is grounded on."""
 
     sentence_hash: Sha256Hex
     span_id: SpanId
@@ -113,14 +113,14 @@ class Grounding(ContractModel):
 
 
 class SpineAnchor(ContractModel):
-    """The core typed condition a generated ``condition`` term names (round 2 §3)."""
+    """The core typed condition a generated ``condition`` term names."""
 
     value_id: ValueId
     condition_index: Annotated[int, Field(ge=0)]
 
 
 class VocabularyTerm(ContractModel):
-    """One generated term. ``applies_to`` replaces round 1's per-class ``instance_domain``."""
+    """One generated term. ``applies_to`` replaces the earlier per-class ``instance_domain``."""
 
     term_id: TermId
     kind: TermKind
@@ -169,7 +169,7 @@ AssertionObject = Annotated[LiteralObject | TermObject | SpineObject, Field(disc
 
 
 class AssertionSubject(ContractModel):
-    """A core node reference — never an IRI (round 2 §2)."""
+    """A core node reference — never an IRI."""
 
     kind: SubjectKind
     id: RecordId
@@ -204,7 +204,7 @@ class PaperVocabularyCounts(ContractModel):
 
 
 class VocabularyCoverage(ContractModel):
-    """Per-``applies_to`` term counts and the assertion count (round 3 §2, coverage input)."""
+    """Per-``applies_to`` term counts and the assertion count (coverage input)."""
 
     value: Annotated[int, Field(ge=0)]
     claim: Annotated[int, Field(ge=0)]
@@ -341,7 +341,7 @@ class PaperVocabulary(ContractModel):
                 raise PydanticCustomError(
                     "vocabulary_claim_subject", "a claim assertion belongs to the claim document"
                 )
-            # A class term with no type assertion cannot exist (round 2 §2).
+            # A class term with no type assertion cannot exist.
             typed = {
                 assertion.term_id for assertion in self.assertions if assertion.triple == "type"
             }

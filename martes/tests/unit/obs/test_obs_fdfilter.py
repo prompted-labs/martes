@@ -1,4 +1,4 @@
-"""The fd-level filter ``python -m martes.obs.fdfilter`` (SEC-R4-04 (a) and (c), engine part).
+"""The fd-level filter ``python -m martes.obs.fdfilter`` (engine part).
 
 The child commands write canaries straight to fd 1 and fd 2 with ``os.write`` (as native code
 would), print Python tracebacks, and write valid ``martes.log/1`` lines. Only the valid lines

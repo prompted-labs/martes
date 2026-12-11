@@ -34,8 +34,10 @@ from martes.extraction.table import (
     Y_BASELINE_TOLERANCE_POINTS,
     Y_ROW_TOLERANCE_POINTS,
     TableGeometry,
+    TableScope,
     derive_table_geometry,
     resolve_table_scope,
+    row_scope_text,
 )
 from martes.parse.worker import sentence_hash, span_id
 
@@ -368,6 +370,51 @@ def test_distinct_labels_that_normalise_apart_stay_distinct() -> None:
     )
     assert [item.disposition for item in joined.items] == ["asserted", "asserted"]
     assert joined.review_rows == ()
+
+
+def test_limb_5c_reads_the_cells_own_row_label_and_drops_the_adjacent_rows() -> None:
+    """F-6 (V14t): own-row material admits; a mention from the adjacent row stays dropped."""
+    cell_a = _sentence("42 mAh/g", bbox=[60.0, 130.0, 90.0, 140.0])
+    cell_b = _sentence("57 mAh/g", bbox=[60.0, 160.0, 90.0, 170.0])
+    geometry = _labelled_geometry([cell_a, cell_b], ["sample alpha", "sample beta"])
+
+    own = _check(_value(cell_a, material_mention="sample alpha"), [cell_a, cell_b], geometry)
+    assert (own.ok, own.reason_code) == (True, None)
+
+    adjacent = _check(_value(cell_a, material_mention="sample beta"), [cell_a, cell_b], geometry)
+    assert (adjacent.ok, adjacent.reason_code) == (False, "material_not_in_sentence")
+
+
+def test_the_material_union_never_gates_on_the_header() -> None:
+    """F-1 (V14t): no declaring header above, yet the cell's own row label still supplies it."""
+    cell = _sentence("specific capacity 42 mAh/g", bbox=[60.0, 130.0, 90.0, 140.0])
+    row = _sentence("sample alpha")
+    geometry = {cell.span_id: TableGeometry((), row, None)}
+
+    verdict = _check(_value(cell, material_mention="sample alpha"), [cell], geometry)
+    assert (verdict.ok, verdict.reason_code) == (True, None)
+
+
+def test_the_material_union_keeps_the_contiguous_token_match() -> None:
+    """F-2 (V14t): the row label widens the operand, never the contiguous-token rule."""
+    cell = _sentence("42 mAh/g", bbox=[60.0, 130.0, 90.0, 140.0])
+    geometry = _labelled_geometry([cell], ["sample alpha beta"])
+
+    contiguous = _check(_value(cell, material_mention="alpha beta"), [cell], geometry)
+    assert (contiguous.ok, contiguous.reason_code) == (True, None)
+
+    scattered = _check(_value(cell, material_mention="sample beta"), [cell], geometry)
+    assert (scattered.ok, scattered.reason_code) == (False, "material_not_in_sentence")
+
+
+def test_row_scope_text_admits_only_the_own_label_route() -> None:
+    """F-1 (V14t): the 3b sentence route and an unresolved row side supply no second text."""
+    header = _sentence("Specific capacity (column header)")
+    label = _sentence("sample alpha")
+    assert row_scope_text(None) is None
+    assert row_scope_text(TableScope(header, label, None, None)) == "sample alpha"
+    assert row_scope_text(TableScope(header, None, None, None)) is None
+    assert row_scope_text(TableScope(header, None, "no_header_above", NO_ROW_LABEL)) is None
 
 
 def test_a_table_free_page_yields_no_geometry_and_does_not_admit(prose_fixture: Any) -> None:

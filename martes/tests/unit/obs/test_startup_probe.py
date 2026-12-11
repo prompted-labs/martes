@@ -1,32 +1,29 @@
-"""The classifier's ordered startup probe (S-83; G1a6 section 2.2.15; round-5 sections 1, 2, 5,
-7 and 8.2).
+"""The classifier's ordered startup probe (S-83).
 
 What is real: the C-06 client over ``LoopbackDaemon`` — the same transport, zone binding, lock,
 ledger rows and seal the product call uses (never port 11434, never a host daemon); the shipped
 classifier prompt registry and wrapper asset; the C-01 configuration, audit chain and run store.
 What is scripted: a seam-level double of the probe's daemon surface in this file, so the step
-order, artifact and derivation cases are fast and exact; the status fixtures (round-5 section
-1.3) run against a scripted route behind the real client and zone.
+order, artifact and derivation cases are fast and exact; the status fixtures
+run against a scripted route behind the real client and zone.
 
-Covered, by design section:
+Covered:
 
 * the four ordered steps; each failure a named exit-6 ``ConfigLocked("models.classifier")``
-  carrying ``startup_step``; zero classifier requests after the failing step (section 5.4);
-* the step-3 status fixtures of section 1.3 plus ``s3_200_no_usage`` (section 8.3), plus the
+  carrying ``startup_step``; zero classifier requests after the failing step;
+* the step-3 status fixtures plus ``s3_200_no_usage``, plus the
   transport and zone-refusal legs behind the real client;
 * the step-3 ledger rows: a refused 400/422 carries the ledger-only ``probe_shape_refused``;
   the accepted 2xx records ``ok`` with the counts; every non-200 status and transport failure
   records the probe entry's ledger reason ``probe_daemon_error`` -- the intrinsic C-06 reason
-  survives on the raised error the step's verdict keys on (round-5 design section 1.2,
-  landed by the S-40r addendum 2; S-83's original interim row, now retired, was the intrinsic
-  reason);
+  survives on the raised error the step's verdict keys on (an earlier interim row, now
+  retired, was the intrinsic reason);
 * the closed-key eleven-key artifact and its derivations: ``cold_load_comparison``,
-  ``pre_load_refusal`` (F-31h, re-derived from the artifact's own values) and
-  ``polarity_band`` (the pinned boundaries of round-3 section 8.4);
-* the write/read posture (F-new20): symlink refusals, 0700/0600, ``O_NOFOLLOW``, a
+  ``pre_load_refusal`` (re-derived from the artifact's own values) and
+  ``polarity_band`` (the pinned boundaries);
+* the write/read posture: symlink refusals, 0700/0600, ``O_NOFOLLOW``, a
   not-a-directory refusal with its own reason code, ``not recorded`` on every unreadable read;
-* the one-line-per-step lines and the containment of the not-yet-landed S-86 registry names
-  (round-4 section 1.4);
+* the one-line-per-step lines and the containment of the not-yet-landed S-86 registry names;
 * the budget: the per-request cap and the effective ``max(configured, 2 x reference)``.
 """
 
@@ -509,11 +506,11 @@ def test_every_other_status_fails_the_step(probe_engine: Engine, status: int) ->
     assert error.startup_step == "shape_validation"
     assert len(daemon.paths("POST")) == 1
     rows = probe_engine.rows()
-    # The probe entry's row vocabulary (round-5 design section 1.2, S-40r addendum 2): every
+    # The probe entry's row vocabulary: every
     # non-pass outcome rows ``probe_daemon_error``, not the intrinsic C-06 reason -- which
     # survives on the raised error the step's verdict keys on. Zone refusals (EgressRefused)
     # write no row at all under the C-04 admitted-requests invariant; the design's transport
-    # row ("failed, same") is adjudicated to ``probe_daemon_error`` -- do not re-litigate.
+    # row ("failed, same") maps to ``probe_daemon_error``.
     assert (rows[0].status, rows[0].reason_code) == ("failed", "probe_daemon_error")
 
 

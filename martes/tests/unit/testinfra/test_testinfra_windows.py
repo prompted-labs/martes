@@ -1,4 +1,4 @@
-"""S-12b offline tests: exclusive windows (A15, v8) and PT-1 (c)'s three terms (CP-D1 item 3)."""
+"""S-12b offline tests: exclusive windows (A15, v8) and PT-1 (c)'s three terms."""
 
 from __future__ import annotations
 

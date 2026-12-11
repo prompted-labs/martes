@@ -1,10 +1,10 @@
-"""Deploy scans for martes (plan step S-10): compose rules, Dockerfile and ignore-file rules, the
+"""Deploy scans for martes: compose rules, Dockerfile and ignore-file rules, the
 git-ignore check for the secrets file, and the image scan.
 
 Rules come from the design record (K-45, T-7, T-8) and the
-security consult (C1 to C8, N-3 falsifier N3-2), not from the current files.
+security requirements, not from the current files.
 
-Reporting contract (C5): a finding carries a scan id, a rule id, a path, a subject (a service
+Reporting contract: a finding carries a scan id, a rule id, a path, a subject (a service
 name or an image kind, never a value) and a match count. It has no field that could hold matched
 content, so a scan cannot leak what it matched. Env-style files and key files are never opened:
 the scans list them by path or file name only. Nothing here runs a container, renders an
@@ -14,7 +14,7 @@ archive that ``docker save`` writes (a client-side export of the image's own lay
 Every scan is pattern-limited: a compose file or Dockerfile shape it does not recognise is reported
 (``unparsed-compose``, ``from-uses-variable``), and a service renamed by a site escapes the rules
 that are keyed on its name. The scans deliver a verdict instrument; they do not record whether the
-real files pass (the verifier does, at S-14v). Run from ``martes/``::
+real files pass (a later verification does, at S-14v). Run from ``martes/``::
 
     PYTHONPATH=src uv run python tests/scans/deploy/deploy_scans.py static
     PYTHONPATH=src uv run python tests/scans/deploy/deploy_scans.py image \
@@ -55,7 +55,7 @@ SCAN_IMAGE: Final = "DS-IMAGE"
 
 DEFAULT_COMPOSE: Final = Path("deploy/compose.yaml")
 DEFAULT_ROTATION: Final = Path("src/martes/obs/schema/log_rotation.json")
-SECRETS_FILE_PATH: Final = "martes/deploy/.env"  # amendment 1 item 1, relative to the repo root
+SECRETS_FILE_PATH: Final = "martes/deploy/.env"  # relative to the repo root
 
 ENGINE: Final = "engine"
 PARSER: Final = "parser"
@@ -84,7 +84,7 @@ TEST_ONLY_VARIABLE: Final = "MARTES_PROVING_STEP"
 RUN_ID_VARIABLE: Final = "MARTES_RUN_ID"  # names the receiver's per-run output directory
 SECRETS_FILE_VARIABLE: Final = "MARTES_SECRETS_FILE"
 # Service keys that carry no rule of their own and are fine. A key in neither this set nor
-# FLAGGED_ELSEWHERE is reported (S28-07): an allow-list, so an unknown key cannot hide.
+# FLAGGED_ELSEWHERE is reported: an allow-list, so an unknown key cannot hide.
 KNOWN_SERVICE_KEYS: Final = frozenset(
     {
         "image", "build", "env_file", "environment", "volumes", "networks", "user", "read_only",
@@ -108,12 +108,12 @@ FLAGGED_ELSEWHERE: Final = frozenset(
         "userns_mode",
     }
 )
-# Bind mounts, exactly (V14-03): service -> {(source, target, read_only)}; any other is a finding.
+# Bind mounts, exactly: service -> {(source, target, read_only)}; any other is a finding.
 ALLOWED_BINDS: Final = {
     ENGINE: frozenset(
         {
             ("${MARTES_SITE_CONFIG:-./site.toml}", "/etc/martes/site.toml", True),
-            # The audit chain key file (A10, NQ-11; S-51): one owner-only host file, outside the
+            # The audit chain key file (S-51): one owner-only host file, outside the
             # data volume, mounted into the engine only and writable (martes writes the key in
             # place on first use). The test-runner and every other service get no such mount.
             (
@@ -131,7 +131,7 @@ ALLOWED_BINDS: Final = {
     ),
 }
 SECRETS_ENV_FILE_PATH: Final = "${" + "MARTES_SECRETS_FILE" + ":-/dev/null}"
-# Top-level sections are default-deny (V14-09): only these keys, and inside them only these names
+# Top-level sections are default-deny: only these keys, and inside them only these names
 # with no setting at all (no driver, driver_opts, external, name, ipam ...). `internal` is the one
 # network that may, and must, say `internal: true`.
 ALLOWED_TOP_LEVEL: Final = frozenset({"name", "services", "networks", "volumes"})
@@ -140,8 +140,8 @@ ALLOWED_VOLUMES: Final = frozenset(
 )
 ALLOWED_NETWORKS: Final = {"egress": {}, "internal": {"internal": True}}
 # The built images. The guarded build entry builds them with `docker build` from martes/;
-# compose has no `build:` section, so `run` and `up` can never build or re-tag (find->fix L1,
-# defect D4). Service -> (Dockerfile relative to deploy/, named build contexts).
+# compose has no `build:` section, so `run` and `up` can never build or re-tag.
+# Service -> (Dockerfile relative to deploy/, named build contexts).
 BUILT_IMAGES: Final = {
     "engine": ("engine/Dockerfile", frozenset[str]()),
     "parser": ("parser/Dockerfile", frozenset[str]()),
@@ -162,7 +162,7 @@ DECLARED_ENVIRONMENT: Final = {
 }
 CREDENTIAL_LIKE: Final = re.compile(r"(?:^|_)(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD)$")
 
-# A9 / MF-10: no service is told to bind a non-loopback address. A listen-style variable (its name
+# No service is told to bind a non-loopback address. A listen-style variable (its name
 # says host, bind, listen or addr) whose value is a wildcard or any IP literal other than
 # loopback, or a ``--host``, ``--bind`` or ``--listen`` flag in ``command``/``entrypoint`` with
 # such a value. Pattern-limited: an address spelled in a file the image reads is not seen here
@@ -183,7 +183,7 @@ DANGEROUS_MOUNT_TERMS: Final = ("docker.sock",)
 BROAD_MOUNT_SOURCES: Final = frozenset({"/", "~", "$home", "${home}", "/users", "/home"})
 HOST_NAMESPACE_KEYS: Final = ("pid", "ipc", "uts", "userns_mode")
 
-# `.dockerignore` rules (C5; plan S-10).
+# `.dockerignore` rules.
 REQUIRED_EXCLUSIONS: Final = (".env", ".env.*", "*.env", "secrets", "tests/staging", ".data")
 ENV_PROBE_PATHS: Final = (
     "deploy/.env", "deploy/.env.local", "deploy/engine/.env", "src/martes/.env", "tests/prod.env",
@@ -195,7 +195,7 @@ ENV_PROBE_PATHS: Final = (
 RUNTIME_ONLY_PROBE_PATHS: Final = ("tests/recordings/PT-3/x.json", "tests/staging/S-20/x.json")
 TEST_PROBE_PATHS: Final = ("tests/conftest.py", "tests/unit/test_probe.py", "tests/proving/run.py")
 
-# The eval sets ship in the engine image (plan A4, NQ-3, S-51) and the tests do not (SEC-R4-01).
+# The eval sets ship in the engine image (S-51) and the tests do not.
 # ``evals/`` is a build input of the engine image (a COPY source and not excluded by its ignore
 # file); in the image it lands at ``/opt/martes/evals``.
 EVALS_COPY_SOURCE: Final = re.compile(r"^(?:\./)?evals(?:/|$)")
@@ -298,7 +298,7 @@ def _lines(text: str) -> list[_Line]:
 
 
 def _double_quoted(text: str, no: int) -> str:
-    """Decode a double-quoted scalar; any escape but ``\\"`` and ``\\\\`` fails closed (S28-07).
+    """Decode a double-quoted scalar; any escape but ``\\"`` and ``\\\\`` fails closed.
 
     A real YAML loader decodes ``\\x70`` and the like, so a key spelled with one would be a
     different key to the scan than to Compose. Refusing every other escape closes that gap.
@@ -596,7 +596,7 @@ def _command_text(service: Mapping[str, YamlValue]) -> str:
 
 
 def _binds_non_loopback(service: Mapping[str, YamlValue]) -> bool:
-    """A9: does the service's environment or command tell it to listen beyond loopback?"""
+    """Does the service's environment or command tell it to listen beyond loopback?"""
     if any(
         BIND_VARIABLE.search(variable) is not None and _non_loopback_value(_text(value))
         for variable, value in _environment(service)
@@ -606,7 +606,7 @@ def _binds_non_loopback(service: Mapping[str, YamlValue]) -> bool:
 
 
 # --------------------------------------------------------------------------------------------
-# DS-COMPOSE: the compose rules (K-45; F-37 static half; SEC-R4-09; log rotation; C5; C7; N-3).
+# DS-COMPOSE: the compose rules (K-45; F-37 static half; log rotation; N-3).
 # --------------------------------------------------------------------------------------------
 
 
@@ -661,7 +661,7 @@ def _service_findings(
     if broad:
         yield found("broad-host-mount", len(broad))
 
-    # No service mounts the eval tree (G1 D1, design §B.10): the parser reads one PDF and the
+    # No service mounts the eval tree (design §B.10): the parser reads one PDF and the
     # engine ships its evals inside the image, so a mount of an `evals` path is never legitimate.
     mount_pairs = [_mount_parts(item) for item in _list(service.get("volumes"))]
     eval_mounts = [pair for pair in mount_pairs if _touches_evals(pair)]
@@ -714,7 +714,7 @@ def _service_findings(
 
     build = service.get("build")
     if "build" in service:
-        yield found("build-section-present")  # `run` and `up` would build it (D4)
+        yield found("build-section-present")  # `run` and `up` would build it
     raw_contexts = _dict(build).get("additional_contexts")
     context_sources = (
         [_text(c).partition("=")[2] for c in raw_contexts]  # the list form: name=source
@@ -842,7 +842,7 @@ def scan_compose(
     for name, raw in services.items():
         findings.extend(_service_findings(name, _dict(raw), path, caps))
     # The engine starts the parser on every `run`/`up` (design §B.7.1). A parser that exists but
-    # is not depended on is the round-3 defect: the first M3 ingest would time out at 320 s.
+    # is not depended on is a defect: the first M3 ingest would time out at 320 s.
     if PARSER in services and PARSER not in _depends_on(_dict(services.get(ENGINE))):
         findings.append(Finding(SCAN_COMPOSE, "parser-dependency-missing", path, ENGINE, 1))
     internal = _dict(_dict(document.get("networks")).get("internal"))
@@ -853,7 +853,7 @@ def scan_compose(
 
 
 def _top_level_findings(document: Mapping[str, YamlValue], path: str) -> Iterator[Finding]:
-    """Default-deny over the sections outside ``services`` (V14-09)."""
+    """Default-deny over the sections outside ``services``."""
 
     def found(rule: str, subject: str, count: int = 1) -> Finding:
         return Finding(SCAN_COMPOSE, rule, path, subject, count)
@@ -1196,7 +1196,7 @@ def scan_dockerignore(target: BuildTarget, root: Path) -> list[Finding]:
 
 
 # --------------------------------------------------------------------------------------------
-# DS-BUILD-BACKEND (S28-03): [build-system] requires is pinned and in the hashed file.
+# DS-BUILD-BACKEND: [build-system] requires is pinned and in the hashed file.
 # --------------------------------------------------------------------------------------------
 
 _PINNED: Final = re.compile(r"([A-Za-z0-9][A-Za-z0-9_.-]*)==([^\s;,=]+)")
@@ -1269,7 +1269,7 @@ def scan_build_backend(base: Path) -> list[Finding]:
 
 
 # --------------------------------------------------------------------------------------------
-# DS-OTLP-CONFIG (S28-04, C7): the receiver keeps spans and log records in separate files and
+# DS-OTLP-CONFIG: the receiver keeps spans and log records in separate files and
 # prints nothing.
 # --------------------------------------------------------------------------------------------
 
@@ -1323,7 +1323,7 @@ def scan_otlp_config(config_path: Path, display: str) -> list[Finding]:
 
 
 # --------------------------------------------------------------------------------------------
-# DS-SECRETS-PATH: `git check-ignore` on the secrets file (amendment 1 item 3). The file is never
+# DS-SECRETS-PATH: `git check-ignore` on the secrets file. The file is never
 # opened: check-ignore only evaluates the path against the ignore rules.
 # --------------------------------------------------------------------------------------------
 
@@ -1503,7 +1503,7 @@ def _print(findings: Sequence[Finding], scanned: str) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="martes deploy scans (plan S-10)")
+    parser = argparse.ArgumentParser(description="martes deploy scans")
     commands = parser.add_subparsers(dest="command", required=True)
     static = commands.add_parser(
         "static", help="compose, Dockerfile, ignore-file and secrets-path rules"

@@ -1,4 +1,4 @@
-"""The reply-name measurement (S-19 security ruling, ``S-19_reply_model_ruling.md`` section 2).
+"""The reply-name measurement (S-19).
 
 A **test-side, in-process** observer on the cloud calls PT-4 and PT-1 (c) glm already make. It adds
 no request of any kind. While a leg runs inside ``observing(observer)`` it sees:
@@ -6,17 +6,17 @@ no request of any kind. While a leg runs inside ``observing(observer)`` it sees:
 * every reply the remote-role model returns -- ``ModelResponse.model_name``, read *after* the
   product's own ``LedgeredModel.request`` returned it (the product's checks, ledger row and content
   record have all run; the observer changes nothing and never raises into the product);
-* every request the product's ``LedgeredModel.request`` refuses with ``PassContentRefused`` (F2,
-  G2 plan amendment 6 item 2 (c)): the call, the role and the ``pass_content_*`` code only, and the
+* every request the product's ``LedgeredModel.request`` refuses with ``PassContentRefused`` (F2):
+  the call, the role and the ``pass_content_*`` code only, and the
   refusal is re-raised unchanged so the leg records its typed outcome;
 * every ``/api/tags`` read the product itself makes (``DaemonClient.read_tags``: the start-up
   local-role check and any role report), from which only ``remote_model`` and ``remote_host`` of
   each **remote** role's tag are taken.
 
-**Limits (all of the ruling's):**
+**Limits:**
 
 * Only ``model_name``, ``remote_model`` and ``remote_host`` are recorded, plus equality booleans,
-  counts, the call's run id, the daemon version and (re-ruling 1) each remote tag's listed
+  counts, the call's run id, the daemon version and each remote tag's listed
   digest, so the session-end model-list read can check all three against these start-up values
   (``proving.cases.sessiontags``). No reply content, no usage, no header, no other
   ``/api/tags`` field.
@@ -27,14 +27,14 @@ no request of any kind. While a leg runs inside ``observing(observer)`` it sees:
   the host stages it as an evidence artifact only after its own canary scan also scores 0
   (``stage``). The case outcome carries counts and flags only, never a name.
 
-**Fact the ruling did not have (recorded, not worked around).** The remote-role chat path makes
-no ``/api/tags`` read around a call (only ``embed`` brackets its call that way); within these
+**A fact that shapes the measurement (recorded, not worked around).** The remote-role chat path
+makes no ``/api/tags`` read around a call (only ``embed`` brackets its call that way); within these
 legs the product's only model-list read is the start-up local-role check. ``remote_model`` and
 ``remote_host`` are therefore taken from that read, and ``reads`` says how many there were. No
 read is added to obtain an "after" value.
 
 ``equals_base_tag`` compares with ``base_tag(tag)``: the daemon's own rule, verified by interop at
-v0.40.19 (``internal/modelref/modelref.go``, ``parseSourceSuffix``; S-19 re-ruling 1). Split at the
+v0.40.19 (``internal/modelref/modelref.go``, ``parseSourceSuffix``). Split at the
 last colon; a ``cloud`` or ``local`` suffix (case-insensitive) sets the source and is removed;
 legacy ``-cloud`` counts only at the end of a suffix after a colon (``llama3:8b-cloud`` gives
 ``llama3:8b``); a bare ``x-cloud`` with no colon is not a source suffix; nested suffixes are

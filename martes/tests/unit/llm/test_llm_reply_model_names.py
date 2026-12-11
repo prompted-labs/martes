@@ -1,9 +1,9 @@
-"""S-19 option B: the reply-reported model name is bound to the configured tag by exact equality.
+"""The reply-reported model name is bound to the configured tag by exact equality.
 
 Live fact (``proving/reply_names/verdict.md``): 18 of 18 replies for ``glm-5.3-flash:cloud`` name
-``glm-5.3-flash``, the base the daemon asks ollama.com for. Security's ruling
-(``S-19_reply_model_ruling.md``, Re-ruling 1 (3)) admits exactly ``{tag, base(tag)}``, with the
-base computed from the configured tag by the daemon's v0.40.19 rule, for the ``:cloud`` form only.
+``glm-5.3-flash``, the base the daemon asks ollama.com for. The binding admits exactly
+``{tag, base(tag)}``, with the base computed from the configured tag by the daemon's v0.40.19
+rule, for the ``:cloud`` form only.
 One test per invariant:
 
 * **exact equality** -- the tag and its base are admitted; every near miss (case, prefix,
@@ -192,7 +192,7 @@ def test_llm_near_miss_reply_names_are_refused(name: Any) -> None:
 
 
 def test_llm_colon_terminated_base_fails_closed_to_the_tag() -> None:
-    """S-19 B-1: ``x::cloud`` has no base, so ``x:`` and ``x`` refuse; the tag is admitted."""
+    """``x::cloud`` has no base, so ``x:`` and ``x`` refuse; the tag is admitted."""
     assert _history("x::cloud", "x::cloud") is None
     assert _history("x::cloud", "x:") == REPLY_REFUSED
     assert _history("x::cloud", "x") == REPLY_REFUSED
@@ -200,7 +200,7 @@ def test_llm_colon_terminated_base_fails_closed_to_the_tag() -> None:
 
 @pytest.mark.parametrize("value", [REMOTE_TAG, BASE])
 def test_llm_str_subclass_reply_name_is_refused(value: str) -> None:
-    """S-19 B-2: a reply name that equals an accepted name but is not exactly ``str`` refuses."""
+    """A reply name that equals an accepted name but is not exactly ``str`` refuses."""
 
     class Name(str):
         __slots__ = ()
@@ -347,7 +347,7 @@ class _Snapshot(SpanProcessor):
 def test_llm_reply_name_span_attribute_is_dropped_before_export_end_to_end(
     engine: Engine, run: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """S-19 B-3: the product's own instrumentation (``client._instrumentation()``) on a real chat
+    """The product's own instrumentation (``client._instrumentation()``) on a real chat
     whose daemon reply names a sentinel. pydantic-ai puts it on the span; after the export
     allowlist processor it is in no exported span name, attribute or event.
     """

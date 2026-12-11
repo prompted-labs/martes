@@ -1,4 +1,4 @@
-"""Progress reports while a run waits (plan S-47; design T-6 wait semantics; B-4).
+"""Progress reports while a run waits.
 
 Every ``progress.interval_seconds`` the run reports its stage, the pending DOIs (zero at M1), the
 spend so far and its last event. The report holds closed scalars only, a failing sink never fails

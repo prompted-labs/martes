@@ -165,7 +165,7 @@ def test_f34_repoint_drill(live_case: Authorisation, request: pytest.FixtureRequ
     Each re-point goes through ``AdminClient.repoint`` (guarded delete, copy of the re-point
     source back to the now-absent name, chained ``test_tag_repointed`` row carrying the
     post-re-point digest); no case calls the copy or delete route itself. The re-point source is
-    the user-confirmed local tag ``F34_REPOINT_SOURCE`` (a recorded decision; the plan record item 4):
+    the user-confirmed local tag ``F34_REPOINT_SOURCE`` (a recorded decision):
     checked before use (listed, a name not ending ``:cloud``/``-cloud``, empty remote fields, a
     digest that is neither the embedding pin nor the temporary tag's), read only, never a delete
     or re-point target, and its entry compared before and after the run. The same name then

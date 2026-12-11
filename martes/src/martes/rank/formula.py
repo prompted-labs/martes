@@ -1,4 +1,4 @@
-"""Formula arithmetic for the formula and element filters (design C-16; plan S-45).
+"""Formula arithmetic for the formula and element filters (design C-16).
 
 A formula is parsed to exact element counts (``Fraction``, so ``Li0.5CoO2`` has no rounding), with
 parentheses and group multipliers. Two questions are asked of it:

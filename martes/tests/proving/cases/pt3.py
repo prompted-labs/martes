@@ -25,7 +25,7 @@ each return at least one live result.
   captured stream, every staging file and the engine data directory, and returns counts only.
   The limb holds only on ``RealKeyCount.clean`` (``outcome == counted``, ``matches == 0``,
   ``frames > 0``, ``files > 0``, and the OTLP receiver scanned or not running). The receiver is
-  not scanned (driver ruling: no extra engine mount), so the leg **observes** that no receiver
+  not scanned (no extra engine mount is made for it), so the leg **observes** that no receiver
   container is running before and after the real-key legs (``LiveHarness.observe_receiver``,
   names and states only; ``proving.cases.receiver_watch``), records both looks, and passes
   ``receiver_ran`` from them. A receiver seen running, or a look that could not be made, leaves

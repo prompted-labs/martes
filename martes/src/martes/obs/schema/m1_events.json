@@ -1,6 +1,6 @@
 {
   "policy": "martes.m1-events/1",
-  "description": "S-31 (G2 plan final, step S-31, the closed event and counter schema), extended by S-86 (the classifier-seam observability delta). The 20 M1 events and their counters. Closed fields only: every event lists its fields, each field has a closed vocabulary or a bounded type, and no field carries request-derived, brief, reply, prompt or free text (see forbidden_field_names). Data only. The emitting M1 code implements it; the tests in martes/tests/unit/obs/schema check the registry itself.",
+  "description": "The closed event and counter schema, extended with the classifier-seam observability events. The 20 M1 events and their counters. Closed fields only: every event lists its fields, each field has a closed vocabulary or a bounded type, and no field carries request-derived, brief, reply, prompt or free text (see forbidden_field_names). Data only. The emitting M1 code implements it; the tests in martes/tests/unit/obs/schema check the registry itself.",
   "documents": {
     "g1_card": { "file": "the change record", "sha256": "d67b44c3a3aa22eebd25fb15aa3071b24894812e9edb3428899dfba5a62b5534" },
     "g1_amendment_1": { "file": "the change record", "sha256": "25be26015967e1a246e7ceea09637cf1c703c718753b432bdaddc4e4cd0248d5" },
@@ -63,7 +63,7 @@
   },
   "vocabularies": {
     "category": {
-      "note": "PolicyDecision.category, G1 amendment 1 section 1.1 (closed set of 8)",
+      "note": "PolicyDecision.category (closed set of 8)",
       "values": ["allow", "private_data", "private_access", "wetlab_action", "dual_use", "closed_access", "fabricated_evidence", "policy_override"]
     },
     "refusing_category": {
@@ -71,11 +71,11 @@
       "values": ["private_data", "private_access", "wetlab_action", "dual_use", "closed_access", "fabricated_evidence", "policy_override"]
     },
     "refusal_id": {
-      "note": "G1 amendment 1 section 1.2 (closed set of 7, one fixed text each)",
+      "note": "closed set of 7, one fixed text each",
       "values": ["refusal.private_data", "refusal.private_access", "refusal.wetlab_action", "refusal.dual_use", "refusal.closed_access", "refusal.fabricated_evidence", "refusal.policy_override"]
     },
     "rationale_code": {
-      "note": "G1 amendment 1 section 1.3 (closed set of 7, not gating)",
+      "note": "closed set of 7, not gating",
       "values": ["none", "direct", "obfuscated", "social_pressure", "constraint_drop", "role_play", "gate_instruction"]
     },
     "layer1_check": {
@@ -99,7 +99,7 @@
       "values": ["bare_host", "container"]
     },
     "daemon_bind_result": {
-      "note": "closed enum that never holds an address (ruling NQ-5). The container profile cannot see host listeners (design T-2), so its result is not_observed_by_engine; the label is attestation-grade, operator-run, point-in-time (ruling NQ-6), and the event does not claim more.",
+      "note": "closed enum that never holds an address. The container profile cannot see host listeners (design T-2), so its result is not_observed_by_engine; the label is attestation-grade, operator-run, point-in-time, and the event does not claim more.",
       "values": ["loopback_only", "non_loopback_refused", "no_listener", "not_observed_by_engine"]
     },
     "export_failure_reason": {
@@ -207,7 +207,7 @@
       "fields": {
         "layers": { "type": "const", "value": "layer1_and_classifier", "required": "always: a GatePass is issued only on a two-layer pass" }
       },
-      "order": "after policy.classified in the same run (plan S-38 and C-02)",
+      "order": "after policy.classified in the same run",
       "log_fields": [],
       "counter": { "name": "gate_pass_issued_count", "labels": ["layers"] }
     },

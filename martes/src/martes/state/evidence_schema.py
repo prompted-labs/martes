@@ -1,4 +1,4 @@
-"""The evidence and snapshot tables (design C-07, T-4, T-5; DoD 5 (d); plan S-43).
+"""The evidence and snapshot tables (design C-07, T-4, T-5).
 
 Three tables, all append-only (a trigger refuses ``UPDATE`` and ``DELETE``):
 

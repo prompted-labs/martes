@@ -34,7 +34,7 @@ STEPS: Final = {
     "PT-10.rerun": ("S-65r",),
     "PT-10.pn.primary": ("S-65r",),
     "PT-10.pn.challenger": ("S-65r",),
-    # the M1 cases (the plan record; the recorded authorisations).
+    # the M1 cases.
     "S-66.pt9logs": ("S-66",),
     "S-67.pt3": ("S-67",),
     "S-68.pt1b": ("S-68",),
@@ -64,7 +64,7 @@ SPECS: Final = sorted(m1_specs(), key=lambda s: s.case_id)
 def test_the_m1_catalog_lists_exactly_the_cases_s53a_names() -> None:
     """S-53a named the preparation and PT-10 cases; S-53b added the remaining M1 cases.
 
-    Each entry's steps are exactly the plan's step ids for it (the panel authorisations
+    Each entry's steps are exactly the plan's step ids for it (the authorisations
     FU-M0-57 included)."""
     assert {s.case_id: s.steps for s in SPECS} == STEPS
 
@@ -89,7 +89,7 @@ def test_case_is_authorised_for_exactly_its_own_steps(spec: CaseSpec) -> None:
 def test_every_criterion_is_non_empty_and_distinct_text() -> None:
     texts = [s.criterion for s in SPECS]
     assert all(len(t) > 80 for t in texts)
-    # the two full-branch cases share one criterion (amendment 3 section 3.2); no other pair does
+    # the two full-branch cases share one criterion; no other pair does
     shared = {t for t in texts if texts.count(t) > 1}
     assert len(shared) == 1
 

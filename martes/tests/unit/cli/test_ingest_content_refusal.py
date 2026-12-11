@@ -1,4 +1,4 @@
-"""``martes ingest --doi`` on a non-PDF acquisition: the CLI boundary (S57; amendment 19 §3).
+"""``martes ingest --doi`` on a non-PDF acquisition: the CLI boundary (S57).
 
 The behavioural exit-6 test: the lane's content refusal (``acquire_pdf_signature_invalid``)
 must reproduce the policy-refusal shape exactly -- exit **6**, a **written** gap result, and a
@@ -31,6 +31,8 @@ REASON = "acquire_pdf_signature_invalid"
 
 class _RefusingAcquisition:
     """The acquisition lane's content refusal, as the engine raises it."""
+
+    openalex_usd = 0.0
 
     def __init__(self) -> None:
         self.refusal = AcquireContentRefused(DOI, (REASON,))

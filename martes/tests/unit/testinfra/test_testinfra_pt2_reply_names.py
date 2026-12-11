@@ -1,7 +1,7 @@
 """S-52b (FU-M0-31): the reply-name observer over a PT-2-sized series, offline.
 
 PT-2 is six ingestion contracts of 20 calls each (120 replies on the remote ingestion role). The
-observer (``proving.cases.replynames``; S-19 security ruling section 2) is driven here with
+observer (``proving.cases.replynames``) is driven here with
 synthetic reply objects through its own hooks, so no daemon, cloud model or key is involved. It
 shows what the series measurement needs from the observer: every reply of a 120-call series is
 counted under its own call label, the per-role counts and the base-tag comparison are right when

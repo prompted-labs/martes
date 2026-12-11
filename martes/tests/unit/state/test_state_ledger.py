@@ -1,4 +1,4 @@
-"""The LLM-call ledger: DoD 3 fields only, no text column, one row per call."""
+"""The LLM-call ledger: the required fields only, no text column, one row per call."""
 
 from __future__ import annotations
 

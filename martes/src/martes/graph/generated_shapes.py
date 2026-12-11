@@ -120,7 +120,7 @@ def generated_shapes(vocabulary: PaperVocabulary, quads: Sequence[Quad]) -> Gene
         class_iri = term_iri(graph, class_term.term_id)
         instances = _instances(quads, class_iri)
         if not instances:
-            # A class with no instance is refused, not shaped (round 1 §3, T11/T26).
+            # A class with no instance is refused, not shaped.
             raise GraphStageRefused("generated_shape_refused")
 
         constraints: list[tuple[str, int, int, str | None]] = []
@@ -154,7 +154,7 @@ def generated_shapes(vocabulary: PaperVocabulary, quads: Sequence[Quad]) -> Gene
             )
 
         if not any(kind is not None for _path, _min, _max, kind in constraints):
-            # Nothing beyond the spine: a shape that cannot fail is vacuous (round 1 §3, T10).
+            # Nothing beyond the spine: a shape that cannot fail is vacuous.
             raise GraphStageRefused("generated_shape_refused")
 
         spine: list[tuple[str, int, int, str | None]] = [

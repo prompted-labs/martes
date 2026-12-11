@@ -1,4 +1,4 @@
-"""The provenance limbs, one test per failure and one per pass (design §B.4.1, round 3 §B.3).
+"""The provenance limbs, one test per failure and one per pass (design §B.4.1).
 
 Each test is written so the limb it names is the *only* reason it can fail: a sentence that states
 the value, the unit and the material, on the page the item names, with a declared surface form,
@@ -85,11 +85,11 @@ def test_an_unresolved_sentence_hash_is_dropped() -> None:
 
 
 def test_the_quote_and_page_limbs_are_retired() -> None:
-    """V14j D1: code supplies ``quote`` and ``page`` from the resolved sentence.
+    """Code supplies ``quote`` and ``page`` from the resolved sentence.
 
     ``quote_not_in_sentence`` and ``page_mismatch`` were tautological once code owns the text and
-    the page, so they are retired from the verdict set (a review ruling). A check that cannot
-    fail must not be credited — this pins the retirement rather than the old behaviour.
+    the page, so they are retired from the verdict set. A check that cannot
+    fail must not be counted — this pins the retirement rather than the old behaviour.
     """
     sentence = _sentence(1, CAPACITY)
     verdict = _check(
@@ -105,8 +105,11 @@ def test_the_quote_and_page_limbs_are_retired() -> None:
 
 
 def test_a_property_the_profile_does_not_name_is_dropped() -> None:
-    sentence = _sentence(1, "The band gap is 1.1 eV.")
-    verdict = _check(_value(sentence, property_id="band_gap", value=1.1, unit="eV"), [sentence])
+    # The profile is registry-wide; only an id outside the registry is unnamed by it.
+    sentence = _sentence(1, "The lattice constant is 4.2 A.")
+    verdict = _check(
+        _value(sentence, property_id="lattice_constant", value=4.2, unit="A"), [sentence]
+    )
     assert (verdict.ok, verdict.reason_code) == (False, "property_not_in_profile")
 
 

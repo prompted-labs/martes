@@ -1,5 +1,5 @@
-"""The admin transport, point two (plan S-12a: "the transport refuses every other route, and any
-delete body that fails the regex"; SEC-R4-01's four-route allowlist).
+"""The admin transport, point two (S-12a: "the transport refuses every other route, and any
+delete body that fails the regex"; the four-route allowlist).
 
 These tests drive ``AdminTransport`` with a raw ``httpx2.Client``, **without** the client or
 the guard in front of it, so each check is shown to hold on its own. After every refusal the

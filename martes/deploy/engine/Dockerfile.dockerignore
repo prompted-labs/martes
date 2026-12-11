@@ -1,5 +1,5 @@
-# Build-context exclusions for the engine image (plan S-10: "its build context excludes
-# martes/tests/"; SEC-R4-01; amendment 1 item 2; consult C5). BuildKit uses this file instead of
+# Build-context exclusions for the engine image (its build context excludes
+# martes/tests/). BuildKit uses this file instead of
 # ../../.dockerignore for deploy/engine/Dockerfile, so it repeats the secret rules.
 
 .git
@@ -13,7 +13,7 @@
 **/.DS_Store
 
 # No test code in the engine image, so no test-only kind or overlay can be registered there.
-# martes/evals/ is NOT excluded: the engine image ships the eval sets (plan A4, NQ-3).
+# martes/evals/ is NOT excluded: the engine image ships the eval sets.
 tests
 
 # deploy/ never enters the context, except the hash-pinned build tool list.

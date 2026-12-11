@@ -1,4 +1,4 @@
-"""From a ``QuerySpec`` to what the sources are asked (design C-07; plan S-43).
+"""From a ``QuerySpec`` to what the sources are asked (design C-07).
 
 ``plan_fetch`` reads only the typed ``QuerySpec`` and the registry. It decides:
 

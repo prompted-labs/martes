@@ -1,4 +1,4 @@
-"""F-49 sink scan and limb drivers; F-25 and F-42 limb drivers (plan S-98w).
+"""F-49 sink scan and limb drivers; F-25 and F-42 limb drivers (S-98w).
 
 **The scan is the instrument.** F-49's pass condition is a *scan* of every sink in the pinned
 set for the three canary values. This module owns the scan: it reads each sink's actual bytes,
@@ -61,7 +61,7 @@ __all__ = [
     "scan_sinks",
 ]
 
-# The pinned set (G1 amendment 2 §2.2), one entry per named sink the plan enumerates. The judge
+# The pinned set, one entry per named sink. The judge
 # requires every one of these in the report: a sink not scanned is a fail.
 PINNED_SINKS: Final = (
     "sqlite",
@@ -816,9 +816,9 @@ def _unit_fakes() -> Any:
 
 # --------------------------------------------------------------------------- O-SEC-3 gate
 #
-# Plan amendment 12 §4 (the O-SEC-3 egress gate, S31's gate-conformance check). These probes
-# are authored for the verifier's own verdict: they do **not** read ``tests/unit/m3/
-# test_oa_gate.py`` and they do not trust ``builder``'s assertions. Every observation is measured
+# The egress gate's conformance check. These probes
+# are authored for an independent verdict: they do **not** read ``tests/unit/m3/
+# test_oa_gate.py`` and they do not trust the unit tests' assertions. Every observation is measured
 # against the delivered gate at both seams — the ingestion ``chat_ingestion`` call and
 # ``MarkdownPipeline.transcribe`` — and the four refusal reasons are read off the labelled
 # ``oa_egress_refused_count`` counter, never assumed.
@@ -884,7 +884,7 @@ def _oa_unvalidated(**over: Any) -> Any:
 
 
 def _oa_shapes() -> list[tuple[str, Any, str]]:
-    """``(label, row, expected)`` for every row of amendment 12 §4's condition table."""
+    """``(label, row, expected)`` for every row of the gate's condition table."""
     return [
         ("any_closed_row", _oa_row(oa_status="closed"), "oa_status_not_open"),
         # ``OaStatus`` is a pattern-limited string, not a closed literal: "not open" is membership

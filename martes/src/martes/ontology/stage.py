@@ -13,7 +13,7 @@ so each call's output is bounded by its own reply section. The two halves are me
 ``martes.vocabulary_reply/1`` document, where every cross-list check runs exactly once; a merged
 contract failure refuses unrepaired (V14n C1). A grounding refusal is repaired half by half, each
 half at most twice, then revalidated; the stage refuses after the last attempt, with no third retry
-layer (V14p). There is no ``ontology`` agent role and none is invented (plan A2/P-4). The caller
+layer (V14p). There is no ``ontology`` agent role and none is invented. The caller
 supplies an ``IngestionChat``, so the offline suite scripts the replies and makes no network call,
 and the live calls happen only inside the paid runs.
 
@@ -95,6 +95,7 @@ from martes.evidence import CasCorrupt
 from martes.evidence.cas import ContentStore
 from martes.evidence.errors import CasRefused
 from martes.extraction.errors import ExtractionError
+from martes.extraction.normalise import units_equivalent
 from martes.extraction.passages import Sentence, passages, read_sentences
 from martes.extraction.predicates import asserted_items
 from martes.extraction.provenance import sentences_index
@@ -132,6 +133,7 @@ __all__ = [
     "ONTOLOGY_ASSERTIONS_INPUT_FORMAT",
     "ONTOLOGY_ASSERTIONS_PROMPT_ID",
     "ONTOLOGY_INPUT_FORMAT",
+    "ONTOLOGY_LITERAL_SUBCODES",
     "ONTOLOGY_REFUSAL_DETAILS",
     "ONTOLOGY_STAGE_REASON_CODES",
     "ONTOLOGY_TERMS_PROMPT_ID",
@@ -182,7 +184,14 @@ ONTOLOGY_STAGE_REASON_CODES: Final = (
 # the persisted reason set above.
 ONTOLOGY_REFUSAL_DETAILS: Final = (
     "assertion_evidence_unmatched",
+    "assertion_literal_no_overlap",
+    "assertion_literal_numeric_rounding",
+    "assertion_literal_punctuation_unfolded",
+    "assertion_literal_sign_or_dash",
+    "assertion_literal_span_join",
+    "assertion_literal_unit_variant",
     "assertion_literal_unmatched",
+    "assertion_literal_value_inside_token",
     "assertion_literal_whitespace_only",
     "assertion_object_unresolved",
     "assertion_subject_unresolved",
@@ -198,6 +207,26 @@ ONTOLOGY_REFUSAL_DETAILS: Final = (
     "vocabulary_contract_invalid",
 )
 
+# The closed relation sub-codes a refused literal can record (V14v). Each names a relation the
+# token fold's documented reach covers -- a numeric token that differs only by rounding precision,
+# a unit spelled differently, a sign or dash on the stated token, a whitespace-free form whose token
+# boundaries differ, edge punctuation left unfolded on the literal, or a value sitting inside a
+# stated token -- plus one explicit residual, ``assertion_literal_no_overlap``, for a literal no
+# single enumerated relation reaches. They are values of the existing ``detail`` code, never a new
+# record key, and they live only on ``OntologyRefused`` and the opt-in debug sink; the model-facing
+# repair document normalises every one back to ``assertion_literal_unmatched``.
+ONTOLOGY_LITERAL_SUBCODES: Final = frozenset(
+    {
+        "assertion_literal_no_overlap",
+        "assertion_literal_numeric_rounding",
+        "assertion_literal_punctuation_unfolded",
+        "assertion_literal_sign_or_dash",
+        "assertion_literal_span_join",
+        "assertion_literal_unit_variant",
+        "assertion_literal_value_inside_token",
+    }
+)
+
 Clock = Callable[[], float]
 
 
@@ -205,7 +234,7 @@ Clock = Callable[[], float]
 # it failed at (``None`` for a set-level or contract check). Only the debug path builds these.
 RefusalCause = tuple[str, str, int | None]
 
-# The per-call observation budget and the sequential split ceiling (frozen plan §1.6, §3). A repair
+# The per-call observation budget and the sequential split ceiling. A repair
 # sub-call whose measured wall reaches ``_SUBCALL_BUDGET_S`` stops the stage with
 # ``ontology_subcall_latency_exceeded``; a document needing more than ``_MAX_SUBCALLS`` sub-calls is
 # an input-reduction problem, not a bigger split, and stops before dispatch. Both mirror the pinned
@@ -324,6 +353,7 @@ class OntologyStage:
     audit: AuditWriter
     extraction: Extraction
     sink: OntologySink = field(default_factory=InMemoryOntologySink)
+    unit_equivalences: Mapping[str, str] = field(default_factory=dict)
     clock: Clock = time.monotonic
 
     async def run(self, context: Publication) -> StageRow:
@@ -399,6 +429,7 @@ class OntologyStage:
             terms=list(terms_raw.terms),
             assertions=list(assertions_raw.assertions),
             terms_result=terms_result,
+            unit_equivalences=self.unit_equivalences,
         )
         document_sha256 = self.store.put(
             record.model_dump_json().encode("utf-8"), kind="paper_vocabulary", tainted=False
@@ -442,6 +473,7 @@ class OntologyStage:
         terms: list[ReplyTerm],
         assertions: list[ReplyAssertion],
         terms_result: ChatResult,
+        unit_equivalences: Mapping[str, str],
     ) -> PaperVocabulary:
         """Merge the two halves, then ground with at most two repair calls per half (V14p).
 
@@ -479,6 +511,7 @@ class OntologyStage:
                     extraction=self.extraction,
                     crops=crops,
                     result=terms_result,
+                    unit_equivalences=unit_equivalences,
                 )
             except ValidationError:
                 # The closed record refuses the merged reply (a repeated assertion id, say). Like a
@@ -502,6 +535,7 @@ class OntologyStage:
                     extraction=self.extraction,
                     crops=crops,
                     result=terms_result,
+                    unit_equivalences=unit_equivalences,
                 )
                 if not causes:
                     raise refusal
@@ -658,7 +692,7 @@ class OntologyStage:
             return await self.chat.chat(MODEL_ROLE, prompt_id, granted.carrying(repair_document))
         if count > _MAX_SUBCALLS:
             # Over the sequential ceiling: an input-reduction problem, not a bigger split. Stop
-            # before any dispatch (frozen plan §1.6).
+            # before any dispatch.
             raise _SubcallLatencyExceeded()
         if half == "terms":
             return await self._split_terms(
@@ -697,7 +731,7 @@ class OntologyStage:
         count: int,
         prompt_id: str,
     ) -> ChatResult:
-        """Dispatch the terms half as ``count`` sequential slices and merge them (frozen plan §1.4).
+        """Dispatch the terms half as ``count`` sequential slices and merge them.
 
         Each slice's ``previous_reply`` is exactly its terms, ``failing`` carries the slice-local
         indices, and the whole ``spine``/``passages`` ride unchanged. A sub-call whose measured wall
@@ -972,8 +1006,9 @@ def ontology_assertions_document(
 # value -- and the grounding class (V14s), a terms cause whose cited sentence the reply never
 # grounded, so ``cited`` is empty and the passages are the only text it can re-cite from.
 _COVERAGE_ANCHOR_DETAILS: Final = frozenset({"term_not_covered", "term_anchor_unresolved"})
-_LITERAL_DETAILS: Final = frozenset(
-    {"assertion_literal_unmatched", "assertion_literal_whitespace_only"}
+_LITERAL_DETAILS: Final = (
+    frozenset({"assertion_literal_unmatched", "assertion_literal_whitespace_only"})
+    | ONTOLOGY_LITERAL_SUBCODES
 )
 _GROUNDING_DETAILS: Final = frozenset({"term_grounding_unmatched"})
 
@@ -1067,6 +1102,18 @@ def _grounding_records(
     return records
 
 
+def _public_detail(detail: str) -> str:
+    """The detail code the model-facing repair document carries (V14v).
+
+    The refusal and the debug records keep the literal relation sub-code; the repair prompt
+    enumerates only the fifteen original codes, so a sub-code folds back to
+    ``assertion_literal_unmatched`` here. Every other code passes through unchanged.
+    """
+    if detail in ONTOLOGY_LITERAL_SUBCODES:
+        return "assertion_literal_unmatched"
+    return detail
+
+
 def ontology_repair_document(
     *,
     half: str,
@@ -1096,7 +1143,7 @@ def ontology_repair_document(
             {
                 "collection": collection,
                 "index": index,
-                "detail": detail,
+                "detail": _public_detail(detail),
                 "item": _failing_item(previous_reply, collection, index),
             }
             for collection, detail, index in ordered
@@ -1185,6 +1232,7 @@ def collect_ontology_causes(
     extraction: Extraction,
     crops: Sequence[Crop],
     result: ChatResult,
+    unit_equivalences: Mapping[str, str] | None = None,
 ) -> tuple[RefusalCause, ...]:
     """A pure collect-mode validation pass: the sorted failure list, or ``()`` when it passes.
 
@@ -1201,6 +1249,7 @@ def collect_ontology_causes(
             crops=crops,
             result=result,
             collect=True,
+            unit_equivalences=unit_equivalences,
         )
     except OntologyRefused as refusal:
         return refusal.causes
@@ -1218,6 +1267,7 @@ def build_vocabulary(
     crops: Sequence[Crop],
     result: ChatResult,
     collect: bool = False,
+    unit_equivalences: Mapping[str, str] | None = None,
 ) -> PaperVocabulary:
     """Validate the untrusted reply into the closed ``martes.paper_vocabulary/1`` vocabulary.
 
@@ -1244,6 +1294,7 @@ def build_vocabulary(
         # repeated id and cannot be written.
         _fail(collector, "terms", "term_identity_duplicate", None)
     unit_spellings = _spine_units(asserted.values())
+    equivalences: Mapping[str, str] = unit_equivalences or {}
     asserted_ids = set(asserted)
     terms: list[VocabularyTerm] = []
     term_reply_indices: list[int] = []
@@ -1255,6 +1306,7 @@ def build_vocabulary(
             sentences=index,
             asserted=asserted,
             unit_spellings=unit_spellings,
+            unit_equivalences=equivalences,
             collector=collector,
         )
         if built_term is not None:
@@ -1270,6 +1322,7 @@ def build_vocabulary(
             asserted_ids=asserted_ids,
             crop_ids=crop_ids,
             publication_id=publication_id,
+            unit_equivalences=equivalences,
             collector=collector,
         )
         if built_assertion is not None:
@@ -1442,6 +1495,7 @@ def _build_term(
     sentences: Mapping[str, Sequence[Sentence]],
     asserted: Mapping[str, ExtractedValue],
     unit_spellings: set[str],
+    unit_equivalences: Mapping[str, str],
     collector: list[RefusalCause] | None,
 ) -> VocabularyTerm | None:
     sentence = _grounded(term.grounding, sentences)
@@ -1459,7 +1513,9 @@ def _build_term(
             _fail(collector, "terms", "term_anchor_unresolved", index)
             return None
     if term.kind == "unit" and not any(
-        canonical_term_text(form) in unit_spellings for form in term.canonical_surface_forms
+        canonical_term_text(form) in unit_spellings
+        or any(units_equivalent(form, spine, unit_equivalences) for spine in unit_spellings)
+        for form in term.canonical_surface_forms
     ):
         _fail(collector, "terms", "term_unit_not_in_spine", index)
         return None
@@ -1491,6 +1547,7 @@ def _build_assertion(
     asserted_ids: set[str],
     crop_ids: set[str],
     publication_id: str,
+    unit_equivalences: Mapping[str, str],
     collector: list[RefusalCause] | None,
 ) -> Assertion | None:
     term_id = term_ids.get(assertion.term)
@@ -1517,6 +1574,7 @@ def _build_assertion(
         asserted_ids=asserted_ids,
         crop_ids=crop_ids,
         publication_id=publication_id,
+        unit_equivalences=unit_equivalences,
         collector=collector,
     )
     if not object_ok:
@@ -1580,24 +1638,78 @@ def _run_is_unqualified(tokens: tuple[str, ...], start: int) -> bool:
     return start == 0 or tokens[start - 1] not in _VALUE_QUALIFIER_TOKENS
 
 
-def _literal_is_a_stated_token_run(literal: str, sentence: str) -> bool:
+def _literal_is_a_stated_token_run(
+    literal: str, sentence: str, unit_equivalences: Mapping[str, str] | None = None
+) -> bool:
     """Whether the literal's canonical tokens equal a contiguous run of the sentence's tokens.
 
     Both arguments are already canonical folds. Token equality is exact, so a literal spelled as the
     sentence states it passes, while ``50 mAh/g`` (the digits sit inside ``150``) and ``150mAh/g``
     (one token, not two) do not, and neither does a run immediately preceded by a bare ``<``/``>``
-    (``capacity > 150 mAh/g`` states an inequality). Production grounding is this test alone.
+    (``capacity > 150 mAh/g`` states an inequality). Production grounding is this test alone;
+    the second test below is the same grounding read through the profile's one unit fold.
+
+    When a profile's ``unit_surface_equivalents`` are supplied, a second test admits a literal whose
+    numeric prefix matches a run exactly and whose unit agrees under the shared unit fold
+    (:func:`martes.extraction.normalise.units_equivalent`). ``150 mAh/g`` is then stated by
+    ``150 mAh g-1``, while a genuinely different unit (``150 gram``) still refuses. The numeric
+    prefix is compared token-for-token, so the value guards above are unchanged.
     """
     literal_tokens = _canonical_tokens(literal)
     if not literal_tokens:
         return False
     sentence_tokens = _sentence_tokens(sentence)
     width = len(literal_tokens)
-    return any(
+    stated = any(
         sentence_tokens[start : start + width] == literal_tokens
         and _run_is_unqualified(sentence_tokens, start)
         for start in range(len(sentence_tokens) - width + 1)
     )
+    if stated:
+        return True
+    if not unit_equivalences:
+        return False
+    return _literal_is_an_equivalent_unit_run(literal_tokens, sentence_tokens, unit_equivalences)
+
+
+def _numeric_prefix_width(tokens: tuple[str, ...]) -> int:
+    """The number of leading plain-numeric tokens in ``tokens``."""
+    width = 0
+    for token in tokens:
+        if not _is_numeric_token(token):
+            break
+        width += 1
+    return width
+
+
+def _literal_is_an_equivalent_unit_run(
+    literal_tokens: tuple[str, ...],
+    sentence_tokens: tuple[str, ...],
+    unit_equivalences: Mapping[str, str],
+) -> bool:
+    """Whether a literal's value and equivalently-spelled unit form a stated run.
+
+    The literal must carry a numeric prefix and a trailing unit. At each sentence position whose
+    numeric prefix equals the literal's exactly, the tokens after the value are joined into unit
+    phrases of increasing width and compared to the literal's unit through the shared fold. A
+    window is only read where the run is unqualified, so an inequality still refuses.
+    """
+    width = _numeric_prefix_width(literal_tokens)
+    if width == 0 or width == len(literal_tokens):
+        return False
+    literal_unit = " ".join(literal_tokens[width:])
+    for start in range(len(sentence_tokens) - width + 1):
+        if sentence_tokens[start : start + width] != literal_tokens[:width]:
+            continue
+        if not _run_is_unqualified(sentence_tokens, start):
+            continue
+        unit_start = start + width
+        for end in range(unit_start + 1, len(sentence_tokens) + 1):
+            if units_equivalent(
+                literal_unit, " ".join(sentence_tokens[unit_start:end]), unit_equivalences
+            ):
+                return True
+    return False
 
 
 def _literal_differs_only_by_whitespace(literal: str, sentence: str) -> bool:
@@ -1626,6 +1738,144 @@ def _literal_differs_only_by_whitespace(literal: str, sentence: str) -> bool:
     return False
 
 
+# A leading sign or dash on a numeric token: the fold keeps it, so a literal without it states a
+# different value and the sentence's sign is the only difference (V14v).
+_SIGN_CHARACTERS: Final = "+-–—−"
+_DIGITS: Final = "0123456789"
+
+
+def _is_numeric_token(token: str) -> bool:
+    """Whether a token is a plain decimal number: an optional sign, digits, an optional fraction."""
+    body = token[1:] if token[:1] in _SIGN_CHARACTERS else token
+    whole, dot, fraction = body.partition(".")
+    if not whole or any(char not in _DIGITS for char in whole):
+        return False
+    if dot and (not fraction or any(char not in _DIGITS for char in fraction)):
+        return False
+    return True
+
+
+def _decimal_places(token: str) -> int:
+    """The digits after a numeric token's decimal point (0 when it carries none)."""
+    _whole, dot, fraction = token.partition(".")
+    return len(fraction) if dot else 0
+
+
+def _numeric_rounding(left: str, right: str) -> bool:
+    """Whether two distinct numeric tokens differ only by rounding to the coarser precision."""
+    if left == right or not (_is_numeric_token(left) and _is_numeric_token(right)):
+        return False
+    precise, coarse = (
+        (left, right) if _decimal_places(left) > _decimal_places(right) else (right, left)
+    )
+    if _decimal_places(precise) == _decimal_places(coarse):
+        return False
+    return round(float(precise), _decimal_places(coarse)) == float(coarse)
+
+
+def _sign_or_dash(left: str, right: str) -> bool:
+    """Whether one token carries a leading sign or dash the other does not, and nothing else."""
+    if not left or not right or left == right:
+        return False
+    if left[0] in _SIGN_CHARACTERS and right[0] not in _SIGN_CHARACTERS:
+        return left[1:] == right
+    if right[0] in _SIGN_CHARACTERS and left[0] not in _SIGN_CHARACTERS:
+        return right[1:] == left
+    return False
+
+
+def _value_inside_token(left: str, right: str) -> bool:
+    """Whether the shorter token is a numeric value inside the longer one (``50`` in ``150``)."""
+    if not left or not right or left == right:
+        return False
+    shorter, longer = (left, right) if len(left) < len(right) else (right, left)
+    return shorter in longer and _is_numeric_token(shorter)
+
+
+def _token_relation(literal_token: str, sentence_token: str) -> str:
+    """The single relation one differing token pair admits, or ``""`` when none does (V14v)."""
+    if _sign_or_dash(literal_token, sentence_token):
+        return "assertion_literal_sign_or_dash"
+    if _numeric_rounding(literal_token, sentence_token):
+        return "assertion_literal_numeric_rounding"
+    if _value_inside_token(literal_token, sentence_token):
+        return "assertion_literal_value_inside_token"
+    if (
+        literal_token
+        and sentence_token
+        and not (_is_numeric_token(literal_token) or _is_numeric_token(sentence_token))
+    ):
+        return "assertion_literal_unit_variant"
+    return ""
+
+
+def _window_relation(literal_tokens: tuple[str, ...], window: tuple[str, ...]) -> str:
+    """The single relation a same-width sentence window admits, or ``""`` when none does (V14v).
+
+    A unit variant needs at least one stated token to agree: two unrelated non-numeric tokens are
+    not a spelling difference, so a window that shares nothing with the literal is never one.
+    """
+    differing = [
+        _token_relation(left, right)
+        for left, right in zip(literal_tokens, window, strict=True)
+        if left != right
+    ]
+    relations = set(differing)
+    if not relations or "" in relations or len(relations) != 1:
+        return ""
+    code = next(iter(relations))
+    if code == "assertion_literal_unit_variant" and len(differing) == len(literal_tokens):
+        return ""
+    return code
+
+
+def _literal_relation_code(literal: str, sentence: str) -> str:
+    """Classify a refused literal against its cited sentence into one closed relation code (V14v).
+
+    A pure function of the two already-canonical strings, consulted only from the branch that has
+    already refused the literal, so it never decides accept or reject. It returns one member of
+    :data:`ONTOLOGY_LITERAL_SUBCODES`: the relation the fold's documented reach covers, or the
+    explicit residual ``assertion_literal_no_overlap`` when no single enumerated relation reaches
+    the pair. No reply, passage, model or environment is read.
+    """
+    literal_tokens = _canonical_tokens(literal)
+    sentence_tokens = _sentence_tokens(sentence)
+    width = len(literal_tokens)
+    if width == 0 or width > len(sentence_tokens):
+        return "assertion_literal_no_overlap"
+    stripped = _without_whitespace(literal)
+    unfolded = tuple(
+        token.rstrip(_SENTENCE_TRAILING_PUNCTUATION).lstrip(_SENTENCE_LEADING_PUNCTUATION)
+        for token in literal_tokens
+    )
+    windows = [
+        sentence_tokens[start : start + width] for start in range(len(sentence_tokens) - width + 1)
+    ]
+    # A whole-window relation outranks any per-token one, wherever it sits in the sentence. A
+    # span join is a run of a *different* width, so it is scanned independently of ``windows``.
+    for start in range(len(sentence_tokens)):
+        joined = ""
+        for end in range(start, len(sentence_tokens)):
+            joined += sentence_tokens[end]
+            if joined == stripped and sentence_tokens[start : end + 1] != literal_tokens:
+                # The whitespace-free form matches a stated run but the token boundaries differ.
+                return "assertion_literal_span_join"
+            if len(joined) > len(stripped):
+                break
+    for window in windows:
+        if window != literal_tokens and window == unfolded:
+            # The only difference is closing/opening punctuation left on a literal token.
+            return "assertion_literal_punctuation_unfolded"
+    for window in windows:
+        if window == literal_tokens:
+            # A stated run; its refusal is a qualification, not this helper's call.
+            continue
+        code = _window_relation(literal_tokens, window)
+        if code:
+            return code
+    return "assertion_literal_no_overlap"
+
+
 def _assertion_object(
     obj: ReplyObject | None,
     *,
@@ -1635,6 +1885,7 @@ def _assertion_object(
     asserted_ids: set[str],
     crop_ids: set[str],
     publication_id: str,
+    unit_equivalences: Mapping[str, str],
     collector: list[RefusalCause] | None,
 ) -> tuple[bool, AssertionObject | None]:
     """Resolve one assertion object; ``(False, None)`` marks a collected (or raised) refusal."""
@@ -1643,12 +1894,14 @@ def _assertion_object(
     if isinstance(obj, LiteralObject):
         literal = canonical_term_text(obj.text)
         sentence_text = canonical_term_text(sentence.text)
-        if not _literal_is_a_stated_token_run(literal, sentence_text):
-            # Distinguish "present but spelled with different whitespace" from "absent" (V14d).
+        if not _literal_is_a_stated_token_run(literal, sentence_text, unit_equivalences):
+            # Distinguish "present but spelled with different whitespace" from "absent" (V14d);
+            # an absent one records the closed relation code for the trace (V14v). The decision
+            # is made above, so the code never changes accept or reject.
             detail = (
                 "assertion_literal_whitespace_only"
                 if _literal_differs_only_by_whitespace(literal, sentence_text)
-                else "assertion_literal_unmatched"
+                else _literal_relation_code(literal, sentence_text)
             )
             _fail(collector, "assertions", detail, index)
             return False, None
@@ -1718,7 +1971,7 @@ def _validate_coverage(
 def _content_digest(
     *, publication_id: str, provenance: VocabularyProvenance, terms: Sequence[VocabularyTerm]
 ) -> str:
-    """The design's exact digest inputs (round 1 §6.4): ids, provenance and terms by term id."""
+    """The design's exact digest inputs: ids, provenance and terms by term id."""
     payload = {
         "contract_id": PaperVocabulary.contract_id,
         "publication_id": publication_id,

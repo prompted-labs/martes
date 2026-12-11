@@ -10,7 +10,7 @@ Pure judges over a leg's recorded-shape report plus the host runs that drive the
   site layer's, compared in normalised form with the digest the daemon lists and with the digest
   the client recorded on the result. The harness's base layer takes that pin from the daemon at
   session start, so drift since an earlier session would compare the daemon with itself: the
-  digest is therefore also compared with the one recorded at an earlier credited run, read from
+  digest is therefore also compared with the one recorded at an earlier run, read from
   ``<evidence>/embedding_pin.json`` (``{"run_id", "digest"}``, placed in the directory given to
   ``live --evidence``). A different digest fails (``embedding_digest_changed_since_<run>``); no
   stored record leaves the required limb ``digest_since_earlier_run`` ``not_run``;
@@ -29,7 +29,7 @@ Pure judges over a leg's recorded-shape report plus the host runs that drive the
 * (d) the image path is probed with raw ``/api/embed`` requests *through* the product zone
   (``images`` field, shipped crop fixtures); the path exists only if the request is answered 200,
   the vector differs from the text-only one, and two different images differ. A negative result is
-  routed to the driver as Q-1 and is not a failure;
+  reported to the operator and is not a failure;
 * (e) runs only if (d) is positive **and** at least 10 crop pairs exist. The shipped S-09 set has 9
   crops, so it can never reach the bar: that is ``not_run`` with the shortfall named, never a pass.
 """
@@ -134,7 +134,7 @@ def chip_name(system: str | None = None, *, cpuinfo: Path = Path("/proc/cpuinfo"
 
 
 def stored_embedding_pin(environ: Mapping[str, str]) -> Mapping[str, Any] | None:
-    """The embedding digest recorded at an earlier credited run (``<evidence>/embedding_pin.json``
+    """The embedding digest recorded at an earlier run (``<evidence>/embedding_pin.json``
     in the directory ``MARTES_PROVING_EVIDENCE`` names), or ``None`` when there is none.
     A file that is present but malformed is ``{"unreadable": True}``, never ignored."""
     from proving.cases.harness import EVIDENCE_ENV
@@ -180,7 +180,7 @@ def _since_earlier_run(
     stored: Mapping[str, Any] | None, listed: str | None, measures: dict[str, Any]
 ) -> list[str]:
     """Limb ``digest_since_earlier_run``: the daemon's digest now against the one recorded at an
-    earlier credited run (see the module docstring)."""
+    earlier run (see the module docstring)."""
     if stored is None:
         record_limb(
             measures,
@@ -212,7 +212,7 @@ def judge_pt5_a(
 ) -> CaseOutcome:
     """PT-5 (a): the tag and digest are pinned, the entry reports empty remote fields and a name
     not ending ``:cloud``/``-cloud``, the dimension is measured from live output, and the digest
-    is the one recorded at an earlier credited run (``stored``; see the module docstring)."""
+    is the one recorded at an earlier run (``stored``; see the module docstring)."""
     case_id = "PT-5.a"
     problem = leg_failure(report)
     if problem is not None or report is None:
@@ -405,7 +405,7 @@ def classify_image_path(report: Mapping[str, Any]) -> tuple[str, list[str]]:
 
 def judge_pt5_d(report: Mapping[str, Any] | None) -> CaseOutcome:
     """PT-5 (d): whether an image input path exists through ``/api/embed``. A negative result is
-    Q-1 for the driver, not an M0 failure."""
+    reported to the operator, not an M0 failure."""
     case_id = "PT-5.d"
     problem = leg_failure(report)
     if problem is not None or report is None:
@@ -516,7 +516,7 @@ def run_pt5_e(call: LegCall) -> CaseOutcome:
 def run_pt1_c_embedding(
     call: LegCall, observer: DaemonLogObserver | None, *, step_id: str = "S-21", batches: int = 6
 ) -> CaseOutcome:
-    """The count equality for the embedding role over the S-21 window (CP-D1 item 3, DoD 3)."""
+    """The count equality for the embedding role over the S-21 window."""
     case_id = "PT-1.c.embedding"
     report = call("legs_pt5.embed_window", "pt1cemb", {"batches": str(batches)})
     problem = leg_failure(report)

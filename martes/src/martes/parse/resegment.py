@@ -1,9 +1,8 @@
 """Sentence re-segmentation: visual rows first, then joins, then the unchanged splitter.
 
-This module is the pure core of the parse-lane fix (the design record
-``panel/g2a_resegmentation/round7_proposal.md`` §2-§9): it takes the text lines the PDF layer
-extracted for each page, rebuilds the page's *visual rows* (words sharing a baseline), joins
-consecutive row segments **within one paragraph/column block** under the seven join tests, and
+This module is the pure core of the parse-lane fix (the design record): it takes the text lines the
+PDF layer extracted for each page, rebuilds the page's *visual rows* (words sharing a baseline),
+joins consecutive row segments **within one paragraph/column block** under the seven join tests, and
 returns one unit per sentence whose ``bbox`` is the union of exactly the segment boxes its text
 came from. It runs *above* the unchanged :func:`martes.parse.worker.split_sentences`; it never
 splits a sentence itself and it never rewrites the splitter.

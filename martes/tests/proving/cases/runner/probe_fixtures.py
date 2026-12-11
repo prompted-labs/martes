@@ -1,6 +1,6 @@
-"""F-31c's instrument: the doctored-boot leg and its fixture wiring (the change record §5, §7).
+"""F-31c's instrument: the doctored-boot leg and its fixture wiring.
 
-Delta 12's row 7 names this module: F-31c's leg and the per-failure-mode wiring live here; the
+F-31c's leg and the per-failure-mode wiring live here; the
 doctored daemon itself is the shared ``cases.impostor_probe`` fixture (the F-27 gate limb
 uses the same module's ``gate_fail`` mode). Each probe member boots the engine against one fixture
 mode on an ephemeral alternate port and records the boot outcome; the two config-forceable
@@ -30,10 +30,10 @@ __all__ = ["F31C_SCHEMA", "OWN_RUN_LEGS", "PROBE_LEG", "PROBE_FIXTURE_MODES", "p
 
 F31C_SCHEMA: Final = "martes.m1.f31c/1"
 PROBE_LEG: Final = "probe_fixtures.probe_boot"
-# R3-1 (D-11 ruling §4.2): the registration module's own-run declaration. ``probe_boot`` runs
+# The registration module's own-run declaration. ``probe_boot`` runs
 # ``run_triage`` itself, so the dispatcher skips the harness's ambient ``session.scope()`` for
 # it and the product's scope guard is not refused (``RunAlreadyActive``). The set is exact, not
-# a margin; the fail-closed completeness derivation is ``selftest/test_cases_entry_points`` (G3).
+# a margin; the fail-closed completeness derivation is ``selftest/test_cases_entry_points``.
 OWN_RUN_LEGS: Final = frozenset({"probe_boot"})
 # The fixture modes the leg boots; the F-27 gate limb's mode (``gate_fail``) lives on the same
 # fixture but is not a member of this set.
@@ -51,7 +51,7 @@ async def probe_boot(ctx: LegContext) -> dict[str, Any]:
     and the fixture's classifier pin (``--arg tag``/``--arg digest``).
 
     The engine is pointed at the host's ``ProbeImpostor`` (the container's admitted endpoint
-    host, that port), one triage run on the pinned UD-1 request is attempted, and the boot
+    host, that port), one triage run on the pinned request is attempted, and the boot
     outcome is recorded: the refusal's named facts (``ConfigLocked`` facts with
     ``key``/``layer``/``reason_code``/``startup_step``/exit code), the probe artifact's failed
     step read from the leg's own scratch data directory, and the zero-byte fields. The run's
@@ -107,7 +107,7 @@ async def probe_boot(ctx: LegContext) -> dict[str, Any]:
                 )
                 error = {"error_type": None}
             except Exception as exc:  # noqa: BLE001 - the T-4 named errors, reported by name
-                # the typed, observed capture (R4-1, the change record §3.5): F-31c's judge reads
+                # the typed, observed capture: F-31c's judge reads
                 # ``ConfigLocked`` with the probe's own reason and the pinned ``startup_step``
                 error = {
                     **refusal_facts(exc),
@@ -116,7 +116,7 @@ async def probe_boot(ctx: LegContext) -> dict[str, Any]:
             audit = services.database
             rows_refused = len(read_rows(audit, services.key, kind="request_refused"))
             gate_passes = len(read_rows(audit, services.key, kind="gate_pass_issued"))
-            # R3-2 (the legs_m1 :695 precedent): the ledger table exists whether or not a
+            # The ledger table exists whether or not a
             # client started, so the read is a measured count over a real table, never a
             # schema absence replacing the boot outcome this leg records.
             ensure_ledger(audit)

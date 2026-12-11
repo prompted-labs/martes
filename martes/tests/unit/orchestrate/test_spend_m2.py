@@ -1,4 +1,4 @@
-"""The /2 price table and the per-request spend unit (plan S-96; manifest C7; D15 §4).
+"""The /2 price table and the per-request spend unit.
 
 A ``/1`` table is refused, not reinterpreted — the version bump is the disclosure, so a table
 the code no longer agrees with stops being priced rather than being silently re-shaped. A

@@ -1,4 +1,4 @@
-"""The renderer's one named error (design C-18; plan S-46).
+"""The renderer's one named error (design C-18).
 
 A result holds model sentences and request-derived selections, so the message is fixed per code
 and never quotes a formula, a sentence or a value. Unknown terminology names and unreadable

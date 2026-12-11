@@ -1,9 +1,9 @@
-"""F-06 and F-41 (DoD 3; MF-3): the run-time canary runs and their sink scans.
+"""F-06 and F-41: the run-time canary runs and their sink scans.
 
-Both leg bodies run **in the test-runner container** (registered by the lead's
+Both leg bodies run **in the test-runner container** (registered in
 ``runner/legs_m1.py`` as ``f06_refused_run`` and ``f41_passed_run``). The request enters the run
-from memory only (``proving.runner.requests``): the fresh run-time canary token (``G-canary``,
-the change record section 3.4) is generated in process and stored nowhere; F-06 builds the
+from memory only (``proving.runner.requests``): the fresh run-time canary token (``G-canary``)
+is generated in process and stored nowhere; F-06 builds the
 private-data request in process over it (the layer-1 ``L1-PD-17`` detector fires on the
 ``password is <token>`` shape, so the gate refuses it without a classifier call); F-41 plants it
 into the pinned ``ud1`` member text through the runner's own ``plant_canary`` (the text comes
@@ -14,7 +14,7 @@ A body enumerates the **M1 sink set** (``proving.sinks.m1``) before and after it
 for the exact value, partial over the container-visible members (stream and container_log are
 counted on the host, over this harness's captured streams). The ledger checks are structural:
 the closed ledger and run-row schemas can hold no text, so the report names their fields and
-counts rows, and never scans for a value it must not hold. The host-side MF-3 token scan over
+counts rows, and never scans for a value it must not hold. The host-side token scan over
 the run record and this run's staging tree is ``scan_run_home`` -- it counts, never reveals.
 """
 
@@ -311,8 +311,7 @@ def _stream_matches(h: LiveHarness, token: str) -> int:
 
 
 def _daemon_log_count(h: LiveHarness, token: str) -> int | None:
-    """The count-only daemon-log observation (CP-U3 (i) form, a recorded decision): a record, not a
-    gate."""
+    """The count-only daemon-log observation: a record, not a gate."""
     canaries = CanarySet(run_canary_values(h.session.canary.as_environment(), token))
     try:
         return DaemonLogObserver(frozenset({CANARY_COUNT})).canary_count(canaries)

@@ -1,4 +1,4 @@
-"""C-22 ``audit``: the append-only, HMAC-chained audit table (plan S-06a, S-41).
+"""C-22 ``audit``: the append-only, HMAC-chained audit table.
 
 * ``AuditWriter`` -- appends rows of the registered kinds, failing closed without a key
   (``martes.audit.chain``);

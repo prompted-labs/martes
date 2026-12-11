@@ -1,4 +1,4 @@
-"""C-08 ``agents.helpers``: the minted research helper children (design:355; plan S-94).
+"""C-08 ``agents.helpers``: the minted research helper children (design:355).
 
 Three fixed angle templates as harness children; tools ``web_search`` and ``fetch_page``
 bound to the ``web`` zone and ``scholarly_search`` to the ``service`` zone; the query
@@ -18,7 +18,7 @@ list, never citable (C-17). The modules:
 * ``errors`` -- the package's fixed-code refusals.
 
 Agents receive tools only from C-03: the helper tool set is the registry's helper role, and
-the eval-run refusal (Brave ruling §3.3) lives in the registry with it. The pass the helper
+the eval-run refusal lives in the registry with it. The pass the helper
 calls run under, the per-call audit rows and the stage events are wired where the calls
 happen; this package holds the rules that refuse.
 """

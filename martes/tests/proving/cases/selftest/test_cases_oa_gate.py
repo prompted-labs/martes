@@ -1,13 +1,12 @@
-"""The O-SEC-3 gate-conformance check (the change record §4).
+"""The O-SEC-3 gate-conformance check.
 
-This is the review's own check of the **delivered** gate — it does not read or trust
+This is an independent check of the **delivered** gate — it does not read or trust
 ``tests/unit/m3/test_oa_gate.py``. The observations are gathered by
 :func:`proving.cases.f49_legs.oa_gate_report` at both seams (the ingestion call and the vision
 transcription) and judged by :func:`proving.cases.f49_legs.oa_gate_failures`.
 
 The four falsifiers, the openness-first rule, the row-is-the-job's-own property, exit 6 and the
-counter's closed shape each redden when the behaviour regresses — proven by the red-run plants in
-the run record.
+counter's closed shape each redden when the behaviour regresses — proven by red-run plants.
 """
 
 from __future__ import annotations

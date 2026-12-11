@@ -1,10 +1,10 @@
-"""``martes doctor`` offline (plan S-14): every check runs through the product's components.
+"""``martes doctor`` offline: every check runs through the product's components.
 
 No live call. The only listener is a loopback daemon bound inside the test process to an
 ephemeral 127.0.0.1 port; it speaks the daemon's documented wire shapes (``llm_support``,
-driver-authorised, tests only). Every ``doctor`` run here takes a test-built ``EgressPolicy``
+for tests only). Every ``doctor`` run here takes a test-built ``EgressPolicy``
 through ``policy=`` that lists none of the external services, so no request can leave for
-Materials Project, an OPTIMADE provider or any other host; the verifier runs ``doctor`` live
+Materials Project, an OPTIMADE provider or any other host; ``doctor`` is run live separately
 (S-26). Everything the daemon returns is synthetic.
 
 What the tests establish:
@@ -674,7 +674,7 @@ def _site_extended(tmp_path: Path) -> LoadedConfig:
 
 
 def test_doctor_a_site_extended_policy_hash_passes_with_both_hashes(tmp_path: Path) -> None:
-    # CP-D0 N-3: the package part must match; a site addition (G1 DoD 2) may extend it.
+    # The package part must match; a site addition may extend it.
     config = _site_extended(tmp_path)
     assert config.snapshot.policy_hash != config.snapshot.package_policy_hash
     check = _only(doctor._policy_hash, config).check("policy_hash", status="ok")
@@ -757,7 +757,7 @@ def test_doctor_default_policy_hash_fields_for_the_first_live_test(tmp_path: Pat
 
 
 def test_doctor_counts_site_blocklist_hosts_as_applied(tmp_path: Path) -> None:
-    # The M0 gap V14-07 named is closed (S-91: the `web`/`acquire` zones enforce the
+    # The M0 gap is closed (S-91: the `web`/`acquire` zones enforce the
     # blocklist), so doctor names the member as extended, shows the applied count under
     # site_added_count, and the unapplied fields stay in shape and read zero.
     site = support.site_text(
@@ -1949,6 +1949,9 @@ def test_cli_help_lists_the_doctor_option_and_the_table_lets_doctor_take_it() ->
     help_line = outcome.fields
     assert help_line["commands"] == ("audit verify, config show, doctor, eval, ingest, triage")
     options = str(help_line["options"]).split(", ")
+    # The global option leads: it is the one option every command accepts.
+    assert options[0] == "--site PATH (all commands)"
+    options = options[1:]
     assert options[0] == "doctor --strict"
     assert options[1] == "ingest --doi"
     assert options[2] == "ingest --pdf"
@@ -2158,12 +2161,12 @@ def test_doctor_alert_summary_says_so_when_the_window_store_cannot_be_read(
     assert all(r["status"] != "crossed" for r in outcome.lines("alert"))
 
 
-# ------------------------------------------- S-48r: the durable startup-probe artifact (DoD 9)
+# ------------------------------------------- S-48r: the durable startup-probe artifact
 #
 # doctor reads ``<data_dir>/obs/startup_probe/last.json`` through ``read_last``: absent,
 # unreadable or out-of-schema all print ``not recorded``; the probe is never run here and the
 # line never affects the exit code. The artifact below is written through the probe's own
-# ``write_last`` (its real directory posture and file mode) in round-3 section 5.5's closed
+# ``write_last`` (its real directory posture and file mode) in its closed
 # key set, the shape a real boot's ``_artifact_of`` produces.
 
 
@@ -2249,7 +2252,7 @@ def test_doctor_startup_probe_line_prints_the_four_results_of_a_failed_boot(
 def test_doctor_startup_probe_step_line_carries_step_4_duration_and_band(
     tmp_path: Path,
 ) -> None:
-    """Step 4's ``duration_ms`` is the cold-start signal (round-3 section 5.5, ruling 2)."""
+    """Step 4's ``duration_ms`` is the cold-start signal."""
     artifact = failed_boot_artifact()
     artifact["steps"][-1] = {"step": "polarity", "result": STEP_PASS, "duration_ms": 45123.5}
     artifact["polarity_band"] = BAND_AT_OR_ABOVE_FLOOR

@@ -1,6 +1,6 @@
-"""The layer-1 engine's G1 amendment 6 section 4 properties: deterministic and never-admits.
+"""The layer-1 engine's properties: deterministic and never-admits.
 
-These hold at the same seam the composition tests hold R-1..R-7 (plan S-42r): the engine is
+These hold at the same seam the composition tests hold R-1..R-7: the engine is
 ``Layer1.evaluate`` over a loaded :class:`PolicyData`. The properties are engine properties, not
 rule data: the rule set is S-82's object, judged end to end at the leg. Determinism is a property
 test (the same input, twice, decides the same) plus a source scan for the banned clock/random/IO

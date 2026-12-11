@@ -1,6 +1,6 @@
 {
   "policy": "martes.obs-retention/1",
-  "description": "Retention decisions for the observability state C-23 owns at M0 (design T-5 'Retention', lines 768-777; PO-R4-02 as included by plan v8 S-03a). Data only; S-03b performs the clearing.",
+  "description": "Retention decisions for the observability state C-23 owns at M0 (design T-5 'Retention', lines 768-777). Data only; the clearing is performed elsewhere.",
   "documents": {
     "design": { "file": "the design record", "sha256": "a21499e58e00beaf1674c80051f5d99a77a8d1bf7906be6a043090066bd48e9f" },
     "plan": { "file": "the plan record", "sha256": "95279674df77f5665729767cef5990df7d2b96b7f6385d6cf78c094c658b57d2" },
@@ -102,7 +102,7 @@
       "target": "helper_query rows in the audit chain",
       "action": "retained with the audit chain: never pruned, archived under the chain's own archive and verify commands",
       "when": "always",
-      "rationale": "The audit chain is never pruned, so the helper_query row is a permanent record. That is only safe because the row's query-specific key set is closed at {provider, query_id, counts} (manifest row C3; G1 amendment 2 §3): the permanent sink can hold the row without holding a query, a URL, a path, a header, a body, a file path, provider result text or a provider-issued id.",
+      "rationale": "The audit chain is never pruned, so the helper_query row is a permanent record. That is only safe because the row's query-specific key set is closed at {provider, query_id, counts}: the permanent sink can hold the row without holding a query, a URL, a path, a header, a body, a file path, provider result text or a provider-issued id.",
       "basis": ["m2_plan#S-87", "m2_seam_manifest#C3", "amendment2#§3", "m2_brave_ruling#§2.2"],
       "source": [
         { "doc": "design", "section": "T-5", "line": 774, "quote": "- Audit chain: never pruned; `audit archive` and `audit verify --archive`." },
@@ -188,5 +188,66 @@
       "term_mapping_log_is_never_pruned"
     ],
     "citation_convention": "The same convention as the M2 and M3 additions: the rule cites the T-5 audit-chain line in its source array and names m3_design#B.9 in its basis list."
+  },
+  "m4_addition": {
+    "step": "B0B-data",
+    "design_sha256": "cb5fbb0d865a3de7bdcd06ee45367a75b08ae7c0edcb60563cc53db9fc45ac9a",
+    "plan_sha256": "606b1790118c8239ff058f37b0d30cbb9985bc58b92c062c3b1d6a3be94b8bd4",
+    "note": "M4's per-table retention decisions (des:399-405, 4.17.8). The edit is additive and the rules array above is byte-identical to the file this step found: nothing existing was edited, removed or reworded. The M4 rules live in the tables map below rather than as new objects in the shared rules array, because the design fixes them per TABLE (the M4 tables did not exist when the rules array was written) and because appending to the shared array would change the count the M2 schema test pins. A reader that walks only the top-level rules array therefore sees no M4 rule: this block is where M4's tables are listed.",
+    "rules_added": [],
+    "tables": {
+      "retraction": {
+        "rule": "never pruned",
+        "pruned": false,
+        "why": "the retraction row is what keeps a retracted DOI out of every later run (des:399, amd:69); the retraction table's own triggers refuse a delete and refuse a rewrite of its identity columns (des:343).",
+        "source": [{ "doc": "m4_design", "section": "4.17.8", "line": 399, "quote": "`retraction`, `review_decision` | never pruned (they are what keeps a retracted DOI out; `amd:69`)" }]
+      },
+      "review_decision": {
+        "rule": "never pruned",
+        "pruned": false,
+        "why": "a review decision is an append-only overlay (des:343); pruning it would silently un-decide a reviewed DOI.",
+        "source": [{ "doc": "m4_design", "section": "4.17.8", "line": 399, "quote": "`retraction`, `review_decision` | never pruned (they are what keeps a retracted DOI out; `amd:69`)" }]
+      },
+      "snapshot_paper_member": {
+        "rule": "kept while their run row exists",
+        "pruned": true,
+        "horizon": "run row",
+        "why": "a snapshot member is only meaningful while the run that froze the snapshot is still on disk; when the run row goes, the snapshot's members go with it.",
+        "source": [{ "doc": "m4_design", "section": "4.17.8", "line": 402, "quote": "`snapshot_paper_member`, `run_citation` | kept while their run row exists" }]
+      },
+      "run_citation": {
+        "rule": "kept while their run row exists",
+        "pruned": true,
+        "horizon": "run row",
+        "why": "a run's citation list is the run's own product record and shares the run row's life.",
+        "source": [{ "doc": "m4_design", "section": "4.17.8", "line": 402, "quote": "`snapshot_paper_member`, `run_citation` | kept while their run row exists" }]
+      },
+      "store_query": {
+        "rule": "run-row horizon (90 days); hashes and ids only",
+        "pruned": true,
+        "horizon": "run row",
+        "days": 90,
+        "why": "a store read is a fact about a run, not a product record; it goes when the run row's 90-day horizon passes (design T-5, lines 768-777). The row carries ids and a binding hash only, never a query or a term (des:198).",
+        "source": [{ "doc": "m4_design", "section": "4.17.8", "line": 405, "quote": "`store_query`, `coverage_cell`, `doi_outcome` | run-row horizon (90 days, `design:768-777`); hashes and ids only" }]
+      },
+      "coverage_cell": {
+        "rule": "run-row horizon (90 days); hashes and ids only",
+        "pruned": true,
+        "horizon": "run row",
+        "days": 90,
+        "why": "a coverage cell is a fact about a run. The row carries a candidate key, a property id, a source, a state and a reason code -- ids and codes only, never a value or free text (des:204).",
+        "source": [{ "doc": "m4_design", "section": "4.17.8", "line": 405, "quote": "`store_query`, `coverage_cell`, `doi_outcome` | run-row horizon (90 days, `design:768-777`); hashes and ids only" }]
+      },
+      "doi_outcome": {
+        "rule": "run-row horizon (90 days); the DOI and the publication id are the join and the retraction key",
+        "pruned": true,
+        "horizon": "run row",
+        "days": 90,
+        "why": "a DOI's terminal outcome is a fact about a run, so it follows the run row's 90-day horizon. The row carries the plain DOI and the publication id because it IS the join to a publication (des:383) and the key a retraction resolves (des:405's own argument). The retraction table, never pruned, keeps a retracted DOI out regardless of this row's horizon.",
+        "source": [{ "doc": "m4_design", "section": "4.17.8", "line": 405, "quote": "`store_query`, `coverage_cell`, `doi_outcome` | run-row horizon (90 days, `design:768-777`); hashes and ids only" }]
+      }
+    },
+    "permanence_rule": "retraction and review_decision are never pruned: they are the two tables whose loss would change what a later run may say about a publication. No tier, no window and no horizon removes them.",
+    "citation_convention": "Each table entry cites the M4 design line that fixes it, in the same shape as the M2 and M3 additions' source arrays. The M4 design artifact is named in this block and in the documents map above; the citation checker's document enum names no M4 document, so the entries carry the citation as a record and are not walked as rules."
   }
 }

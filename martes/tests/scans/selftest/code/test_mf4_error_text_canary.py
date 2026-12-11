@@ -1,4 +1,4 @@
-"""MF-4 error-text canary, run and proven (plan S-50; DoD 3; CP-S0 MF-4).
+"""MF-4 error-text canary, run and proven.
 
 The instrument is ``tests/scans/code/mf4_canary.py``. This module runs it on the shipped contracts
 and on a whole offline triage, and proves it fails when hide-input is removed:

@@ -1,6 +1,6 @@
 {
   "policy": "martes.m2-events/1",
-  "description": "S-87 (G2 plan v7.1, step S-87): M2's stage events, counters, the helper_query audit kind's closed key set, the web/acquire egress line shape, the alert decision and the persisted-schema review for provider result text. Data only, like m1_events.json: the emitting M2 code implements it and tests/unit/obs/schema/test_m2_schema.py checks the registry itself. Closed fields only -- every event lists its fields, every field has a closed vocabulary or a bounded type, and no field carries a query, a term, provider text, a URL, a path, a header, a body, a file path or a provider-issued id (see forbidden_field_names). m1_events.json and every M1 schema are untouched by this file: the M1 registry is byte-frozen (A14), so this is a second, separate registry rather than an extension.",
+  "description": "M2's stage events, counters, the helper_query audit kind's closed key set, the web/acquire egress line shape, the alert decision and the persisted-schema review for provider result text. Data only, like m1_events.json: the emitting M2 code implements it and tests/unit/obs/schema/test_m2_schema.py checks the registry itself. Closed fields only -- every event lists its fields, every field has a closed vocabulary or a bounded type, and no field carries a query, a term, provider text, a URL, a path, a header, a body, a file path or a provider-issued id (see forbidden_field_names). m1_events.json and every M1 schema are untouched by this file: the M1 registry is byte-frozen, so this is a second, separate registry rather than an extension.",
   "documents": {
     "design": { "file": "the design record", "sha256": "a21499e58e00beaf1674c80051f5d99a77a8d1bf7906be6a043090066bd48e9f" },
     "m2_plan": { "file": "the plan record", "sha256": "61ef0110512bcbf09955338098d304e16130fe6e5a053be3a9468e19d933471b" },
@@ -105,7 +105,7 @@
   },
   "vocabularies": {
     "failure_reason_code": {
-      "note": "M2 stage failure reasons. Each is the reason code of a named error class (the map above). The ten codes that also occur in M1 keep M1's class. The five robots_* codes are the robots ruling's decision reason codes (security/robots_policy.md §4): a robots refusal is an egress refusal, so all five carry EgressRefused. The six helper-refusal codes are the admitted instance codes of agents/helpers/errors.py (an operational ruling, ADD): brief_doi_unsourced, brief_pointer_text and brief_angle_mismatch carry MintingRefused; query_empty, page_cap and query_cap carry HelperRefused. url_not_provider_returned is deliberately absent: it is raised under both HelperRefused and EgressRefused, so it needs a rename or a class decision rather than one vocabulary entry. M1-only codes (classifier_unavailable, the gate_* codes, the startup-probe codes) cannot occur at an M2 stage and are absent here. This vocabulary is the union of the M1 and M2 sets at runtime; it does not replace M1's.",
+      "note": "M2 stage failure reasons. Each is the reason code of a named error class (the map above). The ten codes that also occur in M1 keep M1's class. The five robots_* codes are the robots policy's decision reason codes: a robots refusal is an egress refusal, so all five carry EgressRefused. The six helper-refusal codes are the admitted instance codes of agents/helpers/errors.py: brief_doi_unsourced, brief_pointer_text and brief_angle_mismatch carry MintingRefused; query_empty, page_cap and query_cap carry HelperRefused. url_not_provider_returned is deliberately absent: it is raised under both HelperRefused and EgressRefused, so it needs a rename or a class decision rather than one vocabulary entry. M1-only codes (classifier_unavailable, the gate_* codes, the startup-probe codes) cannot occur at an M2 stage and are absent here. This vocabulary is the union of the M1 and M2 sets at runtime; it does not replace M1's.",
       "values": [
         "dependency_unavailable",
         "dependency_auth_failed",
@@ -161,7 +161,7 @@
       ]
     },
     "robots_status_class": {
-      "note": "The robots ruling's closed outcome class (security/robots_policy.md §4): 200, 4xx, 401/403, 429, 5xx, timeout, too_large, redirects. The values are the ruling's own strings and are not snake_case, which is one reason this class cannot be a log-line field: martes.log/1 admits no such property and its reason_code is snake_case only. It rides the fetch stage's counter label and the inbox row's robots outcome (manifest C1).",
+      "note": "The robots policy's closed outcome class: 200, 4xx, 401/403, 429, 5xx, timeout, too_large, redirects. The values are the robots policy's own strings and are not snake_case, which is one reason this class cannot be a log-line field: martes.log/1 admits no such property and its reason_code is snake_case only. It rides the fetch stage's counter label and the inbox row's robots outcome.",
       "values": [
         "200",
         "4xx",
@@ -176,7 +176,7 @@
   },
   "audit_kinds": {
     "helper_query": {
-      "note": "The C-22 audit row for one outbound helper call (manifest C3; G1 amendment 2 §3). The envelope is unchanged: ts, run_id, kind, key_id, seq, fields. The closed set governs the query-specific keys inside fields. The kind is added to PRODUCT_KINDS by the owner of C-22 (builder, S-94); this registry states the shape it must have. Exactly one row per outbound helper call (web_search, fetch_page, scholarly_search).",
+      "note": "The C-22 audit row for one outbound helper call. The envelope is unchanged: ts, run_id, kind, key_id, seq, fields. The closed set governs the query-specific keys inside fields. The kind is added to PRODUCT_KINDS by the owner of C-22 (builder, S-94); this registry states the shape it must have. Exactly one row per outbound helper call (web_search, fetch_page, scholarly_search).",
       "kind": "helper_query",
       "envelope": [
         "ts",
@@ -213,7 +213,7 @@
       },
       "field_notes": {
         "provider": "the closed provider identity (see the provider vocabulary). Never a host, a URL or an endpoint id.",
-        "query_id": "martes-minted: 32 lowercase hex characters, drawn at random per call and never derived from the query terms, the request or a provider echo. A provider-issued id is never used as the query id (amendment 2 §3 and §5).",
+        "query_id": "martes-minted: 32 lowercase hex characters, drawn at random per call and never derived from the query terms, the request or a provider echo. A provider-issued id is never used as the query id.",
         "counts": "the number of result items the call returned: for a search, the result count; for a page fetch, 1 when a page body was returned and 0 otherwise. It is an integer and never a list."
       },
       "never": [
@@ -228,7 +228,7 @@
     }
   },
   "egress": {
-    "note": "The web and acquire zones (the robots ruling's per-zone egress). The line carries the host and the reason code and nothing else.",
+    "note": "The web and acquire zones (the robots policy's per-zone egress). The line carries the host and the reason code and nothing else.",
     "zones": [
       "web",
       "acquire"
@@ -245,7 +245,7 @@
       "body",
       "file_path"
     ],
-    "why_no_path": "martes.log/1 admits path on daemon-zone lines only (design T-8 L922), and the robots ruling says _loggable_path must not be applied on a web or acquire line (security/robots_policy.md §5, §9). The two M2 fetch events therefore carry endpoint_id and no path, and no M2 event's log_fields contains path.",
+    "why_no_path": "martes.log/1 admits path on daemon-zone lines only (design T-8 L922), and the robots policy says _loggable_path must not be applied on a web or acquire line. The two M2 fetch events therefore carry endpoint_id and no path, and no M2 event's log_fields contains path.",
     "reason_codes": [
       "robots_disallowed",
       "robots_unreachable",
@@ -255,26 +255,26 @@
     ],
     "robots_status_class": {
       "values_from": "robots_status_class",
-      "where": "the fetch stage's counter label, and the robots outcome summary the inbox row records (manifest C1)",
+      "where": "the fetch stage's counter label, and the robots outcome summary the inbox row records",
       "not_a_line_field": "martes.log/1 admits no such property and is byte-frozen (A14), so the class cannot ride a log line; the line carries endpoint_id and reason_code, and the class is countable in the counter and persistable in the row."
     }
   },
   "alerts": {
     "decision": "none",
-    "reason": "No new alert row is needed at M2. The M1 registry already carries the egress-denials alert row, which counts refusals per zone, so the new web and acquire zones are covered by the existing row rather than a second one; and repeated robots refusals for one host are a per-host refusal that is visible in the run's coverage, not an alert (security/robots_policy.md §9: no new alerting needed). M2 adds no new failure class that needs a page: a provider failure is a disposition in coverage (martes.result/2 coverage.pending_dois[]), and a spend stop is a run outcome.",
+    "reason": "No new alert row is needed at M2. The M1 registry already carries the egress-denials alert row, which counts refusals per zone, so the new web and acquire zones are covered by the existing row rather than a second one; and repeated robots refusals for one host are a per-host refusal that is visible in the run's coverage, not an alert (no new alerting is needed). M2 adds no new failure class that needs a page: a provider failure is a disposition in coverage (martes.result/2 coverage.pending_dois[]), and a spend stop is a run outcome.",
     "existing_rows_consulted": [
       "egress_denials (m1_alerts.json): refusals counted per zone; the web and acquire zones join the same row"
     ]
   },
   "provider_text_review": {
-    "rule": "No persisted schema -- no SQLite column, no CAS metadata field, no spool row, no audit row, no ledger row, no config snapshot, no seam-manifest field, no result field -- carries a provider result field: no column, key or JSON field named url, title, snippet or extra_snippets (G1 amendment 2 §2; security/brave_tos_conformance.md §1 §3(b)(i) and §6.3).",
+    "rule": "No persisted schema -- no SQLite column, no CAS metadata field, no spool row, no audit row, no ledger row, no config snapshot, no seam-manifest field, no result field -- carries a provider result field: no column, key or JSON field named url, title, snippet or extra_snippets.",
     "forbidden_field_names": [
       "url",
       "title",
       "snippet",
       "extra_snippets"
     ],
-    "scope_note": "The forbidden names are the search provider's result fields (Brave, manifest row B1). A materials-database citation URL and an OA location URL are not search results: the Brave ruling §4 records the surviving facts -- the DOI, the OA location, the licence and the content hash -- as facts established downstream by the resolver, the fetched page and the verification APIs, not as copies of a Search Result. The in-memory adapter type (martes.provider/1 WebSearchResult) is not a schema and is out of the review's scope, as the plan states.",
+    "scope_note": "The forbidden names are the search provider's result fields (Brave). A materials-database citation URL and an OA location URL are not search results: the provider-terms review records the surviving facts -- the DOI, the OA location, the licence and the content hash -- as facts established downstream by the resolver, the fetched page and the verification APIs, not as copies of a Search Result. The in-memory adapter type (martes.provider/1 WebSearchResult) is not a schema and is out of the review's scope.",
     "surfaces_reviewed": [
       {
         "surface": "the SQLite metadata tables (runs, schema_versions, evidence_record, evidence_snapshot, evidence_snapshot_member, audit_chain, llm_call_ledger)",
@@ -362,7 +362,7 @@
           "source_url"
         ],
         "kind": "citation_url",
-        "why": "the public link to the source database record (design C-07), built by the normaliser from a record id. It is a materials-database citation, not a search-provider result, and the Brave ruling §4 records it as compatible."
+        "why": "the public link to the source database record (design C-07), built by the normaliser from a record id. It is a materials-database citation, not a search-provider result, and the provider-terms review records it as compatible."
       },
       {
         "surfaces": [
@@ -372,7 +372,7 @@
           "url_without_query_or_fragment"
         ],
         "kind": "sanitised_url",
-        "why": "the OA location returned by the resolver (Unpaywall, OpenAlex or arXiv) with the query and fragment stripped (manifest row C1; robots ruling §4). The Brave ruling §4 records it as compatible: the OA location does not come from the search provider."
+        "why": "the OA location returned by the resolver (Unpaywall, OpenAlex or arXiv) with the query and fragment stripped. The provider-terms review records it as compatible: the OA location does not come from the search provider."
       },
       {
         "surfaces": [
@@ -385,7 +385,7 @@
           "title_sha256"
         ],
         "kind": "in_memory_type",
-        "why": "the adapter's own fields (manifest row C4). It is not a schema and never reaches a sink: a provider result object lives in process memory for the run and in the helper's in-flight context (Brave ruling §1). The plan's review scope excludes it for the same reason."
+        "why": "the adapter's own fields. It is not a schema and never reaches a sink: a provider result object lives in process memory for the run and in the helper's in-flight context. The review scope excludes it for the same reason."
       },
       {
         "surfaces": [
@@ -401,11 +401,11 @@
     ],
     "exceptions_note": "The exception list is load-bearing: the test collects every declared name on every reviewed surface, and every name that carries a forbidden token must be one of these exceptions, and every exception field must be a name the scan actually found. A new URL-shaped field fails the review until it is declared here with a kind and a reason.",
     "bindings_on_m2": [
-      "The inbox row's oa_location carries the resolver's location with the query and fragment stripped; a search-result URL never reaches a row (manifest row C1; robots ruling §4).",
-      "The evidence row's source_url for an M2 paper is the OA location, never the search-result URL; the search-result URL stays in the in-run, in-memory result map (robots ruling §2; Brave ruling §1).",
-      "The helper_query audit row carries exactly {provider, query_id, counts} and nothing else (manifest row C3; amendment 2 §3).",
-      "The brief row's summary_text is synthesised from martes-fetched page content or evidence ids, never from provider snippet or title text (manifest row C2; amendment 2 §4).",
-      "The master result's coverage.pending_dois[] carries a DOI and a terminal state only (manifest row C5)."
+      "The inbox row's oa_location carries the resolver's location with the query and fragment stripped; a search-result URL never reaches a row.",
+      "The evidence row's source_url for an M2 paper is the OA location, never the search-result URL; the search-result URL stays in the in-run, in-memory result map.",
+      "The helper_query audit row carries exactly {provider, query_id, counts} and nothing else.",
+      "The brief row's summary_text is synthesised from martes-fetched page content or evidence ids, never from provider snippet or title text.",
+      "The master result's coverage.pending_dois[] carries a DOI and a terminal state only."
     ]
   },
   "events": [
@@ -587,7 +587,7 @@
           "robots_status_class"
         ]
       },
-      "note": "One web-zone page fetch (the helper's fetch_page). The line carries the host as endpoint_id and never a path (egress.why_no_path). The fetched page's text stays in-run: it is not a log field and not a row field (Brave ruling §2)."
+      "note": "One web-zone page fetch (the helper's fetch_page). The line carries the host as endpoint_id and never a path (egress.why_no_path). The fetched page's text stays in-run: it is not a log field and not a row field."
     },
     {
       "name": "brief",
@@ -749,7 +749,7 @@
           "reason_code"
         ]
       },
-      "note": "One DOI's open-access resolution (Unpaywall, OpenAlex or arXiv). The OA location, the licence and the oa_status are row and result values (manifest rows C1 and C5); the location's host and sanitised URL are not line fields."
+      "note": "One DOI's open-access resolution (Unpaywall, OpenAlex or arXiv). The OA location, the licence and the oa_status are row and result values; the location's host and sanitised URL are not line fields."
     },
     {
       "name": "acquire_fetch",
@@ -815,7 +815,7 @@
           "robots_status_class"
         ]
       },
-      "note": "One acquire-zone fetch of an OA location. The line carries the host as endpoint_id and never a path (egress.why_no_path). A robots refusal is the failure the robots ruling's reason codes name; the DOI's disposition (gap(acquire_refused_by_policy)) is a coverage value, not a line field."
+      "note": "One acquire-zone fetch of an OA location. The line carries the host as endpoint_id and never a path (egress.why_no_path). A robots refusal is the failure the robots policy's reason codes name; the DOI's disposition (gap(acquire_refused_by_policy)) is a coverage value, not a line field."
     },
     {
       "name": "cas_write",
@@ -977,7 +977,7 @@
           "reason_code"
         ]
       },
-      "note": "One accounted billable search request (the price table's search.requests unit, manifest row C7). The counter's total is the exact count D5 asks for; the money is computed from the price table into coverage.spend_used (martes.result/2) and never rides a line. A failed request that may still have been billed is counted, never netted (D15 §6.2; Brave ruling R6)."
+      "note": "One accounted billable search request (the price table's search.requests unit). The counter's total is the exact count D5 asks for; the money is computed from the price table into coverage.spend_used (martes.result/2) and never rides a line. A failed request that may still have been billed is counted, never netted."
     }
   ],
   "counter_rule": "Each counter is in-process only (the doctor and the alerts read it) and is named <log_event>_count; its labels are exactly the closed fields listed, with no other label. No counter carries a request-derived value, a query, a term, provider text, a URL, a path or a host: endpoint_id is a line field and never a counter label, because a per-host label is unbounded cardinality. robots_status_class and provider are counter labels with closed vocabularies; a label whose field is not required always may be absent from a series (a fetch that never reached the robots check, a counter series read before any call).",

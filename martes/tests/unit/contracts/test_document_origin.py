@@ -1,4 +1,4 @@
-"""The document-origin contract surface (plan S62; design §1.4; round 2 §5.1).
+"""The document-origin contract surface (design §1.4).
 
 Four widened contracts (``inbox_job``, ``publish``, ``claim_set``, ``vector_point``) carry a
 nullable ``doi`` under a required origin discriminator, ``martes.result/2`` admits a
@@ -385,8 +385,10 @@ def test_the_statement_and_the_document_id_are_closed_shapes() -> None:
 
 
 def test_the_origin_models_are_unregistered_and_not_re_exported() -> None:
-    assert len(CONTRACTS) == 16
-    assert len(RECORD_CONTRACTS) == 21
+    # Delta 0 for the origin models: the merged registry is 16 + M4's `answer/1` = 17 LLM
+    # contracts and 21 + M4's nine query-fusion records = 30 records.
+    assert len(CONTRACTS) == 17
+    assert len(RECORD_CONTRACTS) == 30
     assert "martes.document_origin/1" not in CONTRACTS
     assert "martes.document_origin/1" not in RECORD_CONTRACTS
     assert not hasattr(contracts, "DocumentOrigin")

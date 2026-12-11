@@ -55,7 +55,7 @@ _SHAPES_ENTRY = "shapes.ttl"
 # ``advanced=False``, so the refusal must be a code scan that runs **before** pyshacl.
 META_SHAPE = SHAPES_NAMESPACE + "GeneratedShapeMetaShape"
 
-# The five citation-provenance properties every value and claim node carries (round 1 §3). A
+# The five citation-provenance properties every value and claim node carries. A
 # generated shape that constrains nothing beyond these is *vacuous* and is refused: it re-states
 # the core spine and adds no generated meaning.
 SPINE_PROPERTY_NAMES: Final = ("sourceSentence", "sentenceHash", "spanId", "page", "origin")
@@ -166,8 +166,7 @@ def _confined(graph_iri: str | None, value: object) -> bool:
     """Whether a target/path value is a spine IRI or a term IRI under this paper's graph.
 
     ``graph_iri`` is read from the generated quads' own named graph, so a shape that names
-    another publication's term is refused rather than accepted as "some publication's term"
-    (round 2 C3 / S-O5).
+    another publication's term is refused rather than accepted as "some publication's term".
     """
     if not isinstance(value, NamedNode):
         return False
@@ -269,7 +268,7 @@ def _meta_shape_issues(extra_shapes: Sequence[Quad]) -> list[ShaclResult]:
             if not any(predicate in _CONSTRAINT_PREDICATES for predicate, _obj in property_rows):
                 _flag(property_shape, _SHACL + "property")
         if paths and all(path in _SPINE_PROPERTY_IRIS for path in paths):
-            # Vacuous: nothing beyond the spine (round 1 §3).
+            # Vacuous: nothing beyond the spine.
             _flag(shape, _SHACL + "property")
 
     return [

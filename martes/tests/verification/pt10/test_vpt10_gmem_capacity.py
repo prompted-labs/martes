@@ -1,14 +1,14 @@
-"""The review's own reading of G-mem as a capacity gate (the change record).
+"""The review's own reading of G-mem as a capacity gate.
 
 The change re-scopes G-mem from a residency gate to a **capacity** gate: the bar applies at
 the ``p1_start`` ``/api/ps`` reading (both models resident together, combined ``size`` within the
 bar), the embedding's later eviction during P1 is **recorded, not failed** -- with its time --
 and a run that cannot report both figures is ``not_run``, never a pass.
 
-These tests read the **change record's own clauses** off the review's mirror
+These tests read the **gate specification's own clauses** off the review's mirror
 (``verification.pt10.vpt10_gates``), not off the harness. A mirror that were merely a copy of
-the harness would agree with it and prove nothing; one written from the change record is checked
-against the change record here, and against the harness separately in
+the harness would agree with it and prove nothing; one written from the gate specification is
+checked against the gate specification here, and against the harness separately in
 ``test_vpt10_gates_agreement.py``.
 
 No text, no model, no daemon: structural records only.

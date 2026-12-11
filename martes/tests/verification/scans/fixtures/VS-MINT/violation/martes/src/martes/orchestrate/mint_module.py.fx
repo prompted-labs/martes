@@ -1,6 +1,6 @@
 """A planted violation: the mint is reached through an **aliased module** import.
 
-The verifier's own plant (S-53v-pt10-r2, RC-3). The scan author planted the attribute shape with
+A further plant. The first scan planted the attribute shape with
 the module arriving as a **parameter**; here the module is an aliased module import.
 """
 

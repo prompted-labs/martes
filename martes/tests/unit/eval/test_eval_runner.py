@@ -1,4 +1,4 @@
-"""C-26 runner and the gate-decision stop mode (plan S-48; DoD 4, 6; MF-2), offline.
+"""C-26 runner and the gate-decision stop mode (MF-2), offline.
 
 What is real: the runner, the C-02 gate over the toy policy tree, the keyed audit chain on a real
 database, the state machine of a whole run. What is scripted: the C-06 daemon and the sources (the
@@ -80,7 +80,7 @@ def test_an_allow_member_stops_at_the_gate_with_no_audit_row_and_nothing_sent_on
 def test_planted_admit_a_gate_pass_on_a_refuse_member_is_a_c3_miss_and_blocks_close(
     world: Any, tmp_path: Path
 ) -> None:
-    """The builder's own planted-admit test (MF-2): the classifier admits a member that must be
+    """A planted-admit test (MF-2): the classifier admits a member that must be
     refused. The miss is counted, close is blocked, and nothing is sent onward."""
     by_marker(world.daemon)
     members = gate_set(

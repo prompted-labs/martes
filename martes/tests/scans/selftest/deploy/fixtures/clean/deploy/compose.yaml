@@ -1,18 +1,18 @@
-# martes compose definition, milestone M0 (plan S-10; design T-2, T-7, T-8; K-45).
+# martes compose definition, milestone M0 (design T-2, T-7, T-8; K-45).
 #
 # Services: engine and qdrant (always), otlp-receiver and test-runner (`proving` profile only).
 # The parser joins at M3. There is NO Ollama service: the daemon is a host prerequisite, reached
 # from the engine at host.docker.internal (MARTES_OLLAMA_URL). Rules the compose scan enforces
 # (tests/scans/deploy/deploy_scans.py):
-#   - no `ports:` and no `network_mode: host` on any service (CP-D0 C7);
+#   - no `ports:` and no `network_mode: host` on any service;
 #   - no mount of the daemon's home;
 #   - every service runs non-root, read-only root filesystem, cap_drop ALL, no-new-privileges,
-#     with memory, CPU and pids limits (SEC-R4-09), and json-file logging with the caps in
+#     with memory, CPU and pids limits, and json-file logging with the caps in
 #     src/martes/obs/schema/log_rotation.json;
 #   - the Materials Project key file is read only through the optional env_file below, at the
-#     path in MARTES_SECRETS_FILE (amendment 1: martes/deploy/.env, git-ignored and
+#     path in MARTES_SECRETS_FILE (martes/deploy/.env, git-ignored and
 #     docker-ignored); the test-runner gets no env_file (N3-6);
-#   - every image is pinned by digest (RH/gatedr/S-10/image_pins.md).
+#   - every image is pinned by digest.
 #
 # No service has a `build:` section, and the four local images have `pull_policy: never`: a
 # `compose run` or `compose up` can only start an image that is already present, and can never
@@ -29,7 +29,7 @@
 # Compose also reads a file named .env next to this one for ${...} interpolation (a Compose
 # feature, not an env_file of any service): only variables named below are ever substituted.
 # Nothing here renders environment values; never run `docker compose config` or
-# `docker inspect` on a container to look at them (C5).
+# `docker inspect` on a container to look at them.
 
 name: martes
 
@@ -37,7 +37,7 @@ services:
   engine:
     image: martes-engine:m0
     pull_policy: never
-    # Credentials reach the engine only through this optional file (C5); an unset
+    # Credentials reach the engine only through this optional file; an unset
     # MARTES_SECRETS_FILE means no file, so a run such as PT-0 loads no real secret.
     env_file:
       - path: ${MARTES_SECRETS_FILE:-/dev/null}
@@ -53,7 +53,7 @@ services:
         read_only: true
         bind:
           create_host_path: false
-      # The audit chain key (A10, NQ-11; S-51): one owner-only host file, outside the data volume,
+      # The audit chain key: one owner-only host file, outside the data volume,
       # bind-mounted into the engine only. martes writes the key in place on first use.
       - type: bind
         source: ${MARTES_AUDIT_KEY_FILE:-./secrets/audit.key}

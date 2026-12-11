@@ -1,4 +1,4 @@
-"""The ``web``/``acquire`` zone transports on the wire (plan S-91; robots ruling § 2).
+"""The ``web``/``acquire`` zone transports on the wire.
 
 Loopback only, through the ``egress_tls`` seam (one ``route_wire`` per test): the zones' hosts
 are runtime names, so the test pins its own resolver answers for two ``.test`` names and maps

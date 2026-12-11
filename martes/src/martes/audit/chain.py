@@ -7,7 +7,7 @@ removing or reordering any row breaks every later link, and a link cannot be rec
 key. The first row's ``prev_hash`` is 64 zeros. Each row records the **key id** of the key that
 signed it, never the key.
 
-**The claim, scoped (plan A10; MF-8).** The chain gives tamper-evidence against edits made without
+**The claim, scoped.** The chain gives tamper-evidence against edits made without
 the key, for martes's own writers and for operator misconfiguration. It is not "tamper-proof", and
 it is not a defence against same-user programs (a recorded decision): a program that can read the key file can
 sign rows. ``verify_chain`` cannot see rows removed from the tail; comparing the head to an
@@ -420,8 +420,8 @@ class AuditWriter:
     def register_kind_extension(self, spec: KindSpec) -> None:
         """The extension hook: add a kind this writer will then accept (test fixtures only).
 
-        Called only by test code under ``martes/tests/`` (the two test-fixture kinds of plan
-        A4). It cannot replace a registered kind: a name already in use is refused unless the
+        Called only by test code under ``martes/tests/`` (the two test-fixture kinds). It
+        cannot replace a registered kind: a name already in use is refused unless the
         spec is identical (registering the same spec twice is a no-op). The extension's fields
         go through the same closed field types, so a test kind cannot hold a path, a URL part
         or text either. Every call logs ``audit_kind_extension_registered`` at warning level:

@@ -1,4 +1,4 @@
-"""S48: the two Claimify prompts answer with short ids, never hashes (G2 amendment 16).
+"""S48: the two Claimify prompts answer with short ids, never hashes.
 
 The S-08 fixture check proves the structural contract: the ``# Output: ClaimSelectionReply``
 section, the reply fields and their literals, the named input format, the data-not-instruction

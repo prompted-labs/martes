@@ -1,4 +1,4 @@
-"""S-31: the M1 alert set (the plan record, DoD 8) and the F-13 key, checked as data.
+"""S-31: the M1 alert set and its key, checked as data.
 
 These tests check the registry file, not the runtime. The C-23 evaluator that fires the rows is
 built later; here we check that every row of design T-8's alert table is either pinned with a
@@ -15,7 +15,7 @@ from typing import Any, cast
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
-# Design T-8 "Alerts" table (the design record, the blessed M0 design): the twelve rows.
+# Design T-8 "Alerts" table (the design record, the M0 design): the twelve rows.
 T8_ROWS = frozenset(
     {
         "validator failure rate",

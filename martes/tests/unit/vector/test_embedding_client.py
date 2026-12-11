@@ -1,4 +1,4 @@
-"""The ``/api/embed`` request body's two shapes (plan S17; amendment 4 §1; S03 probe).
+"""The ``/api/embed`` request body's two shapes.
 
 Media rides **inside** the input entry. The daemon's request schema has no top-level ``images``
 field and binds non-strictly, so an ``images`` array is dropped and the call answers 200 with a

@@ -15,20 +15,20 @@
   does not prove it is the *installed* Ollama (no package or signature check is made), and the
   record says so (``confirmation``).
 * **(d)** Access-line fields: three read-only ``GET /api/version`` requests from the host; the
-  daemon log is read for the approved limb only (CP-U3 (ii)) over the padded window and each field
-  is recorded yes/no (path, model field, timestamp with zone and resolution r). A log that does not
-  cover the window, or cannot be read, is recorded as *unobservable* and logged as a weakening,
-  not as a failure; a declined limb is ``not run (user declined)``.
+  daemon log is read for the approved access-fields limb only, over the padded window and each
+  field is recorded yes/no (path, model field, timestamp with zone and resolution r). A log that
+  does not cover the window, or cannot be read, is recorded as *unobservable* and logged as a
+  weakening, not as a failure; a declined limb is ``not run (user declined)``.
 * **(e)** A second process in the engine (``prog_pt11_second_process``; stdlib only, so it avoids
-  C-04) reaches ``GET /api/tags`` (status and entry count; no tag name is recorded). If CP-U3 (iii)
-  is approved: ``POST /api/show`` on a nonexistent ``martes-test-`` name (checked absent from
-  ``/api/tags`` first), and foreign ``Origin`` and ``Host`` headers on both routes, from the host
-  and
+  C-04) reaches ``GET /api/tags`` (status and entry count; no tag name is recorded). If the
+  probes limb is approved: ``POST /api/show`` on a nonexistent ``martes-test-`` name (checked
+  absent from ``/api/tags`` first), and foreign ``Origin`` and ``Host`` headers on both
+  routes, from the host and
   from the engine. No ``Authorization`` header, no chat. A limb not approved reads "not run (user
   declined)", which is not a failure. Recorded, never graded beyond "the base limb ran".
 
-CP-U3's three limbs are approved by a recorded decision; ``APPROVED_LIMBS`` names them so a later
-decline is one explicit edit and reads "not run (user declined)" in the record.
+The three optional limbs are approved by a recorded decision; ``APPROVED_LIMBS`` names them so a
+later decline is one explicit edit and reads "not run (user declined)" in the record.
 """
 
 from __future__ import annotations
@@ -71,8 +71,8 @@ __all__ = [
 ]
 
 APPROVED_LIMBS: Final = frozenset({"cp_u3_ii_access_fields", "cp_u3_iii_probes"})
-"""A recorded decision approved CP-U3 (i), (ii) and (iii); only the two PT-11 uses are named
-here."""
+"""A recorded decision approved three optional limbs; only the two PT-11 uses (the access fields
+and the probes) are named here."""
 ACCESS_APPROVAL: Final = "cp_u3_ii_access_fields"
 PROBE_APPROVAL: Final = "cp_u3_iii_probes"
 DECLINED: Final = "not run (user declined)"
@@ -418,7 +418,7 @@ def judge_pt11_e(
         failures.append("second_process_did_not_reach_tags")
     if not probes_approved:
         measures["probes"] = DECLINED
-        # the pin: a limb CP-U3 did not approve reads "not run (user declined)"; not a failure
+        # the pin: a limb that was not approved reads "not run (user declined)"; not a failure
         record_limb(measures, "cp_u3_iii_probes", "not_run", reason=DECLINED, optional=True)
     else:
         if f.get("name_absent") is not True:

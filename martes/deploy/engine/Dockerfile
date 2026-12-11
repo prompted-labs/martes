@@ -1,4 +1,4 @@
-# martes engine image (plan S-10; design T-2, T-7, T-8; SEC-R4-01, SEC-R4-04, SEC-R4-09).
+# martes engine image (design T-2, T-7, T-8).
 #
 # - Build: from martes/, `docker build -f deploy/engine/Dockerfile -t martes-engine:m0 .`; the
 #   context is filtered by Dockerfile.dockerignore
@@ -6,14 +6,14 @@
 # - Dependencies come from uv.lock only (`uv sync --frozen`, hashes verified). uv and the build
 #   backend (hatchling and its dependencies) are installed from uv-requirements.txt and
 #   build-requirements.txt under --require-hashes and stay in the build stage.
-# - The base image is pinned by tag AND digest (S-01 item 2; RH/gatedr/S-10/image_pins.md).
-# - martes/evals/ is part of the image (plan A4, NQ-3, S-51); martes/tests/ is not.
+# - The base image is pinned by tag AND digest.
+# - martes/evals/ is part of the image; martes/tests/ is not.
 # - Reproducible: every input is pinned or hash-verified, and the file holds no ARG, timestamp,
 #   URL fetch or unpinned download. An unchanged build context rebuilds to the same layers.
 #   The build entry builds with --provenance=false --sbom=false, because an attestation is a
 #   per-build manifest that changes the image id of an otherwise identical rebuild.
 # - The final image runs as a non-root user and starts every command under C-23's fd filter
-#   (SEC-R4-04 (a); amendment 2: the filter admits martes.log/1 and martes.result/1 lines).
+#   (the filter admits martes.log/1 and martes.result/1 lines).
 
 FROM python:3.12.15-slim-bookworm@sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70 AS build
 
@@ -60,7 +60,7 @@ RUN groupadd --system --gid 10001 martes \
 
 COPY --from=build /opt/venv /opt/venv
 
-# The eval sets behind `martes eval` (design C-26; plan A4, NQ-3): request-only texts that
+# The eval sets behind `martes eval` (design C-26): request-only texts that
 # security has reviewed, under martes/evals/. Owned by root, and read-only at run time (the root
 # filesystem is read-only). The context is filtered by Dockerfile.dockerignore: no martes/tests/,
 # and no env or key files.

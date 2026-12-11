@@ -1,4 +1,4 @@
-"""``martes.term_mapping/1``: one entry of the global, append-only mapping log (round 1 §2).
+"""``martes.term_mapping/1``: one entry of the global, append-only mapping log.
 
 A mapping ties one paper term (a global ``term_id``) to a core identity. The log has **no CAS
 object**: it is the ``term_mappings`` state table plus a keyed audit row per append (V2 owns the
@@ -9,12 +9,12 @@ DDL, V10 appends). This contract's fields mirror that table's columns exactly �
 
 Activation is code's rule, not the contract's: ``exact_label`` is deterministic, ``mapped_core``
 is model-proposed and inert, and ``refused`` grants nothing. The contract fixes the closed
-enumerations, the status/evidence pairing, and the confirmation coupling (security V5 consult §2):
+enumerations, the status/evidence pairing, and the confirmation coupling:
 a confirming entry must carry its publication list — an empty list must never read as
 ``everywhere`` — while a non-confirming entry carries no confirmation at all. ``confirmed_for`` is
 a list of publication ids, so ``"*"``, ``"ALL"`` and ``""`` fail the id shape: there is no wildcard
-grant (round 3 §6.5). ``origin_publication`` is required, so a mapping always names the paper it
-was proposed for (round 2 §4.1).
+grant. ``origin_publication`` is required, so a mapping always names the paper it
+was proposed for.
 """
 
 from __future__ import annotations

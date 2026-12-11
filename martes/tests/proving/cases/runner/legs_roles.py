@@ -1,8 +1,8 @@
 """Role-class and transport-binding legs (S-17: F-31, F-33, PT-5 (f)).
 
 Run in the test-runner container through the real C-04 transport and the real C-06 client, on test
-layers derived from the verifier's base site layer. Reports are counts, codes, tags, booleans and
-timings only: no fixture text, no model output, no credential.
+layers derived from the proving harness's base site layer. Reports are counts, codes, tags,
+booleans and timings only: no fixture text, no model output, no credential.
 
 * ``config_start`` -- one role configuration, one engine start: does it refuse (and how), and did
   any chat or embed request leave the process (the zone's admitted counter) before it did?
@@ -240,7 +240,7 @@ async def refusals(ctx: LegContext) -> dict[str, Any]:
 
     Each request names a real configured tag on the wrong path, no pass, or a tag the registry
     does not know; each must be refused by the transport, and none may be admitted. The four
-    (ii) limbs are built from the configured classifier tag: G1a6 F-33 restated presumes the
+    (ii) limbs are built from the configured classifier tag: F-33 presumes the
     classifier role exists, so an unset classifier raises (the leg fails, it does not mis-send).
     """
     zone = await open_zone(ctx, name="f33")

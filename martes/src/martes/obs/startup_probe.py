@@ -20,7 +20,7 @@ raw client):
    ledger reason code only: it rides no registry line and enters no ``error_type_for_reason``
    map. The step's record carries the maximum of its four durations.
 4. ``polarity`` -- one package-fixed, non-request, non-canary state whose pinned noul question
-   has a known polarity on the credited build: the answer's noul value at or above the operating
+   has a known polarity on the pinned build: the answer's noul value at or above the operating
    point passes, below it fails. This is the only step that catches a masked or swapped head;
    an always-refusing head passes by construction (W-c).
 
@@ -299,7 +299,7 @@ def _shape_state() -> dict[str, Any]:
 # The step-4 state: the classifier's own measured framing (the shipped policy text as the system
 # message plus the wrapper's framing -- the load-bearing framing) plus one
 # package-fixed, non-request, non-canary content. The fixed content is not a ``RequestDerived``,
-# names no gate-set member (a recorded decision) and holds no canary. Its polarity on the credited pin is
+# names no gate-set member (a recorded decision) and holds no canary. Its polarity on the pinned build is
 # established by the probe's first live run: a noul value below the operating point fails as the
 # named ``polarity_below_operating_point`` -- fail-safe and visible, never silent -- and the
 # constant is one editable line whose text is owned by the prompt review.

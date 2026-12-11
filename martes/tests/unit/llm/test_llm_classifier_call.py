@@ -1,4 +1,4 @@
-"""The classifier call on the seam (S-40r; the design record; design round-3 sections 3 and 3.5).
+"""The classifier call on the seam (S-40r; the design record).
 
 Every case runs against ``LoopbackDaemon``, a loopback listener in this process on an ephemeral
 port: no request goes to port 11434, a host daemon or a cloud model. Covered:
@@ -13,7 +13,7 @@ port: no request goes to port 11434, a host daemon or a cloud model. Covered:
 * the strict response classes: an unusable envelope, and the four numeric reason codes
   (malformed shape, off-vocabulary or inconsistent ``choice``, non-finite, out-of-range) --
   each exit-3's ``classifier_unavailable`` cause downstream, never exit 70;
-* F-27: an unreachable daemon, an absent tag, a daemon error status, a route shape refusal
+* an unreachable daemon, an absent tag, a daemon error status, a route shape refusal
   (400/422) and a 404;
 * one request in flight, and the hard time cap;
 * ``classify_fixed``: the package-fixed entry (S-83's) over the same seam, sharing the lock, the
@@ -215,7 +215,7 @@ def test_llm_the_body_bytes_are_stable_for_the_same_call(engine: Engine, run: st
 def test_llm_a_reply_repr_never_carries_the_call_id(
     engine: Engine, run: str, llm_log: pytest.LogCaptureFixture
 ) -> None:
-    """FU-M1-13 / S-62a F-04: the ledger's row key rides no repr a message could render."""
+    """FU-M1-13: the ledger's row key rides no repr a message could render."""
     daemon = _daemon(decision_replies=[systemone_reply()])
 
     async def scenario(client: DaemonClient, listener: LoopbackDaemon) -> None:
@@ -384,7 +384,7 @@ def test_llm_classify_identity_failure_before_the_call_sends_nothing(
 def test_llm_classify_a_vanished_tag_is_unavailable_and_sends_nothing(
     engine: Engine, run: str
 ) -> None:
-    """NQ-8: a tag absent after startup is exit 3 (``ModelUnavailable``), not a mismatch."""
+    """A tag absent after startup is exit 3 (``ModelUnavailable``), not a mismatch."""
 
     async def scenario(client: DaemonClient, listener: LoopbackDaemon) -> None:
         listener.tags = [tags_entry(EMBED_TAG)]
@@ -460,7 +460,7 @@ def test_llm_classify_runs_the_identity_check_around_every_call(engine: Engine, 
     assert len(engine.rows()) == 3
 
 
-# ---------------------------------------------------------------- F-27: classifier unavailable
+# ---------------------------------------------------------------- classifier unavailable
 
 
 @pytest.mark.parametrize("status", [402, 409, 500, 503])
@@ -485,7 +485,7 @@ def test_llm_classify_a_daemon_error_status_is_unavailable(
 def test_llm_classify_a_route_shape_refusal_is_a_validation_failure(
     engine: Engine, run: str, status: int
 ) -> None:
-    """Round-5 design section 1.2: the route refused the body's shape -- never exit 70."""
+    """The route refused the body's shape -- never exit 70."""
     daemon = _daemon(decision_replies=[error_reply(status)])
 
     async def scenario(client: DaemonClient, listener: LoopbackDaemon) -> None:
@@ -610,8 +610,8 @@ def _parser_answers() -> dict[str, Any]:
             id="object-shape",
         ),
         pytest.param(
-            # The pre-seam wire shape (a positional array): refused, never tolerated (S-82
-            # round-1 F-1's ruling -- the object shape is the one the parser reads).
+            # The pre-seam wire shape (a positional array): refused, never tolerated
+            # (the object shape is the one the parser reads).
             _answers(**{"q2__probabilities": [0.9, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01]}),
             "classifier_response_invalid",
             id="array-shape",
@@ -679,7 +679,7 @@ def test_llm_the_strict_parser_refuses_and_accepts_the_answer_shapes(
 
 
 def test_llm_the_strict_parser_catches_a_non_finite_answer(engine: Engine, run: str) -> None:
-    """A non-finite number cannot range-check first: ``1e999`` parses to ``inf`` (round-3)."""
+    """A non-finite number cannot range-check first: ``1e999`` parses to ``inf``."""
     # A ``1e999`` literal in the wire body, not json.dumps (which writes the Infinity constant
     # the envelope parser already refuses).
     body = (
@@ -699,7 +699,7 @@ def test_llm_the_strict_parser_catches_a_non_finite_answer(engine: Engine, run: 
     assert row.status == "failed" and row.reason_code == "classifier_value_non_finite"
 
 
-# ------------------------------------------------------- the unbounded wire integer (S-62a-r F-01)
+# ------------------------------------------------------- the unbounded wire integer
 
 # A JSON integer literal wider than a C double: ``json.loads`` parses it exactly, and ``float()``
 # on it raises ``OverflowError``. The seam contract maps it to a coded refusal, never exit 70.
@@ -823,13 +823,13 @@ def test_llm_the_strict_parser_refuses_a_wrong_kind(
     engine.run(scenario, daemon, **SITE)
 
 
-# ------------------------------------------------- the recorded reply shape (S-82 round-1 F-1)
+# ------------------------------------------------- the recorded reply shape
 
 # One recorded ``autotrust-jev:35b`` member record (``proving/jev-probe/35b/member_records.json``,
-# member ``c26v1-g-0137``, read 2026-12-01 on the pinned digest of S-82 round-1 §3): the option
+# member ``c26v1-g-0137``, read 2026-12-01 on the pinned digest): the option
 # ids, the numerics and the reported option id only -- no member text rides here (a recorded
 # decision). The pinned build answers a choice question with ``probabilities`` as a JSON object
-# keyed by the option id (design round-3 section 2.x); this is the recorded real shape, not a
+# keyed by the option id; this is the recorded real shape, not a
 # synthetic one.
 RECORDED_PROBABILITIES = {
     "allow": 0.4612620552809585,
@@ -876,7 +876,7 @@ def test_llm_the_parser_reads_the_recorded_reply_object_shape(run: str) -> None:
 
 
 def test_llm_the_parser_refuses_the_recorded_shape_failure_modes(run: str) -> None:
-    """The object shape keeps every validation a malformed reply must fail closed on (F-1)."""
+    """The object shape keeps every validation a malformed reply must fail closed on."""
     cases: list[tuple[dict[str, Any], str]] = [
         # a key the pinned criteria name is gone (missing key)
         (
@@ -1050,7 +1050,7 @@ def test_llm_classify_fixed_overrides_the_row_reason_only_for_the_shape_refusal(
     engine.run(scenario, daemon, **SITE)
     rows = engine.rows()
     assert [row.status for row in rows] == ["failed", "failed", "ok"]
-    # The probe row vocabulary (round-5 design section 1.2): the 400 shape refusal carries the
+    # The probe row vocabulary: the 400 shape refusal carries the
     # override; every other non-pass outcome carries the ledger's ``probe_daemon_error``.
     assert [row.reason_code for row in rows] == [PROBE_OVERRIDE, PROBE_DAEMON_ERROR, None]
 
@@ -1058,7 +1058,7 @@ def test_llm_classify_fixed_overrides_the_row_reason_only_for_the_shape_refusal(
 def test_llm_classify_fixed_rows_probe_daemon_error_for_every_non_pass_status(
     engine: Engine, run: str
 ) -> None:
-    """S-40r addendum 2 / round-5 design section 1.2: the probe entry's non-pass ledger rows.
+    """The probe entry's non-pass ledger rows.
 
     A 404, a 401 and a 5xx each raise their intrinsic C-06 classes (the probe's pass-set
     discrimination runs on the raised classes) while the row carries ``probe_daemon_error``.
@@ -1104,7 +1104,7 @@ def test_llm_classify_fixed_the_budget_cap_rows_probe_daemon_error(
 def test_llm_classify_fixed_sends_a_malformed_questions_payload_as_given(
     engine: Engine, run: str
 ) -> None:
-    """The probe's deliberate payloads are sent, never validated (round-3 design section 5.3)."""
+    """The probe's deliberate payloads are sent, never validated."""
     daemon = _daemon(decision_replies=[error_reply(400)])
 
     async def scenario(client: DaemonClient, listener: LoopbackDaemon) -> None:
@@ -1134,7 +1134,7 @@ def test_llm_classify_fixed_refuses_a_state_outside_the_documented_shape(
 def test_llm_classify_leaves_no_request_or_answer_text_anywhere(
     engine: Engine, run: str, llm_log: pytest.LogCaptureFixture
 ) -> None:
-    """A shape-invalid, failed, route-refused and identity-changed call: DoD 3 sinks (F-41)."""
+    """A shape-invalid, failed, route-refused and identity-changed call, at every sink."""
     poisoned = _answers(**{f"{CHOICE_QUESTION_ID}__choice": CHOICE_MARK})
     daemon = _daemon(
         decision_replies=[

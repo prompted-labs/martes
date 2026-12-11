@@ -1,4 +1,4 @@
-"""The embedding-digest seam, end to end on the real producer (ruling D1 §1.5).
+"""The embedding-digest seam, end to end on the real producer.
 
 The unit doubles used to supply ``sha256:``-prefixed digests while every real producer emits the
 bare 64-hex identity form, so the unit lane structurally could not see the point constructor's

@@ -25,8 +25,10 @@ from typing import Final
 
 from martes.cli.alerts import evaluate_run, start_monitor
 from martes.config import ConfigInvalid, LoadedConfig
+from martes.contracts.eval_verdict import EvalVerdict
 from martes.eval import EvalSetInvalid, MemberRecord, load_set, run_eval
 from martes.obs import emit_result, new_event_loop
+from martes.obs.results import ResultValue
 from martes.orchestrate import open_triage_services
 
 __all__ = ["COMMAND", "run"]
@@ -39,6 +41,13 @@ def _emit(record: MemberRecord) -> None:
     emit_result(COMMAND, record.fields(), run_id=record.run_id)
 
 
+def _emit_verdict(row: EvalVerdict) -> None:
+    """One limb row as a ``limb`` result record: the ``eval_verdict`` fields and nothing else."""
+    fields: dict[str, ResultValue] = dict(row.model_dump(mode="json"))
+    fields["record"] = "limb"
+    emit_result(COMMAND, fields, run_id=row.run_id)
+
+
 async def _eval(name: str, config: LoadedConfig) -> int:
     try:
         eval_set = load_set(name)
@@ -48,7 +57,9 @@ async def _eval(name: str, config: LoadedConfig) -> int:
     monitor = start_monitor(config)
     try:
         async with open_triage_services(config) as services:
-            report = await run_eval(eval_set, config, services, on_record=_emit)
+            report = await run_eval(
+                eval_set, config, services, on_record=_emit, on_verdict=_emit_verdict
+            )
     finally:
         evaluate_run(monitor, observation_id)
     emit_result(COMMAND, report.summary_fields())

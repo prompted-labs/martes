@@ -1,7 +1,7 @@
-"""The embedding-role cases of S-21 (plan S-13): PT-5 (a) to (e) and PT-1 (c) on `/api/embed`.
+"""The embedding-role cases of S-21: PT-5 (a) to (e) and PT-1 (c) on `/api/embed`.
 
 Each runs its legs in the test-runner container through the real C-04 transport and C-06 client,
-on a test layer derived from the verifier's base site layer. Payloads are shipped fixtures only;
+on a test layer derived from the runner's base site layer. Payloads are shipped fixtures only;
 no vector, text or image is recorded.
 """
 
@@ -74,9 +74,9 @@ def test_pt5_c_throughput_and_memory(live_case: Authorisation) -> None:
 
 @pytest.mark.live
 def test_pt5_d_image_input_path(live_case: Authorisation) -> None:
-    """(d) Whether an image input path exists through `/api/embed`. A negative result goes to the operator as Q-1, not an M0 failure.
+    """(d) Whether an image input path exists through `/api/embed`. A negative result goes to the operator, not an M0 failure.
 
-    Raw `/api/embed` requests through the product zone: the same shipped text twice (determinism), then with a shipped crop in an `images` field, then with a second crop. The path exists only if it is answered 200, the vector differs from the text-only one and two images differ. Refused by the zone, rejected by the daemon, ignored and inconclusive are all negative and go to the operator as Q-1.
+    Raw `/api/embed` requests through the product zone: the same shipped text twice (determinism), then with a shipped crop in an `images` field, then with a second crop. The path exists only if it is answered 200, the vector differs from the text-only one and two images differ. Refused by the zone, rejected by the daemon, ignored and inconclusive are all negative and go to the operator.
     """  # noqa: E501
     spec = case("PT-5.d")
     with LiveHarness.open(spec, live_case) as h:

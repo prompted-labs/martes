@@ -13,6 +13,51 @@ Notes
 {% for n in v.notes %}
 {{ ("* " ~ n)|wrap }}
 {% endfor %}
+{% if v.paper_note %}
+{{ ("* " ~ v.paper_note)|wrap }}
+{% endif %}
+{% if v.retracted_banner %}
+
+{{ ("!! " ~ v.retracted_banner)|wrap }}
+{% endif %}
+{% if v.answer %}
+
+Answer
+Status {{ v.answer.status }}{{ (" (" ~ v.answer.reason ~ ")") if v.answer.reason else "" }}; sufficiency {{ v.answer.sufficiency }}
+{% for s in v.answer.sentences %}
+{{ (s ~ " [" ~ v.answer.sentence_numbers[loop.index0]|join(", ") ~ "]")|wrap(2) }}
+{% endfor %}
+{% endif %}
+{% if v.coverage_status %}
+
+Coverage
+Status {{ v.coverage_status }}; rounds {{ v.coverage_rounds }}; window {{ v.window_size }}
+{{ v.coverage_scope|wrap }}
+{% if lvl >= 2 and v.window %}
+Window subjects:
+{% for member in v.window %}
+  - {{ member }}
+{% endfor %}
+{% endif %}
+Gaps: {{ v.coverage_gaps|length }}
+{% if lvl >= 2 and v.coverage_gaps %}
+{% for g in v.coverage_gaps %}
+  - {{ g.label }}{{ (" (provider " ~ g.provider_id ~ ")") if g.provider_id else "" }}
+{% endfor %}
+{% endif %}
+DOI outcomes: {{ v.doi_outcomes|length }}
+{% if lvl >= 2 and v.doi_outcomes %}
+{% for d in v.doi_outcomes %}
+  - {{ d.doi }}: {{ d.state }}{{ (" (" ~ d.reason ~ ")") if d.reason else "" }}{{ " RETRACTED" if d.retracted else "" }}
+{% endfor %}
+{% endif %}
+{% if lvl >= 2 and v.render_options %}
+Render options:
+{% for k, val in v.render_options %}
+  - {{ k }}: {{ val }}
+{% endfor %}
+{% endif %}
+{% endif %}
 
 Sources
 {% for s in v.sources %}
@@ -34,7 +79,7 @@ Candidates ({{ v.candidates|length }}, in ranker order)
     missing: {{ c.missing|join(", ") }}
 {% endif %}
 {% for p in c.properties %}
-    {{ p.property_id }} ({{ p.label }}): {{ (p.value ~ " " ~ p.unit) if p.value else "-" }}; {{ p.status }}; confidence {{ p.confidence_label }}
+    {{ p.property_id }} ({{ p.label }}): {{ (p.value ~ " " ~ p.unit) if p.value else "-" }}; {{ p.status }}; {{ v.property_axis_label|lower }} {{ p.confidence_label }}
 {% for i in p.evidence_ids %}
         cites {{ i }}
 {% endfor %}
@@ -66,7 +111,12 @@ Sensitivity ({{ v.sensitivity|length }} perturbations; top changed under {{ v.to
 Evidence cited ({{ v.evidence|length }})
 {% for e in v.evidence %}
   [{{ e.number }}] {{ e.evidence_id }}
-{% if e.known %}
+{% if e.paper %}
+      paper: DOI {{ e.doi }}; page {{ e.page }}
+      publication {{ e.publication_id }}; retrieved via {{ e.retrieved_via }}
+      span {{ e.span_id }}
+      sentence hash {{ e.sentence_hash }}
+{% elif e.known %}
       {{ e.provider }} {{ e.database_version }}; retrieved {{ e.retrieved_at }}
       {{ e.source_url }}
 {% else %}

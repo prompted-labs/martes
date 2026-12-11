@@ -1,6 +1,6 @@
 """The catalog entries of the M1 preparation cases, criterion verbatim.
 
-The criterion text is the S-54, S-55 and S-56 step text and the change record (markdown emphasis
+The criterion text is the S-54, S-55 and S-56 step text (markdown emphasis
 dropped); each live test's docstring carries the same text (``test_prep_case_catalog`` checks it).
 
 Ids: ``S-54.preread`` and ``PT-11.a.reach`` (S-54), ``S-55.devmode`` (S-55) and
@@ -41,7 +41,7 @@ DEVMODE: Final = (
 )
 
 PINEVIDENCE: Final = (
-    # The S-56 step text as revised (the plan record, C-3 Route A): the case runs
+    # The S-56 step text as revised: the case runs
     # in a keyed engine one-off, the report is relayed key-free, and the old "No engine and no
     # ranker" clause is re-read as "no engine service is started; the ranker does not run".
     "Run the S-53a case inside a keyed engine one-off (`docker compose run engine`; C-3 Route A, "

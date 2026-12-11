@@ -1,4 +1,4 @@
-"""C-18 ``render``: the master result and its six renders (plan S-46; DoD 5, 7; F-39; K-14).
+"""C-18 ``render``: the master result and its six renders.
 
 Offline: the evidence, the dossiers and the ranking are built in memory and nothing is fetched.
 The checks: order and membership come from the ``RankResult`` only; six renders come from one
@@ -185,6 +185,9 @@ def make_world(settings: RankSettings | None = None) -> World:
 
 WORLD = make_world()
 EVIDENCE = {s.record.evidence_id: s.record for s in WORLD.snapshot.records}
+# No fixture publication is retracted; ``render`` still requires the set (I-14), so every call
+# below passes this one.
+RETRACTED: frozenset[str] = frozenset()
 
 
 def versions() -> Versions:
@@ -251,7 +254,9 @@ def build(
 
 
 def texts(result: MasterResult, verbosity: str = "standard") -> dict[tuple[str, str], str]:
-    return render_all(result, RenderSettings(verbosity=verbosity), evidence=EVIDENCE)
+    return render_all(
+        result, RenderSettings(verbosity=verbosity), evidence=EVIDENCE, retracted=RETRACTED
+    )
 
 
 # --- order and membership: the RankResult's alone (K-14) --------------------------------------
@@ -384,7 +389,7 @@ def test_the_master_result_json_round_trips_and_is_labelled() -> None:
     assert master_result_hash(parse_master_result(text)) == master_result_hash(result)
 
 
-# The M2 result version (plan S-88): a martes.result/2 document takes its own validate path
+# The M2 result version: a martes.result/2 document takes its own validate path
 # through the parse dispatch, and the refused case widens to martes.result/3 — nothing removed.
 
 
@@ -482,20 +487,31 @@ def test_verbosity_adds_sections_and_never_candidates() -> None:
         for fmt in FORMATS:
             lengths = []
             for verbosity in VERBOSITIES:
-                text = render(result, RenderSettings(style, fmt, verbosity), evidence=EVIDENCE)
+                text = render(
+                    result,
+                    RenderSettings(style, fmt, verbosity),
+                    evidence=EVIDENCE,
+                    retracted=RETRACTED,
+                )
                 lengths.append(len(text))
                 assert all(f in text for f in ORDER), (style, fmt, verbosity)
             assert lengths == sorted(lengths) and len(set(lengths)) == 3, (style, fmt)
-    brief = render(result, RenderSettings("pi", "terminal", "brief"), evidence=EVIDENCE)
+    brief = render(
+        result, RenderSettings("pi", "terminal", "brief"), evidence=EVIDENCE, retracted=RETRACTED
+    )
     assert "widest band gap" not in brief
-    full = render(result, RenderSettings("pi", "terminal", "full"), evidence=EVIDENCE)
+    full = render(
+        result, RenderSettings("pi", "terminal", "full"), evidence=EVIDENCE, retracted=RETRACTED
+    )
     assert "widest band gap" in full and "cand:SiO2:sg152" in full
 
 
 def test_the_styles_differ_and_the_audit_view_prints_the_ids() -> None:
     result = build()
-    pi = render(result, RenderSettings("pi", "terminal"), evidence=EVIDENCE)
-    audit = render(result, RenderSettings("audit", "terminal"), evidence=EVIDENCE)
+    pi = render(result, RenderSettings("pi", "terminal"), evidence=EVIDENCE, retracted=RETRACTED)
+    audit = render(
+        result, RenderSettings("audit", "terminal"), evidence=EVIDENCE, retracted=RETRACTED
+    )
     assert pi != audit and "AUDIT VIEW" in audit and "CANDIDATE SHORTLIST" in pi
     assert all(i in audit for i in WORLD.gap.values())
     assert WORLD.outcome.result.rank_list_hash in audit
@@ -506,9 +522,12 @@ def test_a_terminology_map_changes_the_words_and_nothing_else() -> None:
     result = build()
     plain = RenderSettings(terminology=load_terminology("plain_language"))
     for fmt in FORMATS:
-        default = render(result, RenderSettings(format=fmt), evidence=EVIDENCE)
+        default = render(result, RenderSettings(format=fmt), evidence=EVIDENCE, retracted=RETRACTED)
         mapped = render(
-            result, RenderSettings(format=fmt, terminology=plain.terminology), evidence=EVIDENCE
+            result,
+            RenderSettings(format=fmt, terminology=plain.terminology),
+            evidence=EVIDENCE,
+            retracted=RETRACTED,
         )
         assert "energy gap between filled and empty electron states" in mapped
         assert "energy gap between filled" not in default and "band gap" in default
@@ -522,7 +541,12 @@ def test_a_terminology_map_changes_the_words_and_nothing_else() -> None:
 def test_the_audit_view_labels_every_aspect_with_the_terminology_too() -> None:
     result = build()
     plain = load_terminology("plain_language")
-    audit = render(result, RenderSettings("audit", "md", terminology=plain), evidence=EVIDENCE)
+    audit = render(
+        result,
+        RenderSettings("audit", "md", terminology=plain),
+        evidence=EVIDENCE,
+        retracted=RETRACTED,
+    )
     assert "mass per volume" in audit and "plain\\_language" in audit  # the label, and the map used
 
 
@@ -535,11 +559,23 @@ def test_a_terminology_label_is_escaped_like_any_other_value(tmp_path: Path) -> 
     )
     terminology = load_terminology(str(path), layer="scientist")
     result = build()
-    html = render(result, RenderSettings("pi", "html", terminology=terminology), evidence=EVIDENCE)
+    html = render(
+        result,
+        RenderSettings("pi", "html", terminology=terminology),
+        evidence=EVIDENCE,
+        retracted=RETRACTED,
+    )
     assert "&lt;b&gt;bold&lt;/b&gt;" in html and "<b>bold" not in html
-    md = render(result, RenderSettings("pi", "md", terminology=terminology), evidence=EVIDENCE)
+    md = render(
+        result,
+        RenderSettings("pi", "md", terminology=terminology),
+        evidence=EVIDENCE,
+        retracted=RETRACTED,
+    )
     assert "[x](https://evil.example)" not in md and "\\[x\\]" in md and "\\|" in md
-    terminal = render(result, RenderSettings("pi", "terminal", terminology=terminology))
+    terminal = render(
+        result, RenderSettings("pi", "terminal", terminology=terminology), retracted=RETRACTED
+    )
     assert label in terminal  # plain text: nothing to escape, nothing to execute
 
 
@@ -616,29 +652,39 @@ def test_f39_no_active_href_is_ever_emitted_for_a_hostile_link(url: str) -> None
     result = build()
     hostile = _hostile_evidence(url)
     for style in STYLES:
-        page = render(result, RenderSettings(style, "html", "full"), evidence=hostile)
+        page = render(
+            result, RenderSettings(style, "html", "full"), evidence=hostile, retracted=RETRACTED
+        )
         assert "href=" not in page
-        md = render(result, RenderSettings(style, "md", "full"), evidence=hostile)
+        md = render(
+            result, RenderSettings(style, "md", "full"), evidence=hostile, retracted=RETRACTED
+        )
         assert "](" not in md
 
 
 def test_f39_an_http_or_https_link_is_the_only_href_and_is_escaped_and_hardened() -> None:
     result = build()
     for style in STYLES:
-        page = render(result, RenderSettings(style, "html", "full"), evidence=EVIDENCE)
+        page = render(
+            result, RenderSettings(style, "html", "full"), evidence=EVIDENCE, retracted=RETRACTED
+        )
         hrefs = re.findall(r'href="([^"]*)"', page)
         assert hrefs, style
         assert all(re.match(r"https?://", h) for h in hrefs), hrefs
         assert all("&amp;" in h and "&b=" not in h for h in hrefs)  # the query's & is escaped
         assert 'rel="noopener noreferrer"' in page
         assert "default-src 'none'" in page  # no script, image, frame or connection can load
-        md = render(result, RenderSettings(style, "md", "full"), evidence=EVIDENCE)
+        md = render(
+            result, RenderSettings(style, "md", "full"), evidence=EVIDENCE, retracted=RETRACTED
+        )
         assert re.search(r"\]\(https://example\.org/", md)
 
 
 def test_an_evidence_id_the_render_was_not_given_is_listed_without_a_link() -> None:
     result = build()
-    page = render(result, RenderSettings("audit", "html", "full"), evidence=None)
+    page = render(
+        result, RenderSettings("audit", "html", "full"), evidence=None, retracted=RETRACTED
+    )
     assert "href=" not in page and "record not in the evidence set" in page
     assert all(i in page for i in WORLD.gap.values())
 
@@ -651,14 +697,18 @@ def test_f39_html_is_autoescaped() -> None:
     nasty = '<script>alert("x")</script> <img src=x onerror=y> & "quoted"'
     result = _with_sentence(nasty)
     for style in STYLES:
-        page = render(result, RenderSettings(style, "html", "full"), evidence=EVIDENCE)
+        page = render(
+            result, RenderSettings(style, "html", "full"), evidence=EVIDENCE, retracted=RETRACTED
+        )
         assert "<script" not in page.lower() and "<img" not in page.lower()
         assert "&lt;script&gt;" in page and "&lt;img src=x onerror=y&gt;" in page
         assert "&amp; &#34;quoted&#34;" in page
 
 
 def test_a_page_carries_one_style_block_and_no_script() -> None:
-    page = render(build(), RenderSettings("pi", "html", "full"), evidence=EVIDENCE)
+    page = render(
+        build(), RenderSettings("pi", "html", "full"), evidence=EVIDENCE, retracted=RETRACTED
+    )
     assert "<script" not in page.lower()
     assert page.count("<style>") == 1
 
@@ -667,7 +717,9 @@ def test_a_page_carries_one_style_block_and_no_script() -> None:
 def test_control_and_bidi_characters_never_reach_the_output(fmt: str) -> None:
     result = _with_sentence("Red \x1b[31mtext\x1b[0m ‮evil‬ and\x07 bell \x00 nul 3.6")
     for style in STYLES:
-        text = render(result, RenderSettings(style, fmt, "full"), evidence=EVIDENCE)
+        text = render(
+            result, RenderSettings(style, fmt, "full"), evidence=EVIDENCE, retracted=RETRACTED
+        )
         assert not re.search(r"[\x00-\x08\x0b-\x1f\x7f-\x9f‪-‮⁦-⁩]", text)
         assert "text" in text
 
@@ -677,7 +729,9 @@ def test_markdown_in_a_sentence_cannot_make_a_link_or_a_table_break() -> None:
         "[click](https://evil.example/x) | a | b | # heading ![i](x) `code` *b*"
     )
     for style in STYLES:
-        md = render(result, RenderSettings(style, "md", "full"), evidence=EVIDENCE)
+        md = render(
+            result, RenderSettings(style, "md", "full"), evidence=EVIDENCE, retracted=RETRACTED
+        )
         assert "[click](" not in md and "![i](" not in md and "evil.example" in md
         assert "`code`" not in md and "*b*" not in md
         assert "\\[click\\]" in md
@@ -687,7 +741,9 @@ def test_a_longest_sentence_wraps_in_the_terminal_and_breaks_no_render() -> None
     result = _with_sentence("word " * 199)  # the contract allows 1000 characters
     for style in STYLES:
         for fmt in FORMATS:
-            text = render(result, RenderSettings(style, fmt, "full"), evidence=EVIDENCE)
+            text = render(
+                result, RenderSettings(style, fmt, "full"), evidence=EVIDENCE, retracted=RETRACTED
+            )
             if fmt == "terminal":
                 assert max(len(line) for line in text.splitlines()) < 200
 
@@ -707,13 +763,13 @@ def test_an_unknown_style_format_or_verbosity_is_refused_with_a_fixed_code(
     settings: RenderSettings, code: str
 ) -> None:
     with pytest.raises(RenderInvalid) as caught:
-        render(build(), settings)
+        render(build(), settings, retracted=RETRACTED)
     assert caught.value.reason_code == code
 
 
 def test_only_a_master_result_renders_and_codes_are_closed() -> None:
     with pytest.raises(RenderInvalid) as caught:
-        render({"candidates": []}, RenderSettings())  # type: ignore[arg-type]
+        render({"candidates": []}, RenderSettings(), retracted=RETRACTED)  # type: ignore[arg-type]
     assert caught.value.reason_code == "result_invalid"
     with pytest.raises(ValueError, match="unknown render reason code"):
         RenderInvalid("nope")
@@ -737,7 +793,7 @@ def test_the_stage_span_carries_only_the_stage_name(monkeypatch: pytest.MonkeyPa
     provider.add_span_processor(SimpleSpanProcessor(exporter))
     tracer = provider.get_tracer("martes")
     monkeypatch.setattr(trace, "get_tracer", lambda *_a, **_k: tracer)
-    render(build(), RenderSettings())
+    render(build(), RenderSettings(), retracted=RETRACTED)
     finished = exporter.get_finished_spans()
     assert [s.name for s in finished] == ["render_result"]
     assert dict(finished[0].attributes or {}) == {"stage": "render"}

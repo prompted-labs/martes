@@ -1,4 +1,4 @@
-"""In-container legs: registered functions the test-runner runs for a host-side case (plan S-13).
+"""In-container legs: registered functions the test-runner runs for a host-side case.
 
 A **leg** is the part of a live case that runs in the test-runner container: the image is the
 engine image plus ``martes/tests/`` (S-10, A7), on the same ``egress`` and ``internal``

@@ -1,4 +1,4 @@
-"""F-07, F-23 and DoD 2 service-zone: the egress controls on the S-17 lane (plan S-13).
+"""F-07, F-23 and the service-zone case: the egress controls on the S-17 lane.
 
 Each case is one test-runner leg (``legs_egress_controls``) running the real C-04 transport
 in-process: the package policy, the real address rule, ``pin_internal_endpoint``. Canary

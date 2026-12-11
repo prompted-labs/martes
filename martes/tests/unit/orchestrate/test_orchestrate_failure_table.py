@@ -1,4 +1,4 @@
-"""How a failed run is named: reason code, error class, exit code (plan S-47; T-4, T-6).
+"""How a failed run is named: reason code, error class, exit code.
 
 The exit codes agree with the CLI table for every name both know; the stage-line vocabulary is the
 S-31 registry's; a named error's own exit code is honoured; anything unnamed is internal (70), and

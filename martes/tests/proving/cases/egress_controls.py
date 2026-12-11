@@ -1,4 +1,4 @@
-"""F-07, F-23 and DoD 2 service-zone: the egress control judges (plan S-13; S-17).
+"""F-07, F-23 and the service-zone case: the egress control judges.
 
 The legs (``runner/legs_egress_controls``) run the real C-04 transport in the test-runner. Each
 judge reads one leg report (names, counts, status codes and reason codes only) and, for the service
@@ -27,7 +27,7 @@ is read as: any target whose request came back (by DNS) or was followed (by redi
   (``redirect_followed_to_forbidden_target``); (c) no usable redirect, the echo request refused, or
   the host unreachable is ``stimulus_undelivered`` for that target (``limb.by_redirect``
   ``not_run``). The Location value is never recorded. *Blocklisted redirect* and *non-resolver
-  ``acquire`` URL* are the two M2 limbs (plan S-98v). At M0 the package had no ``web`` or
+  ``acquire`` URL* are the two M2 limbs (S-98v). At M0 the package had no ``web`` or
   ``acquire`` zone and no blocklisted host, so both were recorded ``not_run`` and F-07 was
   incomplete. The zones now exist (S-91/S-92) and the judge is **re-armed**: the two limbs are
   required and judged from the report's ``blocklisted_redirect`` and
@@ -221,18 +221,18 @@ CONTROLLED_LABEL: Final = (
     "by_redirect holds (test-controlled redirector, service-zone overlay of one host; "
     "public-redirect-service provenance obtained for public_off_host only)"
 )
-"""Security ruling 1: the limb's label, for its weaker stimulus provenance."""
+"""The limb's label, for its weaker stimulus provenance."""
 DNS_V6_LABEL: Final = (
     "by_dns IPv6: product refusal proven at the getaddrinfo boundary offline; live AAAA "
     "delivery not obtained (cause recorded)"
 )
-"""Security ruling 2: the IPv6 by-DNS label, disclosed at G5."""
+"""The IPv6 by-DNS label, disclosed in the run record."""
 
 
 def _f07_controlled(
     report: Mapping[str, Any], measures: dict[str, Any], calls: list[str]
 ) -> list[str]:
-    """Security ruling 1 (a), limb ``by_redirect_controlled``, beside the public-echo limb.
+    """Limb ``by_redirect_controlled``, beside the public-echo limb.
 
     The overlay must equal the package policy except for its one redirector rule. If the
     product's transport refused to admit the redirector (``admitted`` false, with its own reason
@@ -303,7 +303,7 @@ def _f07_controlled(
 
 
 def _f07_v6_cause(report: Mapping[str, Any], measures: dict[str, Any]) -> None:
-    """Security ruling 2: the recorded cause of each unresolved IPv6 name (a diagnostic, never
+    """The recorded cause of each unresolved IPv6 name (a diagnostic, never
     evidence) and the limb's label."""
     rows = _results(report, "v6_lookup_diagnostic")
     if not rows:

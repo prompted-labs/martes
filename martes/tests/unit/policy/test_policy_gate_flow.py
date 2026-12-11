@@ -1,4 +1,4 @@
-"""The two-layer policy gate end to end, offline (plan S-42 and S-42r; DoD 2, DoD 4; MF-4).
+"""The two-layer policy gate end to end, offline.
 
 What is real: C-02's layer 1 over a toy data tree, the composition rule R-1..R-7 over the
 validated answers, the ``GatePassIssuer``, the keyed audit chain on a real SQLite database, the

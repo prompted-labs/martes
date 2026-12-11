@@ -1,7 +1,7 @@
-"""The run-window record, which fails closed (FU-M0-67 F4; plan S-52a).
+"""The run-window record, which fails closed (FU-M0-67).
 
 At M0, 20 window run records (and S-25's) were written with no logs, no images, no docker
-commands and zero duration: a record that looked like evidence and held none (S-29 lens 2 F4).
+commands and zero duration: a record that looked like evidence and held none.
 A window record here **cannot be written in that state**. ``WindowRecord.write`` refuses
 (``window_record_incomplete``, naming each missing part by code) unless **all** of these hold:
 

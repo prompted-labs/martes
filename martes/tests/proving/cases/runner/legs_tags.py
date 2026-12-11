@@ -10,7 +10,7 @@ delete or list-for-change.
   response by the leg's own after-check hook while the host removes the copy through the guard;
   the real after-read must then refuse (``ModelIdentityChanged``);
 * ``embed_fixture`` -- F-34, after the run: one shipped fixture embedded on the user's embedding
-  tag (the base layer, unchanged) confirms it still works (amendment 4 item 4).
+  tag (the base layer, unchanged) confirms it still works.
 
 Reports hold counts, codes, tags, booleans and timings only.
 """

@@ -1,4 +1,4 @@
-# Build-context exclusions for martes images (plan S-10; amendment 1 item 2; consult C5).
+# Build-context exclusions for martes images.
 # Applies to every build whose context is martes/ and whose Dockerfile has no
 # <Dockerfile>.dockerignore beside it (the test-runner image). The engine and otlp-receiver
 # Dockerfiles carry their own file, which repeats the secret rules below: BuildKit uses the

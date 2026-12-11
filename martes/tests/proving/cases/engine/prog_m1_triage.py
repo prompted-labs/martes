@@ -1,4 +1,4 @@
-"""The M1 triage driver (S-53b): ``python -c <source> <mode> ...`` in the engine.
+"""The M1 triage program: ``python -c <source> <mode> ...`` in the engine.
 
 Runs the real ``run_triage`` (C-19) for one pinned product request, exactly as ``martes triage``
 runs it: the site layer arrives through the engine's environment (``MARTES_SITE_CONFIG``; the
@@ -28,7 +28,7 @@ Modes:
   ``truncated_providers`` (S-45 carries them into the hash; the fetch statuses are not
   persisted) -- the report says so, so a hash difference is explained evidence for the review,
   never a silent pass.
-* ``predicate`` -- the DoD 5 predicate script over a saved master result and
+* ``predicate`` -- the triage-result predicate script over a saved master result and
   the run's evidence rows: the shortlist, hazards, citations (with their source, retrieval time,
   database version and run row), evidence from Materials Project and OPTIMADE, and the versions.
   Flags are booleans and id lists; the host judge turns them into failures.
@@ -137,7 +137,7 @@ def _counts(result: MasterResult) -> dict[str, Any]:
     }
 
 
-# ------------------------------------------------------------------ the DoD 5 predicate
+# ------------------------------------------------------------------ the triage-result predicate
 
 
 def do_dod5_predicate(
@@ -147,7 +147,7 @@ def do_dod5_predicate(
     run_id: str,
     listed_optimade: Sequence[str],
 ) -> dict[str, Any]:
-    """The DoD 5 predicate (§ 6) over one master result and its run's evidence rows.
+    """The triage-result predicate over one master result and its run's evidence rows.
 
     Reads only ids, counts, booleans and hashes; neither the master result nor the reported
     facts carry request or member text (a recorded decision). ``listed_optimade`` are the
@@ -318,16 +318,16 @@ def _rerank(config: LoadedConfig, master_path: Path, run_id: str) -> dict[str, A
 
 
 def _render(config: LoadedConfig, master_path: Path, text: str) -> dict[str, Any]:
-    """DoD 7's six renders of one master result: lengths, counts of the request text, nothing
-    rendered anywhere. The request text is read in the engine at run time (MF-3; a recorded
-    decision) and only its occurrence count is reported. F-39: the HTML render is non-empty and
+    """The six renders of one master result: lengths, counts of the request text, nothing
+    rendered anywhere. The request text is read in the engine at run time and only its
+    occurrence count is reported. F-39: the HTML render is non-empty and
     no render
     carries the request text."""
     from martes.render.engine import render_all
 
     result = MasterResult.model_validate_json(Path(master_path).read_text(encoding="utf-8"))
     settings = TriageSettings.from_config(config, None)
-    all_renders = render_all(result, settings.render)
+    all_renders = render_all(result, settings.render, retracted=frozenset())
     counts = {f"{style}.{fmt}": body.count(text) for (style, fmt), body in all_renders.items()}
     total_hits = sum(counts.values())
     return {

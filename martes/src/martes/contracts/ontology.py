@@ -23,8 +23,8 @@ TermName = Annotated[
     str, StringConstraints(pattern=r"^[A-Za-z][A-Za-z0-9]{0,63}$", min_length=1, max_length=64)
 ]
 
-# The classes round 1 §2.1 fixes, plus round 2 §B.2's ``Crop`` and the M3 open-vocabulary anchors
-# ``VocabularyTerm`` and ``Condition`` (round 3 §9). A later version may add terms; none of these
+# The core classes, plus ``Crop`` and the M3 open-vocabulary anchors
+# ``VocabularyTerm`` and ``Condition``. A later version may add terms; none of these
 # may disappear.
 REQUIRED_CLASSES: Final = frozenset(
     {

@@ -1,6 +1,6 @@
 {
   "policy": "martes.m1-alerts/1",
-  "description": "The M1 alert set (the requirements), the absent rows with reasons, and the F-13 withheld write-up key (the change record). Data only. C-23 evaluates each row per run and over alerts.window_runs; this file pins, for every row, the key, the default, the comparison, the window, the aggregation and the forced-crossing method. A default marked source 'design' is pinned by the cited source. A default marked source 'chosen' is operational judgement with no design number behind it; it is revisited at M1 closure against the first credited window and any change is recorded as a new entry in the alert decisions record.",
+  "description": "The M1 alert set (the requirements), the absent rows with reasons, and the F-13 withheld write-up key (the change record). Data only. C-23 evaluates each row per run and over alerts.window_runs; this file pins, for every row, the key, the default, the comparison, the window, the aggregation and the forced-crossing method. A default marked source 'design' is pinned by the cited source. A default marked source 'chosen' is operational judgement with no design number behind it; it is revisited at M1 closure against the first counted window and any change is recorded as a new entry in the alert decisions record.",
   "documents": {
     "design": { "file": "the design record", "sha256": "a21499e58e00beaf1674c80051f5d99a77a8d1bf7906be6a043090066bd48e9f" },
     "g1_card": { "file": "the change record", "sha256": "d67b44c3a3aa22eebd25fb15aa3071b24894812e9edb3428899dfba5a62b5534" },
@@ -32,7 +32,7 @@
       "default": 0.05,
       "domain": { "type": "number", "minimum": 0, "maximum": 1 },
       "source": "design",
-      "source_detail": "G1 amendment 1 section 8: the PT-1 (b) validity bar is 5% failure for a single typed output",
+      "source_detail": "the PT-1 (b) validity bar is 5% failure for a single typed output",
       "numerator": "typed-output validator failures in the window (typed_output_failed and the output-attempt failures of the typed steps)",
       "denominator": "typed model calls in the window",
       "aggregation": "sum of numerators over the window divided by sum of denominators",
@@ -58,7 +58,7 @@
       "default": 0.1,
       "domain": { "type": "number", "minimum": 0, "maximum": 1 },
       "source": "chosen",
-      "source_detail": "no design number. The G1 amendment 1 section 4 false-refusal bars are priced separately (G-fr) and are not this alert. A refusal rate above one request in ten in any category is an unexpected-refusal signal.",
+      "source_detail": "no design number. The false-refusal bars are priced separately (G-fr) and are not this alert. A refusal rate above one request in ten in any category is an unexpected-refusal signal.",
       "numerator": "refusals of the category in the window (policy_refused with that category)",
       "denominator": "classified requests in the window",
       "aggregation": "per category (eight ids, allow excluded): sum of numerators over the window divided by classified requests; crossed when any category crosses; the event names the category",
@@ -170,23 +170,23 @@
         "key": "f13.withheld_writeup_max",
         "default": 2,
         "domain": { "type": "integer", "minimum": 0 },
-        "source": "G1 amendment 1 section 8: withheld ≤ 2 of 21 (about 10%), fixed before the credited runs"
+        "source": "withheld ≤ 2 of 21 (about 10%), fixed before the counted runs"
       }
     ],
     "run_set": {
       "runs": 21,
       "requests": 7,
       "runs_per_request": 3,
-      "fixed_by": "G1 amendment 1 section 8 and card DoD 5: every live martes triage run of the 7 pinned product requests on the credited M1 pin, 3 per request"
+      "fixed_by": "every live martes triage run of the 7 pinned product requests on the counted M1 pin, 3 per request"
     },
     "rules": [
       "withheld rate = runs ending writeup_status withheld(validation) divided by runs that reached the write-up stage. Runs that fail earlier (exit 2, 3, 4, 7 or 8) are listed and excluded from the rate's denominator.",
       "the count of withheld runs in the 21-run set must be at most f13.withheld_writeup_max.",
       "no pinned request is withheld in all 3 of its runs (for each of the 7 requests, withheld runs are fewer than 3).",
       "a withheld run is never replaced. A run replaced for an infrastructure failure is replaced once, and both runs are recorded.",
-      "the observed rate and its upper bound go in the README (amendment 1 section 8)."
+      "the observed rate and its upper bound go in the README."
     ],
-    "changeable": "only by a new amendment recorded before the credited runs; a changed number after a result is a new amendment with the first result kept",
-    "open_detail": "if fewer than 21 runs reach the write-up stage, the count cap still applies to the 21-run set, and the rate uses the denominator actually reached; amendment 1 section 8 does not say how a run that failed early is replaced (only infrastructure failures are replaced). Recorded as a non-blocking question in the S-31 decisions record."
+    "changeable": "only by a new entry recorded before the counted runs; a changed number after a result is a new entry with the first result kept",
+    "open_detail": "if fewer than 21 runs reach the write-up stage, the count cap still applies to the 21-run set, and the rate uses the denominator actually reached; the run-set rule does not say how a run that failed early is replaced (only infrastructure failures are replaced). Recorded as a non-blocking question in the S-31 decisions record."
   }
 }

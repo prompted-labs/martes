@@ -24,18 +24,32 @@ def _shipped_document() -> dict[str, Any]:
     return document
 
 
-def test_the_shipped_profile_loads_with_its_version_and_five_properties() -> None:
+def test_the_shipped_profile_loads_registry_wide() -> None:
     profile = M3Profile.from_package()
-    assert profile.profile_id == "profile.m3.1"
-    assert profile.profile_version == "1.2.0"
+    assert profile.profile_id == "profile.m3.2"
+    assert profile.profile_version == "1.3.0"
     assert profile.property_ids == (
+        "band_gap",
         "specific_capacity",
         "average_voltage",
         "ionic_conductivity",
         "electrical_conductivity",
+        "thermal_conductivity",
         "density",
+        "formation_energy",
+        "energy_above_hull",
+        "bulk_modulus",
+        "melting_point",
+        "zt",
+        "dielectric_constant",
+        "dielectric_constant_ionic",
+        "dielectric_constant_electronic",
+        "refractive_index",
+        "shear_modulus",
+        "number_of_elements",
+        "number_of_sites",
     )
-    assert profile.material_class == "battery_cathode"
+    assert profile.material_class == "unspecified"
 
 
 def test_every_profile_property_carries_the_registry_unit() -> None:
@@ -124,7 +138,8 @@ def test_the_unit_equivalents_map_a_spelling_to_its_canonical_unit() -> None:
     assert profile.canonical_unit("mAh g-1") == "mah/g"
     assert profile.canonical_unit("V") == "v"
     assert profile.canonical_unit("g/cm3") == "g/cm^3"
-    assert profile.canonical_unit("N/kg") == "N/kg"
+    # An undeclared spelling is its own canonical form, under the same fold the map is keyed by.
+    assert profile.canonical_unit("N/kg") == "n/kg"
 
 
 def test_a_profile_naming_an_unknown_property_is_refused() -> None:

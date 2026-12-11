@@ -1,6 +1,6 @@
 """Inline-context JSON-LD to RDF: the expander between the typed records and the store (D5).
 
-Design §2.1 correction (round 1 §6.1) is why this is product code and not a library call: a
+Design §2.1 correction is why this is product code and not a library call: a
 JSON-LD library *can* fetch a remote ``@context`` (rdflib's can; pyoxigraph's refuses one), so
 the design uses **no** JSON-LD parser at all. This expander reads only the terms an inline
 ``@context`` mapping declares, and it refuses a context it cannot resolve locally. No fetch is

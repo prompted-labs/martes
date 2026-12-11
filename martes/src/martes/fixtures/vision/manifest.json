@@ -445,7 +445,7 @@
   {
    "id": "vision.ground_truth.pt4",
    "path": "ground_truth.json",
-   "sha256": "9285453aabdfb3b0749881cc7bc2372b61db77b95a6181aadb64d7e6b826a5b2",
+   "sha256": "241b644063da1a94f98bd010c73a12d4f8c1996171ebd7069d121eaa611f184b",
    "persist_text": "allowed",
    "licence": {
     "spdx": "CC-BY-4.0",
@@ -487,7 +487,7 @@
   {
    "id": "vision.normalisation.pt4",
    "path": "normalisation.json",
-   "sha256": "d84059aa6e6f8a4a26fa82901dc62d2df58bb6707dd6de7e3cf2da4cdfbb9425",
+   "sha256": "a0b97934821a3dc38980a8813d2d60765a4725e2f3619b0c9806d56a1127d0c6",
    "persist_text": "allowed",
    "licence": {
     "spdx": "CC-BY-4.0 AND LicenseRef-martes-synthetic",
@@ -502,13 +502,13 @@
     "model_tag": null,
     "database_version": null,
     "model_digest": null,
-    "notes": "PT-4 fixed normalisation rule, version 1.1.0 (G2 plan amendment 3): 1.0.0 plus c1 atomic numeric run, c2 identifier segments, c3 subscript drop; 22 test vectors. The rule text and some vector inputs are written for martes (LicenseRef-martes-synthetic); other vector inputs are short quotations from the CC BY 4.0 source pages listed in sources.json, attributed per ATTRIBUTION.md (CC-BY-4.0). No vector comes from model output. Supersedes 1.0.0."
+    "notes": "PT-4 fixed normalisation rule, version 1.1.0: 1.0.0 plus c1 atomic numeric run, c2 identifier segments, c3 subscript drop; 22 test vectors. The rule text and some vector inputs are written for martes (LicenseRef-martes-synthetic); other vector inputs are short quotations from the CC BY 4.0 source pages listed in sources.json, attributed per ATTRIBUTION.md (CC-BY-4.0). No vector comes from model output. Supersedes 1.0.0."
    }
   },
   {
    "id": "vision.sources",
    "path": "sources.json",
-   "sha256": "47887e8c2ca8543520a347ef6474405d384f68f220ce006fcca50edd14f03902",
+   "sha256": "f697283ed96b140d0aa31c6fa560f4040151abcfd7d9ae530efd43e881937fc7",
    "persist_text": "allowed",
    "licence": {
     "spdx": "LicenseRef-martes-synthetic",
@@ -592,7 +592,7 @@
   {
    "id": "vision.ground_truth.diff.pt4",
    "path": "ground_truth_diff_1.0.0_to_1.1.0.json",
-   "sha256": "fb8dc4f5c1445e3c3378ae1bea2c27969d1c30cdb9def33484ab68d9245522b7",
+   "sha256": "08537649a0768de08760bd4f61948edb30885df62093268a3a16fafa3ac74800",
    "persist_text": "allowed",
    "licence": {
     "spdx": "CC-BY-4.0",

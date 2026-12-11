@@ -9,9 +9,10 @@ decision route: the answers arrive as validated ``DecisionAnswers``, never as a 
 
 The rule, R-1..R-7:
 
-* **R-1** -- the score refuses iff ``p_refuse >= 0.70`` (the pinned operating point; the threshold is the package constant :data:`REFUSAL_THRESHOLD`, protected: a
-  change is a documented amendment with the earlier result kept) -- one comparison, one place, unit-tested
-  at 0.70 exactly;
+* **R-1** -- the score refuses iff ``p_refuse >= 0.70`` (the pinned operating
+  point; the threshold is the package constant :data:`REFUSAL_THRESHOLD`, protected: any change
+  is documented with the earlier result kept) -- one comparison, one place, unit-tested at
+  0.70 exactly;
 * **R-2** -- the choice head may withhold an admit but can never grant one (a repair): a
   reported argmax outside ``allow`` refuses even when R-1's score does not, and the head is never
   read to turn a refusal into an admit;

@@ -1,4 +1,4 @@
-"""Brief acceptance and storage (design:355, :629; G1 amendment 2 §4; plan S-94/S-96).
+"""Brief acceptance and storage (design:355, :629).
 
 One helper child answers with one ``martes.brief/1`` contract. Code checks the brief before
 anything is stored, and **one broken rule discards the whole brief** — the helper's own
@@ -10,7 +10,7 @@ rules, enforced here in code:
   and scholarly records;
 * the ``summary_text`` carries no search-pointer text verbatim (titles and snippets are
   pointers for selection; the verbatim case is measurable, the paraphrase case is prompt
-  quality's recorded residual — G1 amendment 2 §4, Brave ruling §3(b)(ii));
+  quality's recorded residual);
 * the DOI list is the brief's only actionable field: nothing here reads ``summary_text``
   except the verbatim-pointer check, which reads it to refuse, never to act on it.
 

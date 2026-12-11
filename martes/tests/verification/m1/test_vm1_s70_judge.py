@@ -1,35 +1,33 @@
 """S-70-h5 Tests G and H -- the judge's decision preservation and its new refusal.
 
-Independent of the implementation: the finding is the review's, so the surfacing check is too.
+Independent of the implementation: the checks are written apart from the change they judge.
 Two obligations:
 
 * **Test G -- decision preservation (the negative control).** With ``leftover_refused == ()`` the
-  amended ``judge_s70_drill`` must produce a failure list **byte-identical** to the pre-amendment
-  function's on the same inputs. On the pin-29 member's recorded inputs, the new list must equal
-  the recorded pin-29 list **followed by exactly** the ``drill_leftover_refused_<tag>`` entries
+  amended ``judge_s70_drill`` must produce a failure list **byte-identical** to the original
+  function's on the same inputs. On the recorded session member's inputs, the new list must equal
+  the recorded list **followed by exactly** the ``drill_leftover_refused_<tag>`` entries
   for that member's ``leftover_refused``, with no other difference.
 * **Test H -- the refusal actually fails the round.** A session with an earlier-run orphan in
   ``leftover_refused`` and everything else clean must yield ``status == "fails"``, with the tag
   named.
 
-**Provenance of the pre-amendment function.** ``judge_s70_drill`` below is copied **verbatim**
-from blob ``73f2ed147601846f661d19232887c4be1a16d86c`` -- the pre-amendment file at HEAD
-``3bdf355`` and at ``e3b6f4d`` (the pre-``h3`` tree), which are the same blob. It was extracted
+**Provenance of the original function.** ``judge_s70_drill`` below is copied **verbatim**
+from blob ``73f2ed147601846f661d19232887c4be1a16d86c`` -- the file before this change, at HEAD
+``3bdf355`` and at ``e3b6f4d``, which are the same blob. It was extracted
 mechanically with ``git cat-file -p 73f2ed14:martes/tests/proving/cases/m1/drill.py`` (lines 51
 to 128, from ``def judge_s70_drill(`` to the line before ``def run_drill(``); its sha256 is
 ``4c42432a0e2a2b851266706a07477eb12c6fbe93185ee1c91ae154648ce58a59``. ``_V1_SHA256`` pins that
 byte hash so a later edit to this copy fails loudly instead of silently weakening the control.
 The amended function is imported as ``judge_v2``; the only difference between the two is the
-hunk recorded in the change record (the ``leftover_refused`` read, the named failures and the C.5
-measures).
+change itself (the ``leftover_refused`` read, the named failures and the new measures).
 
-**The pin-29 replay.** The recorded inputs are reconstructed from the pin-29 evidence
-(``proving/mismatch/pin29/``): ``run_record.md`` §1 and F-1 name the shape (a 200 copy with a
-refused creation row, no classifier call, no re-point, a refused guarded cleanup, a non-empty
-whole-snapshot tag diff), and ``junit-S-70.xml`` carries the seven failure labels verbatim. The
-reconstruction is stated in ``_PIN29`` and its one inference -- ``leftover_refused == ()`` -- is
-recorded in the review's evidence (``matrix.md``): the pin-28 tag was already deleted (run record
-F-0, "Leftover: none"), so the inherited-leftover sweep found nothing to refuse.
+**The recorded-session replay.** The recorded inputs are reconstructed from a recorded failing
+session. Its shape is a 200 copy with a refused creation row, no classifier call, no re-point, a
+refused guarded cleanup and a non-empty whole-snapshot tag diff, and its junit report carries the
+seven failure labels verbatim. The reconstruction is stated in ``_PIN29`` and its one inference --
+``leftover_refused == ()`` -- holds because the earlier session's tag was already deleted
+("Leftover: none"), so the inherited-leftover sweep found nothing to refuse.
 ``test_g_pin29_replay_adds_exactly_the_named_leftovers`` does not depend on that inference: it
 holds the "followed by exactly" limb with a synthetic non-empty ``leftover_refused``.
 """
@@ -51,8 +49,8 @@ from proving.cases.tags import SessionFacts
 
 __all__ = ["judge_s70_drill"]
 
-# The frozen pin-29 record (the batch record's erratum; the change record's B.2): the failure
-# list stands verbatim, in the order the judge emitted it (``junit-S-70.xml``).
+# The recorded failing session: its failure list stands verbatim, in the order the judge
+# emitted it.
 RECORDED_PIN29: Final[tuple[str, ...]] = (
     "drill_copy_refused_creation_record_refused",
     "drill_error_none",
@@ -71,9 +69,9 @@ _GOOD_DIGEST: Final = "d" * 64
 # Same pattern as the frozen module constant; the v1 function reads it by this name.
 _TEST_NAME: Final = re.compile(r"^martes-test-(?P<run_id>[a-z0-9]+)-(?P<hex>[0-9a-f]+)$")
 
-# ------------------------------------------------------------------ the pre-amendment function
+# ------------------------------------------------------------------ the original function
 # VERBATIM from blob 73f2ed14. Do not edit: Test G is only a control while this text is the
-# pre-amendment text (``_V1_SHA256`` is asserted over its source below).
+# original text (``_V1_SHA256`` is asserted over its source below).
 
 
 def judge_s70_drill(
@@ -186,7 +184,7 @@ def _pin29_inputs(
     *,
     leftover_refused: tuple[tuple[str, str], ...] = (),
 ) -> dict[str, Any]:
-    """The pin-29 member's recorded judge inputs (see the module docstring's provenance)."""
+    """The recorded session member's judge inputs (see the module docstring's provenance)."""
     return {
         "case_id": "S-70.drill",
         "run_id": PIN29_RUN_ID,
@@ -240,7 +238,7 @@ def _clean_inputs(
 
 
 def test_the_v1_copy_is_the_pre_amendment_blob() -> None:
-    """The embedded v1 function must stay the pre-amendment text (provenance, not a claim)."""
+    """The embedded v1 function must stay the original text (provenance, not a claim)."""
     source = _extract_signature_block(judge_s70_drill)
     assert hashlib.sha256(source.encode()).hexdigest() == _V1_SHA256
 
@@ -290,7 +288,7 @@ def test_g_empty_leftover_is_byte_identical_to_the_pre_amendment_judge(
 
 
 def test_g_pin_29_replay_equals_the_recorded_list() -> None:
-    """On the reconstructed pin-29 inputs the amended list is the recorded list, verbatim."""
+    """On the reconstructed recorded inputs the amended list is the recorded list, verbatim."""
     outcome = judge_v2(**_pin29_inputs())
     assert list(outcome.failures) == list(RECORDED_PIN29)
     assert [f for f in outcome.failures if f.startswith("drill_leftover_refused_")] == []
@@ -312,8 +310,8 @@ def test_g_pin29_replay_measures_follow_section_c5() -> None:
     inherited = (("martes-test-earlier-0011223344556677", "chain_unverifiable"),)
     outcome = judge_v2(**_pin29_inputs(leftover_refused=inherited))
     assert outcome.measures["leftover_refused"] == [[tag, reason] for tag, reason in inherited]
-    # The refused name from this session is reported even though `created` is None (FU-M1-115 /
-    # F-2: the v1 measure was gated on `created` and read `[]` exactly when an orphan existed).
+    # The refused name from this session is reported even though `created` is None (FU-M1-115:
+    # the v1 measure was gated on `created` and read `[]` exactly when an orphan existed).
     assert PIN29_ORPHAN in outcome.measures["leftover_names"]
     # And the inherited leftover is named in the measure as well.
     assert inherited[0][0] in outcome.measures["leftover_names"]

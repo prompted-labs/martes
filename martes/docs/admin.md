@@ -1,14 +1,12 @@
 # Admin guide: martes
 
-Scope: the M0 admin part (§1–§8) and the M3 operator part below. Later milestones add their own
-sections. For the reader overview, see `martes/README.md`; for the daemon, `deploy/host/README.md`.
+Scope: the M0 admin part (sections 1 to 8) and the M3 operator part below. Later milestones add their own sections. For the reader overview, see `martes/README.md`; for the host daemon, `deploy/host/README.md`.
 
-Status: **M0 final text, plus the M3 operator section.** The pin-9 run is the credited record.
+Status: **M0 final text, plus the M3 operator section.** The M0 proving run is the reference record for the M0 figures in section 6.
 
-## What the admin does, and what no agent does
+## Who runs which commands
 
-- The admin runs every command in this guide. No agent runs `ollama pull`, `ollama run`,
-  `ollama rm`, `ollama stop`, a daemon restart, or any service-manager command.
+- The admin runs every command in this guide. martes never runs `ollama pull`, `ollama run`, `ollama rm`, `ollama stop`, a daemon restart, or any service-manager command. Those steps stay with the admin.
 - The admin never pastes a key into a chat.
 
 ## 1. The secrets file
@@ -44,7 +42,7 @@ only and never read.
 
 ## 3. Leftover test tags
 
-Proving runs create temporary tags named `martes-test-<run_id>-<hex>` on your daemon. A run
+The M0 proving runs create temporary tags named `martes-test-<run_id>-<hex>` on your daemon. A run
 normally removes its own tags. If one survives, `doctor` reports it under `leftover_tags` with
 `action: report_only` and `removed: 0`. `doctor` never removes anything.
 
@@ -59,9 +57,9 @@ normally removes its own tags. If one survives, `doctor` reports it under `lefto
    `test_tag_repointed` row).
 
 **Reading the creation row.** There is no product command for this. The removal logic lives in
-the test admin library (`martes/tests/admin/`), which enforces these checks in code. By hand, you
-can read the row yourself. Use a read-only query on the bare-host data directory
-(`~/.local/share/martes` by default):
+`martes/tests/admin/`, which enforces these checks in code. By hand, you can read the row
+yourself. Use a read-only query on the bare-host data directory (`~/.local/share/martes` by
+default):
 
 ```sh
 python3 -c "import sqlite3,sys; c=sqlite3.connect('file:'+sys.argv[1]+'?mode=ro', uri=True); [print(r) for r in c.execute(\"SELECT seq, ts, run_id, fields_json FROM audit_chain WHERE kind = 'test_tag_created' ORDER BY seq\")]" ~/.local/share/martes/martes.sqlite3
@@ -96,8 +94,8 @@ fields: `status`, `error_type`, `setting`, `layer`, `reason_code`, `exit_code`, 
 1. Read the result line. Note `setting`, `layer` and `reason_code`. It never carries a value.
 2. If the result is a locked-key refusal, it also reports `audit_row`: `written` or
    `not_written`, with an `audit_reason_code` when not written. Keep the result line.
-3. Fix the named setting in the file or the environment it came from — **only when the result
-   names a configuration fault.** A content or state fault has none; see the operator part.
+3. Fix the named setting in the file or the environment it came from. Do this **only when the
+   result names a configuration fault.** A content or state fault has none; see the operator part.
 4. Re-run. If the same code returns, stop and report the result line, not the environment.
 
 Do not widen `OLLAMA_HOST` or change the daemon's bind to get past an exit 6.
@@ -126,7 +124,7 @@ If it fails:
 - `doctor` exits with the code of its first failed check. Materials Project and OPTIMADE egress
   errors exit 3, including 429 rate limits and egress refusals. A wrong or removed key exits 3. An
   unreachable daemon exits 3. An absent tag exits 3 inside `doctor`, with reason `tag_absent`.
-- On the pin-9 run, `doctor` was run five times: once positive (exit 0), and once each with a
+- On the M0 proving run, `doctor` was run five times: once positive (exit 0), and once each with a
   wrong key, a removed key, an unreachable daemon and an absent tag (each exit 3). `--strict` and
   the `degraded` outcome did not occur live.
 
@@ -139,10 +137,11 @@ If it fails:
 | 4 | A typed output failed validation |
 | 5 | The engine is busy (lock held) |
 | 6 | Configuration or usage error (see section 4); also a policy-refused `ingest`, a document lane's content refusal, and the state migration's refusal (see the operator part) |
+| 7 | The per-run spend cap was reached. `ingest` prints the cap before its first paid call; see the operator part |
 | 70 | An error the table does not map to a product outcome. Outside `doctor` this covers an egress refusal, a 429 rate limit, a missing gate pass, an invalid egress policy, an audit-chain break, an unreadable model list, and a schema mismatch on a component the state migration does not touch. Its monitoring class is `internal_error`. Read the result line before treating it as a bug. This is an open M0 item. |
 
-Exit 1, 2, 7 and 8 have no M0 producer; exit 2 came with the M1 policy gate and exit 7 with the
-M2 spend cap.
+Exit 1, 2 and 8 have no M0 producer; exit 2 came with the M1 policy gate and exit 7 with the M2
+spend cap.
 
 ## 8. Logs and rotation
 
@@ -166,37 +165,69 @@ Do not raise it on any host that runs martes.
 
 Retention statements, and what martes does and does not keep, are in `martes/README.md`.
 
-## The M3 operator part: the two product lanes
+## The M3 operator part
 
-Scope: this section is the M3 part of the guide. Sections 1–8 are the M0 part. A separate M3
-admin section — the failure-row table — is written by a later step and is not in this file yet.
+This part covers the credentials each command reads, the three ingest lanes, the spend cap, the
+refusals, and what `triage` and batch acquisition do and do not do. Sections 1 to 8 cover M0.
 
-### The two product lanes `martes ingest` runs
+### Credentials by command
 
-- **The DOI lane** — `martes ingest --doi DOI`. Verifies the DOI, resolves an open-access
-  location, fetches it under the `acquire` zone, stores the PDF in the content-addressed store,
-  and writes one inbox-job row. It writes a `martes.result/2` document at
+| Command or step | Variables | Notes |
+|---|---|---|
+| Every start | `MARTES_OLLAMA_URL` | Required. Not a secret. |
+| `triage` and `doctor` | `MARTES_MP_KEY` | Without it, every `triage` run exits 3 with `credential_absent`. |
+| `ingest --doi`, DOI acquisition and the paid chain | `MARTES_CONTACT_ADDRESS`, `MARTES_OPENALEX_KEY` | Without the contact address, `ingest` refuses with `credential_absent`. The address goes to Crossref and Unpaywall, and never into a web or acquire request. |
+| Document lane, admission step | none | Makes no network call. The lane then runs the paid chain, so the Ollama daemon must be up. |
+| Crossref discovery (library code, not a command) | `MARTES_CONTACT_ADDRESS` | Needs nothing else. |
+
+### The three ingest lanes
+
+`martes ingest` has three lanes. Each lane runs the paid chain after admission, so each needs the
+Ollama daemon and spends against the spend cap. The container profile is not claimed for the
+ingest chain.
+
+- **The DOI lane.** `martes ingest --doi DOI` verifies the DOI through Crossref and OpenAlex,
+  resolves an open-access location, fetches it under the `acquire` zone, stores the PDF in the
+  content-addressed store, and writes one inbox-job row. It then runs the paid chain and commits a
+  publication when the chain passes. It writes a `martes.result/2` document at
   `<data_dir>/reports/<run_id>/result.json` (directory 0700, file 0600, never overwritten). A DOI
-  with no open-access location is recorded `abstract_only` (exit 0); a DOI whose every returned
-  location is refused is a policy refusal (exit 6). On this lane `--pdf` admits the operator's
-  own copy of a paper that already has a DOI, and `--operator-rights-attested` records the
-  operator's self-declared attestation of rights to those bytes — attested, not verified, and
-  refused on the document lane.
-- **The document lane** — `martes ingest --pdf PATH --document-manifest PATH
-  --document-authored-by NAME`, and **no DOI at all**. The manifest is a pre-registered JSON file
-  with exactly six keys — `schema` (`martes.document-origin/1`), `kind` (`synthetic`),
-  `document_id` (`doc_` plus 32 lowercase hex characters), and the three digests `pdf_sha256`,
-  `title_sha256` and `abstract_sha256`. The lane compares the document's bytes and text against
-  it, then writes one inbox row and one `summary` record carrying `origin` and `document_id` —
-  **no `doi` key at all**, because a document carries no DOI. It writes **no `result.json`**;
-  that file belongs to the DOI lane. `--document-authored-by` is the operator's own declaration of
-  who authored the document, recorded as a self-declared identifier and never as an authenticated
-  identity.
+  with no open-access location is recorded `abstract_only` and exits 0. A DOI whose every returned
+  location is refused exits 6.
+- **A re-run for a DOI.** If the DOI's publication is not committed, a re-run resumes that
+  publication's own inbox row instead of acquiring again.
+- **The DOI lane with the operator's own PDF.** `martes ingest --doi DOI --pdf PATH` runs the same
+  chain on the operator's own copy of a paper that has a DOI. `--operator-rights-attested` records
+  the operator's self-declared attestation of rights to those bytes. It is attested, not verified,
+  and the document lane refuses it. A second PDF source for a DOI that already has a publication is
+  refused with `publication_identity_mismatch`, exit 70.
+- **The document lane.** `martes ingest --pdf PATH --document-manifest PATH --document-authored-by NAME`,
+  with **no DOI at all**. The manifest is a pre-registered JSON file with exactly six keys:
+  `schema` (`martes.document-origin/1`), `kind` (`synthetic`), `document_id` (`doc_` plus 32
+  lowercase hex characters), and the three digests `pdf_sha256`, `title_sha256` and
+  `abstract_sha256`. The lane compares the document's bytes and text against it. It then writes one
+  inbox row and one `summary` record carrying `origin` and `document_id`, with **no `doi` key at
+  all**, because a document carries no DOI. The admission step needs no provider credential and
+  makes no network call. The lane then runs the paid chain and commits a publication when the chain
+  passes. It writes **no `result.json`**: that file belongs to the DOI lane.
+  `--document-authored-by` is the operator's own declaration of who authored the document. It is
+  recorded as a self-declared identifier, never as an authenticated identity. The document lane
+  carries no rights attestation, so `--operator-rights-attested` is refused on it.
+
+### The spend cap and `--site`
+
+- `--site PATH` is a global option that every command accepts. It names the site file for that one
+  invocation and overrides `/etc/martes/site.toml`. `--site=PATH` also works.
+- The spend cap is `spend.cap_per_run`. Its default is $5.00 per run. Only the site file may set it.
+- The meter checks the cap before every remote call. Before the first paid call, `ingest` prints the
+  cap and the spend so far.
+- Reaching the cap exits 7. Jobs and rows written before the stop stay in the store.
+- The cap bounds metered spend. It is not a hard bound on all paid spend: a paid call that the meter
+  does not count sits outside it. The residual is recorded in `developer-notes/martes-m2.md`.
 
 ### The refusals, and what to do with them
 
-Every refusal below is **exit 6** — the exit-6 row is `martes/docs/admin.md:141`. A content or
-state refusal has **no setting to fix**: do not go looking in a config file for it.
+Every refusal below is **exit 6**. Section 4 gives the procedure for exit 6. A content or state
+refusal has **no setting to fix**: do not go looking in a config file for it.
 
 | Refusal | What it means | What to do |
 |---|---|---|
@@ -209,27 +240,41 @@ state refusal has **no setting to fix**: do not go looking in a config file for 
 | `argument_missing`, `document_manifest_with_doi`, `document_authored_by_not_applicable`, `operator_attestation_not_applicable` | the command line itself is wrong | the three document flags travel together and the lane carries no DOI |
 | `schema_version_unrecognised`, `migration_backup_unwritable`, `migration_control_missing` | the state migration refused | the recorded schema version must be known, the backup directory writable, and the table's own controls intact; see the migration note in `martes/README.md` |
 
-### The loop is driver-owned, and the pipeline has no shipped command
+### What `triage` answers
 
-Discovery exists as library code, and the loop that drives it is a run-side script. **No shipped
-command discovers candidate papers, and no shipped command runs the paper-to-graph pipeline**:
-`martes ingest` stops at the inbox row (the DOI lane) or at the admission row (the document
-lane). The three lanes need different credentials, and the table in `martes/README.md` names
-them: the **admission** lane needs **no provider credential** and makes no network call;
-**discovery** needs the contact address and nothing else; the **paid leg** — the DOI acquisition
-path and the paper-to-graph pipeline — needs **both**.
+`martes triage` answers from structure databases: Materials Project and OPTIMADE. When the request
+names a property, it also uses the research arm. It does not read the ingested papers' claims, and
+its answer cites no claim from the graph. On 2026-12-11 a triage run exited 0 with 815 structure
+candidates and status `database_only`. Its result carries no claim id.
 
-On 2026-12-09 the loop was run by the driver over eight bounded attempts and **acquired no real
-paper**: three policy refusals, four `abstract_only` results and one fetch fault, with the
-attempt bound reached and no paid call made on a real paper. Do not read the loop's existence as
-the product's ability to find literature.
+### Batch acquisition is not a product command
 
-The paper-to-graph path is built and was exercised end to end on 2026-12-09 on a self-authored
-seed document: exit 0, a committed publication, `claim_count 10` and `point_count 11`. That seed
-is the only document the product has processed end to end.
+No shipped command discovers candidate papers or loops over many DOIs. Discovery exists as library
+code: a Crossref works-by-query. A loop over many DOIs is a script outside the product.
 
-**One known defect in the claim verifier.** `verify_claim` can record a false
-`contradicted_claim` when the cited sentence carries some numeric token but not the claim's
-value — a bare table cell is enough to trigger it. The seed's run wrote three such rows; they
-are not source contradictions. The defect is open, and is recorded in the run's follow-ups
-registry as `FU-M3-72`.
+On 2026-12-09 that script made eight bounded attempts and acquired no paper: three policy refusals,
+four `abstract_only` results and one fetch fault. The attempt bound was reached, and no paid call
+was made on a real paper. The existence of the script does not show that the product can find
+literature.
+
+Single-DOI acquisition through `ingest --doi` works. Section "The paper-to-graph path" below
+records the most recent end-to-end run.
+
+### The paper-to-graph path
+
+After the inbox row, `ingest --doi` runs twelve stages in a fixed order, from admission through
+publish. Each stage writes one row. The chain stops at the first failed stage and writes nothing
+after it. A chain failure exits with the failed stage's own exit code. An `egress_timeout` exits 3.
+
+On 2026-12-11, `ingest --doi 10.3390/ijms27156797` (an open-access review under cc-by) exited 0 and
+committed a publication: 25 values, 5 claims and 5 vector points, all twelve stages `ok`, and
+$2.414513 of run spend. The container profile is not claimed for the ingest chain.
+
+On 2026-12-09 the path also ran end to end on a self-authored seed document, through a run harness
+rather than the product command.
+
+**Known defect in the claim verifier.** `verify_claim` can record a false `contradicted_claim` when
+the cited sentence carries some numeric token but not the claim's value. A bare table cell is
+enough to trigger it. The seed run wrote three such rows, and they are not source contradictions.
+The defect is open. It must be re-scoped before it is fixed, because table-cell scope now reads the
+column header and row label together with the cited sentence.

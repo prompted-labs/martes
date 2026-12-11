@@ -1,4 +1,4 @@
-"""fixL8b: the read-only F-34 re-point source (the change record; a recorded decision), offline.
+"""fixL8b: the read-only F-34 re-point source (a recorded decision), offline.
 
 ``nomic-embed-text:latest`` may be the **source of** ``AdminClient.repoint`` and nothing else.
 It is never a ``create_copy`` source, a delete target or a re-point target, and it is used only

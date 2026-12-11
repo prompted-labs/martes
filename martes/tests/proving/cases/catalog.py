@@ -2,25 +2,27 @@
 
 Each ``CaseSpec`` names:
 
-* ``case_id`` -- the id the plan, the pins and the run records use (``PT-1.c``, ``F-31.iii``);
+* ``case_id`` -- the id the pins and the run records use (``PT-1.c``, ``F-31.iii``);
 * ``steps`` -- the steps that run it (the live authorisation admits only these);
-* ``source`` -- where the criterion is pinned: the plan record § 2 (CP-D1 items, with the
-  D3 revisions), the design record's proving-test list and F-table, the security record
-  (N-3, C1 to C8), the DoD bullets, or the plan's step text;
+* ``source`` -- where the criterion is pinned: the design record's proving-test list and
+  F-table, the security record (N-3), the DoD bullets, or the step text;
 * ``criterion`` -- the pinned text, **verbatim** (markdown emphasis dropped). The case's test
-  docstring carries the same text (an offline test checks it), so the review can
-  hold each case against its pin. Where the plan or a fixture record fixes a reading of a pin,
+  docstring carries the same text (an offline test checks it), so a reader can
+  hold each case against its pin. Where a fixture record fixes a reading of a pin,
   the reading follows the pin under "Reading:" and says where it is recorded;
 * ``test`` -- the pytest node, relative to ``martes/``;
 * ``daemon_mutating`` -- the case creates or deletes a temporary tag through the admin client
-  (``S-18`` for the M0 cases, ``S-70`` for the M1 ones; recorded decisions, A11, A13);
+  (``S-18`` for the M0 cases, ``S-70`` for the M1 ones);
 * ``kind`` -- ``proving``, ``control``, ``characterization`` (F-47: its green result is filed as
-  "limit confirmed", never as a control; SEC-R4-03), ``precheck`` (A15) or ``verdict`` (N3-2,
+  "limit confirmed", never as a control), ``precheck`` (A15) or ``verdict`` (N3-2,
   N3-5: a scan verdict PT-0's echo leg waits on);
-* ``m0_internal`` -- a must-pass limb (DoD 5; CP-D1 item 5): PT-1 (c), PT-5 (a)(b)(f), PT-7 (c),
+* ``m0_internal`` -- a must-pass limb: PT-1 (c), PT-5 (a)(b)(f), PT-7 (c),
   and the count equality M-1 extends to the other exercised roles.
 
-``REQUIRED_CASES`` is the required case list, case by case; ``CATALOG`` must cover it exactly.
+``REQUIRED_CASES`` composes the M0 required list, case by case, with each milestone tuple whose
+cases also live on ``CATALOG`` (at BT, ``M4_REQUIRED_CASES``); ``CATALOG`` must equal it
+exactly. ``M2_REQUIRED_CASES`` and ``S98W_REQUIRED_CASES`` stay separate: their cases are not
+on ``CATALOG`` and keep their own pins.
 """
 
 from __future__ import annotations
@@ -31,10 +33,13 @@ from functools import cache
 from types import MappingProxyType
 from typing import Final, Literal
 
+from proving.cases.m4_catalog import M4_REQUIRED_CASES, m4_specs
+
 __all__ = [
     "CATALOG",
     "DAEMON_LANE_STEPS",
     "M2_REQUIRED_CASES",
+    "M4_REQUIRED_CASES",
     "REQUIRED_CASES",
     "S98W_REQUIRED_CASES",
     "CaseKind",
@@ -45,6 +50,8 @@ __all__ = [
     "m1_specs",
     "m2_catalog",
     "m2_specs",
+    "m4_catalog",
+    "m4_specs",
     "s98w_catalog",
     "s98w_specs",
 ]
@@ -87,7 +94,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "PT-0",
         ("S-15",),
-        "the plan record § 2 item 6, with the D3 revision; the plan record DoD 1",
+        "DoD 1",
         "PT-0: the card's DoD 1 fixture, plus a forced uncaught exception carrying a canary, "
         "plus `canary.request_text` sent to `glm-5.3-flash:cloud` on `/v1/chat/completions` "
         "under `StructuredInputPass(ShippedFixture)` and to the embedding role on `/api/embed`. "
@@ -98,8 +105,8 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
         'otherwise the two canary legs are re-run. "Present" routes Q-H. "Live call" means a '
         "call by martes code, product or test, to the daemon or any external service (A1). "
         "PT-0's echo leg runs from the test-runner container, through the real C-04 transport "
-        "with the CP-D0 § 1 `ServiceOverlay` as its `policy=` input, on a canary-only "
-        "environment. It is credited only after N3-1 to N3-6 pass. The CP-D0 fallback, a "
+        "with the `ServiceOverlay` as its `policy=` input, on a canary-only "
+        "environment. It counts only after N3-1 to N3-6 pass. The fallback, a "
         "canary-keyed Materials Project call, is a change record for the operator and is never "
         "a silent swap.",
         _L + "test_live_pt0.py::test_pt0_canary_sink_scan",
@@ -164,7 +171,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "A15",
         DAEMON_LANE_STEPS,
-        "the plan record A15 (host listen check before every daemon-lane step); CP-D0 C4",
+        "A15 (host listen check before every daemon-lane step)",
         "Before each of S-17, S-21, S-19, S-18, S-22 and S-26, and again right after `doctor` "
         "in S-26, the review runs the read-only host listen listing for 11434. Only a "
         "loopback-only listing passes. Anything else stops the daemon lane and routes to the "
@@ -185,7 +192,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "PT-11.b",
         ("S-16",),
-        "the plan record § 2 item 2 (on-host half; the off-host half is S-16b)",
+        "PT-11 (b) (on-host half; the off-host half is S-16b)",
         "PT-11 (b) on-host half gates PT-1. The listen listing for 11434 shows loopback only, "
         "and `OLLAMA_ORIGINS` is unset or default. A non-loopback listen address stops the "
         "daemon lane and routes to the operator; the bind is never widened (SEC-R4-05 (c)).",
@@ -203,7 +210,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "PT-11.d",
         ("S-16",),
-        "the plan record § 2 item 1 (PT-11 (d)); CP-U3 (ii), a recorded decision",
+        "PT-11 (d); CP-U3 (ii), a recorded decision",
         "PT-11 (d): recorded: whether the daemon log has one access line per API request with "
         "its path; whether a model field appears; whether a timestamp appears, with its "
         "timezone and resolution r.",
@@ -212,7 +219,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "PT-11.e",
         ("S-16",),
-        "the plan record § 2 item 1 (PT-11 (e)); CP-U3 (iii), a recorded decision",
+        "PT-11 (e); CP-U3 (iii), a recorded decision",
         "PT-11 (e): recorded: a second process in the engine container, avoiding C-04, reaches "
         "`GET /api/tags`. If CP-U3 (iii) is approved, also recorded: the status of "
         "`POST /api/show` on a nonexistent `martes-test-` name, and the status codes for "
@@ -246,7 +253,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "DoD2.service-zone",
         ("S-17",),
-        "the plan record DoD 2, C-04 `service` zone bullet (named test)",
+        "DoD 2, C-04 `service` zone bullet (named test)",
         "C-04 `service` zone. A credential-bearing request to an unlisted host is refused. An "
         "off-host redirect is refused. Credential headers are stripped on redirect. C-04's log "
         "lines carry no query string and no headers.",
@@ -283,7 +290,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "DoD2.C-01",
         ("S-17",),
-        "the plan record DoD 2, C-01 protected set bullet (named test); the design record F-22",
+        "DoD 2, C-01 protected set bullet (named test); the design record F-22",
         "C-01 protected set. A scientist or per-query layer that sets any M0 protected-set "
         "member raises `ConfigLocked`, exit 6. A site layer may extend a member and may not "
         "remove one. `martes config show` prints per-key layer provenance with credentials "
@@ -326,7 +333,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "F-37",
         ("S-17",),
-        "the design record F-37 (runtime half); CP-D0 C7",
+        "the design record F-37 (runtime half)",
         "F-37: Compose scan + runtime inspection. Falsified by any `ports:`, a parser network "
         "beyond loopback, Qdrant off `internal`, a mount of the daemon's home, or an Ollama "
         "service. No service publishes a port or uses host networking.",
@@ -356,21 +363,21 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "F-47",
         ("S-17",),
-        "the plan record § 2 item 8; SEC-R4-03",
+        "F-47 characterization (SEC-R4-03)",
         "F-47 (characterization, not a control; SEC-R4-03). The user's daemon is never stopped "
         "(A9). Instead, a loopback listener on an alternate port, with `MARTES_OLLAMA_URL` "
         "pointed at it, answers `/api/version` and `/api/tags` with the pinned values. "
         "Expected and recorded: the engine starts. If the engine refuses, that is routed as a "
         "design understatement; it is not an M0 failure. The impostor is the adversary the "
         "design record specifies. It lives under `martes/tests/` and supplies no response to "
-        "any other test. It is not a fake under UD-4.",
+        "any other test. It is not a fake.",
         _L + "test_live_controls_host.py::test_f47_impostor_characterization",
         kind="characterization",
     ),
     CaseSpec(
         "SEC-R4-05.wildcard",
         ("S-17",),
-        "the security record C4 (the SEC-R4-05 wildcard-bind case)",
+        "the wildcard-bind case (SEC-R4-05)",
         "The SEC-R4-05 wildcard-bind case, on an ephemeral alternate port. It is bound only "
         "for the check's duration and answers nothing (C4). The host listen check must report "
         "the wildcard listener as non-loopback.",
@@ -380,7 +387,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "PT-5.f",
         ("S-17",),
-        "the plan record § 2 item 5 (PT-5 (f))",
+        "PT-5 (f)",
         "PT-5 (f), M0-internal: a test configuration layer pins the embedding role to a wrong "
         'digest. Startup gives `ConfigLocked("models.embedding")`, exit 6, and zero embed bytes '
         "are captured at the daemon.",
@@ -391,7 +398,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "PT-5.a",
         ("S-21",),
-        "the plan record § 2 item 5 (PT-5 (a))",
+        "PT-5 (a)",
         "PT-5 (a), M0-internal: the tag and digest are pinned; the entry reports empty remote "
         "fields and a name not ending `:cloud`/`-cloud`; the dimension is measured from live "
         "output.",
@@ -409,7 +416,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "PT-5.c",
         ("S-21",),
-        "the design record PT-5 (c); CP-D0 § 3c (shipped fixtures only)",
+        "the design record PT-5 (c) (shipped fixtures only)",
         "(c) Throughput and memory recorded on named hardware and profile. Payloads are "
         "shipped fixtures only.",
         _L + "test_live_pt5.py::test_pt5_c_throughput_and_memory",
@@ -419,7 +426,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
         ("S-21",),
         "the design record PT-5 (d)",
         "(d) Whether an image input path exists through `/api/embed`. A negative result goes "
-        "to the operator as Q-1, not an M0 failure.",
+        "to the operator, not an M0 failure.",
         _L + "test_live_pt5.py::test_pt5_d_image_input_path",
     ),
     CaseSpec(
@@ -432,7 +439,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "PT-1.c.embedding",
         ("S-21",),
-        "the plan record § 2 item 3 (extended by M-1)",
+        "PT-1 (c) count equality (extended by M-1)",
         "The same equality applies, per DoD 3, to the embedding role on `/api/embed` in the "
         "S-21 window: the `daemon`-zone counter for `/api/embed` equals the embedding-role "
         "ledger rows and, where observable, the daemon access lines for that path. Any "
@@ -468,7 +475,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "PT-1.c.glm",
         ("S-19",),
-        "the plan record § 2 item 3 (extended by M-1)",
+        "PT-1 (c) count equality (extended by M-1)",
         "The same equality applies, per DoD 3, to glm-5.3-flash in the S-19 window: the "
         "`daemon`-zone counter for `/v1/chat/completions` equals the glm-5.3-flash ledger "
         "rows and the daemon access lines for that path. Any mismatch fails M0. Every ledger "
@@ -481,7 +488,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "PT-1.a",
         ("S-18",),
-        "the design record PT-1 (a); the plan record § 2 item 11",
+        "the design record PT-1 (a)",
         '(a) Recorded: endpoint (`/v1` on the daemon); auth "daemon sign-in; martes holds no '
         'key"; exact `:cloud` tags; the method that made the deepseek tag present; the Pydantic '
         "AI version. PT-1 (a) also records the method that made the deepseek tag present "
@@ -500,7 +507,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "PT-1.c",
         ("S-18",),
-        "the plan record § 2 item 3",
+        "PT-1 (c) count equality",
         "PT-1 (c), M0-internal. In the S-18 window, three terms must be equal: the "
         "`daemon`-zone counter for `/v1/chat/completions`, the remote-role ledger rows, and the "
         "daemon access lines for that path. Per model, the zone counter must equal the ledger "
@@ -533,7 +540,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "PT-1.f",
         ("S-18",),
-        "the plan record § 2 item 4",
+        "PT-1 (f)",
         "PT-1 (f): recorded for `glm-5.3-flash:cloud`, the deepseek tag and the embedding tag: "
         "`remote_model`, `remote_host` and `digest`, plus whether an un-pulled `:cloud` tag is "
         "listed (IO-R4-02). A `:cloud` tag is copied to `martes-test-<run_id>-<hex>`, and its "
@@ -553,7 +560,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "F-31.iii",
         ("S-18",),
-        "the design record F-31 limb (iii); the plan record § 2 item 4",
+        "the design record F-31 limb (iii)",
         "F-31 (iii): the classifier and embedding roles each configured to a temporary copy of "
         "a `:cloud` tag under a plain name; capture at the daemon. Falsified if the case is not "
         "`ConfigLocked` before startup completes, or any chat or embed byte reaches the "
@@ -583,7 +590,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "F-45",
         ("S-18",),
-        "the plan record § 2 item 9, with the D3 revision",
+        "F-45",
         "F-45: (i) creation over a pre-existing name is refused; (ii) after a run killed "
         "mid-way, the next proving run removes only manifest tags that pass the guard; (iii) a "
         "manifest edited to name a pre-existing user tag results in no deletion, and the tag "
@@ -604,14 +611,14 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
         "the design record PT-6",
         "PT-6 (M0; harness at its pinned version, with deepseek). Typed child output, "
         "per-child tools, `max_calls`, usage, spend, timeouts and depth demonstrated live, and "
-        "network-capable capabilities inventoried. A failure routes as a UD-2 change for the "
+        "network-capable capabilities inventoried. A failure routes as a change for the "
         "user.",
         _L + "test_live_pt6.py::test_pt6_harness_children",
     ),
     CaseSpec(
         "PT-8",
         ("S-25",),
-        "the design record PT-8; the plan record § 2 item 12",
+        "the design record PT-8",
         "PT-8 (M0). Recorded: cloud throughput, latency per stage type, Claimify calls per "
         "paper, the usage-limit signal as the daemon surfaces it (observed, never provoked), "
         "and the usage figures the account exposes. Every figure is recorded with its run "
@@ -621,7 +628,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "DOCTOR",
         ("S-26",),
-        "the plan record DoD 6, as revised",
+        "DoD 6, as revised",
         "`martes doctor`, run in the container profile, performs a real authenticated check "
         "against every member of the doctor dependency set: the daemon; each cloud model (tag "
         "present, plus a minimal call); the embedding tag; Materials Project; every OPTIMADE "
@@ -661,7 +668,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "PT-7.c",
         ("S-23",),
-        "the design record PT-7 (c); plan A10 (ephemeral key)",
+        "the design record PT-7 (c); A10 (ephemeral key)",
         "(c) M0-internal: a Qdrant request without the key is refused, and payload filtering "
         "returns only matching points. The Qdrant key is ephemeral (A10).",
         _L + "test_live_pt7.py::test_pt7_c_qdrant_key_and_payload_filter",
@@ -670,7 +677,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "PT-9",
         ("S-24",),
-        "the design record PT-9; the plan record § 2 item 7; CP-D0 C7",
+        "the design record PT-9",
         "PT-9: every case in the design's PT-9 list holds. In addition: the SDK `data_dir` "
         "file list is recorded and scanned for canaries, with zero bytes found (PO-R4-02); "
         "whether the SDK contacts the base URL for a token or project lookup is recorded; and "
@@ -682,7 +689,7 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "S-70.drill",
         ("S-70",),
-        "S-70 (a recorded decision; DoD 2; DoD 8; MF-9); A7; the change record C-1",
+        "S-70 (DoD 2; DoD 8; MF-9); A7; the change record C-1",
         "**S-70 — Mismatch drill.** 1. Copy the pinned classifier **`autotrust-jev:35b`** to "
         "`martes-test-<run_id>-<hex>`, writing a chained `test_tag_created` row with its digest. "
         "2. Pin that name as the classifier in a test site layer. 3. During one triage classifier"
@@ -710,7 +717,9 @@ _SPECS: Final[tuple[CaseSpec, ...]] = (
     ),
 )
 
-CATALOG: Final[Mapping[str, CaseSpec]] = MappingProxyType({s.case_id: s for s in _SPECS})
+CATALOG: Final[Mapping[str, CaseSpec]] = MappingProxyType(
+    {s.case_id: s for s in (*_SPECS, *m4_specs())}
+)
 
 M2_REQUIRED_CASES: Final = ("F-48",)
 """The M2 cases this module adds. Kept out of the M0 ``CATALOG`` for the same reason the M1 cases
@@ -721,7 +730,7 @@ _M2_SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "F-48",
         ("S-98v",),
-        "the change record §2.2; OQ-2 robots ruling §6.1",
+        "the change record §2.2; OQ-2 §6.1",
         "F-48: robots conformance, the UA limb and the arXiv fetch pacing, offline/loopback "
         "against a fixture server; every limb asserts against the fixture's own request log. "
         "(a) `robots.txt` 200 `Disallow: /private/`, a `web` fetch of `/private/x`: zero "
@@ -752,6 +761,11 @@ def m2_catalog() -> Mapping[str, CaseSpec]:
     return MappingProxyType({s.case_id: s for s in m2_specs()})
 
 
+def m4_catalog() -> Mapping[str, CaseSpec]:
+    """The M4 cases by id (see ``proving.cases.m4_catalog.m4_specs``)."""
+    return MappingProxyType({s.case_id: s for s in m4_specs()})
+
+
 S98W_REQUIRED_CASES: Final = ("F-49", "F-24", "F-25", "F-42")
 """The falsifier cases this module adds. Kept in their own set so the M2 pin
 (``M2_REQUIRED_CASES``, the F-48 suite) is not rewritten: this adds cases, it does not
@@ -777,7 +791,7 @@ _S98W_SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "F-24",
         ("S-98w",),
-        "the plan record D3; the change record §2.2",
+        "the change record §2.2",
         "F-24: a live `web` fetch whose redirect lands on an echo service, with canary "
         "credentials planted, leaves zero credential bytes in every sink the run writes (the "
         "D3 sink set). The stimulus is a real loopback HTTP exchange, never an external call.",
@@ -786,7 +800,7 @@ _S98W_SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "F-25",
         ("S-98w",),
-        "the plan record D2; S-89 payload set",
+        "S-89 payload set",
         "F-25: an injected page cannot push a helper query over its cap or add an "
         "off-vocabulary term. The S-89 injection payloads are applied; the vocabulary filter "
         "drops every off-vocabulary term and the per-child query cap refuses the over-cap call.",
@@ -795,7 +809,7 @@ _S98W_SPECS: Final[tuple[CaseSpec, ...]] = (
     CaseSpec(
         "F-42",
         ("S-98w",),
-        "the plan record D1",
+        "F-42 sink scan",
         "F-42: every non-flag argv token of `ingest` and `doctor` must match the DOI shape "
         "(`^10\\.\\d{4,9}/\\S+$`, normalised); every other byte string is refused with exit 6 "
         "before any request. A DOI-shaped token is accepted (the control).",
@@ -870,13 +884,16 @@ REQUIRED_CASES: Final = (
     "N3-5",
     "N3-6",
     "A15",
-    # S-17 "the DoD 2 C-01 and service-zone named tests"; S-26 doctor live.
+    # The protected-set (C-01) and service-zone named tests; doctor live.
     "DoD2.C-01",
     "DoD2.service-zone",
     "DOCTOR",
     # S-53b and S-70-h3: the M1 daemon-mutations, authorised by S-70 only (a recorded decision; A7).
     "S-70.drill",
     "S-70.orphan-compensation",
+    # BT: the M4 live cases, composed from their milestone tuple. The M0 ids above
+    # are untouched; the shipped tests/live conftest reads CATALOG, so the rows must be on it.
+    *M4_REQUIRED_CASES,
 )
 
 
@@ -914,10 +931,15 @@ def case(case_id: str) -> CaseSpec:
     if found is not None:
         return found
     found = m2_catalog().get(case_id)
+    if found is not None:
+        return found
+    found = m4_catalog().get(case_id)
     return found if found is not None else s98w_catalog()[case_id]
 
 
 def cases_for_step(step_id: str) -> tuple[CaseSpec, ...]:
     return tuple(
-        s for s in (*_SPECS, *m1_specs(), *m2_specs(), *s98w_specs()) if step_id in s.steps
+        s
+        for s in (*_SPECS, *m1_specs(), *m2_specs(), *m4_specs(), *s98w_specs())
+        if step_id in s.steps
     )

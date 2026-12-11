@@ -17,7 +17,7 @@ inventory of network-capable harness capabilities.
 * the inventory is **static**: every module under the installed ``pydantic_ai_harness`` package is
   parsed (never imported) and a capability is network-capable when it imports a known network
   module. It lists which of those the product source imports (expected: none at M0);
-* any failure is routed to the driver as a UD-2 change for the user (a measure), never fixed here.
+* any failure is reported to the user as a change request (a measure), never fixed here.
 """
 
 from __future__ import annotations

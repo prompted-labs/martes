@@ -1,4 +1,4 @@
-"""The closed kind registry and its one extension hook (plan v7; CP-D0 test-kind enforcement)."""
+"""The closed kind registry and its one extension hook (test-kind enforcement)."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def writer(database: Database, key: AuditKey) -> AuditWriter:
 
 DENIAL = {"zone": "service", "host_or_endpoint_id": "example.org", "reason_code": "blocklisted"}
 
-# The two fixture kinds of plan A4, as test code under martes/tests/ defines them.
+# The two fixture kinds, as test code under martes/tests/ defines them.
 TAG_CREATED = KindSpec.of(
     "test_tag_created",
     tag_name=StringField(r"martes-test-[0-9a-z]{1,64}-[0-9a-f]+", max_length=160),

@@ -22,7 +22,7 @@ environment. It never holds ``MARTES_SECRETS_FILE`` or a caller's ``COMPOSE_*``,
 ``martes/deploy/.env`` is never opened. Every record holds argv and names, never an
 environment value.
 
-``build`` (S-14p; S28-05; D4; L4)
+``build`` (S-14p)
     Builds pin ``N`` from ``martes/``. ``--previous`` names pin N-1's file (v1 or v2).
 
     1. **Keep the previous pin.** Each previous image still on the host is read
@@ -96,7 +96,7 @@ environment value.
 
     Before pytest starts, the local tags must equal the pins. Every Compose ``run`` and ``up``
     is then pin-checked before and after (``PinGuard``). A change stops the session and marks
-    its run record not credited. Every docker command of the cases, and of the entry's own pin
+    its run record not counted. Every docker command of the cases, and of the entry's own pin
     check, is recorded under ``<evidence>/commands/<run_id>.jsonl``
     (``proving.runner.evidence``): shaped argv, environment names and closure booleans. The
     entry writes ``live-<step>-<UTC>.json`` to the evidence directory (argv, environment names,
@@ -116,7 +116,7 @@ environment value.
       engine pin;
     * every test-runner leg module, on the test-runner pin, through the harness's own
       ``LEG_BOOTSTRAP`` exactly as a real leg starts: ``python -c <LEG_BOOTSTRAP> --preflight
-      <module>`` in the image's working directory, ``/opt/martes`` (V14-18);
+      <module>`` in the image's working directory, ``/opt/martes``;
     * the sinks library, ``python -m proving.sinks --preflight`` in ``/opt/martes/tests``.
 
     The preflight contract: on ``--preflight`` a program imports everything, constructs its
@@ -348,7 +348,7 @@ def build(
                 if before is None:  # pragma: no cover - --only needs --previous
                     raise RunnerRefused("only_needs_previous")
                 if kind not in before.ids:
-                    # Q-17: a kind absent from a pre-M3 pins file is carried forward, not fatal,
+                    # A kind absent from a pre-M3 pins file is carried forward, not fatal,
                     # for the kinds an M2 pins file predates. The allowance cannot start an
                     # unpinned image: a kind with no pin is still refused at use by
                     # `image_pin_missing` (compose.py), so `--only engine` against an M2 file

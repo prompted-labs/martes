@@ -1,4 +1,4 @@
-"""The ranker's one named error (design C-16; plan S-45).
+"""The ranker's one named error (design C-16).
 
 A ``QuerySpec`` is interpret output and therefore tainted (A21, MF-4), so the message is fixed per
 reason code and never quotes a formula, a property id or a weight.

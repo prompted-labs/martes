@@ -1,4 +1,4 @@
-"""The ``claimify`` stage end to end over a real body, sidecar, CAS and database (plan S16).
+"""The ``claimify`` stage end to end over a real body, sidecar, CAS and database.
 
 Only the model replies are scripted — a ``chat`` double that returns the three typed outputs.
 Everything else is real: the body and sidecar come from CAS, the split runs, the code-owned
@@ -590,7 +590,7 @@ def _conditioned_world(world_factory: Any, tmp_path: Any, text: str) -> Any:
 def test_a_claim_inherits_the_conditions_of_its_source_value(
     world_factory: Any, tmp_path: Any
 ) -> None:
-    """Ruling 2: claim conditions are code-derived from the matched item, never a model output."""
+    """Claim conditions are code-derived from the matched item, never a model output."""
     text = "The specific capacity of LiFePO4 is 150 mAh/g at 0.2 C."
     world = _conditioned_world(world_factory, tmp_path, text)
     sentence = _sentence(world, text)

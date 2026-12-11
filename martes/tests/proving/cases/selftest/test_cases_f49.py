@@ -1,8 +1,8 @@
-"""Offline drivers for the S-98w suite (plan S-98w).
+"""Offline drivers for the S-98w suite.
 
 **This is the F-49/F-24/F-25/F-42 verdict's offline lane.** Each test runs the real limb over
-the loopback fixtures, judges the report and settles it. The two F-49 inductions the plan
-requires are here: an S canary planted in a forbidden sink is caught by the scan and the judge,
+the loopback fixtures, judges the report and settles it. The two F-49 inductions
+are here: an S canary planted in a forbidden sink is caught by the scan and the judge,
 and a run where neither S nor P reaches a permitted observation point is reported as "the test
 did not run" — never a vacuous pass. The structural pins hold the leg/judge boundary and the
 case-set oracle.
@@ -199,7 +199,7 @@ def test_the_capture_refusal_check_is_load_bearing(
 
 
 def test_the_legs_do_not_import_a_judge() -> None:
-    """The legs never import or stub a judge (plan S-98w)."""
+    """The legs never import or stub a judge."""
     sources = (
         CASES / "f49_legs.py",
         CASES / "m2_fixtures" / "f49_world.py",

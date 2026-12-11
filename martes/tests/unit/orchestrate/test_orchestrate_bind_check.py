@@ -1,4 +1,4 @@
-"""The A9 daemon bind check (plan S-47; DoD 9; MF-11; PT-11).
+"""The A9 daemon bind check (MF-11; PT-11).
 
 Bare host: the observed listeners for the configured port are classified with the one rule table
 the host-side script uses (``deploy/host/tests/fixtures/address_cases.tsv``); a non-loopback or

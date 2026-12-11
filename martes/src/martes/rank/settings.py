@@ -1,4 +1,4 @@
-"""What the ranker is told besides the spec and the snapshot (design C-16, C-01, C-20; plan S-45).
+"""What the ranker is told besides the spec and the snapshot (design C-16, C-01, C-20).
 
 ``RankSettings`` carries the resolved ``rank.*`` configuration and the two facts the ranker
 cannot see for itself:

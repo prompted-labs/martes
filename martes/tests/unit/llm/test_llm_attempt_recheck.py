@@ -237,7 +237,7 @@ def test_llm_reply_model_name_other_than_the_tag_is_an_unmistakable_refusal(
 
 
 class _CopiesAsOther(list):  # type: ignore[type-arg]
-    """The verifier's probe: the original holds shipped text, its deep copy holds other text."""
+    """A probe: the original holds shipped text, its deep copy holds other text."""
 
     def __deepcopy__(self, memo: dict[int, Any]) -> list[str]:
         return [REVEALED]

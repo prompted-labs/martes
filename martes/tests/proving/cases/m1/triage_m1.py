@@ -1,18 +1,19 @@
-"""The S-73 credited triage case (DoD 5, 6; F-13; whole-system DoD 2; S-53b).
+"""The S-73 recorded triage case (F-13).
 
 Every triage run is one engine one-off of ``engine/prog_m1_triage.py``, mode ``triage``: the real
 ``run_triage`` with the site layer the harness wrote; the request text is the pinned product
-request read by the program, in the engine, from the eval files (MF-3; a recorded decision).
+request read by the program, in the engine, from the eval files.
 The program's result line carries the run's figures; the master result file sits in the engine
 data directory
 (``reports/``), from which the same program's ``rerank`` and ``predicate`` modes read.
 
-The case: 3 runs for each of the 7 pinned requests (21 runs; the first UD-1 run is the DoD 5
-credited run); the DoD 5 predicate on every master result; ``rerank`` from the stored snapshot
-(F-02; the recomputed hash, with the truncation gap recorded); F-03 (every run on the one
-recorded pin -- the harness's image records are the evidence and the judge reads them); the
-ranker judge against the CP-F2 bundle's pinned members, after the database-version check (A-1:
-each member pass or fail, any miss routed; pins never re-authored); and the withheld rate
+The case: 3 runs for each of the 7 pinned requests (21 runs; the first run on the pinned request is
+the predicate run); the triage-result predicate on every master result; ``rerank`` from the
+stored snapshot (F-02; the recomputed hash, with the truncation gap recorded); F-03 (every run
+on the one recorded pin -- the harness's image records are the evidence and the judge reads
+them); the
+ranker judge against the pinned bundle's members, after the database-version check (A-1:
+each member pass or fail, any miss reported; pins never re-authored); and the withheld rate
 against the F-13 key: 2 of 21, and no pinned request withheld in all 3 runs. A run that fails
 for infrastructure reasons is replaced once and both are recorded (``infra_replace``); a
 withheld run is never replaced.
@@ -66,14 +67,14 @@ def judge_s73(
     expected_runs: int = len(PINNED_REQUESTS) * RUNS_PER_REQUEST,
     version_pin: str = "",
 ) -> CaseOutcome:
-    """The credited triage's judge over the run reports and the two script reports.
+    """The recorded triage's judge over the run reports and the two script reports.
 
     ``runs`` are the per-run report fields (one per triage one-off, the infrastructure
-    replacements included); ``predicates`` the DoD 5 predicate reports per master result;
+    replacements included); ``predicates`` the triage-result predicate reports per master result;
     ``reranks`` the F-02 rerank reports; ``ranker`` the per-request ranker-judge reports. The
     database-version pin check is the judge's, on every master's source versions, against
     ``version_pin`` (empty: the pin was not supplied to the case -- a recorded route to the
-    review, not a silent pass (S-73's success criterion runs the check; CP-F2 names the pin)).
+    review, not a silent pass).
     """
     failures: list[str] = []
     completed = [run for run in runs if run.get("error_type") in (None, "")]
@@ -88,7 +89,7 @@ def judge_s73(
     for run in completed:
         if int(run.get("exit_code", -1)) != 0:
             failures.append(f"triage_run_{run.get('label')}_exit_{run.get('exit_code')}")
-    # the DoD 5 predicate: every master result's flags.
+    # the triage-result predicate: every master result's flags.
     for report in predicates:
         path = str(report.get("master_path", ""))
         for flag in report.get("failed_flags", []):
@@ -159,7 +160,7 @@ def judge_s74(
     render_report: Mapping[str, Any] | None = None,
     scientist_note: str = "",
 ) -> CaseOutcome:
-    """DoD 7: the layer-grid runs each show a visible recorded change with a run id; the six
+    """Layer grid: the runs each show a visible recorded change with a run id; the six
     style x format renders of one master hold (F-39: the HTML render is non-empty and no render
     carries the request text); the scientist-layer runs are recorded, never assumed.
 
@@ -191,7 +192,7 @@ def judge_s74(
         if int(render_report.get("request_text_hits", -1)) != 0:
             failures.append(f"f39_request_text_in_{render_report.get('request_text_hits', '?')}")
     if by_layer.get("scientist", 0) < 1:
-        # the DoD 7 grid needs 12 runs; the runner cannot mount a scientist layer (no scientist
+        # the layer grid needs 12 runs; the runner cannot mount a scientist layer (no scientist
         # file in the engine container, no env var reaches scientist_path): the missing runs are
         # a recorded failure with the route, never a silent reduction of the grid.
         failures.append("layer_scientist_runs_not_run_12_run_grid_incomplete")

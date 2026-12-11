@@ -1,12 +1,12 @@
-"""The daemon-log observer: counts and yes/no answers only (CP-U3; CP-D1 items 1, 3, 6).
+"""The daemon-log observer: counts and yes/no answers only.
 
 The user's daemon writes ``server.log`` (macOS: ``~/.ollama/logs/server.log``, design S-33).
-martes never writes it; this observer reads it **only** for the limbs the user approved under
-CP-U3 (a recorded decision approved all three; the approval is still passed in explicitly, per
+martes never writes it; this observer reads it **only** for the limbs the user approved (a
+recorded decision approved all three; the approval is still passed in explicitly, per
 limb):
 
-* ``CANARY_COUNT`` -- CP-U3 (i): the number of canary occurrences in the file. Count only.
-* ``ACCESS_FIELDS`` -- CP-U3 (ii): inside a test window only, whether access lines carry a path,
+* ``CANARY_COUNT`` -- limb (i): the number of canary occurrences in the file. Count only.
+* ``ACCESS_FIELDS`` -- limb (ii): inside a test window only, whether access lines carry a path,
   a model field and a timestamp (with its zone and resolution); and the number of access lines
   for one path inside a window (PT-1 (c)'s third term).
 
@@ -19,13 +19,13 @@ in ``server/routes.go``): ``[GIN] 2026/11/27 - 10:15:32 | 200 | 1.2ms | 127.0.0.
 and no model field is logged. The interop helper verified the log path and ``gin.Default()``; the
 exact line format is gin's default formatter and is confirmed by PT-11 (d) live. A line in any
 other format is not counted; if no access line is found for a window, the access-line term is
-``unobservable`` (CP-D1 item 3), never zero.
+``unobservable``, never zero.
 
 **Window coverage.** A window is covered only if the file holds a timestamped line at or before
 the window start (the log may have rotated); otherwise the term is ``unobservable`` with
 ``log_does_not_cover_window``, and per S-15 the canary legs are re-run.
 
-**Bracketed counts** (``bracketed_lines``; S-17 security ruling 3, fixL4). A window that merely
+**Bracketed counts** (``bracketed_lines``; fixL4). A window that merely
 covers no line proves nothing: the log may be buffered, rotated, another file or stalled. A
 counted window is therefore bracketed by two read-only ``GET /api/version`` requests the case
 sends before and after it. Both bracket lines must be found, each by its path and method, with a
@@ -150,14 +150,14 @@ class DaemonLogObserver:
             for line in handle:
                 yield line.rstrip(b"\r\n")
 
-    # ------------------------------------------------------------------ CP-U3 (i)
+    # ------------------------------------------------------------------ limb (i)
 
     def canary_count(self, canaries: CanarySet) -> int:
         """Canary occurrences in the whole file: a count, nothing else."""
         self._require(CANARY_COUNT)
         return canaries.count_file(self._path)
 
-    # ------------------------------------------------------------------ CP-U3 (ii)
+    # ------------------------------------------------------------------ limb (ii)
 
     def _parse(self, line: bytes) -> _Access | None:
         m = _GIN.match(line)
@@ -238,7 +238,7 @@ class DaemonLogObserver:
         self, paths: Sequence[str], opening: Interval, closing: Interval
     ) -> BracketedLines:
         """The access lines for each of ``paths`` strictly between the opening and the closing
-        bracket line (security ruling 3). ``opening`` / ``closing`` are when each bracket request
+        bracket line. ``opening`` / ``closing`` are when each bracket request
         was sent (UTC). The opening line is the last ``GET /api/version`` line sent within
         ``opening`` that a closing line follows; the closing line is the first one sent within
         ``closing`` after it. Order is the file's line order, never the timestamp's."""

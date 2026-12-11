@@ -1,4 +1,4 @@
-# martes derived Qdrant image (plan S18; design §B.9.1; O-IO-1, Q-5).
+# martes derived Qdrant image (design §B.9.1).
 #
 # Why a derived image: the `martes-qdrant` named volume is root-owned when Docker first creates
 # it, while the service runs as 10001:10001 with a read-only root filesystem. This image
@@ -8,7 +8,7 @@
 #
 # Build (from martes/, the parent of deploy/):
 #   docker build -f deploy/qdrant/Dockerfile -t martes-qdrant:m0 .
-# The base is pinned by tag AND digest (S-01 item 2; RH/gatedr/S-10/image_pins.md): it is the
+# The base is pinned by tag AND digest: it is the
 # compose pin, moved here verbatim. No floating tag, no `latest`. The build holds no ARG, URL
 # fetch or unpinned download, and copies nothing from the context.
 #

@@ -3,7 +3,7 @@
 
 Each case runs its legs in the test-runner container (``proving.cases.runner.legs_pt1``) through
 the real C-04 transport and the real C-06 client, on a test layer derived from the base site
-layer (``MARTES_SITE_CONFIG``). CP-U1: with no deepseek tag listed by the daemon PT-1 is not
+layer (``MARTES_SITE_CONFIG``). With no deepseek tag listed by the daemon PT-1 is not
 run, never passed. Fixtures are shipped, by manifest id; no model output is recorded.
 """
 
@@ -35,7 +35,7 @@ def test_pt1_a_recorded_facts(live_case: Authorisation) -> None:
     The endpoint, the tags (as the daemon lists them) and the versions are read live in the
     test-runner container. The deepseek method is the operator's one-line note, passed in the host
     environment as ``MARTES_PROVING_DEEPSEEK_METHOD``; an absent note fails the record. With no
-    deepseek tag listed the case is not run (CP-U1).
+    deepseek tag listed the case is not run.
     """  # noqa: E501
     spec = case("PT-1.a")
     with LiveHarness.open(spec, live_case) as h:
@@ -72,7 +72,7 @@ def test_pt1_c_count_equality(live_case: Authorisation) -> None:
     Measured over this case's own window: one leg process makes 5 live calls on each martes-role
     prompt on the deepseek tag and nothing else on ``/v1``; terms 1 and 2 are read in that process
     (the zone counter's delta, the ledger rows), term 3 from the daemon log on the host
-    (``MARTES_DAEMON_LOG`` or the default path; CP-U3 (ii)). The log's timestamp has no
+    (``MARTES_DAEMON_LOG`` or the default path). The log's timestamp has no
     zone: the host's UTC offset is used, and the container and host clocks are assumed to agree
     within the pinned 2 s margin.
     """  # noqa: E501

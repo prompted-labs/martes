@@ -1,4 +1,4 @@
-"""The test-only ``ServiceOverlay`` for PT-0's echo leg (CP-D0 § 1, N-3; plan S-12b, v6, v7).
+"""The test-only ``ServiceOverlay`` for PT-0's echo leg (N-3).
 
 **What it is.** A test-constructed ``EgressPolicy`` value, built from the package policy, whose
 ``service`` zone holds exactly one service (``ECHO_SERVICE_ID``) with exactly one host rule:
@@ -14,17 +14,17 @@ unchanged. The echo host is never in product policy: the product loader refuses 
 
 **How it is used.** Only as the transport's existing ``policy=`` constructor input
 (``ServiceOverlay.transport``), only in the test-runner container, and only for PT-0's echo leg.
-The engine image holds none of this code (S-10 image scan; N3-2), and no product module imports
+The engine image holds none of this code (S-10 image scan), and no product module imports
 it (S-11).
 
 **Guards at construction.**
 
-* The runner credential rule (N3-6): ``require_canary_environment`` on the process environment.
+* The runner credential rule:``require_canary_environment`` on the process environment.
   The overlay cannot be built in a process that holds a non-canary credential or
   ``MARTES_SECRETS_FILE``.
 * The record: constructing it writes one C-22 ``test_overlay_active`` row ``{host, zone,
   reason_code: test_fixture}``. That kind is registered on the writer through S-06a's extension
-  hook (``AuditWriter.register_kind_extension``), here under ``martes/tests/`` (v7).
+  hook (``AuditWriter.register_kind_extension``), here under ``martes/tests/``.
 """
 
 from __future__ import annotations

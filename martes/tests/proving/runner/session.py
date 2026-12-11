@@ -1,4 +1,4 @@
-"""One proving run, assembled (plan S-12b; A10; C3; C5; N3-6).
+"""One proving run, assembled.
 
 ``ProvingSession`` ties the runner's parts to one run id:
 
@@ -6,10 +6,10 @@
   ``CanaryEnvironment``: every credential, including the ephemeral Qdrant and audit keys, is a
   ``CANARY-`` value in memory, and the run record holds only the two key ids;
 * ``ProvingSession.inside(step_id, run_id)`` (in the test-runner container) takes the canaries
-  the host passed with ``-e NAME``, after the N3-6 check on the process environment;
+  the host passed with ``-e NAME``, after the credential check on the process environment;
 * ``launcher()`` -- the canary-only ``ComposeLauncher`` for this run;
 * ``audit_key_file`` -- the one empty, owner-only key file every engine container of the session
-  bind-mounts as its ``audit.key_file`` (S-41, NQ-7): martes generates the session's engine key
+  bind-mounts as its ``audit.key_file`` (S-41): martes generates the session's engine key
   into it at first use, so all the session's engine runs share one chain key; it holds no real
   key, is removed by ``close()`` (or at interpreter exit) and is never read here;
 * ``audit_writer(database)`` -- the C-22 writer under the session's ephemeral audit key (the
@@ -19,11 +19,11 @@
 * ``command_log`` -- the session's ``CommandLog`` (L2), from ``MARTES_PROVING_EVIDENCE``;
 * ``pin_guard`` -- the session's ``PinGuard`` (D4), from ``MARTES_PROVING_PINS`` in the
   launcher's ``base_environ`` (or an explicit ``pin_guard=``). Every launcher of the session
-  shares it; a breach marks the run record not credited (``RunRecord.stop``) and stops the
+  shares it; a breach marks the run record not counted (``RunRecord.stop``) and stops the
   session's ``run`` and ``up`` commands;
 * timeouts -- every launcher of the session reports each ``CommandTimeout`` to the run record
   (``RunRecord.note_timeout``), so the record's ``cleanup_ok`` says whether a timed-out
-  container may still exist (fixL6, R9-5);
+  container may still exist (fixL6);
 * ``halt`` -- the session's ``SessionHalt``, shared by every launcher (fixL6b). A timed-out
   container whose clean-up failed halts it: the run record is stopped with
   ``container_cleanup_failed`` (``RunRecord.stop``) and every later ``run`` and ``up`` of the

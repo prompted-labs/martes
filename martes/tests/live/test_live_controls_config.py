@@ -1,7 +1,7 @@
-"""F-32 and DoD 2 C-01: the configuration controls on the S-17 lane (plan S-13).
+"""F-32 and C-01: the configuration controls on the S-17 lane.
 
 Each scenario is one engine container running C-01's real loader (``prog_f32_cases``,
-``prog_c01_cases``) on a test site layer derived from the verifier's base layer. Every case refuses
+``prog_c01_cases``) on a test site layer derived from the runner's base layer. Every case refuses
 before a client is built, so no request leaves the engine; the endpoint cases only set
 ``MARTES_OLLAMA_URL`` to the criterion's values, which are never requested. Canary credentials
 only. The judges are in ``proving.cases.config_controls`` and are proven offline against the real

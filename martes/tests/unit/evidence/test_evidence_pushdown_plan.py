@@ -1,4 +1,4 @@
-"""What the plan pushes down to the sources, and what it leaves to the ranker (plan S-43p)."""
+"""What the plan pushes down to the sources, and what it leaves to the ranker."""
 
 from __future__ import annotations
 

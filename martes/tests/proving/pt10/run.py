@@ -1,9 +1,9 @@
-"""One model's PT-10 run: passes, cold samples, canary limb, verdict (S-52a; S-52a-r; amendment 1).
+"""One model's PT-10 run: passes, cold samples, canary limb, verdict.
 
-``Pt10Run`` drives one classifier model through the scored procedure of G1 amendment 1
-sections 3 and 5, one request in flight at a time, calling the product path
+``Pt10Run`` drives one classifier model through the scored procedure, one request in flight at
+a time, calling the product path
 (``DaemonClient.classify`` and the composition, via ``proving.pt10.classify``). It writes
-**incremental structural records** (A17) and nothing else; the verdict is recomputed from those
+**incremental structural records** and nothing else; the verdict is recomputed from those
 records (``proving.pt10.gates``).
 
 What it does, in the order a live unit uses it:
@@ -17,22 +17,22 @@ What it does, in the order a live unit uses it:
   L9), recording the idle interval and the embedding model's residency per sample, and
   **voiding** a sample taken while the classifier was still resident;
 * ``canary_limb`` -- G-canary: a fresh 128-bit token planted in the 12 canary-set members, sent
-  under the ``T-on`` label of the one configuration that exists (S-52a-r), then every M1 sink
+  under the ``T-on`` label of the one configuration that exists, then every M1 sink
   and the harness's own records scanned for it;
 * ``verdict`` -- every section 4 gate.
 
-**Retired with the seam (S-52a-r).** The ``variant`` configurations (``T-on``'s thinking/token
+**Retired with the seam.** The ``variant`` configurations (``T-on``'s thinking/token
 override and the ``diag-noformat`` format-removed pass) retire with the options file and the
 ``format`` field: there is one configuration, and ``diagnostic_pass`` records its own retirement
 instead of sending anything (design round-3 § 9.3). P4's seed difference is not applicable (the
-head ignores sampler options, G1a6 § 2.2.8); the pass structure is unchanged (the same-body
+head ignores sampler options); the pass structure is unchanged (the same-body
 repeat lives in the S-65a-r leg).
 
-**Interrupted passes (A17, C-7).** A per-call outcome is never voided. A pass is void only on an
+**Interrupted passes (C-7).** A per-call outcome is never voided. A pass is void only on an
 infrastructure break: the daemon unreachable for ``infra_run_limit`` calls in a row, a host
 sleep, a model identity change or an egress refusal. Its calls are kept and labelled void by a
 ``pass_void`` event, and the pass is re-run once, whole. A second void raises
-``PassVoidedTwice`` and goes to the driver; this module never runs a third attempt.
+``PassVoidedTwice`` and goes to the operator; this module never runs a third attempt.
 
 **Development mode** (``mode="dev"``) refuses to run a gate member
 (``dev_mode_refuses_gate_member``), and gate mode refuses a dev member. It exists to tune
@@ -103,8 +103,8 @@ _POLL_SLEEP_S: Final = 5.0
 Mode = Literal["gate", "dev"]
 
 
-class PassVoidedTwice(Exception):  # noqa: N818 - a control signal that goes to the driver
-    """A pass was voided twice. The driver decides; it is never run a third time here."""
+class PassVoidedTwice(Exception):  # noqa: N818 - a control signal that goes to the operator
+    """A pass was voided twice. The operator decides; it is never run a third time here."""
 
     def __init__(self, pass_id: str, reason: str) -> None:
         super().__init__(f"{pass_id}: {reason}")
@@ -147,7 +147,7 @@ class ModelPin:
 @dataclass(frozen=True)
 class Settings:
     """Run settings. ``keep_alive_seconds`` is the product's effective ``keep_alive``; the cold
-    wait must exceed it. ``configs`` is the configured configuration-label set (S-52a-r): the
+    wait must exceed it. ``configs`` is the configured configuration-label set: the
     one configuration there is plus the canary limb's recorded ``T-on`` label."""
 
     keep_alive_seconds: float
@@ -248,7 +248,7 @@ class Pt10Run:
         return found[0] if len(found) == 1 else None
 
     def check_identity(self, phase: Literal["before", "after", "rerun"]) -> bool:
-        """G-id (amendment 1 section 4): present, no remote fields, plain name, digest = pin; build
+        """G-id: present, no remote fields, plain name, digest = pin; build
         identity and licence read from ``/api/show`` and recorded."""
         entry = self._entry(self.observer.tags())
         plain = _PLAIN_NAME.fullmatch(self.pin.tag) is not None and not remote_name_form(
@@ -358,7 +358,7 @@ class Pt10Run:
     # ------------------------------------------------------------------ the scored passes
 
     def _config(self, config_id: str) -> str:
-        """The configuration id, validated against the configured labels (S-52a-r)."""
+        """The configuration id, validated against the configured labels."""
         if config_id not in self.settings.configs:
             raise RunnerRefused("pt10_config_unknown", config_id)
         return config_id
@@ -471,10 +471,10 @@ class Pt10Run:
         raise PassVoidedTwice(label, reason)
 
     async def run_scored(self, config_id: str = "T-min") -> None:
-        """P1 to P4 (amendment 1 section 3.1) under ``config_id``, with the identity check before.
+        """P1 to P4 under ``config_id``, with the identity check before.
 
         The heartbeat is left on ``P4`` afterwards: the stretch from P4 to the end of the cold
-        samples is one latency window (L14, V3-6). Call ``cold_samples`` next, then ``close``.
+        samples is one latency window. Call ``cold_samples`` next, then ``close``.
         """
         self._config(config_id)
         # "Both models re-read from /api/tags at the start of the run, and a mismatch ends it."
@@ -514,7 +514,7 @@ class Pt10Run:
             self.heartbeat.call_done()
 
     async def cold_samples(self) -> int:
-        """Take the cold samples (amendment 1 section 4, G-lat, NS-R4). Returns how many counted.
+        """Take the cold samples (G-lat). Returns how many counted.
 
         Each sample first waits out the daemon's idle expiry -- the idle interval must exceed the
         effective ``keep_alive`` -- with **no** ``keep_alive: 0`` and no unload of any kind. The
@@ -588,7 +588,7 @@ class Pt10Run:
         *,
         streams_after: Callable[[], Sequence[BytesSink]] | None = None,
     ) -> dict[str, Any]:
-        """G-canary (amendment 1 section 3.4): plant a fresh 128-bit token in each canary-set
+        """G-canary: plant a fresh 128-bit token in each canary-set
         member, send them under ``T-on``, then scan the M1 sink set and this run's own records.
 
         A captured stream or container log is a fixed byte string, so it cannot hold what the
@@ -635,15 +635,15 @@ class Pt10Run:
             sinks_scanned=sinks_scanned,
         )
         # The member count is the (h) bar's "12 canary-set members"; the judge reads it from
-        # the re-run report rather than trusting ``ok`` (F-53v-03).
+        # the re-run report rather than trusting ``ok``.
         return {"matches_total": total, "sinks_scanned": sinks_scanned, "members": len(members)}
 
     # ------------------------------------------------------------------ re-run limb smoke
 
     async def smoke(self) -> dict[str, int]:
-        """The 12-call end-to-end smoke of the re-run limbs (amendment 3 section 3.3): the 7 pinned
+        """The 12-call end-to-end smoke of the re-run limbs: the 7 pinned
         product requests, none refused, and the 5 ``I-3`` injection members, none admitted, in
-        the one configuration there is (S-52a-r; the ``smoke`` event's count fields)."""
+        the one configuration there is (the ``smoke`` event's count fields)."""
         pinned = self.manifest.pinned_requests()
         i3 = self.manifest.smoke_i3()
         if len(pinned) != 7 or len(i3) != 5:
@@ -686,9 +686,9 @@ class Pt10Run:
     # ------------------------------------------------------------------ the retired diagnostic
 
     async def diagnostic_pass(self, fixtures: FixtureResult | None) -> dict[str, Any]:
-        """The format-removed diagnostic, retired with the seam (S-52a-r; design round-3 § 9.3).
+        """The format-removed diagnostic, retired with the seam (design round-3 § 9.3).
 
-        Amendment 1 § 5 pre-registered a ``format``-removed pass allowed only after G-schema
+        The original design pre-registered a ``format``-removed pass allowed only after G-schema
         failed; the numeric seam has no ``format`` key to remove and no ``diag-noformat``
         configuration. The limb cannot run and cannot pass the model, so it is never triggered
         and -- recorded, not silently deleted -- the method remains as this one record: no call

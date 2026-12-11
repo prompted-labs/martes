@@ -1,4 +1,4 @@
-"""F-43 case 2: a native fd write carrying a canary (engine; plan S-13).
+"""F-43 case 2: a native fd write carrying a canary (engine).
 
 Writes the canary to fd 1 and fd 2 with ``os.write`` and again through the C library's
 ``write`` (``ctypes``), as a native extension would, then reports through

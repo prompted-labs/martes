@@ -1,6 +1,6 @@
 """A planted violation: the mint is **redefined locally**, outside ``llm/``, and called.
 
-The verifier's own plant (S-53v-pt10-r2, RC-3). The scan author planted a local redefinition for
+A further plant. The first scan planted a local redefinition for
 the *route* symbol; this one is the **mint**, whose owner is ``llm/``.
 """
 

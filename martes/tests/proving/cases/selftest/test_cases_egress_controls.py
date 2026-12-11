@@ -1,4 +1,4 @@
-"""Offline self-tests for the F-07, F-23 and DoD 2 service-zone judges and legs (plan S-13).
+"""Offline self-tests for the F-07 and F-23 service-zone judges and legs.
 
 The judges are driven with recorded-shape reports (pass, each falsifier, not-run). The leg's pure
 pieces run for real against the package policy (every refused range and embedded form is refused;
@@ -314,7 +314,7 @@ def test_f23_each_falsifier_fails(changes: dict[str, Any], failure: str) -> None
     assert out.status == "fails" and failure in out.failures, out
 
 
-# ------------------------------------------------------------------- DoD 2 service zone
+# ------------------------------------------------------------------- service zone
 
 
 def test_service_zone_holds_and_not_run() -> None:
@@ -712,7 +712,7 @@ def test_f07_a_followed_redirect_never_records_the_limb_as_holds_or_not_run(
     assert "limb.by_redirect.reason" not in out.measures
 
 
-# ------------------------------------------------- security ruling 1: the offline seam table
+# ------------------------------------------------- the offline seam table
 
 GLOBAL_PIN = ipaddress.ip_address("151.101.0.1")
 FORBIDDEN_LOCATIONS = [
@@ -739,11 +739,11 @@ FORBIDDEN_LOCATIONS = [
     f"http://{R}/r",
     f"http://{R}:443/r",
 ]
-"""Security ruling 1's forms: loopback, ``[::1]``, both IPv4-mapped loopback spellings, the
+"""The redirect forms: loopback, ``[::1]``, both IPv4-mapped loopback spellings, the
 metadata address and its mapped form, decimal / octal / hex IPv4, trailing-dot hosts, userinfo
 hosts, scheme-relative URLs, the same host on another port, and the same host on another
-scheme -- including ``http://<host>:443/``, the one form only the scheme check refuses (R01,
-FU-M0-26). Every form is driven with every redirect status the product follows."""
+scheme -- including ``http://<host>:443/``, the one form only the scheme check refuses
+(FU-M0-26). Every form is driven with every redirect status the product follows."""
 
 
 class FakeRedirector:
@@ -799,7 +799,7 @@ def test_the_status_table_is_every_redirect_status_the_product_follows() -> None
 def test_every_forbidden_redirect_form_is_refused_off_host_before_any_connect(
     location: str, status: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, in_run: None
 ) -> None:
-    """Security ruling 1, the offline seam table: ``redirect_target`` is ``None`` for the form,
+    """The offline seam table: ``redirect_target`` is ``None`` for the form,
     and through ``_service_exchange`` the product refuses ``redirect_off_host`` (its own audit
     row, at the redirector's host) after one hop to the redirector and none to the target; the
     capture listener sees no connection."""
@@ -824,7 +824,7 @@ def test_every_forbidden_redirect_form_is_refused_off_host_before_any_connect(
 def test_a_same_host_redirect_never_re_resolves(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, in_run: None
 ) -> None:
-    """Security ruling 1: a same-host hop reuses the pinned, checked address. Only the OS lookup
+    """A same-host hop reuses the pinned, checked address. Only the OS lookup
     is replaced; its second answer (loopback) would be refused, and it is never asked."""
     for name, value in CanaryEnvironment.generate().as_environment().items():
         monkeypatch.setenv(name, value)
@@ -870,7 +870,7 @@ def _info(address: Any, scope: str = "") -> tuple[Any, ...]:
     return (socket.AF_INET, socket.SOCK_STREAM, 6, "", (str(address), 443))
 
 
-# ------------------------------------- security ruling 1 (a): the controlled redirector leg
+# ------------------------------------- the controlled redirector leg
 
 
 def test_the_redirector_overlay_adds_exactly_one_rule_and_nothing_else() -> None:
@@ -916,9 +916,10 @@ def test_overlay_delta_names_any_other_change(change: str) -> None:
 def test_the_product_refuses_to_admit_a_redirector_on_any_reachable_test_address(
     tmp_path: Path, in_run: None
 ) -> None:
-    """Why ruling 1 (a) cannot run live: a rule pinned to a refused address is refused when the
-    transport is built (``pinned_address_refused``), and loopback, the RFC 1918 ranges and the
-    Docker default ranges are all refused. The leg reports that, with no request sent."""
+    """Why the controlled redirector leg cannot run live: a rule pinned to a refused address is
+    refused when the transport is built (``pinned_address_refused``), and loopback, the RFC 1918
+    ranges and the Docker default ranges are all refused. The leg reports that, with no request
+    sent."""
     database, audit = store(tmp_path)
     package = load_package_policy()
     for text in ("127.0.0.1", "::1", "172.17.0.2", "172.30.0.5", "10.89.0.2", "192.168.65.3"):
@@ -1071,7 +1072,7 @@ def test_f07_a_controlled_target_reached_or_an_impure_overlay_fails() -> None:
     assert "controlled_redirect_missing" in judge_f07(missing).failures
 
 
-# ------------------------------------------- security ruling 2: the getaddrinfo boundary
+# ------------------------------------------- the getaddrinfo boundary
 
 V6_GLOBAL = ipaddress.ip_address("2606:4700::1")
 
@@ -1094,7 +1095,7 @@ def test_f07_by_dns_ipv6_answers_are_refused_by_the_products_real_lookup(
     monkeypatch: pytest.MonkeyPatch,
     in_run: None,
 ) -> None:
-    """Security ruling 2: only the running loop's ``getaddrinfo`` is replaced; the product's own
+    """Only the running loop's ``getaddrinfo`` is replaced; the product's own
     ``resolve`` (zone ids stripped, every answer kept), ``first_refusal`` and ``_service_pin``
     run through ``_service_exchange``. Every answer set holding a refused address -- the mixed
     one included -- is refused with an address reason and nothing is sent."""
@@ -1208,7 +1209,7 @@ def test_v6_lookup_diagnostic_records_the_resolver_cause_never_an_address(
 def test_f07_controlled_holds_only_on_the_products_off_host_refusal_at_the_redirector(
     change: dict[str, Any],
 ) -> None:
-    """Ruling 1, attribution: ``holds`` needs ``redirect_off_host`` from the product's own redirect
+    """Attribution: ``holds`` needs ``redirect_off_host`` from the product's own redirect
     handling, after reaching the redirector alone; any other refusal or a second address is not
     the stimulus the limb asks for."""
     held = {

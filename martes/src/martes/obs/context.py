@@ -1,4 +1,4 @@
-"""Run correlation context for C-23 (design T-8 "Correlation"; plan A8).
+"""Run correlation context for C-23 (design T-8 "Correlation").
 
 ``run_id`` is the trace: ``run_scope`` binds it for every log line and span emitted inside the
 run, and runs the end-of-run hooks (for example the SDK data-directory clear, T-5 retention)

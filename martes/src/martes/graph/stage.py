@@ -5,7 +5,7 @@ row in, one ``martes.stage/1`` row out. Neither advances the publication row nor
 stage's state; the wire pass (S28) records the row, fills the row's counts and moves the
 publication row's state.
 
-**One expansion per stage** (round 2 §B.6.1). The typed records become one inline-context JSON-LD
+**One expansion per stage.** The typed records become one inline-context JSON-LD
 document; the *same bytes* are hashed into the ``jsonld`` CAS object and expanded into quads, so
 the record and the graph cannot diverge. The order is fixed and the fence is structural:
 

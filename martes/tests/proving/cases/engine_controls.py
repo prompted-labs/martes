@@ -12,12 +12,12 @@ canary bytes are counted over the unstripped streams.
 **F-43** (``judge_f43``): a forced uncaught exception carrying a canary in the engine, three ways
 (Python exception on the main thread and in a thread, a native fd write, an attempted pyoxigraph
 panic). Falsified by any canary byte on stdout or stderr, or a line outside ``martes.log/1``.
-*Reading.* Lines are judged **as emitted to the sinks**, that is, after the entrypoint's fd filter
-(SEC-R4-04 (a)): a line the filter dropped never reached a sink and is **not** a falsifier (the
+*Reading.* Lines are judged **as emitted to the sinks**, that is, after the entrypoint's fd filter:
+a line the filter dropped never reached a sink and is **not** a falsifier (the
 filter dropping it is the control working, and it is reported once as an ``fd_filter_*_dropped``
 ``martes.log/1`` warning, recorded as a measure); a line that reached a stream and is neither
-``martes.log/1`` nor ``martes.result/1`` (amendment 2: the second admitted format) **is**. A
-``martes.result/1`` line is admitted output by amendment 2, so it is not "outside".
+``martes.log/1`` nor ``martes.result/1`` (the second admitted format) **is**. A
+``martes.result/1`` line is admitted output, so it is not "outside".
 
 **F-37 runtime** (``judge_f37``): inspected from inside the engine container (never ``docker
 inspect``, never ``compose config``; C5) and joined with the S-10 compose scan (the static half)
@@ -242,7 +242,7 @@ def judge_f37(
     (``docker ps`` filtered to the project label; no address), the exposed-only count and the
     containers listed; ``None`` when the listing was refused or unreadable.
 
-    *Reading (T5, fixL3).* The pin is "No service publishes a port or uses host networking": any
+    *Reading.* The pin is "No service publishes a port or uses host networking": any
     published pair fails (``service_port_published``); another project's containers are never
     listed, so a port it holds is never counted. A listing that saw none of martes' containers
     cannot show that nothing is published and is not a pass (``published_ports_no_container``).

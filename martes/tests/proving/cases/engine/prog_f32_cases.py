@@ -1,4 +1,4 @@
-"""F-32 and DoD 2 C-01 environment and endpoint cases, one process per case (engine; plan S-13).
+"""F-32 and C-01 environment and endpoint cases, one process per case (engine).
 
 Run as ``python -c <source> <case> [NAME=VALUE ...]``. Each ``NAME=VALUE`` is put into this
 process's environment before the CLI runs; the host passes marker values that are not

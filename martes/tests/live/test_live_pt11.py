@@ -1,10 +1,10 @@
-"""PT-11 (a) to (e) (S-16): the daemon through the host gateway (CP-D1 items 1 and 2).
+"""PT-11 (a) to (e) (S-16): the daemon through the host gateway.
 
 (a) and (e) run an engine container (stdlib only, avoiding C-04); (b), (c) and (d) run on the host
 with read-only reads of the host's own sockets, process table and the daemon log's approved limb.
 The user's daemon is never stopped, restarted or reconfigured (A9, C6); no chat request is sent;
-no ``Authorization`` header is sent. CP-U3's limbs (ii) and (iii) are approved and are
-named as constants in ``proving.cases.pt11``.
+no ``Authorization`` header is sent. The daemon-log access-line limb and the foreign-header limb
+are approved and are named as constants in ``proving.cases.pt11``.
 """
 
 from __future__ import annotations
@@ -99,7 +99,7 @@ def test_pt11_d_access_line_fields(live_case: Authorisation) -> None:
     """PT-11 (d): recorded: whether the daemon log has one access line per API request with its path; whether a model field appears; whether a timestamp appears, with its timezone and resolution r.
 
     Three read-only ``GET /api/version`` requests from the host; the daemon log (the default path or
-    ``MARTES_DAEMON_LOG``) is read for the approved access-line limb only (CP-U3 (ii)) over the
+    ``MARTES_DAEMON_LOG``) is read for the approved access-line limb only over the
     request window padded by 2 s and the margin, and each field is recorded yes or no with the zone
     and the resolution r. A log that cannot be read or does not cover the window is recorded as
     unobservable and logged as a weakening, not as a failure. A declined limb reads
@@ -129,7 +129,7 @@ def test_pt11_e_second_process_and_probes(live_case: Authorisation) -> None:
 
     A second process in the engine container (``prog_pt11_second_process``; stdlib only, so it
     avoids C-04, and no ``Authorization`` header) reaches ``GET /api/tags``: status and entry count
-    only, no tag name. If CP-U3 (iii) is approved it then checks that a ``martes-test-`` name is
+    only, no tag name. If the foreign-header limb is approved it then checks that a ``martes-test-`` name is
     absent from ``/api/tags``, and records the status of ``POST /api/show`` on it and of both routes
     with a foreign ``Origin`` and a foreign ``Host``, from the engine and from the host. No chat
     request is sent. A limb not approved reads "not run (user declined)"; that is not a failure.

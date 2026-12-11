@@ -1,4 +1,4 @@
-"""The daemon bind check (A9; SEC-R4-05; design T-4 check 11, engine side; plan S-47).
+"""The daemon bind check (design T-4 check 11, engine side).
 
 **Bare host.** The engine reads the operating system's observed listeners for the configured
 daemon endpoint's port (``martes.llm.listen``: system listing tools at fixed paths, no connection,

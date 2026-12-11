@@ -1,5 +1,5 @@
-"""fixL8 (S-13): PT-8 uses only records that ran on the given pins file (S-25 PT-8 verdict), and
-sessiontags pins every start-up field to the FIRST read (FU-M0-28 R12-2)."""
+"""fixL8: PT-8 uses only records that ran on the given pins file, and
+sessiontags pins every start-up field to the FIRST read (FU-M0-28)."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def _on(item: dict[str, Any], image_id: str, kind: str = "test_runner") -> dict[
 
 
 def _superseded() -> list[dict[str, Any]]:
-    """Pin-5/6-shaped records: credited on their own run's pin, not on the given one."""
+    """Records from earlier pins: counted on their own run's pin, not on the given one."""
     old = [_on(r, OLD) for r in full_records()]
     for item in old:
         item["run_id"] = "old" + item["run_id"]
@@ -53,7 +53,7 @@ def _superseded() -> list[dict[str, Any]]:
 
 
 def test_records_on_a_superseded_pin_are_skipped_with_a_code() -> None:
-    """The S-25 defect: pin-5 and pin-6 results counted as credited."""
+    """The defect: results from earlier pins were counted."""
     out = judge_pt8(full_records() + _superseded(), pins=PINS)
     assert out.status == "recorded"
     assert out.measures["source_runs"] == ["run18", "run19", "run22"]
@@ -210,7 +210,7 @@ def _codes(tmp_path: Path, entries: list[Any]) -> list[str]:
     ],
 )
 def test_every_startup_field_is_the_first_read(tmp_path: Path, field: str, code: str) -> None:
-    """R12-2: two reads differing in ``field`` only; the start-up value is the first."""
+    """Two reads differing in ``field`` only; the start-up value is the first."""
     reads = {
         f: [{"name": v}, {"name": v}]
         for f, v in (("remote_model", "m"), ("remote_host", "h"), ("digest", "d"))
@@ -225,7 +225,7 @@ def test_every_startup_field_is_the_first_read(tmp_path: Path, field: str, code:
 
 
 def test_listed_at_startup_is_the_first_read(tmp_path: Path) -> None:
-    """R12-2 for ``listed``: listed at the first read, not at a later one."""
+    """For ``listed``: listed at the first read, not at a later one."""
     same = [{"name": "m"}, {"name": "m"}]
     base = {
         "tag": {"name": "glm-5.3-flash:cloud"},

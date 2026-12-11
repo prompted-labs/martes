@@ -1,5 +1,4 @@
-"""The scholarly search: one Crossref works-by-query call per invocation (plan S-94; delta
-note 2; manifest B2).
+"""The scholarly search: one Crossref works-by-query call per invocation (manifest B2).
 
 ``scholarly_search`` is the helper tool whose scholarly records carry a DOI and a title (the
 helper templates' requirement for every ``scholarly`` entry): per delta note 2, it performs
@@ -56,7 +55,7 @@ __all__ = [
 ]
 
 # The documented ``rows`` bound: the per-page result-count bound, pinned like the Brave
-# ``count`` pin (D15 §6.3 -- the request shape never widens). One invocation, one call, this
+# ``count`` pin (the request shape never widens). One invocation, one call, this
 # many records at most.
 SCHOLARLY_ROWS_MAX: Final = 5
 

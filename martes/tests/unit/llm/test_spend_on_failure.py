@@ -2,7 +2,7 @@
 
 The S20d run billed 1,151,680 claimify tokens across three HTTP responses and recorded
 ``$0.003248``: the success-only ``_record_spend(result.usage)`` never ran because
-``typed_output_failed`` raised first. Ruling Decision 2 replaces it with a ``finally`` around
+``typed_output_failed`` raised first. The fix replaces it with a ``finally`` around
 ``agent.run`` that settles ``LedgeredModel.settle_usage()`` -- idempotent, and accumulated by
 ``_record`` from every successful response whether or not the call returns.
 
@@ -144,7 +144,7 @@ def test_a_typed_output_failure_bills_every_response_once(engine: Engine, run: s
     assert scripted.calls == 3  # one + OUTPUT_RETRIES
 
     # For these usages the aggregate cost is bit-identical to the three calls' sum (asserted,
-    # not assumed): the ruling's ``price(sum of the three usages)`` and the meter's own
+    # not assumed): ``price(sum of the three usages)`` and the meter's own
     # accumulation are the same number.
     total_in = sum(tokens for tokens, _ in USAGES)
     total_out = sum(tokens for _, tokens in USAGES)

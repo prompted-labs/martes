@@ -1,4 +1,4 @@
-"""Exclusive daemon windows and the PT-1 (c) count equality (CP-D1 item 3; plan A15, v8).
+"""Exclusive daemon windows and the PT-1 (c) count equality.
 
 **The window.** A window covers one step's calls on one counted path (S-18: ``/v1``, deepseek;
 S-19: ``/v1``, glm-5.3-flash; S-21: ``/api/embed``, the embedding role). Its bounds are pinned:
@@ -22,10 +22,10 @@ the window is re-run.
   ``proving.sinks.daemon_log``), or "unobservable".
 
 Per model, the zone counter must equal the ledger rows; with no model field in the access lines
-that term is recorded as martes-internal consistency (PO-R4-01 (ii)). An unobservable access-line
-term is recorded as a weakening, to be routed (PO-R4-01 (i)); the other terms must still be
+that term is recorded as martes-internal consistency. An unobservable access-line
+term is recorded as a weakening, to be reported; the other terms must still be
 equal. ``mismatch`` is ``True`` when any compared term differs. This module computes and records;
-the verifier grades.
+grading is left to the caller.
 """
 
 from __future__ import annotations
@@ -269,7 +269,7 @@ def count_equality(
     resolution: timedelta | None,
     off_lane_runs: Sequence[OffLaneRun] = (),
 ) -> CountEquality:
-    """Assemble the three terms exactly as CP-D1 item 3 pins them."""
+    """Assemble the three terms exactly as the module docstring defines them."""
     weakenings: list[str] = []
     if access.status == "unobservable":
         weakenings.append("access_line_term_unobservable")

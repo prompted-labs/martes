@@ -1,4 +1,4 @@
-"""The S-76 audit-doctor case body and the S-77 run-set checks (plan S-76, S-77; S-53b).
+"""The S-76 audit-doctor case body and the S-77 run-set checks (S-76, S-77; S-53b).
 
 ``f21_leg_body`` (the leg ``legs_m1.f21_cases``) builds a real keyed chain in a fresh proving
 data directory, then holds the F-21 cases on copies of it: an edited row and an unkeyed link
@@ -9,8 +9,8 @@ tampering is honest off-file attack work: triggers dropped on the copy, the row'
 changed, exactly what `audit verify` must see. Synthetic fields only, no credential, no
 request-derived value.
 
-``judge_set_checks`` holds the S-77 record checks over the credited M1 run records: every run
-carries a credited result whose provenance names the classifier digest, no tainted capture, no
+``judge_set_checks`` holds the S-77 record checks over the recorded M1 run records: every run
+carries a passed result whose provenance names the classifier digest, no tainted capture, no
 capture in a live triage or eval run (MF-14), no run without saved logs, and the ledger-ordering
 windows correct; the run-id register and the spend total are its measures.
 """
@@ -193,7 +193,7 @@ def judge_set_checks(
     *,
     expected_run_ids: Sequence[str] = (),
 ) -> CaseOutcome:
-    """The run-set checks over the credited M1 records (see the module docstring)."""
+    """The run-set checks over the recorded M1 records (see the module docstring)."""
     failures: list[str] = []
     register: list[dict[str, Any]] = []
     spend = 0.0

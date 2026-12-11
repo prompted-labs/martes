@@ -1,4 +1,4 @@
-"""``GatePass`` and its issuer (design T-4 "Passes"; DoD 2; plan S-40).
+"""``GatePass`` and its issuer (design T-4 "Passes").
 
 ``GatePass`` is the pass C-02 issues when **both** policy layers pass a ``triage`` or ``ask``
 request. It is bound to the run's ``run_id``, and it is the only pass under which a
@@ -22,7 +22,7 @@ Construction sites of ``GatePassIssuer`` are limited to ``martes.policy`` (S-42)
 ``GatePass`` to this module: that is a static scan rule (S-50), labelled pattern-dependent. The
 type seal is **mechanical against accidents and against a different module building a pass the
 ordinary way**; a module that deliberately reaches the private mint defeats it, which is what the
-scan and the verifier's planted module are for. What C-06 cannot check is that the
+scan and the verification pass's planted module are for. What C-06 cannot check is that the
 ``PolicyDecision`` handed to ``issue`` is the strict parse of that reply: that is C-02's rule and
 S-42's test.
 
@@ -37,7 +37,7 @@ issued pass itself carries nothing.
 ``persist_text`` is ``never`` for every ``GatePass``: the request-derived taint is the default
 for a pass of this kind, and it can only narrow what is stored.
 
-**Immutable after minting (S-62a F-01).** ``GatePass`` declares ``__slots__`` and its
+**Immutable after minting.** ``GatePass`` declares ``__slots__`` and its
 ``__setattr__``/``__delattr__`` refuse every write, like ``RequestDerived`` and
 ``ClassifierReply``: nothing can re-point a minted pass at another run id, swap the request text
 it carries, or hang a stray attribute off it. ``DaemonPass`` (``martes.egress.passes``) closes
@@ -49,7 +49,7 @@ prompt's user document (``prompt_input``), and it binds the run, the publication
 role and the prompt id. It is minted only through ``RenderIssuer.rendering`` (``_MINT``), which
 **re-derives** ``image_sha256``, ``page_id`` and ``prompt_input`` from what it was handed and
 refuses a ``page_id`` that is not ``page_id_for(publication_id, page, sha256(image))`` — a caller
-cannot name a page id that does not correspond to the image it is passing (F92, SEC-R8-15). The
+cannot name a page id that does not correspond to the image it is passing. The
 type is ``@final``, has no ``__dict__``, refuses copy/pickle, and its ``__repr__`` prints neither
 the prompt document nor the image. ``RenderIssuer`` is a plain class that holds only its run id:
 no ``GatePassIssuer`` reference, no reachable ``issue`` (F78). ``RenderPass.payload_class`` is
@@ -360,7 +360,7 @@ class DocumentPass(DaemonPass):
 
     @property
     def persist_text(self) -> PersistText:
-        """G1 D1: no paper text in any log, span, audit row or run result."""
+        """No paper text in any log, span, audit row or run result."""
         return "never"
 
     def carrying(self, *payload: str) -> DocumentPass:
@@ -535,7 +535,7 @@ class RenderPass(DaemonPass):
         return "never"
 
     def __repr__(self) -> str:
-        # Neither the prompt document nor the image is printed (SEC-R8-9).
+        # Neither the prompt document nor the image is printed.
         return f"RenderPass(run={self._run_id}, page={self._page})"
 
     def __reduce_ex__(self, protocol: object) -> Any:
@@ -657,7 +657,7 @@ class RenderIssuer:
         if type(image) is not bytes:
             raise TypeError("a RenderPass image is bytes")
         image_sha256 = hashlib.sha256(image).hexdigest()
-        # The load-bearing check (F92, SEC-R8-15): a shape-valid page id that does not
+        # The load-bearing check: a shape-valid page id that does not
         # re-derive from (publication, page, image) names an image this page is not.
         if page_id != page_id_for(publication_id, page, image_sha256):
             raise ValueError("render_page_id_unresolved")

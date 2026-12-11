@@ -1,12 +1,12 @@
-"""The sink-set enumerator (G1 DoD 1 predicate; amendment 1 DoD 1; CP-D1 item 6; PO-R4-02).
+"""The sink-set enumerator.
 
-**Members.** The G1 sink set is "every file, SQLite table (including the WAL), stream or export
+**Members.** The sink set is "every file, SQLite table (including the WAL), stream or export
 target that any M0-built process writes during the PT-0 run", enumerated by before-and-after
 listings of the kinds in ``REQUIRED_KINDS``:
 
 * ``data_dir`` -- the data directory (SQLite database and WAL, ``obs`` logs, the lock);
-* ``sdk_data_dir`` -- the SDK ``data_dir`` under it, listed as its own member (CP-D1 item 6;
-  ``martes.obs.telemetry.sdk_data_dir``);
+* ``sdk_data_dir`` -- the SDK ``data_dir`` under it, listed as its own member
+  (``martes.obs.telemetry.sdk_data_dir``);
 * ``staging`` and ``recordings`` -- the ``martes/tests/`` staging and recordings trees;
 * ``stream`` -- captured stdout and stderr of every launched process;
 * ``container_log`` -- the log-driver output of every container M0 runs;
@@ -17,13 +17,13 @@ bytes captured during the run. ``SinkSet`` refuses to report (``coverage_incompl
 every required kind has at least one member, so a sink kind cannot be dropped silently.
 
 **Absent at M0, listed as absent, never as passed:** CAS and the parser spool (``ABSENT_AT_M0``).
-**Dispositions** (amendment 1: "A sink left undisposed fails the bullet"): the daemon's log and
-the daemon's onward traffic to the cloud, in T-5's words as corrected by NS-R4-02
-(``DISPOSITIONS``). Neither is a martes sink; the daemon-log canary count is a recorded
-observation (``proving.sinks.daemon_log``), not a gate.
+**Dispositions** (a sink left undisposed fails the check): the daemon's log and
+the daemon's onward traffic to the cloud, in T-5's words (``DISPOSITIONS``). Neither is a martes
+sink; the daemon-log canary count is a recorded observation (``proving.sinks.daemon_log``), not a
+gate.
 
 **The report** gives, per member, every written path with its match count, the paths not opened
-(env-style names), and the totals. It never holds a matched value (C5).
+(env-style names), and the totals. It never holds a matched value.
 """
 
 from __future__ import annotations

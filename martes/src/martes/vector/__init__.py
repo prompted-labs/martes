@@ -1,4 +1,4 @@
-"""The M3 vector surface: embedding identity and the Qdrant store (plan S17–S18; D7).
+"""The M3 vector surface: embedding identity and the Qdrant store (D7).
 
 ``identity`` is the boot assertion for the local embedding role: the configured tag's
 ``/api/tags`` digest must equal the site pin, ``/api/embed`` must return exactly 768 floats, and

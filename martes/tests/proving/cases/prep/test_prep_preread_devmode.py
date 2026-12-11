@@ -3,7 +3,7 @@
 Offline. The pre-read runs against a scripted observer; the development figures are computed from
 a synthetic development run (invented, benign text; a recorded decision). No daemon, no network.
 
-Single governing leg (S-53a-r addendum; the change record): the preread and the
+Single governing leg (S-53a-r addendum): the preread and the
 dev-mode rounds key on ``PRIMARY_TAG`` only -- the adopted classifier -- and the challenger leg
 is recorded retired (S-65b superseded), claiming no read and no dev round. The fakes are
 re-keyed, not deleted, and their assertions keep their strength.
@@ -82,7 +82,7 @@ class ScriptedDaemon:
         if self.fail == "show":
             raise ConnectionRefusedError
         # The seam model's own reported shape under this fake: the decision capabilities and
-        # no think reading -- the head ignores sampler options (the change record 2.2.8) and the
+        # no think reading -- the head ignores sampler options and the
         # harness invents no think surface for it (the T-min/T-on thinking claims retired with
         # the seam; the ``t_min`` machinery keeps its own pure-input test below).
         return ShowFacts(

@@ -1,6 +1,6 @@
-"""PT-0 legs in the test-runner container: the echo leg and the sink listings (plan S-15).
+"""PT-0 legs in the test-runner container: the echo leg and the sink listings (S-15).
 
-* ``echo`` -- PT-0's echo leg: the CP-D0 § 1 ``ServiceOverlay`` pinned now (live DNS, every answer
+* ``echo`` -- PT-0's echo leg: the ``ServiceOverlay`` pinned now (live DNS, every answer
   checked against the refused set), the real C-04 transport with the overlay as its ``policy=``
   input, a credentialed ``POST`` to the echo host carrying every credential canary, and a
   recording capture of one uncredentialed ``GET`` through the capture layer (staged under the

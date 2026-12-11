@@ -1,10 +1,10 @@
 """Product-code scans for martes.
 
 Static scans over ``martes/src/martes/`` (plus, for the TLS rule, ``martes/tests/``) and a
-``git log --all`` check for DoD 0. Rules come from the blessed design (K-03, K-19, K-31, K-47,
-P-1 to P-3, N3-5, and the v7 test-kind fence), not from the current tree.
+``git log --all`` check for committed env and key files. Rules come from the design record
+(K-03, K-19, K-31, K-47, P-1 to P-3, N3-5, and the test-kind fence), not from the current tree.
 
-Reporting contract (C5): a finding carries a scan id, a rule id, a path and a match count. It has
+Reporting contract: a finding carries a scan id, a rule id, a path and a match count. It has
 no field that could hold matched content, so a scan cannot leak what it matched. Env-style files
 and key files are never opened: they are listed by path only.
 
@@ -133,7 +133,7 @@ EXCEPTHOOK_ATTRS = frozenset({"excepthook", "__excepthook__", "unraisablehook"})
 # K-47 (StructuredInputPass construction sites).
 SIP_CLASS = "StructuredInputPass"
 PASS_ALLOWED_PACKAGES = frozenset({"ingest", "doctor"})
-# The doctor command's frozen-plan location: exactly this file, not the rest of ``cli/``.
+# The doctor command's declared location: exactly this file, not the rest of ``cli/``.
 PASS_ALLOWED_PATHS = frozenset({"src/martes/cli/doctor.py"})
 
 # Mocks, fakes, test switches.
@@ -265,7 +265,7 @@ HOOK_NAME_RE = re.compile(
 HOOK_DISCOVERY_RE = re.compile(r"(?i)(kind|extension)")
 HOOK_DISCOVERY_VERB_RE = re.compile(r"(?i)(extend|extension|register|hook|add)")
 
-# OTel log-record export path (the change record): nothing emits OTel log records.
+# OTel log-record export path: nothing emits OTel log records.
 LOG_RECORD_PROCESSORS = "log_record_processors"
 OTEL_LOGS_MODULES = (
     "opentelemetry._logs",
@@ -294,14 +294,14 @@ OTEL_LOGS_NAMES = frozenset(
 )
 INSTRUMENT_PRINT = "instrument_print"
 
-# S-26 / E-2: the only product route to a ``degraded`` doctor verdict is ``info_probe_degraded``.
+# S-26: the only product route to a ``degraded`` doctor verdict is ``info_probe_degraded``.
 DEGRADED_CLASSIFIER = "info_probe_degraded"
 DEGRADED_DEFINING_PATH = "src/martes/egress/services.py"  # the definition and OptimadeClient.probe
 DEGRADED_REEXPORT_PATH = "src/martes/egress/__init__.py"  # re-export only; no call
 DEGRADED_CALLER_PATH = "src/martes/cli/doctor.py"  # the one product caller
 DEGRADED_FIELD = "degraded"
 DEGRADED_PROBE_METHOD = "probe"
-# R13-2 / the change record: ``probe()`` and ``.degraded`` belong to these two files only.
+# ``probe()`` and ``.degraded`` belong to these two files only.
 DEGRADED_FIELD_PATHS = frozenset({DEGRADED_CALLER_PATH, DEGRADED_DEFINING_PATH})
 # The one admitted source module for each file that may import the classifier by name.
 DEGRADED_IMPORT_SOURCES: dict[str, frozenset[str]] = {
@@ -314,12 +314,12 @@ DEGRADED_CALL_CONTEXTS: dict[str, tuple[str, ...]] = {
     DEGRADED_REEXPORT_PATH: (),
 }
 
-# S-50 / FU-M0-22 (labelled pattern-dependent), re-pointed (the change record): the ``daemon``
+# FU-M0-22 (labelled pattern-dependent), re-pointed: the ``daemon``
 # zone's transport and the daemon client's private HTTP client belong to ``llm/``. ``egress/``
 # defines ``DaemonZone`` and ``pin_daemon_endpoint`` (the defining files are exempt, like
 # ``StructuredInputPass`` in CS-PASS) and re-exports them; no other module may reference either,
 # and nothing outside ``llm/`` reads the client's private ``_http`` (the attribute or the string).
-# The change record adds the seam's own boundary (the design record: "the systemone client
+# The seam's own boundary (the design record: "the systemone client
 # lives wholly inside the adapter boundary -- no other module speaks this route"): outside
 # ``llm/``, neither the ``SYSTEMONE_PATH`` symbol (import, alias or local definition) nor
 # the ``/v1/systemone``
@@ -333,9 +333,9 @@ DAEMON_PRIVATE_CLIENT_ATTRS = frozenset({"_http"})
 SYSTEMONE_PATH_NAME = "SYSTEMONE_PATH"  # noqa: S105 - an exported constant name, not a secret
 SYSTEMONE_ROUTE = "/v1/systemone"  # noqa: S105 - a route path, not a secret
 
-# S-50 / S-40 (labelled pattern-dependent): ``GatePassIssuer(`` only under ``policy/`` (C-02),
+# S-40 (labelled pattern-dependent): ``GatePassIssuer(`` only under ``policy/`` (C-02),
 # ``GatePass(`` only in ``llm/gate.py`` (the issuer's own mint). The private mints are never
-# imported or read across modules. The change record: the sealed ``ClassifierReply`` joined the
+# imported or read across modules. The sealed ``ClassifierReply`` joined the
 # gate machinery -- ``GatePassIssuer.issue`` takes it as the evidence a real call ran, through
 # its own ``reply_minted`` seal -- so its mint function belongs to ``llm/`` too: outside ``llm/``,
 # ``mint_reply`` is neither imported, nor aliased and called, nor named by a string constant.
@@ -377,7 +377,7 @@ IMAGES_SURFACE = "images"  # noqa: S105 - a word, not a secret
 RETIRED_REQUEST_KEYS = frozenset({"options", "format", "think", "stream"})
 RETIRED_REQUEST_PACKAGES = frozenset({"llm", "egress"})
 
-# S-50 / C-16 purity: ``martes/src/martes/rank/`` does no I/O, reads no clock, draws no random
+# C-16 purity: ``martes/src/martes/rank/`` does no I/O, reads no clock, draws no random
 # number and keeps no mutable state. The unit test in ``tests/unit/rank`` holds the same rule
 # from inside; this is the scan's own copy (a scan must not depend on a unit test staying put).
 RANK_PACKAGES = frozenset({"rank"})
@@ -397,13 +397,13 @@ RANK_BANNED_CALLS = frozenset(
     {"open", "print", "input", "exec", "eval", "compile", "__import__", "getattr", "setattr"}
 )
 
-# A private default callback that discards its arguments is not a placeholder (S-50 ruling,
-# recorded in the S-50 summary): the name starts ``_no_``/``_noop``, the body is the one statement
+# A private default callback that discards its arguments is not a placeholder:
+# the name starts ``_no_``/``_noop``, the body is the one statement
 # ``return None``, and every parameter is underscore-prefixed. A public function, a function that
 # names a parameter it does not use, or any other single-statement body still fires.
 NOOP_CALLBACK_NAME_RE = re.compile(r"^_no_[a-z_]+$|^_noop$")
 
-# DoD 0.
+# Paths the git-history scan expects to be gitignored.
 EXPECTED_IGNORED = (
     ".env", "martes/deploy/.env", "service.env", ".claude/run-config/write_grants.json",
 )  # fmt: skip
@@ -412,27 +412,27 @@ RUN_CONFIG_PREFIX = ".claude/run-config"
 # placeholder marker, never a secret). History is not rewritten, so the path stays in
 # ``git log --all`` for good; the fixture is deleted and now generated at test time. The allowance
 # is this exact path bound to the one blob id committed in 1d79c67 (plus its deletion in
-# e2b195e): any other blob at that path, in any commit, still fires (S28-08).
+# e2b195e): any other blob at that path, in any commit, still fires.
 HISTORICAL_FIXTURE_BLOBS = {
     "martes/tests/scans/selftest/code/fixtures/CS-CRED/violation/martes/src/martes/config/"
     "service.env.fx": "309e6a969205563285c176514e9a633978bd1214",
 }
 ZERO_BLOB = "0" * 40
 
-# ---- M3 graph rules (design §B.5.1, §B.5.3, §B.6.1, §B.7.3, §B.10; the change record §1) -----
+# ---- M3 graph rules (design §B.5.1, §B.5.3, §B.6.1, §B.7.3, §B.10) -----
 # The one module that opens an Oxigraph store: the only writer (design §B.6.1).
 GRAPH_STORE_MODULE = "src/martes/graph/store.py"
 # ``query_template``/``apply_template`` are the only text entry points; the store builds one
-# update text itself, from an IRI it validated first (O-SEC3-3).
+# update text itself, from an IRI it validated first.
 QUERY_METHODS = frozenset({"query", "update"})
-# The eval root is opened by the eval package's own reader and by nothing else (O-SEC2-7).
+# The eval root is opened by the eval package's own reader and by nothing else.
 EVAL_ROOT_READERS = frozenset({"src/martes/eval/sets.py"})
 OPENER_CALLS = frozenset({"open", "Path", "read_text", "read_bytes", "import_module"})
-# One ingestion agent is constructed, in one helper, after its tool set is verified (O-SEC-10).
+# One ingestion agent is constructed, in one helper, after its tool set is verified.
 AGENT_SCOPE = ("agents/ingestion/", "orchestrate/ingest.py")
 AGENT_HELPER = "build_ingestion_agent"
 AGENT_VERIFY_NAMES = frozenset({"verify_agent_tools"})
-# Every counter literal an M3 source path emits is a registry key (the change record §1, O-OPS4-1).
+# Every counter literal an M3 source path emits is a registry key.
 M3_PATH_PREFIXES = (
     "agents/ingestion/", "claims/", "cli/ingest.py", "entity/", "extraction/", "graph/",
     "ingest/", "markdown/", "orchestrate/ingest.py", "parse/", "publish/", "vector/",
@@ -634,9 +634,9 @@ def docstring_ids(tree: ast.Module) -> set[int]:
 
 
 def string_constants(tree: ast.Module) -> Iterator[tuple[ast.expr, str]]:
-    """String constants that are not docstrings, with runtime assemblies folded (S-50r addendum).
+    """String constants that are not docstrings, with runtime assemblies folded.
 
-    A node that folds to a string -- ``_fold`` (S-50r addendum): ``+`` chains over string
+    A node that folds to a string -- ``_fold``: ``+`` chains over string
     constants, a constant f-string, ``"".join`` over constants -- is yielded once with the
     folded value and is not descended into, so its constant pieces are not reported
     separately. An expression with one non-constant operand cannot be folded and is descended
@@ -829,7 +829,7 @@ def scan_placeholders(tree: ProductTree) -> list[Finding]:
 
 
 def scan_replay(tree: ProductTree) -> list[Finding]:
-    """Replay imports and replay shapes in product code (DoD 5: no product replay)."""
+    """Replay imports and replay shapes in product code (no product replay)."""
     t = Tally("CS-REPLAY")
     replay_libs = (
         "vcr", "vcrpy", "betamax", "pytest_recording", "respx", "responses", "httpretty",
@@ -1251,7 +1251,7 @@ def _empty_literal(node: ast.AST | None) -> bool:
 
 
 def scan_otel_logs(tree: ProductTree) -> list[Finding]:
-    """The change record: ``log_record_processors`` stays empty; no OTel logs API; no
+    """``log_record_processors`` stays empty; no OTel logs API; no
     instrument_print."""
     t = Tally("CS-OTELLOG")
     for f, mod in parseable(tree.product):
@@ -1390,7 +1390,7 @@ def _calls_in_context(
 def _fold(node: ast.expr) -> str | None:
     """The string a constant expression builds (``+``, join of constants, constant f-string).
 
-    The S-50r addendum's fold instrument: every literal-exact comparison the scans make may read
+    The fold instrument: every literal-exact comparison the scans make may read
     what this returns instead, so a name or value assembled at runtime from string constants is
     judged as the exact literal it builds. Only ``+``, ``"".join`` over constants and
     fully-constant f-strings fold; ``%`` and ``str.format`` deliberately do not.
@@ -1419,7 +1419,7 @@ def _fold(node: ast.expr) -> str | None:
 
 
 def _str_value(node: ast.AST | None) -> str | None:
-    """A string literal, or an assembled string that folds fully to one (S-50r addendum)."""
+    """A string literal, or an assembled string that folds fully to one."""
     return _fold(node) if isinstance(node, ast.expr) else None
 
 
@@ -1511,7 +1511,7 @@ def scan_degraded_classifier(tree: ProductTree) -> list[Finding]:
     files each call must sit in its one named context: ``OptimadeClient.probe`` in the defining
     module, ``_optimade_failure`` in doctor, and none in the package ``__init__``.
 
-    R13-2 (the change record): outside ``cli/doctor.py`` and ``egress/services.py`` it is also a
+    Outside ``cli/doctor.py`` and ``egress/services.py`` it is also a
     finding to read ``.degraded``, to reference ``.probe`` (so ``(await c.probe()).degraded`` fires
     twice), to ``getattr`` either name, and, in a file holding an egress module object, to reach
     attributes by a name the scan cannot fold (``vars``, ``__dict__``, a computed ``getattr``).
@@ -1569,7 +1569,7 @@ def scan_degraded_classifier(tree: ProductTree) -> list[Finding]:
 
 
 def scan_degraded_imports(tree: ProductTree) -> list[Finding]:
-    """The change record: ``info_probe_degraded`` is imported by name only where the design
+    """``info_probe_degraded`` is imported by name only where the design
     admits it.
 
     The admitted importers are ``cli/doctor.py`` (from ``martes.egress`` or its ``services``
@@ -1635,7 +1635,7 @@ def _git(root: Path, *args: str) -> tuple[int, str]:
 
 
 def scan_git_history(tree: ProductTree) -> list[Finding]:
-    """DoD 0 (a recorded decision): ``git log --all`` holds no env/key/run-config path; one
+    """``git log --all`` holds no env/key/run-config path; one
     exclusions root."""
     t = Tally("CS-GITLOG")
     rc, top = _git(tree.martes_root, "rev-parse", "--show-toplevel")
@@ -1706,7 +1706,7 @@ def _is_own_object(node: ast.Attribute) -> bool:
 
 
 def scan_daemon_zone(tree: ProductTree) -> list[Finding]:
-    """FU-M0-22, re-pointed (the change record): only ``llm/`` owns the zone, the client and the
+    """FU-M0-22, re-pointed: only ``llm/`` owns the zone, the client and the
     route.
 
     Three limbs, all on product code outside ``llm/``: no module builds the ``daemon`` zone or
@@ -1767,7 +1767,7 @@ def scan_gate_pass(tree: ProductTree) -> list[Finding]:
     ``GatePassIssuer(``, ``RenderIssuer(`` and ``DocumentIssuer(`` only under ``policy/``;
     ``GatePass(``, ``RenderPass(`` and ``DocumentPass(`` only in ``llm/gate.py``; the private mint
     symbols (``_MINT``, ``_MINTED``, ``_RENDER_MINTED``, ``_DOCUMENT_MINTED``) never imported or
-    read across modules. The change record: the sealed ``ClassifierReply`` joined the gate
+    read across modules. The sealed ``ClassifierReply`` joined the gate
     evidence chain, so its mint function -- the one ``GatePassIssuer`` accepts a reply
     through -- belongs to ``llm/``: outside it, ``mint_reply``
     is neither imported nor aliased and called, nor named by a string constant. S85 (8e §9) and
@@ -1847,7 +1847,7 @@ def scan_gate_pass(tree: ProductTree) -> list[Finding]:
 
 
 def scan_request_surfaces(tree: ProductTree) -> list[Finding]:
-    """S-50r / the design record: the classifier's retired request surfaces are unaddressable.
+    """The classifier's retired request surfaces are unaddressable.
 
     ``images`` -- documented on the same route, never used by this product -- may appear nowhere
     in the product tree: no identifier (a name, an attribute, a parameter, a call keyword, a
@@ -1855,7 +1855,7 @@ def scan_request_surfaces(tree: ProductTree) -> list[Finding]:
     retired request keys that occur as ordinary English words elsewhere in the tree, so their
     limb is scoped to ``llm/`` and ``egress/`` -- the two packages that can send a body to the
     daemon -- and to the shapes a request key takes: a string constant and a call's keyword.
-    Pattern-limited (K-19); the body's exact key set is pinned by F-33c's closed-key tests.
+    Pattern-limited (K-19); the body's exact key set is pinned by the closed-key tests.
     """
     t = Tally("CS-REQUESTSURFACES")
     for f, mod in parseable(tree.product):
@@ -1887,7 +1887,7 @@ def scan_request_surfaces(tree: ProductTree) -> list[Finding]:
     return t.findings()
 
 
-# --- S-62a F-01: the pass hierarchy is sealed ----------------------------------------------------
+# --- the pass hierarchy is sealed ----------------------------------------------------
 
 PASS_SEALED_PATHS = frozenset(
     {
@@ -1955,7 +1955,7 @@ def _self_writes(c: ast.ClassDef) -> int:
 
 
 def scan_pass_sealed(tree: ProductTree) -> list[Finding]:
-    """S-62a F-01: every pass type in the pass modules is immutable.
+    """Every pass type in the pass modules is immutable.
 
     A pass class declares ``__slots__`` (instances keep no ``__dict__``), defines raising
     ``__setattr__``/``__delattr__`` guards in its own body, and never writes ``self.<attr>``
@@ -1977,7 +1977,7 @@ def scan_pass_sealed(tree: ProductTree) -> list[Finding]:
     return t.findings()
 
 
-# --- S-62a F-08: classified-first is asserted, not only ordered ----------------------------------
+# --- classified-first is asserted, not only ordered ----------------------------------
 
 CLASSIFIED_FIRST_FILE = "src/martes/orchestrate/triage.py"
 DECLARED_ORDER_FILE = "src/martes/config/protected.py"
@@ -2009,7 +2009,7 @@ def _declared_classified_first(tree: ProductTree) -> list[str]:
 
 
 def scan_classified_first(tree: ProductTree) -> list[Finding]:
-    """S-62a F-08: ``policy.classified_first`` is declared, and the triage path asserts it holds.
+    """``policy.classified_first`` is declared, and the triage path asserts it holds.
 
     The declared stage sequence is exactly the classified-first one, and in ``orchestrate/triage
     .py`` the classifier's gate call precedes the stage execution the gate pass guards. The
@@ -2120,7 +2120,7 @@ def _first_argument(call: ast.Call, keyword: str | None = None) -> ast.AST | Non
 
 
 def scan_template_only(tree: ProductTree) -> list[Finding]:
-    """D5 / O-SEC3-3: no caller-assembled text reaches ``Store.query``/``Store.update``.
+    """No caller-assembled text reaches ``Store.query``/``Store.update``.
 
     The rule is scoped two ways, because a bare ``.query(...)`` also names SQLite's
     ``Database.query`` (which legitimately builds SQL from module constants): a call in the
@@ -2182,9 +2182,9 @@ def _static_prefix(node: ast.AST | None) -> str | None:
 
 
 def scan_eval_tree(tree: ProductTree) -> list[Finding]:
-    """O-SEC2-7: no product code opens a path under the eval tree, by path component.
+    """No product code opens a path under the eval tree, by path component.
 
-    The literal test round 2 used missed ``evals/...`` reached through ``os.open``, a ``Path``
+    A plain literal test would miss ``evals/...`` reached through ``os.open``, a ``Path``
     constructor or ``import_module``; this walks every opener call and splits the literal (or
     the simple f-string's static prefix) on ``/``. A path computed from configuration at run
     time is outside the rule's reach and is attestation-grade, as the design states. The eval
@@ -2210,7 +2210,7 @@ def _position(node: ast.AST) -> tuple[int, int]:
 
 
 def scan_agent_construction(tree: ProductTree) -> list[Finding]:
-    """O-SEC-10: one ingestion agent, one construction site, tools verified before it.
+    """One ingestion agent, one construction site, tools verified before it.
 
     Scoped, not global: three ``Agent(...)`` sites already ship outside ``martes/agents/`` and
     are not claimed (design §B.6.5). The rule fires on a construction in ``agents/ingestion/``
@@ -2284,7 +2284,7 @@ def _in_m3_path(rel: str) -> bool:
 
 
 def scan_counter_literals(tree: ProductTree) -> list[Finding]:
-    """O-OPS4-1: every counter literal an M3 source path emits is a registry key.
+    """Every counter literal an M3 source path emits is a registry key.
 
     The boundary is the **path set**, not a hand-list of call sites: an existing M1/M2 file
     using the open factory is out of scope by path, and a newly added M3 file is in scope by

@@ -1,4 +1,4 @@
-"""Binding a remote-role request to its pass's content (S28-01, R1-01; design T-4 "Passes"; F-33).
+"""Binding a remote-role request to its pass's content (S28-01; design T-4 "Passes").
 
 A ``StructuredInputPass`` names shipped fixtures. Checking only that *a* pass is bound would let
 any text ride it. So every outbound request is checked at the one choke point,
@@ -57,7 +57,7 @@ bytes, never from a part's own methods. Anything else is ``pass_content_pass_par
 
 Every refusal is a ``pass_content_*`` reason code, counted and logged by code only.
 
-Residual, recorded (security R1-01 point 3): bounded numbers in tool returns and settings across
+Known residual: bounded numbers in tool returns and settings across
 many ledgered requests remain a low-bandwidth numeric channel; it needs deliberate encoding.
 """
 
@@ -137,7 +137,7 @@ INT_LIMIT: Final = 2**53
 SEED_LIMIT: Final = 2**32
 RETURN_SHAPE: Final = "tool-return/1"
 # A backstop, not the primary bound: a return is bounded by its shape's item cap and, for a
-# fetched page, the config's page-text bound (security F3_return_objection C3; plan A-d22-4).
+# fetched page, the config's page-text bound.
 MAX_TOOL_RETURN_BYTES: Final = 1_048_576
 _RETURN_KEYS: Final = frozenset({"fields", "kind", "max_items", "shape", "tool"})
 _RETURN_BODIES: Final = frozenset({"object", "list"})
@@ -156,8 +156,14 @@ ALLOWED_SETTINGS: Final = frozenset(
         "parallel_tool_calls",
         "presence_penalty",
         "frequency_penalty",
+        # Admitted only for a prompt pinned in ``PROMPT_PINNED_SETTINGS`` and only at its
+        # pinned value; an unpinned prompt's value is refused as pinned-away.
+        "openai_reasoning_effort",
     }
 )
+# The effort levels the Z.AI GLM-5.3 profile accepts (``profiles/zai.py``); a closed vocabulary,
+# never a free string, so the key cannot smuggle an arbitrary wire value through the guard.
+REASONING_EFFORT_LEVELS: Final = frozenset({"low", "high", "max"})
 _ACKNOWLEDGEMENTS: Final = frozenset(
     {
         "Final result processed.",
@@ -542,7 +548,7 @@ _SAFE_ERROR_FIELDS: Final = ("type", "loc", "msg")
 
 
 def _error_shape(errors: Any) -> str:
-    """The canonical form of the fields two error-detail lists may be compared on (S-62a F-07)."""
+    """The canonical form of the fields two error-detail lists may be compared on."""
     shaped = [{k: e[k] for k in _SAFE_ERROR_FIELDS if k in e} for e in errors]
     return _canonical(shaped)
 
@@ -586,14 +592,25 @@ def _bounded_number(value: object) -> bool:
 
 
 def _check_settings(
-    settings: ModelSettings | None, pins: Mapping[str, int | float] | None = None
+    settings: ModelSettings | None,
+    pins: Mapping[str, int | float | str] | None = None,
 ) -> str | None:
     if settings is None:
         return None
     if not isinstance(settings, dict):
         return "pass_content_settings"
     for key, value in settings.items():
-        if key not in ALLOWED_SETTINGS or not _bounded_number(value):
+        if key not in ALLOWED_SETTINGS:
+            return "pass_content_settings"
+        if key == "openai_reasoning_effort":
+            # A closed vocabulary, and only where a prompt pin already names it: this setting is
+            # never a caller's choice.
+            if not isinstance(value, str) or value not in REASONING_EFFORT_LEVELS:
+                return "pass_content_settings"
+            if key not in (pins or {}):
+                return "pass_content_setting_pinned"
+            continue
+        if not _bounded_number(value):
             return "pass_content_settings"
         if key == "seed" and value is not None:
             if isinstance(value, bool) or not isinstance(value, int):
@@ -684,7 +701,7 @@ def cloud_base(tag: object) -> str | None:
     The daemon's rule at v0.40.19 (``internal/modelref``, ``parseSourceSuffix``; interop
     ``research/interop_cloud_reply_model.md`` "0.40.19 tag"): split at the last colon, and a
     ``cloud`` suffix is the source and is removed. Only the form the site uses is implemented
-    (security S-19 Re-ruling 1 (3) item 1): the tag must end in exactly ``:cloud``. Every other
+    (a security restriction): the tag must end in exactly ``:cloud``. Every other
     form gives ``None`` (no base, so nothing is widened): a legacy ``-cloud`` suffix with or
     without a colon, another case (``:CLOUD``), an empty base or one with an empty
     colon-separated segment (``x::cloud`` would give ``x:``), a nested source suffix
@@ -751,7 +768,7 @@ class ErrorClass:
     """A closed validation-error class: the pydantic error ``type`` and top-level ``loc`` only.
 
     The message, input, context and URL are deliberately absent — a future sink may write this
-    object and can carry no reply or source text from it (S-62a F-03, FU-M1-20).
+    object and can carry no reply or source text from it (FU-M1-20).
     """
 
     type: str
@@ -766,7 +783,7 @@ class ContentBinding:
     contract: type[ContractModel]
     reference: OutputReference | None = None
     tag: str | None = None
-    pins: Mapping[str, int | float] = field(default_factory=dict)
+    pins: Mapping[str, int | float | str] = field(default_factory=dict)
     _reply_names: frozenset[str] = field(init=False, default=frozenset())
     _responses: set[str] = field(default_factory=set)
     _calls: dict[str, ToolCallPart] = field(default_factory=dict)
@@ -801,7 +818,7 @@ class ContentBinding:
     ) -> list[list[dict[str, Any]]]:
         """The errors each recorded payload would raise, re-derived locally.
 
-        ``errors()`` is read with ``include_input=False`` (FU-M1-20, S-62a F-03): the input a
+        ``errors()`` is read with ``include_input=False`` (FU-M1-20): the input a
         payload failed on never enters the dumped list, so no future sink can write it. The one
         exception is ``include_input=True``, for rendering the framework's own retry feedback:
         pydantic-ai keeps the input in what it shows the model (``_dump_error_details``), so the
@@ -835,7 +852,7 @@ class ContentBinding:
             return False
         # The two sides read input differently (the framework keeps it in what it shows the model;
         # the derived side hides it), so the comparison is over the fields that are safe to
-        # compare (S-62a F-07): the error's type, location and message, never its input.
+        # compare: the error's type, location and message, never its input.
         wanted = _error_shape(dumped)
         return any(_error_shape(d) == wanted for d in self._derived_errors(call_id))
 
@@ -848,7 +865,7 @@ class ContentBinding:
     # ---------------------------------------------------------------- output attempts (F4)
 
     def retry_causes(self, messages: Sequence[ModelMessage]) -> list[str]:
-        """The ``reason_code`` of each retry part in the newest request (amendment 6 item 2(b)).
+        """The ``reason_code`` of each retry part in the newest request.
 
         One per model reply pydantic-ai rejected as output: only the newest ``ModelRequest`` is
         read, so a retry part replayed as history is never counted again. The code comes from the

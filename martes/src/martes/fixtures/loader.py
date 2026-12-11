@@ -1,4 +1,4 @@
-"""The fixture manifest loader (design T-4 "Passes": ``ShippedFixture``; plan S-06, O-2).
+"""The fixture manifest loader (design T-4 "Passes": ``ShippedFixture``).
 
 Every fixture directory under ``martes/fixtures/`` holds one manifest **fragment**,
 ``manifest.json`` (schema ``martes.fixture-manifest/1``, ``manifest.schema.json`` beside this

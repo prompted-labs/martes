@@ -1,4 +1,4 @@
-"""The resolver adapters' widened candidate surface (S58; G2 amendment 20 §2 and §6).
+"""The resolver adapters' widened candidate surface (S58).
 
 The candidate rule is a pure function of the provider payload, so these tests read the
 adapters' ``_locations`` seam directly: a synthetic body in, the ordered ``OaLocation`` tuple

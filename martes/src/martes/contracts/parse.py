@@ -75,6 +75,9 @@ class Parse(ContractModel):
     sections: Annotated[list[SectionOffset], Field(max_length=64)]
     sentence_count: Annotated[int, Field(ge=0)]
     span_count: Annotated[int, Field(ge=0)]
+    # ``sha256(normalise(page 1's first line))`` -- a layout fact, not a title guarantee: a
+    # running header can be the first line (FU-M3-127). The admission compare re-derives title
+    # candidates from the markdown itself; no ingestion consumer trusts this field.
     title_sha256: Sha256Hex
     abstract_sha256: Sha256Hex
     spans: Annotated[list[ParseSpan], Field(max_length=200_000)]

@@ -1,4 +1,4 @@
-"""C-16 ``rank``: the pure ranking function (design C-16; plan S-45).
+"""C-16 ``rank``: the pure ranking function (design C-16).
 
 * ``rank`` / ``rank_outcome`` -- ``rank(spec, snapshot, dossiers) -> RankResult``: hard filters,
   then non-dominated fronts, then weighted order within each front, then a canonical-id tie-break;

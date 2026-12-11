@@ -1,4 +1,4 @@
-"""The run's spend meter and the site price table (design T-8 "Cost signals"; plan S-47).
+"""The run's spend meter and the site price table (design T-8 "Cost signals").
 
 The spend counter covers every remote-role call, from the token counts the daemon returns. A
 price is a number per million tokens, so ``spend_used`` is in the units of the price table: the
@@ -11,7 +11,7 @@ site's own estimate, not an invoice (the cloud plan may meter by usage limits).
      "prices": {"<model tag>": {"input_per_million": 0.3, "output_per_million": 1.2}},
      "units": {"search.requests": {"unit": "request", "usd_per_unit": 0.005}}}
 
-Version 2 (plan S-96, manifest C7) adds the per-request ``units`` map over the unchanged token
+Version 2 (manifest C7) adds the per-request ``units`` map over the unchanged token
 prices. A ``/1`` table is **refused** (``ConfigInvalid``, exit 6), not reinterpreted — the
 version bump is the disclosure, and a table this code no longer agrees with must not be
 silently re-priced. ``units`` is optional in a site table, and the closed unit-name set is
@@ -37,8 +37,8 @@ cost, so the entries' sum is the meter's total with no floating-point re-derivat
 
 **Local embedding calls cost nothing.** An ``embed`` call kind is a local role and is billed at
 exactly ``$0``: ``record`` never consults the price table for it, and the ``stage_spend`` table
-refuses an embedding row whose ``usd`` is non-zero. That is the DoD's "any non-zero embedding row
-fails", made structural rather than a caller's habit.
+refuses an embedding row whose ``usd`` is non-zero. So a non-zero embedding row fails
+structurally, not by a caller's habit.
 
 **Search requests are a second billed unit** with the same discipline. ``check_request``
 refuses the next search dispatch **before it is sent**, and ``add_request`` bills one dispatched

@@ -1,5 +1,5 @@
-"""C-16 ``rank``: the order of operations, hard filters, settings and what the ranker reports
-(plan S-45, DoD 6). Offline: snapshots and dossiers are built in memory, nothing is fetched."""
+"""C-16 ``rank``: the order of operations, hard filters, settings and what the ranker reports.
+Offline: snapshots and dossiers are built in memory, nothing is fetched."""
 
 from __future__ import annotations
 
@@ -553,7 +553,7 @@ def test_bad_settings_are_refused_with_a_fixed_code(settings: RankSettings, code
 
 
 def test_every_registry_preset_ranks_without_a_code_change() -> None:
-    # DoD 6 / F-03 offline: one function serves every preset (oxide and non-oxide alike).
+    # F-03 offline: one function serves every preset (oxide and non-oxide alike).
     snap = snapshot_of(
         material(
             "mp-a",

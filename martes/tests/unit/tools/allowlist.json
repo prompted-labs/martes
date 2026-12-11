@@ -89,7 +89,7 @@
           "name": "final_result",
           "kind": "output",
           "channel": "output_tool",
-          "contract_id": "martes.query_spec/1",
+          "contract_id": "martes.query_spec/2",
           "zone": "none",
           "side_effect": "none"
         }

@@ -1,4 +1,4 @@
-"""Offline proving cases for the M2 research-loop repair (R3; panel ruling §3).
+"""Offline proving cases for the M2 research-loop repair.
 
 Each test names the claim it exercises and **what would make it red**. A test whose failing
 input cannot be named would be decorative; none here is.
@@ -109,7 +109,7 @@ def test_r1_a_refused_brief_leaves_a_dropped_outcome_row(tmp_path: Path) -> None
     """A ``MintingRefused`` from ``accept_brief`` is the ``brief_doi_unsourced`` outcome.
 
     Red if the row is not written, or if its reason collapses to ``validation_failed`` — the
-    an operational ruling (ADD) admits the specific ``brief_*`` code, so the generic mapping would
+    outcome-reason table admits the specific ``brief_*`` code, so the generic mapping would
     be the pre-repair behaviour.
     """
     scenario = run_scenario(tmp_path, briefs=_doi_briefs())

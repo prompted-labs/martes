@@ -3,21 +3,21 @@
   "prompts": [
     {
       "id": "martes.prompt.query_spec",
-      "version": "0.2.0",
-      "sha256": "8d8acab70d1b2c358cf70c4bdb5315ea2a7e9996738e0d8ce0bfae8907386428",
+      "version": "0.3.0",
+      "sha256": "b07fd34aaeb48e0c2638844f83a85bda1bdd453c2b0c0316f710fef39b2b6cf2",
       "path": "query_spec.md",
-      "contract_id": "martes.query_spec/1",
+      "contract_id": "martes.query_spec/2",
       "role": "martes",
       "modality": "text",
       "taint": "tainted",
       "input_format": "martes.prompt_input.query_spec/0",
       "fixture_prefix": "contracts.query_spec.",
-      "intent": "Interpret one request into a QuerySpec using only registry identifiers."
+      "intent": "Interpret one request into a QuerySpec using only registry ids, with typed ask targets in ask mode."
     },
     {
       "id": "martes.prompt.write_up",
-      "version": "0.2.0",
-      "sha256": "29302f27a392164c25436ef10d4c257ad281e4bbad41dc2aebda20f36460782c",
+      "version": "0.3.0",
+      "sha256": "b7c5c547ea3f18ac8d6377bb00575b465a648ec3f1e7f11297ff01f87cef9fb4",
       "path": "write_up.md",
       "contract_id": "martes.write_up/1",
       "role": "martes",
@@ -25,7 +25,20 @@
       "taint": "untainted",
       "input_format": "martes.prompt_input.write_up/0",
       "fixture_prefix": "contracts.write_up.",
-      "intent": "Write cited sentences for a fixed ranking, candidates by slot only."
+      "intent": "Write cited sentences for a fixed ranking, candidates by slot only, from typed paper items."
+    },
+    {
+      "id": "martes.prompt.answer",
+      "version": "0.1.0",
+      "sha256": "b90eef23abe4feb8647ba7e7f25443f37fc4faaea26877fced9eea72be3f5339",
+      "path": "answer.md",
+      "contract_id": "martes.answer/1",
+      "role": "martes",
+      "modality": "text",
+      "taint": "untainted",
+      "input_format": "martes.prompt_input.answer/0",
+      "fixture_prefix": "contracts.answer.",
+      "intent": "Answer the typed ask targets from public evidence, with cited sentences and a sufficiency verdict."
     },
     {
       "id": "martes.prompt.transcription",

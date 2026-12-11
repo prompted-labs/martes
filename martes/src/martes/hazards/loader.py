@@ -1,4 +1,4 @@
-"""The hazard list loader (design C-21; plan S-44; CP-S0 section 4 rules 1, 2, 3, 7).
+"""The hazard list loader (design C-21).
 
 Reads the package list ``martes/hazard_list/hazard_list.json``, or the site's own list when the
 site layer sets ``hazards.list_path``. **An invalid or missing list fails closed**: every failure
@@ -11,10 +11,10 @@ express: ``(element, class_id)`` is unique, and each entry's ``default_mode`` eq
 ``class_defaults[class_id]``. ``HazardList.sha256`` is the sha256 of the file's bytes, which is
 the value the hazard evaluation record and the S-64 image-tree record carry.
 
-**``site_lockable`` is inert.** Each entry carries the field (CP-S0 section 4 rule 3), but the
+**``site_lockable`` is inert.** Each entry carries the field, but the
 loader and the evaluation never read it, so it protects nothing. The working lock is key-level:
 the site layer's ``locked`` list, and ``hazards.mode.<preset>`` is site-layer only, so no scientist
-or per-query layer can change a hazard mode at all (S-44 security consult, S44-02 option A).
+or per-query layer can change a hazard mode at all.
 """
 
 from __future__ import annotations

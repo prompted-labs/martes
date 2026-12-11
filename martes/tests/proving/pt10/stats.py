@@ -1,8 +1,8 @@
-"""Exact statistics for the PT-10 gates (G1 amendment 1 section 4; plan S-52a).
+"""Exact statistics for the PT-10 gates.
 
 * ``clopper_pearson_upper`` -- the exact (Clopper-Pearson) upper confidence bound of a binomial
   rate, by bisection on the exact binomial distribution. Two readings are exposed because the
-  amendment text uses both: the **one-sided 95%** bound (``alpha = 0.05``; zero in ``n`` is about
+  gates use both: the **one-sided 95%** bound (``alpha = 0.05``; zero in ``n`` is about
   ``3/n``: 0 of 60 gives about 4.9%, 0 of 2,072 about 0.14%) and the bound of the **two-sided 95%**
   interval (``alpha = 0.025``; 1 of 30 gives about 17%). ``rate_bounds`` returns both under their
   own names, so a reader never mistakes one for the other.

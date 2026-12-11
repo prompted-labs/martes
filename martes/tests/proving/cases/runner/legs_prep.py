@@ -1,4 +1,4 @@
-"""The S-54 legs and the S-56 relay leg (plan S-53a; C-3 Route A, driver amendment 2).
+"""The S-54 legs and the S-56 relay leg (S-53a; C-3 Route A).
 
 The dispatcher (``proving.cases.__main__``) resolves a leg only as
 ``<LEG_PACKAGE>.<module>.<function>`` with ``LEG_PACKAGE`` fixed at ``proving.cases.runner``, and

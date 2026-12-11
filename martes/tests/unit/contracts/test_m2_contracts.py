@@ -1,5 +1,5 @@
 """The M2 contracts: research plan, brief, helper query, inbox job, the provider surface and
-``martes.result/2`` (seam manifest C1, C2, C4, C5; plan S-88; G1 amendments 1–2).
+``martes.result/2`` (seam manifest C1, C2, C4, C5).
 
 Offline: everything is built from fixtures, nothing is fetched. The checks: every contract id
 equals its manifest version; the registration splits LLM-returned from martes-built; provider
@@ -249,7 +249,7 @@ def test_a_property_is_planned_once_and_is_a_registry_property() -> None:
         ResearchPlan.model_validate(data)
 
 
-# ---- Brief: the amendment-2 §4 provenance rule ------------------------------------------------
+# ---- Brief: the provenance rule ------------------------------------------------
 
 
 def test_brief_summary_text_carries_the_provenance_rule_in_its_field_description() -> None:

@@ -1,5 +1,5 @@
-"""fixL7 batch A (S-13): the reply-name observer (S-19 security ruling, section 2), the PT-4
-numeric-token save, and the FU-M0-26 gaps (refused retry count, C15).
+"""fixL7 batch A: the reply-name observer, the PT-4
+numeric-token save, and the FU-M0-26 gaps (refused retry count).
 
 The observer is driven over a **real** ``DaemonClient`` whose daemon is the S-06 loopback
 stand-in (``tests/unit/llm/llm_support.py``, read-only): the product's own chat path, reply-model
@@ -515,7 +515,7 @@ def test_a_refused_retry_counts_as_an_attempted_retry(rows: int, retries: int) -
 
 
 def test_c15_a_bracketed_call_notes_its_own_span_and_the_next_waits_from_it() -> None:
-    """C15 (r8): ``bracketed_leg_call`` notes the span from the opening bracket's start to the
+    """``bracketed_leg_call`` notes the span from the opening bracket's start to the
     closing bracket's end; the next counted window waits out the quiet gap from that end, even
     when the leg itself recorded no activity (the host GETs are the margins)."""
     t0 = datetime(2026, 11, 28, 12, 0, 0, tzinfo=UTC)
@@ -597,7 +597,7 @@ def test_bind_legs_takes_the_payload_out_and_stages_it_through_the_host_gate(
     assert other is not None and PAYLOAD_KEY in other  # only the two observed legs are staged
 
 
-# ----------------------------------------------------------------- session-end read (re-ruling 1 b)
+# ----------------------------------------------------------------- session-end read
 
 
 def _tags_body(**remote: str) -> bytes:

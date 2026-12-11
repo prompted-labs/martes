@@ -1,7 +1,7 @@
-"""The session-end model-list read, extended per S-19 security re-ruling 1 (b).
+"""The session-end model-list read.
 
-The review's session-end read is one read-only ``GET /api/tags`` from the host, the recorded
-decision's "model-list read". Before this change it recorded only the entry count and
+The session-end read is one read-only ``GET /api/tags`` from the host, the "model-list read".
+Before this change it recorded only the entry count and
 ``sha256(sorted "name digest" lines)``, from a shell command outside the repo. This module is that
 same single read, made repeatable. It adds **no request**. It keeps the existing hash
 (``model_list``), so session before/after records stay comparable.
@@ -19,7 +19,7 @@ read.
 
 **Codes when a side is missing.**
 
-- When the read fails, every role is ``after_not_observed``. The ruling's fallback is the digest
+- When the read fails, every role is ``after_not_observed``. The fallback is the digest
   equality of the existing tag diff. No second read is made.
 - When an artifact has no start-up read for a role, that role is ``startup_not_observed``.
 

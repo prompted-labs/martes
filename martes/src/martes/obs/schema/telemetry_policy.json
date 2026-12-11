@@ -177,7 +177,7 @@
       "id": "advanced_log_record_processors_empty",
       "field": "log_record_processors",
       "value": [],
-      "rationale": "The OTel log-record export path is not fenced by the span allowlist; it stays empty and nothing emits to it (ruling item 3; S-28a judges it).",
+      "rationale": "The OTel log-record export path is not fenced by the span allowlist; it stays empty and nothing emits to it.",
       "source": [
         { "doc": "design", "section": "T-8", "line": 960, "quote": "By default, exported spans carry only:" },
         { "doc": "amendment2", "section": "item 5", "line": 11, "quote": "a scan asserting `log_record_processors` stays empty and nothing calls the OTel logs API or `logfire.instrument_print`" }

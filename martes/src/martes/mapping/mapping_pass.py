@@ -155,7 +155,7 @@ def run_mapping_pass(
         if term.term_id != term_id_for(
             term.kind, term.canonical_label, term.canonical_surface_forms
         ):
-            # The structural poisoning check (driver ruling 2026-12-10): a term whose id is not
+            # The structural poisoning check: a term whose id is not
             # the derivation of its own kind/label/surfaces is not the term the log could ever
             # resolve, so it is refused rather than mapped.
             refused.append(MappingRefusal(term.term_id, "term_identity_mismatch"))

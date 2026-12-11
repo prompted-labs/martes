@@ -1,4 +1,4 @@
-"""The CLI's one wiring of the C-23 alert monitor (design T-8 "Alerts"; plan S-48; DoD 8).
+"""The CLI's one wiring of the C-23 alert monitor (design T-8 "Alerts").
 
 ``start_monitor`` takes the counter baseline before a command's run; ``evaluate_run`` evaluates
 the window ending at that run, emits any ``alert_threshold_crossed`` and stores the observation,

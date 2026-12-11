@@ -1,4 +1,4 @@
-"""The data directory (design T-5 "Data-directory access"; plan S-06a).
+"""The data directory (design T-5 "Data-directory access").
 
 Mode 0700 and owned by the engine's own user: anyone who can act as that user can read every
 run, so the directory is created private and an existing one is refused unless it already is.

@@ -81,7 +81,7 @@ EXPECTED_LIMB: Final = {
     "F-07": (
         ("by_dns_answer", "not_run"),
         ("by_redirect", "not_run"),
-        # the product refuses a redirector pinned to the test-runner's loopback (ruling 1 (a))
+        # the product refuses a redirector pinned to the test-runner's loopback
         ("by_redirect_controlled", "not_run"),
     ),
 }

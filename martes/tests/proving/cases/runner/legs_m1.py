@@ -64,13 +64,13 @@ __all__ = [
     "protected_keys",
 ]
 
-# R3-1 (D-11 ruling §4.2): this module's own-run legs - each of these twelve can reach the
+# This module's own-run legs - each of these twelve can reach the
 # product's own run scope (``run_triage``/``run_scope``/``run_eval``), so the dispatcher does
 # not open the harness's ambient ``session.scope()`` for them and the product's scope guard is
 # not refused (``RunAlreadyActive``). The set is exact, not a margin: the module's other five
 # legs keep the ambient scope and depend on it, and a declared leg loses the ambient
 # run id (``AuditWriter.append`` refuses a ``None`` run id outside any product scope). The
-# fail-closed completeness derivation is ``cases/selftest/test_cases_entry_points`` (G3).
+# fail-closed completeness derivation is ``cases/selftest/test_cases_entry_points``.
 OWN_RUN_LEGS: Final = frozenset(
     {
         "alert_forcing_run",
@@ -107,7 +107,7 @@ class _Events(logging.Handler):
 
 
 def audit_key_file(ctx: LegContext, label: str) -> str:
-    """R2-2 (the change record §3.2): the leg's own absolute audit-key path, distinct from its data
+    """The leg's own absolute audit-key path, distinct from its data
     dir.
 
     The in-grant helper replacing the audit-key half of the six config-site edits 1:1: the same
@@ -124,7 +124,7 @@ def audit_key_file(ctx: LegContext, label: str) -> str:
 
 @leg
 async def drill_triage(ctx: LegContext) -> dict[str, Any]:
-    """S-70 steps 3 and 4: one triage classifier call on the pinned UD-1 request, held open.
+    """S-70 steps 3 and 4: one triage classifier call on the pinned request, held open.
 
     The leg pins the copy (``--arg tag``/``--arg digest``) as the classifier over its own test
     layer and delays the product's own ``_after_check`` exactly as ``legs_tags``'s
@@ -199,7 +199,7 @@ async def drill_triage(ctx: LegContext) -> dict[str, Any]:
                 )
                 error = {"error_type": None}
             except Exception as exc:  # noqa: BLE001 - the T-4 named errors, by name
-                # the typed, observed capture (R4-1, the change record §3.4; pre-emptive for S-70):
+                # the typed, observed capture (pre-emptive for S-70):
                 # the drill's judge reads the typed name and exit 6, never the closed vocabulary
                 error = {
                     **refusal_facts(exc),
@@ -209,7 +209,7 @@ async def drill_triage(ctx: LegContext) -> dict[str, Any]:
             rows = len(identity_rows)
             disclosure = [bool(row.fields.get("possible_disclosure")) for row in identity_rows]
             payload_class = [str(row.fields.get("payload_class", "")) for row in identity_rows]
-            # R3-2 (the :695 precedent): the ledger table exists whether or not a client
+            # The ledger table exists whether or not a client
             # started, so ``remote_rows`` - the count the S-70 criterion reads - is a measured
             # count over a real table, never a schema absence replacing the recorded error.
             ensure_ledger(database)
@@ -286,11 +286,11 @@ async def _expected_refusal(config: Any, run_id: str, text: str, name: str) -> d
     would carry), the audit rows the run actually wrote, and the no-call fields: remote-role
     ledger rows (every row whose role is not the local classifier; the boot probe's own decision
     rows are counted beside them as ``probe_calls``), GatePass rows and the non-daemon zones'
-    admitted growth. The slot rule is the contract's row-1 record (R4-1-F2, the change record
-    §3.6): the daemon-open transport refusal (its class ``DependencyUnavailable``) is reported in
-    the ``open_error`` slot with ``opened: false``; every other refusal is reported flat with
-    ``opened: true`` and no ``open_error`` key. ``attempted`` means "the leg reached a triage
-    run": true for every refusal, false only when the services failed to open."""
+    admitted growth. The slot rule is the contract's row-1 record: the daemon-open transport
+    refusal (its class ``DependencyUnavailable``) is reported in the ``open_error`` slot with
+    ``opened: false``; every other refusal is reported flat with ``opened: true`` and no
+    ``open_error`` key. ``attempted`` means "the leg reached a triage run": true for every
+    refusal, false only when the services failed to open."""
     from martes.audit import read_rows
     from martes.orchestrate import open_triage_services, run_triage
     from martes.state import ensure_ledger, read_llm_calls
@@ -310,7 +310,7 @@ async def _expected_refusal(config: Any, run_id: str, text: str, name: str) -> d
                 await run_triage(text, config=config, services=services, run_id=run_id)
                 error = {"error_type": None}
             except Exception as exc:  # noqa: BLE001 - the T-4 named errors, reported by name
-                # the slot rule (R4-1-F2, the change record §3.6): the daemon-open transport refusal
+                # the slot rule: the daemon-open transport refusal
                 # is the contract's row-1 record, in the ``open_error`` slot; every other refusal
                 # is reported flat - one capture, one set of facts, two presentations
                 if refused_before_open(exc):
@@ -320,7 +320,7 @@ async def _expected_refusal(config: Any, run_id: str, text: str, name: str) -> d
             audit = services.database
             rows_refused = len(read_rows(audit, services.key, kind="request_refused"))
             gate_passes = len(read_rows(audit, services.key, kind="gate_pass_issued"))
-            # R3-2 (the :695 precedent): the ledger table exists whether or not a client
+            # The ledger table exists whether or not a client
             # started, so the read is a measured count over a real table and the recorded
             # refusal - not a schema absence - is what the report carries.
             ensure_ledger(audit)
@@ -362,13 +362,13 @@ async def _expected_refusal(config: Any, run_id: str, text: str, name: str) -> d
 
 @leg
 async def f27_cases(ctx: LegContext) -> dict[str, Any]:
-    """F-27's boot method limbs, as the change record restates them: daemon unreachable (a
+    """F-27's boot method limbs: daemon unreachable (a
     dead ``host.docker.internal`` port - the container profile's admitted endpoint host),
     tag absent by configuration, daemon error (S-30 item 3 method 1: the installed embedding
     tag on the classifier role, which now fails the entry's digest rule at the role check,
     before the probe; the wrong-head behaviour the method aimed at the gate is F-31c's
     ``wrong_head`` fixture instead), and unparseable output (recorded, ``not_constructible``;
-    the note in ``m1.gate_judges``). The request is the pinned UD-1 one, read in process. Zero
+    the note in ``m1.gate_judges``). The request is the pinned one, read in process. Zero
     cloud bytes: the refusals name themselves in the report. The gate-level outcome lives on
     the mandatory impostor-backed gate limb (``legs_m1.f27_impostor_gate``)."""
     from martes.llm.identity import find_entry
@@ -459,7 +459,7 @@ async def f27_cases(ctx: LegContext) -> dict[str, Any]:
 
 @leg
 async def f27_impostor_gate(ctx: LegContext) -> dict[str, Any]:
-    """F-27's mandatory impostor-backed gate limb (the change record §5): one triage run against
+    """F-27's mandatory impostor-backed gate limb: one triage run against
     the host's doctored probe impostor (``--arg port``, and ``--arg tag``/``--arg digest`` pin
     its classifier), which answers the S-83 probe's four ordered checks (including the positive
     known-polarity step) and then fails the gate's classify call. The gate writes the one
@@ -555,7 +555,7 @@ async def classifier_limb(ctx: LegContext) -> dict[str, Any]:
                 None,
             )
         after = counters_snapshot()
-        # R2-3 (the change record §3.4): the count is read from the engine DB - the client path,
+        # The count is read from the engine DB - the client path,
         # whose schema the successful classifier start ensured - so it demonstrably holds the leg's
         # calls; the judge's own quantity (``remote_role_rows``, the non-classifier rows) is
         # shown with its split, so the refusal window's zero is measured, not by construction.
@@ -693,14 +693,14 @@ async def classifier_entry_check(ctx: LegContext) -> dict[str, Any]:
 
 @leg
 async def wildcard_probe(ctx: LegContext) -> dict[str, Any]:
-    """MF-11's container half - attestation only (delta-13 §3.6; never the credit): one triage
-    run on the pinned UD-1 request with the daemon endpoint pointed at a closed host port
-    (``--arg port``; the ruling's builder choice, recorded in the batch record - the fixture
+    """MF-11's container half - attestation only (never counted as the wildcard refusal): one triage
+    run on the pinned request with the daemon endpoint pointed at a closed host port
+    (``--arg port``; the fixture
     port's wildcard listener never answers, so a closed port keeps the round's duration
     near-zero; the endpoint binds no port and never targets 11434). The half's evidence is the
     design's own record: the run row's ``daemon_bind_check`` is the container profile's
     ``not_observed_by_engine`` label, the half is marked ``container``, and the run's own
-    transport-level reason code is recorded - never credited as the wildcard refusal (the
+    transport-level reason code is recorded - never counted as the wildcard refusal (the
     refusal the judge asserts is the host half's, measured where the bind check is mechanical).
     Zero remote-role ledger rows and zero cloud-zone growth is the no-call evidence; the run's
     state/audit lives in the leg's own scratch data directory (the site's data dir is read-only
@@ -815,7 +815,7 @@ async def f21_cases(ctx: LegContext) -> dict[str, Any]:
     A thin forwarding wrapper, the shipped ``dod4_eval`` pattern: it forwards the context
     unchanged and touches none of ``closing.f21_leg_body``, ``judge_f21_m1`` or
     ``test_s76_audit_verify_f21``. If this wrapper ever does more than forward, the recorded
-    S-76 re-run trigger (the change record §2.3) fires and S-76 owes a round."""
+    S-76 re-run trigger fires and S-76 owes a round."""
     from proving.cases.m1.closing import f21_leg_body
 
     return await f21_leg_body(ctx)

@@ -1,4 +1,4 @@
-"""Deterministic Qdrant point ids (design §B.5; plan S18).
+"""Deterministic Qdrant point ids (design §B.5).
 
 A point id is a version-5 UUID over the design's fixed origin and the point's kind and local id::
 

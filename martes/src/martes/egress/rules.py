@@ -1,15 +1,15 @@
-"""The C-04 policy: typed values, built from the ``egress/policy/`` data files (plan O-6).
+"""The C-04 policy: typed values, built from the ``egress/policy/`` data files.
 
 ``EgressPolicy`` is what every ``EgressTransport`` takes as its ``policy=`` constructor input
-(the only policy route, CP-D0 N-3). The engine passes the policy built from the package data
+(the only policy route). The engine passes the policy built from the package data
 files (``load_package_policy``), or the configuration component's effective policy, which a
 site layer may extend but never loosen. No environment variable, file path or flag selects a
 policy inside this package.
 
 **The product data path refuses test hosts.** ``policy_from_documents`` refuses any service host
 whose name, or any parent domain of it, has a SHA-256 digest in ``_REFUSED_HOST_DIGESTS``: the
-public echo services the proving runner uses (CP-D0 section 1, mechanism 1). The product tree
-holds only those digests, never the names, so no product file names the echo host (N3-2). A
+public echo services the proving runner uses. The product tree
+holds only those digests, never the names, so no product file names the echo host. A
 test-constructed policy value reaches a transport only as its ``policy=`` input, never through
 this loader.
 """
@@ -64,13 +64,13 @@ DATA_FILES: Final = {
     "zones": ("zones.json", "martes.egress.zones/2"),
     "daemon_binding": ("daemon_binding.json", "martes.egress.daemon-binding/1"),
 }
-# The rate-budget document (plan S-92; robots ruling § 3): loaded beside the policy, not part
+# The rate-budget document: loaded beside the policy, not part
 # of it -- the effective egress policy value (``EgressPolicy``, its ``describe`` and its
 # ``digest``) is unchanged by a machine budget, so no site-layer or compose pin moves.
 RATE_BUDGETS_FILE: Final = ("rate_budgets.json", "martes.egress.rate-budgets/1")
 
 # SHA-256 of the public echo-service names the proving runner may use (PT-0 echo leg). A product
-# host equal to one of them, or under one of them, is refused (CP-D0 N-3 mechanism 1).
+# host equal to one of them, or under one of them, is refused.
 _REFUSED_HOST_DIGESTS: Final = frozenset(
     {
         "917ed0899683ad618c54995d164ccb3f34738f1304dc2f4f2472e7e30e6a5838",
@@ -134,8 +134,8 @@ class ZoneLimits:
 
 @dataclass(frozen=True)
 class RateBudget:
-    """One machine-scoped fetch budget keyed by **service identity** (plan S-92; robots
-    ruling § 3): ``min_interval_seconds`` measured completion → start, one request in flight
+    """One machine-scoped fetch budget keyed by **service identity**:
+    ``min_interval_seconds`` measured completion → start, one request in flight
     at a time (the loader admits exactly one), every host in the group drawing on one budget
     across zones and processes. The budget state lives in a lock-guarded file under the 0700
     data directory, so the claim holds per machine across processes.
@@ -143,8 +143,8 @@ class RateBudget:
     **Disclosed, not claimed:** the ToU that motivates the shipped ``arxiv`` budget counts
     every machine the operator controls. Neither this package nor ``doctor`` can observe
     another host, so running two martes instances on different machines against the same
-    service concurrently breaches that ToU, and is the operator's to avoid (amendment 1
-    § 2.4: a residual, disclosed).
+    service concurrently breaches that ToU, and is the operator's to avoid (a residual,
+    disclosed).
     """
 
     service: str
@@ -473,7 +473,7 @@ _ZONE_KEYS: Final = frozenset(
 )
 # The semantics each zone's code implements. A document that asks for anything else asks for
 # behaviour this package does not have, so it is refused rather than half-honoured. The M0
-# zones came with S-05; the two M2 zones (S-90, robots ruling § 0/§ 1) refuse on any value but
+# zones came with S-05; the two M2 zones (S-90) refuse on any value but
 # ``robots: true``, ``credentials: none``, ``dns_check: true``, ``blocklist: true``,
 # ``rechecked_per_hop`` and their own ``url_source``; the transports behind them (S-91) refuse
 # a request whose provenance does not come from the same run (``url_source``), so a document
@@ -585,7 +585,7 @@ def _zones_from(
         daemon,
         _limits_from(zones["internal"], "internal"),
         # The two M2 zones' limits are enforced values: the loader refuses invalid ones exactly
-        # as it refuses invalid ``service`` limits (fail closed; plan S-91).
+        # as it refuses invalid ``service`` limits (fail closed).
         _limits_from(zones["web"], "web"),
         _limits_from(zones["acquire"], "acquire"),
     )

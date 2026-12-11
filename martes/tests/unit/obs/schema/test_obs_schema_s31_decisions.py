@@ -1,4 +1,4 @@
-"""S-31: the decisions on FU-M0-11, FU-M0-42, FU-M0-08 (PO-R4-05) and FU-M0-15 (b).
+"""S-31: the decisions on FU-M0-11, FU-M0-42, FU-M0-08 and FU-M0-15 (b).
 
 Each test pins a decision recorded in the S-31 decisions record, so a later edit that quietly
 reverses one fails here instead of slipping through. The receiver config is checked as text
@@ -30,7 +30,7 @@ def _load(name: str) -> dict[str, Any]:
 
 def test_fu_m0_11_sdk_keys_are_not_admitted_to_the_export_allowlist() -> None:
     # Decision: logfire.msg (formatted message text) and logfire.span_type (SDK bookkeeping)
-    # stay out of the closed allowlist. No design amendment is needed: the allowlist is already
+    # stay out of the closed allowlist. No design change is needed: the allowlist is already
     # closed by T-8 ("By default, exported spans carry only").
     assert export_attribute_allowed("logfire.msg", "anything") is False
     assert export_attribute_allowed("logfire.span_type", "span") is False
@@ -92,6 +92,6 @@ def test_fu_m0_15_b_receiver_logs_pipeline_is_isolated_in_its_own_file() -> None
 
 def test_fu_m0_15_b_collector_logs_and_metrics_stay_quiet() -> None:
     text = RECEIVER_CONFIG.read_text(encoding="utf-8")
-    # The collector's own output carries no payload bytes (consult C7): logs at warn, metrics off.
+    # The collector's own output carries no payload bytes: logs at warn, metrics off.
     assert re.search(r"^    logs:\n      level: warn\s*$", text, re.MULTILINE)
     assert re.search(r"^    metrics:\n      level: none\s*$", text, re.MULTILINE)

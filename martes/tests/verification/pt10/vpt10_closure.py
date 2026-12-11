@@ -1,7 +1,7 @@
 """The closure record of S-53v-pt10: what each of the six findings is, after the fix.
 
 **Re-pointed at S-53v-pt10-r.** The harness fixed the six findings of the S-53v-pt10 audit in
-commit ``017db13`` (the implementation summary under the run record). The verdicts below are the
+commit ``017db13`` (the implementation summary). The verdicts below are the
 review's own, established with the review's own planted probes in ``test_vpt10_findings.py`` --
 the implementation's tests are not the evidence -- and not by accepting the implementation's
 say-so.
@@ -200,7 +200,7 @@ CLOSURES: Final[tuple[Closure, ...]] = (
     Closure(
         finding_id="F-53v-06",
         verdict="closed_with_residual",
-        criterion="The change record section 3.4: a P0 fail the driver "
+        criterion="The change record section 3.4: a P0 fail the review "
         "voided must carry watched-set evidence.",
         probes=(
             "test_finding_F_53v_06_a_void_evidence_naming_no_watched_path_is_now_refused",

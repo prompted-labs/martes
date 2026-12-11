@@ -1,4 +1,4 @@
-"""The shipped core identities a paper term may map to (round 1 §5; Ruling 5 §2).
+"""The shipped core identities a paper term may map to.
 
 A mapping target is a **shipped core identity**, never another paper's term: the 19 registry
 properties, the 11 unit spellings those properties carry, the 8 measurement-condition names and

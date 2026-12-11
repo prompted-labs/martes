@@ -1,4 +1,4 @@
-"""PT-9 (S-24): telemetry, on the off-daemon lane (plan S-13).
+"""PT-9 (S-24): telemetry, on the off-daemon lane.
 
 Every case is one engine process (``prog_pt9_case``); the keyed case reaches the ``otlp-receiver``
 of the ``proving`` profile, and a test-runner leg reads what the receiver accepted

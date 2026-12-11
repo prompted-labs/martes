@@ -1,4 +1,4 @@
-"""The registered templates and the plan cross-check (plan S-94; design:355, :628).
+"""The registered templates and the plan cross-check (design:355, :628).
 
 The three registered angle templates parse from martes's own prompt assets; their focus and
 task are the martes-written text the helpers run under. A ``ResearchPlan`` is accepted only

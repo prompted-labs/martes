@@ -1,4 +1,4 @@
-"""Minting the helper children (design:355, design:158; UD-2/UD-3; plan S-94).
+"""Minting the helper children (design:355, design:158).
 
 The research planning step produces ``martes.research_plan/1``; from it martes mints the
 helper children: **exactly three per researched property**, one per registered template, each
@@ -15,7 +15,7 @@ running the template's own martes-written focus and task. What is minted here:
 
 The plan's ``focus`` and ``task`` sentences are never used directly: the spec carries the
 **registered** template's text, which the plan was allowed only to copy. A helper run with no
-martes-written focus falsifies D2's reading (S-12).
+martes-written focus breaks the rule that martes writes it (S-12).
 """
 
 from __future__ import annotations
@@ -56,11 +56,11 @@ def mint_children(
 ) -> tuple[tuple[ChildSpec, ...], ...]:
     """Three child specs per planned property, one per registered template, in template order.
 
-    The eval guard is consulted first (``martes.tools.registry.refuse_eval_run_tools``; Brave
-    ruling §3.3): an eval run minting helper children is refused — at M2 no eval run calls the
+    The eval guard is consulted first (``martes.tools.registry.refuse_eval_run_tools``): an eval
+    run minting helper children is refused — at M2 no eval run calls the
     live search provider, and the refusal names no tool. The plan is cross-checked second; a
     refused plan minted nothing. Exactly three templates are registered and exactly three
-    specs are minted per property — one per angle, no fewer, no more (UD-2/UD-3); the count
+    specs are minted per property — one per angle, no fewer, no more; the count
     is this code's, never the model's. The specs are the minting's output — the harness
     children (tools, pass, agent instances) are built from them by the wiring side, which
     requests the tools from the C-03 registry by these names and never constructs a tool set

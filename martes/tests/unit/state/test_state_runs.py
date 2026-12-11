@@ -1,4 +1,4 @@
-"""The run row (A16, DoD 3): at most the allowed fields, no text column, write-once moves."""
+"""The run row (A16): at most the allowed fields, no text column, write-once moves."""
 
 from __future__ import annotations
 
@@ -12,7 +12,14 @@ from pydantic import ValidationError
 
 from martes.audit.key import KEY_ID_LENGTH, AuditKey
 from martes.contracts import QuerySpec
-from martes.contracts.query_spec import ElementFilter, Preference, PropertyRange
+from martes.contracts.query_spec import (
+    AskTarget,
+    ElementFilter,
+    FormulaSelector,
+    Preference,
+    PropertyRange,
+    QuerySpecV2,
+)
 from martes.state import (
     BIND_CHECK_VALUES,
     RUN_COLUMNS,
@@ -34,8 +41,8 @@ TS = "2026-11-29T10:00:00.000Z"
 END = "2026-11-29T10:00:09.500Z"
 KEY = AuditKey("audit-key-for-run-row-unit-tests-0123456789")
 
-# DoD 3: "the run row holds at most run_id, times, mode, byte length, keyed hash with key id,
-# QuerySpec, status and exit code"; NQ-5 adds the bind-check result and nothing else.
+# The run row holds at most run_id, times, mode, byte length, keyed hash with key id,
+# QuerySpec, status and exit code, plus the bind-check result and nothing else.
 ALLOWED_COLUMNS = {
     "run_id",
     "started_at",
@@ -93,6 +100,21 @@ def make_spec() -> QuerySpec:
     )
 
 
+def make_ask_spec_v2() -> QuerySpecV2:
+    """A ``/2`` ask document: the ``/1`` fields plus typed targets and an answer kind."""
+    return QuerySpecV2(
+        material_class="oxide_dielectric",
+        hard_filters=[],
+        preferences=[],
+        fuzzy_defaults=[],
+        mode="ask",
+        ask_targets=[
+            AskTarget(selector=FormulaSelector(formula="LiFePO4"), property_id="band_gap")
+        ],
+        answer_kind="value",
+    )
+
+
 def test_the_run_row_has_exactly_the_allowed_columns(database: Database) -> None:
     columns = [row[1] for row in database.query("PRAGMA table_info(runs)")]
     assert set(columns) == ALLOWED_COLUMNS
@@ -139,7 +161,9 @@ def test_a_run_row_is_written_in_moves_and_read_back(database: Database) -> None
     finish_run(database, "run1", status="complete", exit_code=0, finished_at=END)
     row = read_run(database, "run1")
     assert row is not None
-    assert row.query_spec == spec
+    # The reader parses the /2 superset; the stored /1 document reads back as its exact V2
+    # parse (FU-M4-14: the two versions are compared by value, not by class).
+    assert row.query_spec == QuerySpecV2.model_validate(spec.model_dump())
     assert (row.daemon_bind_check, row.status, row.exit_code, row.finished_at) == (
         "loopback_only",
         "complete",
@@ -147,6 +171,37 @@ def test_a_run_row_is_written_in_moves_and_read_back(database: Database) -> None
         END,
     )
     assert read_run(database, "nosuchrun") is None
+
+
+def test_a_v1_and_a_v2_document_both_read_back(database: Database) -> None:
+    """FU-M4-14: the writer stores the version it is given, and both versions read back.
+
+    The ``/1`` half is backward compatibility; the ``/2`` half is the falsifier. ``QuerySpec``
+    forbids the two extra fields, so reverting the reader to it reddens the ``/2`` half with
+    ``ContractInvalid: ... extra_forbidden`` while the ``/1`` half stays green.
+    """
+    start_run(database, make_start("run1"))
+    set_query_spec(database, "run1", make_spec())
+    start_run(database, make_start("run2"))
+    set_query_spec(database, "run2", make_ask_spec_v2())
+
+    v1 = read_run(database, "run1")
+    v2 = read_run(database, "run2")
+    assert v1 is not None and v2 is not None
+
+    # /1 written, /2 read: the shared fields are identical and no ask field is invented.
+    assert v1.query_spec == QuerySpecV2.model_validate(make_spec().model_dump())
+    assert v1.query_spec is not None
+    assert (v1.query_spec.ask_targets, v1.query_spec.answer_kind) == (None, None)
+
+    # /2 written, /2 read: the typed target and the answer kind survive the round trip.
+    assert v2.query_spec == make_ask_spec_v2()
+    assert v2.query_spec is not None
+    assert v2.query_spec.contract_id == "martes.query_spec/2"
+    assert v2.query_spec.ask_targets is not None
+    assert v2.query_spec.ask_targets[0].property_id == "band_gap"
+    assert v2.query_spec.ask_targets[0].selector.formula == "LiFePO4"
+    assert v2.query_spec.answer_kind == "value"
 
 
 def test_each_move_happens_once(database: Database) -> None:

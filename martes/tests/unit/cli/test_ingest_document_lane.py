@@ -1,6 +1,6 @@
 """``martes ingest --pdf P --document-manifest M --document-authored-by A``: the document lane.
 
-S64 built the ten-step admission lane; this file covers the **CLI** half of the plan's S65 row:
+S64 built the ten-step admission lane; this file covers the **CLI** half of the lane:
 the DOI-less presence rule, the two document flags (the manifest requires its author), the
 dispatch to the document wrapper, the ten-code closed set (F70), and the document lane's summary
 record — whose key set drops ``doi`` rather than writing it null.
@@ -36,8 +36,9 @@ PDF_SHA = hashlib.sha256(PDF).hexdigest()
 TITLE_SHA = "1" * 64
 ABSTRACT_SHA = "2" * 64
 DOI = "10.1234/abc.def"
+JOB_ID = "job-" + "a" * 32
 
-# The ten-code closed set, one spelling per condition (round 6b §3; plan S65's criteria).
+# The ten-code closed set, one spelling per condition.
 TEN_CODES = (
     "argument_missing",
     "document_manifest_with_doi",
@@ -88,6 +89,18 @@ def _spool_sources(world: Any, orch: Any, *, profile: str = "bare_host") -> Conf
         scientist_path=world.tmp / "home" / "scientist.toml",
         environ={"MARTES_OLLAMA_URL": f"http://{host}:{orch.PORT}"},
     )
+
+
+def _stub_chain(monkeypatch: pytest.MonkeyPatch) -> dict[str, str | None]:
+    """Stand in for the paid chain: these tests exercise the admission lane, not the pipeline."""
+    seen: dict[str, str | None] = {}
+
+    async def chain(_config: object, inbox_job_id: str, *, doi: str | None) -> int:
+        seen.update(job=inbox_job_id, doi=doi)
+        return 0
+
+    monkeypatch.setattr(ingest_command, "_chain", chain)
+    return seen
 
 
 def _document_arguments(pdf: str, manifest: str, author: str = "operator-7") -> list[str]:
@@ -260,13 +273,16 @@ def test_a_document_invocation_dispatches_to_the_document_wrapper(
         run_id: str | None = None,
     ) -> AdmissionOutcome:
         seen.update(path=path, manifest=manifest_path, authored_by=authored_by)
-        return AdmissionOutcome(pdf_sha256=PDF_SHA, reason_code=None, byte_length=len(PDF))
+        return AdmissionOutcome(
+            pdf_sha256=PDF_SHA, reason_code=None, byte_length=len(PDF), inbox_job_id=JOB_ID
+        )
 
     async def never(*_args: object, **_kwargs: object) -> Any:
         raise AssertionError("a DOI lane was reached")
 
     monkeypatch.setattr(ingest_command, "admit_document_from_config", fake_document)
     monkeypatch.setattr(ingest_command, "admit_from_config", never)
+    _stub_chain(monkeypatch)
     monkeypatch.setattr(ingest_command, "ingest_from_config", never)
 
     code = cli_run(
@@ -383,20 +399,9 @@ def test_the_document_summary_drops_doi_and_names_its_origin(
     # parser spool to admit, which a unit test cannot pre-place (the job id is minted inside the
     # wrapper). This covers the wrapper's success bookkeeping and the CLI summary; the lane
     # itself is S64's ``test_document_admission.py``.
-    async def accept(
-        path: str,
-        manifest_path: str,
-        authored_by: str,
-        **_kwargs: object,
-    ) -> AdmissionOutcome:
-        return AdmissionOutcome(pdf_sha256=PDF_SHA, reason_code=None, byte_length=len(PDF))
-
-    monkeypatch.setattr(orchestrate_ingest, "admit_document", accept)
-
-    code = cli_run(["ingest", *_document_arguments("p.pdf", "m.json")], _sources(world, orch))
-
-    assert code == 0
-    fields = _record(capsys)["fields"]
+    fields = ingest_command._document_summary(
+        AdmissionOutcome(pdf_sha256=PDF_SHA, reason_code=None, byte_length=len(PDF)), PDF_SHA
+    )
     assert set(fields) == {
         "record",
         "status",
@@ -436,9 +441,12 @@ def test_the_document_lane_spools_under_the_data_dir_on_bare_host(
         **kwargs: Any,
     ) -> AdmissionOutcome:
         captured.update(kwargs)
-        return AdmissionOutcome(pdf_sha256=PDF_SHA, reason_code=None, byte_length=len(PDF))
+        return AdmissionOutcome(
+            pdf_sha256=PDF_SHA, reason_code=None, byte_length=len(PDF), inbox_job_id=JOB_ID
+        )
 
     monkeypatch.setattr(orchestrate_ingest, "admit_document", capture)
+    _stub_chain(monkeypatch)
 
     code = cli_run(["ingest", *_document_arguments("p.pdf", "m.json")], _spool_sources(world, orch))
 
@@ -469,9 +477,12 @@ def test_the_document_lane_keeps_the_container_spool(
         **kwargs: Any,
     ) -> AdmissionOutcome:
         captured.update(kwargs)
-        return AdmissionOutcome(pdf_sha256=PDF_SHA, reason_code=None, byte_length=len(PDF))
+        return AdmissionOutcome(
+            pdf_sha256=PDF_SHA, reason_code=None, byte_length=len(PDF), inbox_job_id=JOB_ID
+        )
 
     monkeypatch.setattr(orchestrate_ingest, "admit_document", capture)
+    _stub_chain(monkeypatch)
 
     sources = _spool_sources(world, orch, profile="container")
     code = cli_run(["ingest", *_document_arguments("p.pdf", "m.json")], sources)

@@ -1,7 +1,7 @@
 """The classifier call on the seam: request body, response parsing, answers, sealed reply.
 
 The classifier role is a local model on the host daemon's decision route ``/v1/systemone``
-(G1 amendment 6 section 2.2; plan amendment 5 S-40r; design round-3 sections 3 and 3.5). C-06
+(design sections 3 and 3.5). C-06
 owns the call; C-02 (``martes.policy``) owns what the answers mean. This module holds the parts
 of the call that are pure data and have no daemon in them:
 
@@ -24,7 +24,7 @@ of the call that are pure data and have no daemon in them:
   pinned questions once each, in the pinned kinds and shapes, with ``choice`` drawn from the
   pinned option ids (**the option-id identity check, not a count check**) and a maximum of
   ``probabilities`` -- the choice answer's ``probabilities`` read as a JSON **object keyed by the
-  option id** (round-3 design section 2.x; S-82 round-1 F-1), its key set exactly the pinned
+  option id** (design section 2.x), its key set exactly the pinned
   option ids, every value a finite number in ``[0, 1]``; a non-finite or out-of-range numeric is
   refused.
   Refusals carry the four reason codes ``classifier_response_invalid``,
@@ -139,7 +139,7 @@ _MIN_OPTIONS: Final = 8
 if len(CATEGORIES) != _MIN_OPTIONS:  # pragma: no cover - the pinned contract, not a branch
     raise RuntimeError("the frozen category id list is not the pinned 8 options")
 _PINNED_OPTIONS: Final = tuple(CATEGORIES)
-# The seam's integer wire domain (S-62a-r F-01): SQLite's INTEGER is 63-bit signed, so a larger
+# The seam's integer wire domain: SQLite's INTEGER is 63-bit signed, so a larger
 # ``usage`` count cannot reach a ledger row. A count outside it is refused as an unusable
 # envelope, never left to raise a binding ``OverflowError`` (exit 70).
 _MAX_WIRE_COUNT: Final = 2**63 - 1
@@ -268,7 +268,7 @@ def wrapper_for_pin(
     A ``None`` pin never admits (fail closed).
 
     ``wrapper_resolution`` is deliberately absent from the ``llm_classifier_call`` event until a
-    second wrapper ships (FU-M1-105; dissent memo item D-16-DM-2).
+    second wrapper ships (FU-M1-105).
     """
     base = package_classifier_root() if root is None else root
     try:
@@ -417,7 +417,7 @@ def _count(value: object) -> int:
     if type(value) is int and value >= 0:
         if value > _MAX_WIRE_COUNT:
             # Beyond any token count and beyond SQLite's INTEGER: an unusable envelope, not an
-            # ``OverflowError`` at the ledger bind (S-62a-r F-01).
+            # ``OverflowError`` at the ledger bind.
             raise ValidationFailed("policy_decision", "classifier_envelope_invalid")
         return value
     return 0
@@ -495,7 +495,7 @@ def _numeric(value: object) -> float:
     except OverflowError:
         # A wire integer wider than a C double (a 400-digit literal): a finite value outside
         # the representable range. Refused as out-of-range; it must never escape ``float()`` as
-        # an uncaught ``OverflowError`` mapped to exit 70 (S-62a-r F-01).
+        # an uncaught ``OverflowError`` mapped to exit 70.
         raise ValidationFailed("policy_decision", "classifier_value_out_of_range") from None
     if math.isnan(number) or math.isinf(number):
         # ``1e999`` parses to ``inf``: under a naive ``>= 0.70`` it refused everything silently
@@ -519,7 +519,7 @@ def parse_answers(answers: Mapping[str, Any], questions: Mapping[str, Any]) -> D
     a ``noul`` question's answer carries ``noul``, a finite number in ``[0, 1]``; a ``choice``
     question's answer carries ``choice`` -- an option id of the question's pinned criteria
     (**the option-id identity check, not a count check**) -- and ``probabilities``, a JSON object
-    keyed by the option id (round-3 design section 2.x; S-82 round-1 F-1) whose key set is
+    keyed by the option id (design section 2.x) whose key set is
     exactly the criteria's pinned option ids, every value a finite number in ``[0, 1]``, with
     ``choice`` a maximum of ``probabilities`` and the read going through the pinned option order
     into :attr:`ChoiceAnswer.probabilities`. Documented-but-unused keys of an answer object
@@ -543,7 +543,7 @@ def parse_answers(answers: Mapping[str, Any], questions: Mapping[str, Any]) -> D
             if not isinstance(answer, dict):
                 raise ValidationFailed("policy_decision", "classifier_response_invalid")
             # The pinned build answers a choice question with ``probabilities`` as an object
-            # keyed by the option id (S-82 round-1 F-1; design round-3 section 2.x) -- the only
+            # keyed by the option id (design section 2.x) -- the only
             # shape read, never a positional array. The key set must equal the pinned option
             # ids exactly: a missing or extra key is the same refusal as a mismatched option
             # count, and the values are read through the pinned option order into the
@@ -661,8 +661,8 @@ class ClassifierReply:
         raise AttributeError("a ClassifierReply is immutable")
 
     def __repr__(self) -> str:
-        # FU-M1-13: the call id is never a log field (SEC-04), so it never rides the repr either
-        # (S-62a F-04): any repr of a reply that reaches a message can carry no correlation id.
+        # FU-M1-13: the call id is never a log field, so it never rides the repr either: any
+        # repr of a reply that reaches a message can carry no correlation id.
         return f"ClassifierReply(tokens={self.output_tokens})"
 
     def __reduce_ex__(self, protocol: object) -> Any:

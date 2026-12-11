@@ -1,4 +1,4 @@
-"""The shipped core identities and the deterministic label fold (V10; round 1 §5; S-O4)."""
+"""The shipped core identities and the deterministic label fold (V10; S-O4)."""
 
 from __future__ import annotations
 

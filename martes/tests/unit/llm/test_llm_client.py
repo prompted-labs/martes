@@ -5,7 +5,7 @@
 * a non-loopback, non-gateway endpoint is ``ConfigLocked("daemon.endpoint")`` before any byte
   leaves; so is a daemon port listening beyond loopback (bare host);
 * startup runs the version record and the role-class check with no chat or embed request;
-* chat in tool and prompted mode writes one ledger row per request with the DoD 3 fields;
+* chat in tool and prompted mode writes one ledger row per request with the required fields;
   transient failures retry within bounds; failures map to the named errors;
 * the embedding role runs the before/after check, with ``ModelIdentityChanged``, the error
   event and the audit row on a change; vectors are checked for NaN and dimension.

@@ -44,6 +44,7 @@ __all__ = [
     "CHAT_PATH",
     "CLASSIFIER_PENDING",
     "EMBED_PATH",
+    "PROMPT_PINNED_SETTINGS",
     "PROMPT_ROLE_BINDINGS",
     "ROLE_SPECS",
     "REMOTE_PINNED_SETTINGS",
@@ -105,6 +106,23 @@ PROMPT_ROLE_BINDINGS: Final[Mapping[str, str]] = MappingProxyType({"research": "
 REMOTE_PINNED_SETTINGS: Final[Mapping[str, int | float]] = MappingProxyType(
     {"temperature": 0.0, "seed": 20261129}
 )
+# A prompt whose document can be an entire long paper pins the
+# model's reasoning effort. GLM-5.3 always reasons and cannot have thinking disabled, but it
+# accepts ``low|high|max`` effort; at the default it spent every output budget on reasoning over
+# a 331,756-token ontology document and never answered (three 600 s daemon timeouts). The pin is
+# prompt-scoped, never caller-supplied: the settings guard admits the key only for a prompt in
+# this table, and only at the pinned value. The ids are literals here so this module keeps no
+# dependency on the ontology stage; a test asserts they equal that stage's constants.
+PROMPT_PINNED_SETTINGS: Final[Mapping[tuple[str, str], Mapping[str, str]]] = MappingProxyType(
+    {
+        ("ingestion", "martes.prompt.ontology_terms"): MappingProxyType(
+            {"openai_reasoning_effort": "low"}
+        ),
+        ("ingestion", "martes.prompt.ontology_assertions"): MappingProxyType(
+            {"openai_reasoning_effort": "low"}
+        ),
+    }
+)
 
 if set(ROLE_SPECS) != set(ROLES) or {r for r, s in ROLE_SPECS.items() if s.locality == "local"} != (
     set(LOCAL_ROLES)
@@ -164,7 +182,7 @@ class RoleBinding:
 
     @property
     def status(self) -> str:
-        """The role's status line (design T-4; DoD 6's classifier line)."""
+        """The role's status line (design T-4)."""
         if self.configured:
             return "configured"
         if self.spec.name == "classifier":

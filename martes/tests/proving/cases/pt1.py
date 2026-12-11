@@ -5,7 +5,7 @@ Every judge is a pure function from recorded-shape inputs (a leg's JSON report, 
 code, a counter delta, a ledger row). The ``run_*`` functions drive the legs through a ``LegCall``
 (the live tests bind it to ``LiveHarness.run_leg``; the self-tests to constructed reports).
 
-**CP-U1.** The deepseek tag is required. When the daemon does not list the ``martes`` role's tag,
+**The deepseek tag is required.** When the daemon does not list the ``martes`` role's tag,
 PT-1 is *not run* (never passed): ``not_run``, with the reason.
 
 **PT-1 (b)'s bar** (the design record's PT-1 (b), reused by PT-2): for each contract, 20 live
@@ -62,7 +62,7 @@ SERIES_CALLS: Final = 20
 BAR_VALID: Final = 19
 BAR_MEAN_RETRIES: Final = 1.0
 DEEPSEEK_METHOD_ENV: Final = "MARTES_PROVING_DEEPSEEK_METHOD"
-"""The operator's one-line note of the method that made the deepseek tag present (CP-U1).
+"""The operator's one-line note of the method that made the deepseek tag present.
 
 The case reads it from its own process environment by this name only (``test_live_pt1``). It
 reaches that process only if the runner passes it through. That passthrough belongs to the
@@ -347,7 +347,7 @@ def run_window_case(
     not_run_reason: str,
     prompts: Sequence[str] | None = None,
 ) -> CaseOutcome:
-    """The count equality over one exclusive window of calls on ``role`` (CP-D1 item 3).
+    """The count equality over one exclusive window of calls on ``role``.
 
     The window is this case's own: ``per_prompt`` live calls on each prompt of ``role``, made by
     one leg process, and nothing else on ``/v1`` (the exclusive-window precondition the serial

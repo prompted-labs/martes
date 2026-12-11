@@ -1,4 +1,4 @@
-"""F-32 (environment and endpoint) and DoD 2 C-01 (protected set): the control judges (plan S-13).
+"""F-32 (environment and endpoint) and C-01 (protected set): the control judges.
 
 Both cases run C-01's real loader in real engine containers (``engine/prog_f32_cases.py``,
 ``engine/prog_c01_cases.py``); the judges here read their ``martes.result/1`` lines through

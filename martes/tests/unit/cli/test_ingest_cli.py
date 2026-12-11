@@ -1,6 +1,6 @@
-"""``martes ingest --doi``: the C-25 boundary (plan S-97; D1, F-42).
+"""``martes ingest --doi``: the C-25 boundary.
 
-F-42 is the subject: a non-DOI byte string is refused with exit 6 before any request, and no
+The subject is that a non-DOI byte string is refused with exit 6 before any request, and no
 argument is echoed. The lane itself is exercised in ``tests/unit/orchestrate/test_ingest.py``;
 here the command's parse, registration, result emission and exit code are.
 """
@@ -26,6 +26,8 @@ SHA = "a" * 64
 
 
 class FakeAcquisition:
+    openalex_usd = 0.0
+
     def __init__(self, row: AcquisitionRow) -> None:
         self.row = row
         self.calls: list[str] = []
@@ -77,7 +79,7 @@ def test_the_command_is_registered_with_the_doi_flag() -> None:
         "--document-manifest",
         "--document-authored-by",
     )
-    assert spec.prepare is ingest_command.prepare  # F-42 runs before the config loads
+    assert spec.prepare is ingest_command.prepare  # the refusal runs before the config loads
 
 
 @pytest.mark.parametrize(
@@ -164,6 +166,8 @@ def test_a_policy_refusal_exits_six_and_still_writes_the_gap_result(
     from martes.acquire import AcquirePolicyRefused
 
     class Refusing:
+        openalex_usd = 0.0
+
         async def acquire(self, doi: str, *, run_id: str, clock: float | None = None) -> Any:
             raise AcquirePolicyRefused(doi, ("robots_disallowed",))
 

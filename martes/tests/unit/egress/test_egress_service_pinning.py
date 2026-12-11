@@ -1,6 +1,6 @@
 """The ``service`` zone through the transport: the DNS-answer check, the pin, the redirect cap.
 
-Findings V14-01 and V14-02 (pre-PT-0 review round 1). Two test doubles, both here under tests/
+Findings V14-01 and V14-02 (pre-PT-0 review). Two test doubles, both here under tests/
 and neither reachable from product code:
 
 * ``ResolverStub`` replaces ``martes.egress.transport.resolve`` (the resolver boundary) and

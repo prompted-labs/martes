@@ -1,4 +1,4 @@
-"""C-17 ``validate``: write-up validation against the run's evidence set (design C-17; plan S-46).
+"""C-17 ``validate``: write-up validation against the run's evidence set (design C-17).
 
 * ``validate_writeup`` / ``validate_raw`` / ``parse_writeup`` -- every sentence cites an evidence
   id in the run's set, no brief id, candidates are named by rank slot only, and every number

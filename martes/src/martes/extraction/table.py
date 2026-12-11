@@ -2,8 +2,8 @@
 
 The extraction and claims lanes both read a value's *table scope* so a cell whose property lives in
 its column header, and whose material lives in its row label, is not dropped for stating neither in
-its own sentence (V14r; UD-V14r-1). This module is the **single** derivation both lanes consume
-(plan v8: one derivation site, one predicate site):
+its own sentence (V14r). This module is the **single** derivation both lanes consume (one
+derivation site, one predicate site):
 
 * :func:`geometric_participation` — the pinned, ``origin``-blind predicate deciding whether a span
   can be a table candidate at all;
@@ -49,6 +49,7 @@ __all__ = [
     "derive_table_geometry",
     "geometric_participation",
     "resolve_table_scope",
+    "row_scope_text",
 ]
 
 # --- pinned constants (V14r-S2 §1.1; do not change silently) -----------------------------------
@@ -219,6 +220,21 @@ def resolve_table_scope(
         header_code=header_code,
         row_code=row_code,
     )
+
+
+def row_scope_text(scope: TableScope | None) -> str | None:
+    """The cell's own resolved row-label sentence text, or ``None`` (V14t).
+
+    This is the one admission rule for the row-label operand the material and condition checks
+    read: the text is supplied only when the row side resolved by its **own label** (3a) —
+    ``row_code is None`` and ``row_label is not None``. The 3b sentence route also yields
+    ``row_code is None`` but carries ``row_label is None``, and an unresolved row side carries a
+    code; neither contributes a second text. The **header side is never read here**, so a cell
+    whose column header fails to resolve still reads its own row label.
+    """
+    if scope is None or scope.row_code is not None or scope.row_label is None:
+        return None
+    return scope.row_label.text
 
 
 def _geometry_for(

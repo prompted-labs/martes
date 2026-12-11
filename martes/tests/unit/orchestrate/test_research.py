@@ -1,8 +1,8 @@
-"""The M2 research stage (plan S-97; D2, D5).
+"""The M2 research stage.
 
 The helper child is driven over pydantic-ai's ``TestModel`` seam — the real Agent composition,
-the real S-94 tools and the real brief acceptance run; only the model's replies are scripted.
-The search, scholarly and acquisition collaborators are the S-93/S-94/S-95 shapes, scripted.
+the real tools and the real brief acceptance run; only the model's replies are scripted.
+The search, scholarly and acquisition collaborators have the shipped shapes, scripted.
 """
 
 from __future__ import annotations
@@ -10,12 +10,27 @@ from __future__ import annotations
 import asyncio
 import json
 from dataclasses import replace
+from pathlib import Path
 from typing import Any, cast
 
 import pytest
+from egress_tls import (
+    ADDRESS,
+    Answer,
+    StubServer,
+    make_certificate,
+    overlay,
+    route_wire,
+    rule,
+)
 from pydantic_ai.models.test import TestModel
 
-from martes.acquire import AcquirePolicyRefused, AcquireResolutionError, DoiVerification
+from martes.acquire import (
+    AcquirePolicyRefused,
+    AcquireResolutionError,
+    AcquisitionEngine,
+    DoiVerification,
+)
 from martes.agents.helpers.errors import HelperRefused
 from martes.agents.helpers.runtime import HelperRunState
 from martes.agents.helpers.scholarly import ScholarlyRecord, ScholarlyWorksPage
@@ -33,8 +48,9 @@ from martes.egress import (
     load_package_policy,
 )
 from martes.egress.robots import RobotsDecision
-from martes.egress.services import SearchResults
+from martes.egress.services import OPENALEX_COST_USD_HEADER, OpenAlexClient, SearchResults
 from martes.evidence import EvidenceSnapshot, FetchOutcome
+from martes.evidence.cas import ContentStore
 from martes.evidence.fetch import SourceStatus
 from martes.fixtures.loader import package_fixture_manifest, package_text
 from martes.llm.binding import _shipped_definitions
@@ -48,7 +64,12 @@ from martes.orchestrate.research import (
     run_research,
 )
 from martes.orchestrate.spend import SEARCH_REQUEST_PRICE, SpendMeter, package_price_table
-from martes.state import read_brief_outcomes_for_run, read_briefs_for_run, read_run
+from martes.state import (
+    prepare_data_directory,
+    read_brief_outcomes_for_run,
+    read_briefs_for_run,
+    read_run,
+)
 from martes.tools import HELPER_TOOL_NAMES
 
 PROPERTY = "energy_above_hull"
@@ -134,9 +155,16 @@ class FakeScholarly:
 
 
 class FakeAcquisition:
-    def __init__(self, *, state: str = "abstract_only", error: BaseException | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        state: str = "abstract_only",
+        error: BaseException | None = None,
+        openalex_usd: float = 0.0,
+    ) -> None:
         self.state = state
         self.error = error
+        self.openalex_usd = openalex_usd
         self.calls: list[str] = []
 
     async def acquire(self, doi: str, *, run_id: str, clock: float | None = None) -> Any:
@@ -256,7 +284,7 @@ def _services(
     *,
     braves: FakeBraves | None = None,
     scholarly: FakeScholarly | None = None,
-    acquisition: FakeAcquisition | None = None,
+    acquisition: FakeAcquisition | AcquisitionEngine | None = None,
     child_model: Any = None,
     fetcher: Any = None,
 ) -> ResearchServices:
@@ -337,6 +365,126 @@ def test_the_search_spend_is_the_search_component_not_the_meter_total() -> None:
 
     assert search.spent == pytest.approx(SEARCH_REQUEST_PRICE)
     assert meter.used == pytest.approx(0.007)
+
+
+OPENALEX_HOST = "api.openalex.org"
+OPENALEX_KEY = "CANARY-s5-openalex-key-0123456789abcdef"
+OPENALEX_BODY = json.dumps({"open_access": {"oa_status": "gold"}}).encode()
+
+
+class _NeverCalledClient:
+    """The engine's other service clients: these seed-only tests nominate no DOI."""
+
+    async def work(self, doi: str) -> None:
+        return None
+
+    async def agency(self, doi: str) -> None:
+        return None
+
+    async def pdf_links(self, ids: Any) -> tuple[str, ...]:
+        return ()
+
+    async def aclose(self) -> None: ...
+
+
+async def _allow_robots(_fetch: Any, _url: Any) -> None:
+    return None
+
+
+def _openalex_engine(world: Any, openalex: OpenAlexClient, *, policy: Any) -> AcquisitionEngine:
+    """The real engine over the real OpenAlex client and never-called stub clients."""
+    return AcquisitionEngine(
+        policy=policy,
+        audit=world.audit,
+        robots=_allow_robots,
+        crossref=_NeverCalledClient(),
+        openalex=openalex,
+        unpaywall=_NeverCalledClient(),
+        arxiv=_NeverCalledClient(),
+        cas=ContentStore(prepare_data_directory(world.tmp / "data")),
+        database=world.database,
+    )
+
+
+def test_a_nonzero_openalex_cost_reaches_spend_used(
+    world: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """S5 (v2 amendment §3.3): the non-zero header flows client -> engine -> research -> report.
+
+    The real ``OpenAlexClient`` reads one stub response's ``x-ratelimit-cost-usd``; the real
+    ``AcquisitionEngine`` exposes the accumulator; ``run_research`` reads it into
+    ``build_spend_used``. No DOI is nominated, so the engine is only read — never asked to
+    acquire.
+    """
+    _configure_plan(world)
+    certificate = make_certificate(tmp_path, [OPENALEX_HOST])
+    policy = overlay(load_package_policy(), [rule(OPENALEX_HOST)], service="openalex")
+    client = OpenAlexClient(policy=policy, audit=world.audit, api_key=OPENALEX_KEY)
+    engine = _openalex_engine(world, client, policy=policy)
+
+    async def seed() -> None:
+        actions = [
+            Answer(
+                200,
+                OPENALEX_BODY,
+                headers=((OPENALEX_COST_USD_HEADER, "0.0042"),),
+            )
+        ]
+        async with StubServer(actions, certificate=certificate) as server:
+            route_wire(monkeypatch, {(ADDRESS, 443): server.port}, trust=certificate[2])
+            try:
+                await client.work(DOI)
+            finally:
+                await client.aclose()
+
+    asyncio.run(seed())
+    assert engine.openalex_usd == pytest.approx(0.0042)
+
+    services = _services(world, acquisition=engine)
+    outcome = asyncio.run(
+        run_research("request", config=world.config, services=services, run_id="res1")
+    )
+
+    spend = outcome.result.coverage.spend_used
+    assert spend.openalex_usd == pytest.approx(0.0042)
+    # The total is the sum of the four units (the three components and their sum).
+    assert spend.total_usd == pytest.approx(
+        spend.cloud_helpers_usd + spend.search_requests_usd + spend.openalex_usd
+    )
+
+
+def test_an_absent_openalex_cost_header_leaves_the_total_unchanged(
+    world: Any, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """S5 (v2 amendment §3.2): a later response without the header does not reset the meter, and
+    the preserved value still reaches the run's report."""
+    _configure_plan(world)
+    certificate = make_certificate(tmp_path, [OPENALEX_HOST])
+    policy = overlay(load_package_policy(), [rule(OPENALEX_HOST)], service="openalex")
+    client = OpenAlexClient(policy=policy, audit=world.audit, api_key=OPENALEX_KEY)
+    engine = _openalex_engine(world, client, policy=policy)
+
+    async def seed() -> None:
+        actions = [
+            Answer(200, OPENALEX_BODY, headers=((OPENALEX_COST_USD_HEADER, "0.0042"),)),
+            Answer(200, OPENALEX_BODY),  # the header is absent: the accumulator must not move
+        ]
+        async with StubServer(actions, certificate=certificate) as server:
+            route_wire(monkeypatch, {(ADDRESS, 443): server.port}, trust=certificate[2])
+            try:
+                await client.work(DOI)
+                await client.work(DOI)
+            finally:
+                await client.aclose()
+
+    asyncio.run(seed())
+    assert engine.openalex_usd == pytest.approx(0.0042)
+
+    services = _services(world, acquisition=engine)
+    outcome = asyncio.run(
+        run_research("request", config=world.config, services=services, run_id="res1")
+    )
+    assert outcome.result.coverage.spend_used.openalex_usd == pytest.approx(0.0042)
 
 
 def test_the_coverage_spend_splits_the_search_component_from_the_cloud(

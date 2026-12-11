@@ -1,5 +1,5 @@
-"""The digest-keyed classifier wrapper resolution, R1 (the plan record;
-the design record, section 3, as corrected by errata 1-2).
+"""The digest-keyed classifier wrapper resolution, R1 (the design record,
+section 3, as corrected by errata 1-2).
 
 ``wrapper_for_pin`` is the new, pure, offline-primitive half: the wrapper-side digest join over
 ``TagEntry`` tuples and the package (or an overridable) classifier directory -- ``load_wrapper``
@@ -740,7 +740,7 @@ def test_t16_the_resolution_read_maps_the_transport_failures(
 
 def test_t16_the_bound_is_read_from_the_daemon_zone_never_by_waiting() -> None:
     zones = json.loads((files("martes") / "egress" / "policy" / "zones.json").read_bytes())
-    assert zones["zones"]["daemon"]["timeout_seconds"] == 300
+    assert zones["zones"]["daemon"]["timeout_seconds"] == 600
 
 
 # ------------------------------------------------ T12 (section 3.6): the class table rows

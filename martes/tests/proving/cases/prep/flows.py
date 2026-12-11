@@ -1,10 +1,10 @@
-"""The live flows of the S-54 and S-56 cases (plan S-53a; single governing leg, S-53a-r addendum).
+"""The live flows of the S-54 and S-56 cases (S-53a; single governing leg).
 
 S-54 runs one ``legs_prep`` leg in the test-runner container (``proving.cases.runner.legs_prep``,
 a thin registration of ``prep.preread.leg_body``) and judges its report on the host; S-55 runs on
 the host (``prep.devmode``). S-56 re-hosts the fetch into a keyed ``engine`` one-off (C-3 Route
-A, driver amendment 2) and relays its report through a keyless test-runner leg. The preread and
-the dev-mode rounds are single-leg since post-freeze delta amendment 2: ``MODEL_PINS`` pins the
+A) and relays its report through a keyless test-runner leg. The preread and
+the dev-mode rounds are single-leg: ``MODEL_PINS`` pins the
 adopted governing classifier and the challenger leg is recorded retired (S-65b superseded).
 
 **No harness bootstrap read.** ``LiveHarness.layer`` builds its layer through ``base_site``, which
@@ -50,10 +50,10 @@ def daemon_free_layer(h: LiveHarness, name: str) -> Path:
 
 
 def _preread_tags() -> list[str]:
-    """The single governing leg's tag plus the embedding model (post-freeze delta amendment 2).
+    """The single governing leg's tag plus the embedding model.
 
-    The preread is single-leg: ``MODEL_PINS`` pins the adopted classifier (S-53a-r addendum) and
-    the challenger leg is recorded retired (S-65b superseded; plan A2), so no challenger tag is
+    The preread is single-leg: ``MODEL_PINS`` pins the adopted classifier and
+    the challenger leg is recorded retired (S-65b superseded), so no challenger tag is
     read and none may be claimed."""
     return [*MODEL_PINS, PLAN_ROLE_TAGS["embedding"]]
 
@@ -104,8 +104,8 @@ def flow_pin_evidence(spec: CaseSpec, live_case: Authorisation) -> CaseOutcome:
     """S-56: the evidence fetch in a keyed ``engine`` one-off, zero daemon contact (C-3 Route A).
 
     The Materials Project key reaches the engine container's environment only through compose
-    ``env_file`` (the launcher's ``secrets_file`` option, authorised for S-56 in the driver's
-    amendment 2). The keyed launcher runs ``prog_pin_evidence`` as ``python -c <source>`` with the
+    ``env_file`` (the launcher's ``secrets_file`` option, authorised for S-56). The keyed
+    launcher runs ``prog_pin_evidence`` as ``python -c <source>`` with the
     pinned requests' structural specs on stdin: the program fetches the 7 pinned requests under
     the byte-identical zero-daemon guard, keeps the key out of the report by a count-only check,
     and writes the report to the engine data volume under the case's run id
@@ -114,7 +114,7 @@ def flow_pin_evidence(spec: CaseSpec, live_case: Authorisation) -> CaseOutcome:
     host staging tree, where the judge reads it. No engine *service* is started and no ranker
     runs; the report states the execution context truthfully (``engine_one_off_container``). The
     one-off's timeout is sized from the work -- ``pin_evidence_budget(expected)`` -- never the
-    launcher's fixed default (amendment 4 § 2: the measured batch needs ~850 s; the 600 s
+    launcher's fixed default (the measured batch needs ~850 s; the 600 s
     default killed the live run with two requests unstarted).
 
     The fetch and the relay both refuse before any byte moves if the daemon route is touched: a

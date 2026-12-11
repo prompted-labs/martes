@@ -1,4 +1,4 @@
-"""``martes eval SET`` (DoD 4, 6, 9): the command over the C-26 runner, offline.
+"""``martes eval SET``: the command over the C-26 runner, offline.
 
 The set is read and checked before the engine lock is taken or any call is made; one ``member``
 record is emitted per member as it is judged, then one ``summary``; the exit code is the report's;

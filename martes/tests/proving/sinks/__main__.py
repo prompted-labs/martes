@@ -1,4 +1,4 @@
-"""``python -m proving.sinks``: list or scan tree sinks inside a container (plan S-12b).
+"""``python -m proving.sinks``: list or scan tree sinks inside a container.
 
 Inside the test-runner container stdout passes the engine's fd filter, which admits only
 ``martes.log/1`` and ``martes.result/1`` lines, so both commands write their output to a file
@@ -12,7 +12,7 @@ everything, snapshots and scans a throw-away tree under ``/tmp`` with this envir
 canaries, checks both documents serialise, prints one ``preflight`` result line (``program``,
 ``ok``) and exits 0. It reads no mounted path and makes no network call.
 
-The canaries are read from the process environment, which must be canary-only (N3-6): every
+The canaries are read from the process environment, which must be canary-only: every
 ``CANARY_CREDENTIALS`` name must be present with a ``CANARY-`` value.
 """
 

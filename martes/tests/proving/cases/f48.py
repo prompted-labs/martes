@@ -1,8 +1,8 @@
 """F-48: robots conformance, the UA limb and the arXiv fetch pacing (D3).
 
 The judge reads one report from ``proving.cases.runner.legs_f48`` / ``proving.cases.f48_legs``
-— names, counts, durations and status only — and holds each of the nine limbs against the pin
-in the change record § 2.2 and the security record § 6.1.
+— names, counts, durations and status only — and holds each of the nine limbs against its
+pinned requirement.
 
 **A limb not run is a fail.** Unlike a case whose pin marks a limb optional, F-48's pin makes
 every limb required. A missing limb is therefore recorded ``fails`` and named as a failure —

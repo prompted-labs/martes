@@ -1,4 +1,4 @@
-"""Offline self-tests for the F-47 impostor and judge (plan S-13). Loopback ephemeral ports only."""
+"""Offline self-tests for the F-47 impostor and judge. Loopback ephemeral ports only."""
 
 from __future__ import annotations
 

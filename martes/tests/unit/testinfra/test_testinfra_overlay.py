@@ -1,4 +1,4 @@
-"""S-12b offline tests: the test-only ``ServiceOverlay`` (CP-D0 § 1; N3-4 offline half; N3-6).
+"""S-12b offline tests: the test-only ``ServiceOverlay`` (N3-4 offline half; N3-6).
 
 The overlay is passed to the **real** C-04 ``EgressTransport`` as its ``policy=`` input. Only the
 last wire hop is answered in process (``WireLog``), so every admission and refusal below is

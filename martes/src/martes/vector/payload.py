@@ -1,4 +1,4 @@
-"""The closed per-kind Qdrant payload (design §B.5; plan S18).
+"""The closed per-kind Qdrant payload (design §B.5).
 
 One contract id, two shapes. ``martes.vector_point/1`` already fixes each field and the
 per-kind validator that makes the union closed (a claim point cannot carry a crop field and the

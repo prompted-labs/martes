@@ -1,5 +1,5 @@
 """The test-only replay transport (design T-5: recordings are "Loaded only by a test-only
-transport"; plan S-12b).
+transport").
 
 ``ReplayTransport`` is an ``httpx2.AsyncBaseTransport`` that answers from promoted recordings
 and never opens a socket. ``install_replay(transport, replay)`` makes one live ``EgressTransport``

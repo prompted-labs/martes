@@ -1,7 +1,7 @@
-"""V14-12: every default-deny sub-rule of ``ContentBinding.check`` is load-bearing.
+"""Every default-deny sub-rule of ``ContentBinding.check`` is load-bearing.
 
-One table row per sub-rule of ``martes.llm.binding`` (the verifier's ``D01``..``D48`` numbering in
-the row ids, plus the S28-14 pass rows ``P1``..``P4``): one hostile change to an otherwise admitted
+One table row per sub-rule of ``martes.llm.binding`` (``D01``..``D48`` numbering in
+the row ids, plus the pass rows ``P1``..``P4``): one hostile change to an otherwise admitted
 request, and the exact reason code it is refused with. The base request is a real one, captured
 from pydantic-ai at the pinned version: the second request of a tool-output run whose first answer
 failed validation (so it carries a recorded response, a retried tool return and its errors).
@@ -255,7 +255,7 @@ class _Text(str):
 def look_alike() -> Any:
     cls = type("StructuredInputPass", (DaemonPass,), {"pass_kind": "StructuredInputPass"})
     granted: Any = object.__new__(cls)
-    # The real passes are immutable (S-62a F-01); the look-alike hangs on its own __dict__.
+    # The real passes are immutable; the look-alike hangs on its own __dict__.
     object.__setattr__(granted, "parts", _pass().parts)
     return granted
 

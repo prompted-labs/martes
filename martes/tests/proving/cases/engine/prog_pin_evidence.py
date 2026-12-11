@@ -1,6 +1,6 @@
-"""S-56: the pin-evidence fetch, run in the keyed engine one-off (C-3 Route A; the change record).
+"""The pin-evidence fetch, run in the keyed engine one-off.
 
-Passed to a ``docker compose run engine`` one-off as ``python -c <source>`` by the S-56 flow
+Passed to a ``docker compose run engine`` one-off as ``python -c <source>`` by the pin-evidence flow
 (``prep.flows.flow_pin_evidence``), on a launcher with ``secrets_file``. The engine is the only
 container that receives the secrets file, so this is where the real Materials Project key can be
 read by the product's own loader (``config.credentials``) and attached by the product's own
@@ -47,7 +47,7 @@ data it labels fails closed.
 **Output.** The report (schema ``martes.pin_evidence/1``, the same shape the proving module's
 reference composition produces) is written to
 ``/var/lib/martes/proving-s56/<run-id>/report.json`` -- S-56's own directory, its own database
-alongside it, never the credited triage tree -- and exactly one ``martes.result/1`` line,
+alongside it, never the triage tree -- and exactly one ``martes.result/1`` line,
 command ``pin_evidence``, reports scalar confirmation fields only. A host-side keyless relay
 leg copies the report file afterwards; it holds no key.
 
@@ -101,7 +101,7 @@ DAEMON_PORT: Final = 11434
 RUN_ID_SHAPE: Final = re.compile(r"[a-z0-9][a-z0-9-]{0,62}", re.ASCII)
 PROVING_S56_ROOT: Final = Path("/var/lib/martes") / "proving-s56"
 """S-56's own directory under the data volume: its database, its audit chain, its report. Never
-the credited triage tree (NQ-1)."""
+the triage tree."""
 REPORT_NAME: Final = "report.json"
 REQUEST_FIELDS: Final = frozenset({"request_key", "query_spec"})
 DAEMON_COUNTERS: Final = ("egress_daemon_admitted_count", "egress_daemon_responses_count")

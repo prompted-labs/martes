@@ -1,9 +1,9 @@
-"""S-15 F1: pydantic-ai's fixed ``no_output`` feedback, admitted exactly and only where sent.
+"""The fixed ``no_output`` feedback of pydantic-ai, admitted exactly and only where sent.
 
 When a reply in tool mode carries no tool call at all, pydantic-ai 2.68.0 asks again with a fixed
 text ("Please include your response in a tool call."), which ``prepare_messages`` sends as a
-``<system>``-framed ``UserPromptPart`` on the Ollama profile. Security's ruling
-(``S-15_retry_gate_ruling.md`` § F1) admits it under every condition pinned here:
+``<system>``-framed ``UserPromptPart`` on the Ollama profile. The gate
+admits it under every condition pinned here:
 
 * the set is fixed at import from pydantic-ai's own helpers and fails closed (golden: 12 texts,
   24 framed strings);
@@ -473,7 +473,7 @@ def test_llm_no_output_with_a_wrong_reply_name_is_still_refused(engine: Engine, 
     assert len([r for r in daemon.requests if r.path == "/v1/chat/completions"]) == 1
 
 
-# ---------------------------------------------------------------- AC-9 (amendment 6): T-1 to T-3
+# ---------------------------------------------------------------- AC-9: T-1 to T-3
 
 
 def test_llm_the_same_framed_part_object_repeated_is_refused() -> None:

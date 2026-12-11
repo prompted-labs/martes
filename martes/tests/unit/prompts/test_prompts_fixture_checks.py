@@ -1,4 +1,4 @@
-"""The S-08 offline prompt/fixture eval as ordinary pytest tests (FU-M0-12; plan S-13).
+"""The S-08 offline prompt/fixture eval as ordinary pytest tests.
 
 * ``test_shipped_tree_passes`` -- every category of ``check_s08.py`` over the shipped prompts and
   contract fixtures, with S-08's reference outputs: zero failures, and each category ran at

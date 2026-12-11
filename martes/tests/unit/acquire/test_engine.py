@@ -1,4 +1,4 @@
-"""The acquisition engine's terminal states over stub clients (plan S-95).
+"""The acquisition engine's terminal states over stub clients.
 
 No wire: every state this file exercises is decided before any ``acquire``-zone fetch --
 ``nomination_rejected``, ``abstract_only``, the once-per-run guard, and the typed fault
@@ -91,9 +91,12 @@ class StubCrossref:
 class StubOpenAlex:
     """OpenAlex answers in memory (a work record, optionally carrying a location)."""
 
-    def __init__(self, *, work: OpenAlexWork | None, calls: list[str]) -> None:
+    def __init__(
+        self, *, work: OpenAlexWork | None, calls: list[str], openalex_usd: float = 0.0
+    ) -> None:
         self._work = work
         self.calls = calls
+        self.openalex_usd = openalex_usd
 
     async def work(self, doi: str) -> OpenAlexWork | None:
         self.calls.append("openalex.work")
@@ -162,6 +165,7 @@ def _engine(
     crossref_agency: str | None = "Crossref",
     crossref_fault: Exception | None = None,
     openalex: OpenAlexWork | None = None,
+    openalex_usd: float = 0.0,
     unpaywall: UnpaywallRecord | None = None,
     arxiv_links: Sequence[str] = (),
 ) -> AcquisitionEngine:
@@ -173,7 +177,7 @@ def _engine(
         crossref=StubCrossref(
             record=crossref, agency=crossref_agency, calls=calls, fault=crossref_fault
         ),
-        openalex=StubOpenAlex(work=openalex, calls=calls),
+        openalex=StubOpenAlex(work=openalex, calls=calls, openalex_usd=openalex_usd),
         unpaywall=StubUnpaywall(record=unpaywall, calls=calls),
         arxiv=StubArxiv(links=arxiv_links, calls=calls),
         cas=cas,
@@ -183,6 +187,19 @@ def _engine(
 
 def acquire(engine: AcquisitionEngine, doi: str = DOI) -> AcquisitionRow:
     return asyncio.run(engine.acquire(doi, run_id=RUN_ID))
+
+
+def test_the_engine_reports_the_openalex_cost_its_client_accumulated(
+    setup: tuple[Database, ContentStore, Any, list[str]],
+) -> None:
+    """S5 (v2 amendment §3.3): the engine delegates ``openalex_usd`` to its client.
+
+    This is the middle link of the client -> engine -> research -> ``build_spend_used`` chain;
+    ``tests/unit/egress`` pins the client's accumulation and ``tests/unit/orchestrate`` pins the
+    run-level read.
+    """
+    engine = _engine(setup, crossref=None, openalex_usd=0.0042)
+    assert engine.openalex_usd == pytest.approx(0.0042)
 
 
 def test_the_arxiv_doi_form_yields_validated_arxiv_ids() -> None:
@@ -345,7 +362,7 @@ def test_a_crossref_fault_propagates_as_the_typed_dependency_error(
 
 
 def test_the_typed_policy_refusal_carries_only_closed_facts() -> None:
-    """The amendment 1 § 3.2 shape, pinned where the wire tests exercise the machinery: the
+    """The typed-refusal shape, pinned where the wire tests exercise the machinery: the
     typed refusal names the DOI and the transport's closed reason codes -- a DOI whose every
     legal copy was refused becomes ``gap(acquire_refused_by_policy)``, never
     ``abstract_only`` -- and its message is fixed text with no URL, path or provider text."""

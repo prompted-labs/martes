@@ -1,0 +1,34 @@
+# Cross-graph read: one claim node, found by its claim id in whichever paper graph holds it.
+# ?claim_id is substitutable and projected; the caller binds one claim id as a string literal. The
+# claim's property id is taken from the property node's IRI, which is the paper's graph IRI
+# followed by "/property/" and the id. The paper's graph name is projected as ?g and the caller
+# keeps only a row of a publication it was told is published, and checks that the node is the one
+# the vector hit named. The projection is the one the property read uses, with the property id
+# derived rather than bound.
+# ?material_entity_id and ?material_key are optional: the key is present only when the paper's
+# graph stage wrote a formula for that material node.
+PREFIX martes: <https://martes.invalid/ontology/1#>
+SELECT ?g ?property_id ?claim_id ?material_entity_id ?material_key ?value ?unit ?span_id ?page
+       ?sentence_hash
+WHERE {
+    GRAPH ?g {
+        ?claim a martes:Claim ;
+            martes:claimId ?claim_id ;
+            martes:property ?property ;
+            martes:spanId ?span_id ;
+            martes:page ?page ;
+            martes:sentenceHash ?sentence_hash .
+        OPTIONAL {
+            ?claim martes:material ?material .
+            OPTIONAL { ?material martes:materialFormula ?material_key }
+        }
+        OPTIONAL { ?claim martes:value ?value }
+        OPTIONAL {
+            ?claim martes:unit ?unit_node .
+            ?unit_node martes:unitText ?unit
+        }
+    }
+    BIND(STRAFTER(STR(?property), CONCAT(STR(?g), "/property/")) AS ?property_id)
+    BIND(STRAFTER(STR(?material), CONCAT(STR(?g), "/material/")) AS ?material_entity_id)
+}
+ORDER BY ?g

@@ -1,4 +1,4 @@
-"""F-24, F-25 and F-42 judges (plan S-98w; verifier-owned).
+"""F-24, F-25 and F-42 judges (S-98w).
 
 Each judge reads the report its limb produced (``proving.cases.f49_legs``) — names, counts and
 status only — and decides one case. None imports a leg or stubs a report: the report is the

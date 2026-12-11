@@ -1,4 +1,4 @@
-"""The capture tool: record calls through a live C-04 transport into staging (plan S-12b; T-5).
+"""The capture tool: record calls through a live C-04 transport into staging (T-5).
 
 ``capture_calls(transport, ...)`` instruments one ``EgressTransport`` instance for the duration
 of a block. Every hop the transport sends (after C-04's own checks: zone rules, pinning,

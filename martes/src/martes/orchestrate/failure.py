@@ -1,4 +1,4 @@
-"""How a failed run is named: closed reason code, error class and exit code (plan S-47; T-4, T-6).
+"""How a failed run is named: closed reason code, error class and exit code (T-4, T-6).
 
 A stage line of the S-31 registry (``triage_interpret`` and the other six) may carry only a
 ``reason_code`` from the registry's ``failure_reason_code`` vocabulary and the one ``error_type``
@@ -123,13 +123,18 @@ REASON_EXIT_CODES: Final[dict[str, int]] = {
     "dependency_auth_failed": 3,
     "dependency_rate_limited": 3,
     "store_unavailable": 3,
+    # The egress zone's time cap (`egress/errors.py`): the same class as the other dependency
+    # faults. A returned stage row carries this finer code, and without it the chain's exit
+    # mapping fell through to 70 while the run row held 3 (V15's ontology timeout, run
+    # ``526b778a5cf33fd4``).
+    "egress_timeout": 3,
     # ``PolicyRefusal`` with ``classifier_unavailable`` is the one policy refusal at exit 3.
     "classifier_unavailable": 3,
     # ---- validation refusals (exit 4): a bad or incomplete record, never a down dependency ---
     "typed_output_failed": 4,
     "validation_failed": 4,
     "classifier_envelope_invalid": 4,
-    # The ontology stage's vocabulary refusal (plan V7; the M3 map's ValidationFailed class) and
+    # The ontology stage's vocabulary refusal (the M3 map's ValidationFailed class) and
     # its CAS refusal. ``request_limit_reached``/``typed_output_wrong_contract`` are the model
     # path's own typed-output codes the stage forwards.
     "paper_vocabulary_refused": 4,
@@ -139,7 +144,7 @@ REASON_EXIT_CODES: Final[dict[str, int]] = {
     # not a down dependency -- so it is exit 4, never 3.
     "ontology_subcall_latency_exceeded": 4,
     # A generated shape that is vacuous or whose class has no instance refuses the paper before
-    # the SHACL gate; it is a validation fault of the run's own plan, exit 4 (plan V9).
+    # the SHACL gate; it is a validation fault of the run's own plan, exit 4.
     "generated_shape_refused": 4,
     "request_limit_reached": 4,
     "typed_output_wrong_contract": 4,

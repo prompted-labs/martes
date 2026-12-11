@@ -1,4 +1,4 @@
-"""C-17 fixed number normalisation (plan S-46; K-13): extraction and matching. Pure, offline."""
+"""C-17 fixed number normalisation (K-13): extraction and matching. Pure, offline."""
 
 from __future__ import annotations
 
@@ -6,11 +6,32 @@ from decimal import Decimal
 
 import pytest
 
+from martes.contracts import EvalVerdict
 from martes.validate import match_number, matches_any, normalise_text, numbers_in
+from martes.validate.numbers import NORMALISER_VERSION
 
 
 def nums(text: str) -> list[str]:
     return [str(n) for n in numbers_in(normalise_text(text))]
+
+
+def test_the_normaliser_version_is_pinned() -> None:
+    # A version that can change silently is not a version: the literal is the falsifier.
+    assert NORMALISER_VERSION == "martes.normaliser/1"
+
+
+def test_an_eval_verdict_row_records_the_normaliser_version_and_round_trips() -> None:
+    row = EvalVerdict(
+        set_id="ct1_shortlist",
+        member_id="m-01",
+        run_id="run-1",
+        limb="q2",
+        verdict="pass",
+        splitter_version="martes.splitter/1",
+        normaliser_version=NORMALISER_VERSION,
+    )
+    assert row.normaliser_version == NORMALISER_VERSION
+    assert EvalVerdict.model_validate(row.model_dump()) == row
 
 
 @pytest.mark.parametrize(

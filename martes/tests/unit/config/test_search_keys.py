@@ -1,4 +1,4 @@
-"""The M2 ``search.*`` config keys (plan S-90; D15 § 3): the closed key set, the package
+"""The M2 ``search.*`` config keys: the closed key set, the package
 defaults, the site-layer-only rights, and the two pinned provider-text keys."""
 
 from __future__ import annotations
@@ -99,7 +99,7 @@ def test_the_per_query_layer_cannot_set_a_search_key(key: str, tmp_path: Path) -
 def test_the_provider_text_keys_accept_only_false(
     key: str, attempt: object, tmp_path: Path
 ) -> None:
-    # Not just a default: pinned false (D15 § 6.3 -- the request shape must not widen).
+    # Not just a default: pinned false (the request shape must not widen).
     with pytest.raises(ConfigInvalid) as caught:
         load_config(sources(tmp_path / repr(attempt), site=_toml(key, attempt)))
     assert caught.value.key == key

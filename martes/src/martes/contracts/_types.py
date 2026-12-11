@@ -55,7 +55,7 @@ Unit = Annotated[
     StringConstraints(pattern=r"^[A-Za-z0-9µ°%/*^().\-]{1,32}$", min_length=1, max_length=32),
 ]
 
-# ---- M3 measurement conditions (Ruling 2) ---------------------------------------------------
+# ---- M3 measurement conditions ---------------------------------------------------------------
 # One typed condition: a numeric measurement (kind + amount + unit) and/or one of four closed
 # labels. The first draft's ``other`` kind is dropped, so an unknown kind or label fails closed
 # (``Literal`` membership) rather than widening the vocabulary silently.
@@ -71,7 +71,7 @@ _RATE_UNIT_FORMS: Final = frozenset({"°c", "c"})
 
 
 class Condition(ContractModel):
-    """One typed, bounded measurement condition (Ruling 2; carried at most four per record).
+    """One typed, bounded measurement condition (carried at most four per record).
 
     ``kind`` and ``qualifier`` are independent: a numeric condition carries ``kind`` with its
     ``amount`` and ``unit`` (``cycle_count`` included, so its count is a stated number), a label
@@ -183,7 +183,7 @@ Formula = Annotated[
 Sentence = Annotated[str, StringConstraints(min_length=1, max_length=1000)]
 Prose = Annotated[str, StringConstraints(min_length=1, max_length=4000)]
 
-# ---- M3 open vocabulary display text (round 3 §6.1; security V5 consult §1) ------------------
+# ---- M3 open vocabulary display text ---------------------------------------------------------
 # A bounded display string the paper supplies: a term label, a surface form or a definition. It is
 # NFC-normalised and refuses the six control/format/surrogate/private-use/separator categories the
 # renderer's own `clean` refuses (`render/view.py:57` has all six; `render/engine.py`'s four miss
@@ -275,7 +275,7 @@ ConflictGroupId = Annotated[
 ParseJobId = Annotated[
     str, StringConstraints(pattern=r"^job_[0-9a-f]{32}$", min_length=36, max_length=36)
 ]
-# The global, publication-independent identity of one paper term (Ruling 5 §1). The id is
+# The global, publication-independent identity of one paper term. The id is
 # computed from kind + canonical label + canonical surface forms, so the same linguistic identity
 # in two papers is one id.
 TermId = Annotated[

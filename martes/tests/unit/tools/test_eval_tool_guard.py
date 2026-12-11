@@ -1,4 +1,4 @@
-"""The eval-run tool guard (plan S-94; Brave ruling §3.3; amendment 2 §6).
+"""The eval-run tool guard.
 
 At M2 no eval run calls the live search provider, and no provider result feeds an eval or a
 judgment. The C-03 registry refuses the helper tools for an eval run: the run's kind is

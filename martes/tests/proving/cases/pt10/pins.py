@@ -1,8 +1,7 @@
 """The fixed inputs of the PT-10 cases: the governing leg's pin, the retired label, the paths.
 
-The digest is the one the run record records for the pulled build (a recorded decision; the change
-record § 5 (a) and N1) -- the single governing leg (plan A2; the change record § 5.1). The S-53a-r
-addendum (the post-freeze change record) realises that decision here: the old two-model
+The digest is the one the run's record holds for the pulled build (a recorded decision) -- the
+single governing leg. The S-53a-r addendum realises that decision here: the old two-model
 designation (``gpt-oss-safeguard:20b`` + ``qwen3:4b``) is retired with the seam, the challenger
 leg is **recorded retired** (S-65b superseded; nothing may claim a challenger run), and the
 designation re-points to ``autotrust-jev:35b``.

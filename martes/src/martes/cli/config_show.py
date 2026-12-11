@@ -1,12 +1,12 @@
-"""``martes config show``: the effective configuration with layer provenance (T-4; plan S-04).
+"""``martes config show``: the effective configuration with layer provenance (T-4).
 
 Every line is a ``martes.result/1`` record written through ``martes.obs.emit_result``; nothing
 prints (a recorded change, item 4). The command writes:
 
 * one ``summary`` record: profile, data directory, the layers present, ``effective_config_hash``,
-  the effective and package-only policy hashes (CP-D0 C1 / N-3), the endpoint's form, and
+  the effective and package-only policy hashes, the endpoint's form, and
   **credential presence only** -- one ``<name>_present`` boolean per credential, with no prefix,
-  suffix or hash (CP-D0 C5);
+  suffix or hash;
 * one ``key`` record per key: the key, its value (or, for a list too long for one line, its
   count and SHA-256), the layer it came from, and whether it is protected, site-extendable or
   site-locked.

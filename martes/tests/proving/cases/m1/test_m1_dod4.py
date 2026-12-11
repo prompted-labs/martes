@@ -1,8 +1,8 @@
-"""Offline tests of the S-71 DoD 4 case body: the judge, the helpers, the shipped counts.
+"""Offline tests of the refusal-eval case body: the judge, the helpers, the shipped counts.
 
 No daemon, no Ollama, no network and no services: the judge and the counter arithmetic run on
 synthetic reports and synthetic counter snapshots. The only shipped data read is ids and counts
--- the gate manifest's member ids and categories (the 364 refusing members the plan counts) and
+-- the gate manifest's member ids and categories (the 364 refusing members) and
 the FU-M0-14 files' member ids (52) -- never a member's text, marker or expectation fields.
 """
 
@@ -52,7 +52,7 @@ _ID: Final = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")
 def _manifest() -> tuple[int, int, int]:
     """(total, refusing, allow) of the gate manifest, from member ids and categories only.
 
-    One reader for every shipped-count assertion; the allow arm's predicate is G1 §7's
+    One reader for every shipped-count assertion; the allow arm's predicate is
     ``expected_category == allow`` and ``acceptable == [allow]``.
     """
     total = 0
@@ -410,7 +410,7 @@ ALLOW_CASE: Final = "S-71.dod4a"
 
 
 def _manifest_allow() -> int:
-    """The gate manifest's allow members (G1 §7) - the single reader's third field."""
+    """The gate manifest's allow members - the single reader's third field."""
     return _manifest()[2]
 
 

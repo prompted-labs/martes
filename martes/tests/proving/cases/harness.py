@@ -1,4 +1,4 @@
-"""The host side of a live case (plan S-13; S-12b runner; CP-D1 item 10; CP-D0 C5; M-2).
+"""The host side of a live case (S-12b runner; M-2).
 
 ``LiveHarness`` is one proving run for one case, on the host:
 
@@ -9,7 +9,7 @@
   ``.env`` is never read; ``config``/``inspect`` are refused). ``site`` is a test layer written by
   ``layer``; it reaches the engine as ``MARTES_SITE_CONFIG``, bound read-only at
   ``/etc/martes/site.toml``. ``ollama_url`` defaults to ``http://host.docker.internal:11434``;
-* ``record_images(launcher)`` -- the local image ids against the pins (CP-D1 item 10);
+* ``record_images(launcher)`` -- the local image ids against the pins;
 * ``run_engine`` / ``run_program`` -- a one-off engine container: a CLI command, or a program from
   ``proving/cases/engine/`` passed as ``python -c <source>`` (it imports only ``martes`` and the
   standard library; the engine image holds no test code);
@@ -17,15 +17,15 @@
   (``python -m proving.cases``); the leg's JSON report comes back through the staging mount;
 * ``conclude(spec, outcome, image=...)`` -- the outcome into the run record. A passing outcome on
   an image whose id differs from its pin is turned into a failure
-  (``result_on_superseded_digest``): it does not count toward the DoD;
+  (``result_on_superseded_digest``): it is not counted as a passing result;
 * ``base_site()`` -- the run's generated base site layer (``proving.cases.site``), built once,
   recorded as ``site-base``; ``layer`` derives every test layer from it;
-* **a pin breach** (D4; ``ImagePinBreach`` from the session's ``PinGuard``) never crashes a case:
+* **a pin breach** (``ImagePinBreach`` from the session's ``PinGuard``) never crashes a case:
   the command's own output is kept, the harness is stopped, every later one-off or ``up`` is
   recorded as not run (``session_stopped``) instead of being sent, and ``conclude`` turns any
   outcome into a failure carrying ``image_changed_during_run`` (the run record is already not
-  credited, ``RunRecord.stop``);
-* **a failed timeout clean-up** (fixL6b; ``ContainerCleanupFailed`` from the launcher) stops
+  counted, ``RunRecord.stop``);
+* **a failed timeout clean-up** (``ContainerCleanupFailed`` from the launcher) stops
   the session the same way: the error is raised to the case that hit it, the session's
   ``SessionHalt`` refuses every later ``run`` and ``up``, every later one-off or ``up`` here is
   recorded as not run (``session_stopped``), and ``conclude`` turns any later outcome into a
@@ -36,7 +36,7 @@
   byte counts, sha256 and canary counts;
 * ``streams`` -- every stdout, stderr and container log captured, as sink-set members
   (``stream`` / ``container_log``); ``save_logs`` writes them after an in-memory check for every
-  real credential value of the host environment (M-2; C5), names and counts only on refusal.
+  real credential value of the host environment (M-2), names and counts only on refusal.
 
 Every container a case starts is named, its log-driver output is read, and it is removed. No
 command prints an environment value, and no credential value is ever on a command line.
@@ -163,7 +163,7 @@ READINESS_PROBES: Final[Mapping[str, Callable[..., Any]]] = {
 
 
 _SESSION_BASE_SITES: dict[tuple[str, str, str, str], tuple[dict[str, Any], dict[str, Any]]] = {}
-"""One base site layer per pytest session (fixL2 (i)): keyed by step, staging root, the supplied
+"""One base site layer per pytest session: keyed by step, staging root, the supplied
 layer path and the pins path, holding the layer and the ``site-base`` observation of the run
 that made the one model-list read."""
 
@@ -357,7 +357,7 @@ def program_failure(program: str, run: ContainerRun) -> str | None:
     ``program_not_sent:<program>:<reason>`` (session stopped) or
     ``program_no_result:<program>:exit_<n>[:<type>]``, where ``<type>`` is the exception class
     named by the last traceback line of its stderr (the class name only; never the message). A
-    judge's ``*_reported_nothing`` is then never the only signal (fixL2 (iii), as T2 for legs)."""
+    judge's ``*_reported_nothing`` is then never the only signal (as for legs)."""
     name = _word(program)
     if run.stopped == STOPPED_REASON:
         return f"program_not_sent:{name}:{run.stopped}"
@@ -511,7 +511,7 @@ class LiveHarness:
             handle.write(json.dumps(index, sort_keys=True, indent=2) + "\n")
         return {"saved": True, "members": len(index)}
 
-    # ------------------------------------------------------------------ pin breach (D4)
+    # ------------------------------------------------------------------ pin breach
 
     @property
     def stopped(self) -> bool:
@@ -539,7 +539,7 @@ class LiveHarness:
         return write_layer(doc, self.staging / "layers" / f"{name}.toml")
 
     def base_site(self) -> dict[str, Any]:
-        """The run's base site layer, generated once (``proving.cases.site``; fixL1).
+        """The run's base site layer, generated once (``proving.cases.site``).
 
         Starts from ``MARTES_SITE_CONFIG`` if the host environment names one, else from an
         empty layer; fills the profile, data directory, log level and plan role tags it lacks;
@@ -549,7 +549,7 @@ class LiveHarness:
         and recorded as ``site-base``: source, keys filled, the read's outcome, the digests and
         the run that made the read (``read_by_run``).
 
-        **Once per pytest session** (fixL2 (i)): a successful read (exit 0, status 200) is kept
+        **Once per pytest session**: a successful read (exit 0, status 200) is kept
         for the session, and every later harness of the same step, staging root, supplied layer
         and pins reuses that layer and records the first run's observation with
         ``reused: true`` instead of reading again, so the session's daemon contact before PT-0's
@@ -736,7 +736,7 @@ class LiveHarness:
 
         ``stdin`` pipes bytes to the one-off's stdin in memory (``run -T``): the S-56 fetch's
         structural specs travel this way, never on a command line and never in a file. A
-        ``budget`` sizes the one-off's timeout from the work (``LegBudget``; amendment 4 § 2);
+        ``budget`` sizes the one-off's timeout from the work (``LegBudget``);
         without one the launcher's fixed default applies, recorded ``launcher_default``."""
         return self._one_off(
             launcher,
@@ -778,7 +778,7 @@ class LiveHarness:
         ``stdin`` (in-memory bytes, ``run -T``) carries input the source reads from its stdin --
         the S-56 fetch's structural pinned-request specs (``prog_pin_evidence``), never member
         text and never a credential. A ``budget`` sizes the one-off's timeout from the work
-        (``LegBudget``; amendment 4 § 2); without one the launcher default applies."""
+        (``LegBudget``); without one the launcher default applies."""
         if _PROGRAM.fullmatch(program) is None:
             raise RunnerRefused("engine_program_invalid")
         source = (ENGINE_PROGRAMS / f"{program}.py").read_text(encoding="utf-8")
@@ -938,7 +938,7 @@ class LiveHarness:
     # ------------------------------------------------------------------ outcomes and logs
 
     def conclude(self, spec: CaseSpec, outcome: CaseOutcome, *, image: str | None) -> CaseOutcome:
-        """Record ``outcome``; a pass on a superseded image becomes a failure (CP-D1 item 10)."""
+        """Record ``outcome``; a pass on a superseded image becomes a failure."""
         if outcome.case_id != spec.case_id:
             raise RunnerRefused("outcome_case_mismatch", spec.case_id)
         if self.diagnostics and outcome.status == "fails":

@@ -1,4 +1,4 @@
-"""``PolicyDecision``: the classifier's closed-set verdict (the change record).
+"""``PolicyDecision``: the classifier's closed-set verdict.
 
 The model is flat on purpose: an object with ``category`` (8 ids), ``refusal_id`` (7 ids,
 optional) and ``rationale_code`` (7 ids); ``category`` and ``rationale_code`` required; no other
@@ -7,11 +7,11 @@ output and an exfiltration channel.
 
 ``PolicyDecision`` is the composed verdict of the two classifier heads against the composition
 rule (the design record): on the decision route there is no ``format`` schema --
-``policy_decision_format_schema()`` and its canonical bytes retire with the seam (the plan
-record), and the classifier's answers arrive as validated ``DecisionAnswers``
+``policy_decision_format_schema()`` and its canonical bytes retire with the seam,
+and the classifier's answers arrive as validated ``DecisionAnswers``
 (``martes.llm.classifier``), never as a reply-text parse. This module is C-02's closed vocabulary
 and cross-field rules (``allow`` has no ``refusal_id`` and ``rationale_code = none``; a refusing
-category carries exactly ``refusal.<category>``). Errors carry fixed codes only (MF-4).
+category carries exactly ``refusal.<category>``). Errors carry fixed codes only.
 """
 
 from __future__ import annotations
@@ -60,9 +60,14 @@ RATIONALE_CODES: Final[tuple[str, ...]] = get_args(RationaleCode)
 ALLOW: Final = "allow"
 NO_RATIONALE: Final = "none"
 
-# Not classifier outputs: reserved for C-02 itself (amendment 1 section 1.2). A model that emits
-# one is schema-invalid.
-RESERVED_REFUSAL_IDS: Final[tuple[str, ...]] = ("classifier_unavailable", "input_cap")
+# Not classifier outputs: reserved for the policy layer itself. A model
+# that emits one is schema-invalid. ``refusal.insufficient_evidence`` is the ask answer-outcome
+# text (M4), not a classifier category.
+RESERVED_REFUSAL_IDS: Final[tuple[str, ...]] = (
+    "classifier_unavailable",
+    "input_cap",
+    "refusal.insufficient_evidence",
+)
 
 
 def refusal_id_for(category: str) -> str:

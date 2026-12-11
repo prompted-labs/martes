@@ -21,10 +21,10 @@ acquisition row, the DOI's one coverage disposition). There is no remote-role ca
 * **Wait semantics (A3).** A run that can only reach the inbox waits: no clock, no partial
   answer. The spend cap is the only default stop, and it is checked before the acquisition
   call; no unit of this lane is billed.
-* **F-42 at the boundary.** ``martes.cli.ingest`` refuses every argv byte string that is not a
-  DOI-shaped token (``^10\\.\\d{4,9}/\\S+$`` after normalisation) with exit 6 before any
-  request; this module re-checks the value it is handed, so no caller can route a non-DOI
-  string into an egress path.
+* **The DOI shape is checked at the boundary.** ``martes.cli.ingest`` refuses every argv byte
+  string that is not a DOI-shaped token (``^10\\.\\d{4,9}/\\S+$`` after normalisation) with
+  exit 6 before any request; this module re-checks the value it is handed, so no caller can
+  route a non-DOI string into an egress path.
 
 **The stage machine and the parse stage (design §B.6.2, §B.2).** The module also
 carries the twelve-stage machine — stages in the ``martes.stage/2`` fixed order, the publication
@@ -125,6 +125,7 @@ from martes.evidence.cas import ContentStore
 from martes.evidence.errors import CasCorrupt
 from martes.evidence.signature import PDF_SIGNATURE, is_pdf_bytes
 from martes.extraction.predicates import asserted_items
+from martes.extraction.profile import M3Profile
 from martes.extraction.stage import ExtractionOutcome, ExtractionStage
 from martes.graph.expand import expand_claims, expand_graph
 from martes.graph.iri import (
@@ -163,6 +164,7 @@ from martes.orchestrate.settings import TriageSettings
 from martes.orchestrate.spend import SpendEntry, SpendMeter
 from martes.orchestrate.stage import Stage
 from martes.parse import protocol as spool
+from martes.parse.launch import parser_launch
 from martes.parse.worker import (
     _ABSTRACT_HEADING,
     _SECTION_HEADING,
@@ -182,6 +184,7 @@ from martes.state import (
     RunStart,
     StageSpendRow,
     StoreUnavailable,
+    clear_stages_for_publication,
     ensure_crop_schema,
     ensure_entity_merge_schema,
     ensure_evidence_schema,
@@ -263,7 +266,7 @@ _log = get_logger("martes.orchestrate")
 
 
 def normalise_doi(value: object) -> str | None:
-    """The value as a DOI, or ``None``: the F-42 shape, after trimming and case folding.
+    """The value as a DOI, or ``None``: the boundary DOI shape, after trimming and case folding.
 
     A DOI is case-insensitive (the DOI handbook), so the normalised form is lower-cased; the
     shape is the contract's own ``^10\\.\\d{4,9}/\\S+$``. Nothing else is stripped: a value
@@ -277,6 +280,11 @@ def normalise_doi(value: object) -> str | None:
 
 class Acquisition(Protocol):
     """What a research or ingest run needs of C-09 (``AcquisitionEngine`` satisfies it)."""
+
+    @property
+    def openalex_usd(self) -> float:
+        """The OpenAlex USD the engine's client accumulated, for ``spend_used.openalex_usd``."""
+        ...
 
     async def acquire(
         self, doi: str, *, run_id: str, clock: float | None = None
@@ -456,7 +464,7 @@ async def run_ingest(
             try:
                 row = await services.acquire.acquire(normalised, run_id=chosen_id)
             except AcquireResolutionError as error:
-                # The seam's mapping (the run record, 2026-12-03): a resolution fault is a
+                # The seam's mapping: a resolution fault is a
                 # dependency fault, exit 3. The translation keeps the CLI's exit-code table and
                 # the orchestrate failure table in agreement (both name the design's errors).
                 raise DependencyUnavailable("acquire", error.reason_code) from None
@@ -557,8 +565,8 @@ _PARSE_STAGE: Final[StageName] = "parse"
 _PARSE_JOB_PREFIX: Final = "job_"
 _PARSE_PDF_NAME: Final = "paper.pdf"
 # The design's CAS kind for the ``martes.parse/1`` sidecar (§B.10.1, §D.2: ``CAS_KINDS`` gains
-# ``parse``, ``jsonld`` and ``shacl``). The driver extended this step's fence to admit the three
-# kinds in ``evidence/cas.py``; the parse stage writes the sidecar under ``parse`` (markdown and
+# ``parse``, ``jsonld`` and ``shacl``). ``evidence/cas.py`` admits the three kinds; the parse
+# stage writes the sidecar under ``parse`` (markdown and
 # crops under their existing kinds), while ``jsonld`` and ``shacl`` get their writers in S15/S28.
 _PARSE_CAS_KIND: Final = "parse"
 _CROP_FILE: Final = re.compile(r"([0-9a-f]{64})\.png")
@@ -680,9 +688,9 @@ class StageMachine:
     A mapping registers a stage by its ``martes.stage/2`` name; :meth:`run` executes the
     registered stages in :data:`STAGE_ORDER` (never the mapping's insertion order), binds the
     publication id as the ``job_id`` for every line the stages emit, and stops at the first
-    failed row. ``record`` is the wire pass's seat for persisting a row and advancing the
+    failed row. ``record`` is the wire pass's hook for persisting a row and advancing the
     publication row; the machine itself writes no state and commits nothing. ``context_for`` is
-    the same seat's read side: after each row the machine asks it for the publication row the
+    the same hook's read side: after each row the machine asks it for the publication row the
     next stage should see, so a stage reads the facts its predecessors advanced (the parsed
     hashes, the graph address) rather than the staged row the run began with.
     """
@@ -712,7 +720,7 @@ class StageMachine:
                         row = await stage.run(context)
                     except (DependencyError, StoreUnavailable) as fault:
                         # A dependency that is down is a terminal stage outcome, not a crash:
-                        # the record seat writes the row and the failure path abandons the
+                        # the record hook writes the row and the failure path abandons the
                         # publication. Without this the exception escaped the machine, so a
                         # stage fault wrote no row and no publication row was abandoned.
                         if self.on_stage_fault is not None:
@@ -726,7 +734,7 @@ class StageMachine:
                         )
                     except (ContractInvalid, pydantic.ValidationError):
                         # A contract-construction failure inside a stage is a terminal failed row
-                        # carrying the existing ``validation_failed`` reason (ruling D2). A
+                        # carrying the existing ``validation_failed`` reason. A
                         # *separate* clause on purpose: ``on_stage_fault`` must not run (a
                         # recorded fault makes the closer decline at 70 and leaves the row
                         # ``running``), and the reason is the literal, never the exception's
@@ -797,7 +805,9 @@ class ParseStage:
     new_job_id: Callable[[], str] = _new_parse_job_id
     # The bound the request's caps carry; a test may lower it to exercise the total check.
     out_limit: int = DEFAULT_CAPS.out_bytes
-    # The wire pass's seat: the CAS digests an ``ok`` parse produced.
+    # The resolved ``deployment.profile``; ``bare_host`` starts the one worker (V14x-S).
+    profile: str | None = None
+    # The wire pass's hook: the CAS digests an ``ok`` parse produced.
     sink: ParseSink | None = None
 
     async def run(self, context: Publication) -> StageRow:
@@ -811,7 +821,10 @@ class ParseStage:
         )
         artifact: ParseArtifact | None = None
         try:
-            reason, artifact = await self._parse(context, paths)
+            with parser_launch(
+                self.profile, admit_root=self.admit_root, out_root=self.out_root
+            ):
+                reason, artifact = await self._parse(context, paths)
         except _ParseFault as fault:
             reason = fault.reason_code
         except Exception:
@@ -1038,12 +1051,15 @@ _HEX64: Final = re.compile(r"^[0-9a-f]{64}$")
 # The DOI shape ``10.\d{4,9}/\S+`` searched **within** the canonical text, not anchored.
 _DOI_SHAPED_IN_TEXT: Final = re.compile(r"10\.\d{4,9}/\S+")
 # ``job_id DESC`` is the tiebreak: an acquisition row and a local-admission row for one DOI
-# written in the same second would otherwise resolve nondeterministically (amendment 12 §3).
+# written in the same second would otherwise resolve nondeterministically.
 _INBOX_JOB_FOR_DOI: Final = (
     "SELECT job_id FROM inbox_job WHERE doi = ? ORDER BY created_at DESC, job_id DESC"
 )
 # The page marker ``assemble_markdown`` writes before each page's sentences.
 _PAGE_MARKER: Final = re.compile(r"^<!-- page: (\d+) -->$")
+# A title may wrap across lines and a running header may sit above it; the compare tries every
+# contiguous page-1 window of up to this many lines, still under exact canonical equality.
+_TITLE_WINDOW_MAX_LINES: Final = 3
 
 
 @dataclass(frozen=True)
@@ -1060,7 +1076,7 @@ class DoiAdmission:
 
     ``resolver``/``license``/``oa_location``/``location_query_stripped`` are the advertised
     location's facts — carried so a successful local admission can write its one inbox row.
-    They describe ``oa_location_url``, never the operator's bytes (amendment 12 §3).
+    They describe ``oa_location_url``, never the operator's bytes.
     """
 
     doi: str
@@ -1109,7 +1125,7 @@ class AdmissionRefused(ConfigError):
 
     It subclasses :class:`martes.config.ConfigError`, whose own ``exit_code`` is 6, so the CLI's
     ``exit_code_for`` maps it by class name (``exit_codes.py`` maps ``ConfigError`` to 6) rather
-    than through the generic ``PolicyRefusal`` entry — the trap the change record notes.
+    than through the generic ``PolicyRefusal`` entry.
     The row it carries is ``(reason_code, byte_length)`` only.
     """
 
@@ -1199,16 +1215,19 @@ async def _parser_sidecar(
     return sidecar, markdown
 
 
-def _canonical_parser_digests(markdown: bytes) -> tuple[str | None, str | None]:
-    """The parser's page-1 title and abstract as canonical digests, re-derived in memory.
+def _canonical_parser_digests(markdown: bytes) -> tuple[frozenset[str], str | None]:
+    """The parser's page-1 title candidates and abstract as canonical digests, re-derived in memory.
 
     C-09 step 6's expected side is the DOI record's canonical digest
     (``contracts/_canonical.py``); the persisted ``martes.parse/1`` hashes are
     ``sha256(normalise(text))`` and keep their own meaning. So the parser side is canonicalised
     here, at compare time, from the markdown body the parser already emits — never re-typed and
-    never back-filled. Page 1's first line is the title; the abstract runs from its heading to
-    the next section heading (the parser's own heading rules). ``None`` means the page carried
-    no such text, which the caller refuses as a genuinely missing title (never a mismatch).
+    never back-filled. Page 1's first line is **not** assumed to be the title: a journal's
+    running header sits above it and a long title wraps, so every contiguous window of up to
+    ``_TITLE_WINDOW_MAX_LINES`` page-1 lines is a candidate and the record's digest must equal
+    one of them exactly. An empty set means the page carried no text, which the caller refuses
+    as a genuinely missing title (never a mismatch). The abstract runs from its heading to the
+    next section heading (the parser's own heading rules).
     """
     lines = markdown.decode("utf-8").splitlines()
     page_one: list[str] = []
@@ -1221,8 +1240,14 @@ def _canonical_parser_digests(markdown: bytes) -> tuple[str | None, str | None]:
         if in_first and line.strip():
             page_one.append(line)
     if not page_one:
-        return None, None
-    title = canonical_digest(page_one[0])
+        return frozenset(), None
+    titles: set[str] = set()
+    for start in range(len(page_one)):
+        for width in range(1, _TITLE_WINDOW_MAX_LINES + 1):
+            window = " ".join(line.strip() for line in page_one[start : start + width])
+            digest = canonical_digest(window)
+            if digest is not None:
+                titles.add(digest)
     abstract_lines: list[str] = []
     collecting = False
     for line in page_one[1:]:
@@ -1237,7 +1262,7 @@ def _canonical_parser_digests(markdown: bytes) -> tuple[str | None, str | None]:
             break
         abstract_lines.append(line)
     abstract = canonical_digest(" ".join(abstract_lines)) if abstract_lines else None
-    return title, abstract
+    return frozenset(titles), abstract
 
 
 def _admission_refusal(
@@ -1310,8 +1335,9 @@ async def admit_local_pdf(
     clock: Callable[[], float] = time.monotonic,
     sleep: Callable[[float], Awaitable[None]] = _sleep,
     cap: int = DEFAULT_CAPS.pdf_bytes,
+    profile: str | None = None,
 ) -> AdmissionOutcome:
-    """C-09's local-PDF admission order, in order, with F-40's zero-byte refusal.
+    """C-09's local-PDF admission order, in order, with the zero-byte refusal.
 
     The order is the design's, unchanged: the DOI record is checked first and **no file access
     happens** until it passes; then ``lstat`` without following a link; one ``O_NOFOLLOW`` open;
@@ -1363,30 +1389,31 @@ async def admit_local_pdf(
         # 6b. The parser's first-page title/abstract, canonicalised in memory at compare time
         # and compared with the DOI record's canonical digests (C-09 step 6).
         try:
-            _sidecar, markdown = await _parser_sidecar(
-                paths,
-                publication_id=publication_id,
-                pdf_sha256=digest,
-                pdf_bytes=len(blob),
-                deadline_s=deadline_s,
-                poll_interval_s=poll_interval_s,
-                clock=clock,
-                sleep=sleep,
-            )
+            with parser_launch(profile, admit_root=admit_root, out_root=out_root):
+                _sidecar, markdown = await _parser_sidecar(
+                    paths,
+                    publication_id=publication_id,
+                    pdf_sha256=digest,
+                    pdf_bytes=len(blob),
+                    deadline_s=deadline_s,
+                    poll_interval_s=poll_interval_s,
+                    clock=clock,
+                    sleep=sleep,
+                )
         except _ParseFault as fault:
             return _admission_refusal(fault.reason_code, len(blob), audit)
         try:
-            parser_title, parser_abstract = _canonical_parser_digests(markdown)
+            parser_titles, parser_abstract = _canonical_parser_digests(markdown)
         except UnicodeDecodeError:
             return _admission_refusal("parser_failed", len(blob), audit)
         # Tier 1 -- the title, required. A missing title on either side is a genuinely missing
         # title (a record that cannot complete the compare), never a mismatch.
-        if record.title_sha256 is None or parser_title is None:
+        if record.title_sha256 is None or not parser_titles:
             return _admission_refusal("doi_record_incomplete", len(blob), audit)
-        if parser_title != record.title_sha256:
+        if record.title_sha256 not in parser_titles:
             return _admission_refusal("title_abstract_mismatch", len(blob), audit)
         # Tier 2 -- the abstract, optional: compared only when both sides carry it, and recorded
-        # (matched / absent / mismatch) but never a refusal (amendment 12 §4).
+        # (matched / absent / mismatch) but never a refusal.
         abstract_state: Literal["matched", "absent", "mismatch"]
         if record.abstract_sha256 is None or parser_abstract is None:
             abstract_state = "absent"
@@ -1404,13 +1431,13 @@ async def admit_local_pdf(
             abstract_state=abstract_state,
         )
     finally:
-        # F-40, every terminal path: success and refusal alike leave zero content bytes spooled.
+        # Every terminal path: success and refusal alike leave zero content bytes spooled.
         spool.remove_job_dirs(admit_root, out_root, job_id)
 
 
 @dataclass(frozen=True)
 class AdmissionStage:
-    """The ``admission`` stage: C-09's descriptor order and the F-40 zero-byte rule.
+    """The ``admission`` stage: C-09's descriptor order and the zero-byte rule.
 
     The local path and the DOI record are constructor fields because the frozen seam's context
     (``martes.publish/1``) carries neither — it names the publication, not the operator's file.
@@ -1431,7 +1458,8 @@ class AdmissionStage:
     sleep: Callable[[float], Awaitable[None]] = _sleep
     new_job_id: Callable[[], str] = _new_parse_job_id
     cap: int = DEFAULT_CAPS.pdf_bytes
-    # The wire pass's seat: the digest (or refusal) the stage produced.
+    profile: str | None = None
+    # The wire pass's hook: the digest (or refusal) the stage produced.
     sink: AdmissionSink | None = None
 
     async def run(self, context: Publication) -> StageRow:
@@ -1452,6 +1480,7 @@ class AdmissionStage:
             clock=self.clock,
             sleep=self.sleep,
             cap=self.cap,
+            profile=self.profile,
         )
         if self.sink is not None:
             self.sink.deliver(outcome)
@@ -1468,20 +1497,30 @@ class AdmissionStage:
         )
 
 
+def inbox_job_for_doi(database: Database, doi: str) -> InboxJob | None:
+    """The newest inbox row for ``doi``, or ``None`` (the row an admission or acquisition wrote).
+
+    A publication's identity is its first inbox row and the store's triggers never let it move,
+    so a caller that must re-run an existing publication reads that row, not this one; this
+    lookup answers "which row is newest for this DOI".
+    """
+    rows = database.query(_INBOX_JOB_FOR_DOI, (doi,))
+    if not rows:
+        return None
+    return read_inbox_job(database, str(rows[0][0]))
+
+
 def doi_admission(database: Database, doi: str) -> DoiAdmission | None:
     """The DOI record an admission checks first: its newest inbox row, or ``None``.
 
     A DOI reaches the inbox only after C-09 has verified it and resolved an OA record, so the
     latest row is the record the order asks for and no network call is made here. The row carries
-    no provider title/abstract text (F-49), so the expected title/abstract hashes are absent until
+    no provider title/abstract text, so the expected title/abstract hashes are absent until
     the verification layer records them; ``admit_local_pdf`` refuses ``doi_record_incomplete``
     rather than admitting a file it could not match.
     """
-    rows = database.query(_INBOX_JOB_FOR_DOI, (doi,))
-    if not rows:
-        return None
-    job = read_inbox_job(database, str(rows[0][0]))
-    if job is None:  # pragma: no cover - the row was just selected by its own id
+    job = inbox_job_for_doi(database, doi)
+    if job is None:
         return None
     return DoiAdmission(
         doi=job.doi,
@@ -1500,9 +1539,9 @@ def _record_from_verification(verification: DoiVerification) -> DoiAdmission:
 
     Openness is not decided here: ``admit_local_pdf`` refuses a non-open ``oa_status`` first and
     unconditionally, so no record built here can make a closed row admissible. A verified DOI
-    whose resolution carries no advertised location has no honest inbox row to write (a
-    documented ruling), so its status is left unset and admission refuses ``oa_record_absent`` before
-    the file is touched.
+    whose resolution carries no advertised location has no honest inbox row to write, so
+    its status is left unset and admission refuses ``oa_record_absent`` before the file is
+    touched.
     """
     if verification.verified_by is None:
         return DoiAdmission(
@@ -1523,6 +1562,32 @@ def _record_from_verification(verification: DoiVerification) -> DoiAdmission:
         license=verification.location.license,
         oa_location=location,
         location_query_stripped=query_stripped,
+    )
+
+
+async def _admission_record(
+    database: Database,
+    doi: str,
+    verify: Callable[[str], Awaitable[DoiVerification]],
+) -> DoiAdmission:
+    """The row-derived admission record, completed with the verification layer's digests.
+
+    An inbox row is the record for a DOI martes already verified, but provider text is kept
+    out of the row and no column carries the canonical title/abstract digests, so a row-derived
+    record cannot satisfy the title compare on its own. The verification layer supplies exactly
+    those two digests; the row keeps its own OA facts. A verification that yields no title
+    digest leaves the record as it was, so a refusal stays honest rather than papered over.
+    """
+    chosen = doi_admission(database, doi)
+    if chosen is None:
+        return _record_from_verification(await verify(doi))
+    verified = _record_from_verification(await verify(doi))
+    if verified.title_sha256 is None:
+        return chosen
+    return replace(
+        chosen,
+        title_sha256=verified.title_sha256,
+        abstract_sha256=verified.abstract_sha256,
     )
 
 
@@ -1609,7 +1674,7 @@ async def admit_from_config(
 ) -> AdmissionOutcome:
     """Run one ``martes ingest --pdf`` admission (the call the CLI makes).
 
-    The DOI is re-checked at this boundary (F-42) before the run row exists, so no non-DOI string
+    The DOI is re-checked at this boundary before the run row exists, so no non-DOI string
     reaches the admission. ``record`` overrides the inbox-row lookup for a caller that already
     holds the DOI record (a test, or the future wire pass); the production path reads the inbox.
     When no inbox row exists, C-09 step 1's verification is performed here — a provider **read**
@@ -1626,6 +1691,13 @@ async def admit_from_config(
     chosen_id = run_id if run_id is not None else secrets.token_hex(8)
     async with open_ingest_services(config) as services:
         database = services.database
+        # Route the spool the same way the document lane does: on ``bare_host`` there is no
+        # ``/spool`` mount, so the roots are state under ``data_dir`` (created 0700 by
+        # ``prepare_data_directory``); ``container`` keeps its mounted paths unchanged. Resolve
+        # before the run row, exactly as the document lane does, so a root failure is a typed
+        # ``DataDirectoryUnsafe`` (exit 6) that leaves no dangling ``running`` row rather than an
+        # uncaught ``FileNotFoundError`` from the quarantine ``mkdir``.
+        admit_root, out_root = _admission_spool_roots(config)
         ensure_runs(database)
         with run_scope(chosen_id):
             raw = normalised.encode("utf-8", "surrogatepass")
@@ -1640,11 +1712,13 @@ async def admit_from_config(
                     key_id=services.key.key_id,
                 ),
             )
-            chosen_record = record if record is not None else doi_admission(database, normalised)
-            if chosen_record is None:
-                chosen_record = _record_from_verification(
-                    await services.acquire.verify_and_resolve(normalised)
+            chosen_record = (
+                record
+                if record is not None
+                else await _admission_record(
+                    database, normalised, services.acquire.verify_and_resolve
                 )
+            )
             store = ContentStore(prepare_data_directory(config.data_dir))
             outcome = await admit_local_pdf(
                 path,
@@ -1654,6 +1728,9 @@ async def admit_from_config(
                 record=chosen_record,
                 store=store,
                 audit=services.audit,
+                admit_root=admit_root,
+                out_root=out_root,
+                profile=config.profile,
             )
             if not outcome.refused:
                 outcome = replace(
@@ -1805,6 +1882,7 @@ async def admit_document(
     clock: Callable[[], float] = time.monotonic,
     sleep: Callable[[float], Awaitable[None]] = _sleep,
     cap: int = DEFAULT_CAPS.pdf_bytes,
+    profile: str | None = None,
 ) -> AdmissionOutcome:
     """The document admission lane, in the design's ten-step order.
 
@@ -1859,23 +1937,24 @@ async def admit_document(
             pass
         spool.write_bytes_atomic(paths.admit / _PARSE_PDF_NAME, blob)
         try:
-            _sidecar, markdown = await _parser_sidecar(
-                paths,
-                publication_id=publication_id,
-                pdf_sha256=digest,
-                pdf_bytes=len(blob),
-                deadline_s=deadline_s,
-                poll_interval_s=poll_interval_s,
-                clock=clock,
-                sleep=sleep,
-            )
+            with parser_launch(profile, admit_root=admit_root, out_root=out_root):
+                _sidecar, markdown = await _parser_sidecar(
+                    paths,
+                    publication_id=publication_id,
+                    pdf_sha256=digest,
+                    pdf_bytes=len(blob),
+                    deadline_s=deadline_s,
+                    poll_interval_s=poll_interval_s,
+                    clock=clock,
+                    sleep=sleep,
+                )
         except _ParseFault as fault:
             return _admission_refusal(fault.reason_code, len(blob), audit)
         try:
-            parser_title, parser_abstract = _canonical_parser_digests(markdown)
+            parser_titles, parser_abstract = _canonical_parser_digests(markdown)
         except UnicodeDecodeError:
             return _admission_refusal("parser_failed", len(blob), audit)
-        if parser_title != manifest.title_sha256:
+        if manifest.title_sha256 not in parser_titles:
             return _admission_refusal("document_title_mismatch", len(blob), audit)
         if parser_abstract != manifest.abstract_sha256:
             return _admission_refusal("document_abstract_mismatch", len(blob), audit)
@@ -2003,6 +2082,7 @@ async def admit_document_from_config(
                 audit=services.audit,
                 admit_root=admit_root,
                 out_root=out_root,
+                profile=config.profile,
             )
             finish_run(
                 database,
@@ -2489,6 +2569,7 @@ class _OntologyStage:
             audit=self.audit,
             extraction=outcome.extraction,
             sink=_VocabularySink(self.state),
+            unit_equivalences=M3Profile.from_package().unit_equivalents,
             clock=self.clock,
         )
         return await core.run(context)
@@ -2753,7 +2834,7 @@ class _PublishedAdmissionStage:
 
 
 class _PipelineRecord:
-    """The stage machine's record seat: write the stage row and advance the publication row.
+    """The stage machine's record hook: write the stage row and advance the publication row.
 
     The rows the core stages deliver through their sinks are the facts that advance the row;
     this class owns none of them. A failed row enters the synchronous failure path
@@ -2772,6 +2853,10 @@ class _PipelineRecord:
         self._database = database
         self._graph_store = graph_store
         self._delete_points = delete_points
+        # A publication can be re-run (the same id reached a later stage in an earlier run). The
+        # stage table is keyed by (publication, stage) with no run column, so a row this run never
+        # reaches would otherwise be read as this run's outcome (FU-M3-121).
+        clear_stages_for_publication(database, state.publication.publication_id)
 
     def __call__(self, row: StageRow) -> None:
         write_stage(self._database, row)
@@ -3031,6 +3116,7 @@ async def run_pipeline(
     out_root: Path = spool.SPOOL_OUT,
     poll_interval_s: float = spool.POLL_INTERVAL_S,
     deadline_s: float = spool.ENGINE_DEADLINE_S,
+    profile: str | None = None,
 ) -> PipelineOutcome:
     """Wire every stage in pipeline order for one publication and return the run's outcome.
 
@@ -3039,7 +3125,7 @@ async def run_pipeline(
     eight historical evidence instruments that are records of past runs); it now admits two kinds.
 
     The publication row is created ``staged`` (or resumed from a non-committed row) and advanced
-    by the stage machine's record seat. The stages run under ``pass_scope`` so the ingestion
+    by the stage machine's record hook. The stages run under ``pass_scope`` so the ingestion
     calls see the run's own pass. A stage that fails enters the synchronous failure path: its
     graph is dropped, the publication's points are deleted and the row is ``abandoned`` — no
     partial publish outlives the run. The stage rows, the per-stage split and the run document
@@ -3101,6 +3187,7 @@ async def run_pipeline(
     if path is not None:
         admission: Stage = AdmissionStage(
             store=services.store,
+            profile=profile,
             path=path,
             record=doi_admission(database, inbox_job.doi),
             audit=services.audit,
@@ -3120,6 +3207,7 @@ async def run_pipeline(
             out_root=out_root,
             poll_interval_s=poll_interval_s,
             deadline_s=deadline_s,
+            profile=profile,
             sink=_ParseSink(state),
         ),
         "transcribe": _TranscribeStage(

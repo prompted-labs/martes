@@ -1,4 +1,4 @@
-"""S-75 (DoD 8): the hazards limbs and the alert forced crossings (plan S-53b).
+"""The hazards limbs and the alert forced crossings.
 
 **Hazards** (``S-75.hazards``). ``leg_hazard_base_run`` and ``leg_hazard_mode_run`` each run one
 real triage in the test-runner container (``leaks.triage_report``: the call ``martes triage``

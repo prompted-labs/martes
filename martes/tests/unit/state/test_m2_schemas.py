@@ -1,4 +1,4 @@
-"""The M2 state schemas (plan S-96; manifest C1, C2, C6).
+"""The M2 state schemas.
 
 ``runs`` v2 admits the ``ingest`` mode and still refuses an unknown one; a v1 data directory
 is refused with ``SchemaMismatch`` — the refusal is the point, so the v1 directory is
@@ -230,8 +230,8 @@ def test_the_brief_and_inbox_components_create_at_their_versions(database: Datab
         "SELECT component, version FROM schema_versions"
         " WHERE component IN ('briefs', 'inbox_jobs') ORDER BY component"
     )
-    # amendment 12 §3 moved the inbox component 1 -> 2 with digest_source + attestation; S63
-    # moved it 2 -> 3 with the document-origin columns.
+    # The inbox component moved 1 -> 2 with digest_source + attestation; S63 moved it 2 -> 3
+    # with the document-origin columns.
     assert rows == [("briefs", 1), ("inbox_jobs", 3)]
 
     ensure_brief_schema(database)  # idempotent

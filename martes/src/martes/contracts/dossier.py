@@ -1,7 +1,7 @@
 """``Dossier`` and ``HazardEvaluation``: the per-candidate evidence object (design C-15, C-21).
 
 A dossier is built only from evidence ids. Every candidate carries a hazard evaluation record:
-a candidate with no record is a failure, not a silent pass (DoD 8), so the record is a required
+a candidate with no record is a failure, not a silent pass, so the record is a required
 field of the dossier and ``missing_fields`` is always present.
 
 ``HazardEvaluation`` has its own contract id because the hazard stage writes it on its own

@@ -1,6 +1,4 @@
-"""The canary-only environment, the N3-6 runner credential rule and the ephemeral keys.
-
-Plan S-12b; ``G2_security_consult.md`` § 1 (N3-6) and C3, C5; plan A10; G1 card DoD 1.
+"""The canary-only environment, the runner credential rule and the ephemeral keys.
 
 **Canary values.** PT-0's fixture gives every credential a canary value (design PT-0: "canary
 values for every credential (T-5) plus ``LOGFIRE_API_KEY``"). ``CanaryEnvironment.generate``
@@ -8,23 +6,23 @@ makes one per name in ``CANARY_CREDENTIALS``: the prefix ``CANARY-`` and 40 rand
 characters, all distinct, each passing C-01's length-and-placeholder rule. They exist in memory
 only; ``repr`` shows names, never values.
 
-**Ephemeral keys (A10; C3).** The Qdrant key and the audit key of a proving session are the
+**Ephemeral keys.** The Qdrant key and the audit key of a proving session are the
 canary values of ``MARTES_QDRANT_KEY`` and ``MARTES_AUDIT_KEY``: generated in memory here, and
 recorded only as key ids (``key_ids``). Every key the runner generates carries the ``CANARY-``
-prefix, so any session's environment also satisfies the N3-6 rule below.
+prefix, so any session's environment also satisfies the runner credential rule below.
 
 The audit canary is the key of the runner process's own chains (``ProvingSession.audit_writer``;
-read them with ``audit_key()``). ``MARTES_AUDIT_KEY`` is retired as an engine input (S-41, NQ-7):
+read them with ``audit_key()``). ``MARTES_AUDIT_KEY`` is retired as an engine input (S-41):
 an engine container takes its key only from its ``audit.key_file``, which martes generates into
 the session's temporary key file (``ProvingSession.audit_key_file``), so the canary reaches a
 container as an ignored, redacted stray and never as the key.
 
-**The runner credential rule (N3-6).** ``require_canary_environment`` refuses if any credential
+**The runner credential rule.** ``require_canary_environment`` refuses if any credential
 variable present in an environment has a value that does not start with ``CANARY-`` (an empty
-value fails too), or if ``MARTES_SECRETS_FILE`` is set at all (C5: PT-0 runs with it unset, so
+value fails too), or if ``MARTES_SECRETS_FILE`` is set at all (PT-0 runs with it unset, so
 the real secrets file is never loaded). The refusal names the variable, never its value.
 
-The credential variables checked are the G1 credential set (C-01's ``CREDENTIAL_SET``), plus
+The credential variables checked are the credential set (C-01's ``CREDENTIAL_SET``), plus
 ``LOGFIRE_API_KEY`` (the SDK fallback C-23 clears), plus C-23's exact-value registry variables,
 plus the credential variables the M0 stack's libraries read on their own
 (``THIRD_PARTY_CREDENTIALS``). A broad suffix rule (every ``*_KEY``) is deliberately not used:
@@ -84,7 +82,7 @@ THIRD_PARTY_CREDENTIALS: Final = frozenset(
 )
 
 CANARY_CREDENTIALS: Final[tuple[str, ...]] = (*CREDENTIAL_SET, LOGFIRE_API_KEY)
-"""Every name PT-0 gives a canary value: the G1 credential set plus ``LOGFIRE_API_KEY``."""
+"""Every name PT-0 gives a canary value: the credential set plus ``LOGFIRE_API_KEY``."""
 
 
 def _registry_variables() -> frozenset[str]:
@@ -108,7 +106,7 @@ def credential_values(environ: Mapping[str, str]) -> dict[str, str]:
 
 
 def require_canary_environment(environ: Mapping[str, str]) -> None:
-    """N3-6 and C5: refuse unless every credential value present is a ``CANARY-`` value and
+    """Refuse unless every credential value present is a ``CANARY-`` value and
     ``MARTES_SECRETS_FILE`` is unset. Names the first offending variable, never its value."""
     if SECRETS_FILE_VARIABLE in environ:
         raise RunnerRefused("secrets_file_set", SECRETS_FILE_VARIABLE)
@@ -140,7 +138,7 @@ def persisted_admin_key(state_root: Path) -> AuditKey:
     """The admin state's audit key, persisted at ``<state_root>/audit.key`` (S-70-h1).
 
     The S-70 admin state outlives one run, so its chain's key must too: a key regenerated per
-    session cannot verify an earlier session's rows (F-1, FU-M1-114). The key is provisioned and
+    session cannot verify an earlier session's rows (FU-M1-114). The key is provisioned and
     read through the product's own functions, so every refusal is the product's -- absolute path,
     0600 file in a 0700 directory, regular file, ``O_NOFOLLOW``, size, and not-inside-the-data-
     directory -- and none is re-implemented here. The S-70 drill is the only caller; S-18 and the
@@ -199,7 +197,7 @@ class CanaryEnvironment:
         return dict(self._values)
 
     def key_ids(self) -> dict[str, str]:
-        """The key ids of the two ephemeral keys: what a run record may hold (A10; C3)."""
+        """The key ids of the two ephemeral keys: what a run record may hold."""
         return {
             AUDIT_KEY: AuditKey(self._values[AUDIT_KEY]).key_id,
             QDRANT_KEY: qdrant_key_id(self._values[QDRANT_KEY]),

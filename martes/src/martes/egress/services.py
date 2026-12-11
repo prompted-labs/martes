@@ -1,4 +1,4 @@
-"""Thin ``service``-zone clients: Materials Project and OPTIMADE (plan S-05; design T-4).
+"""Thin ``service``-zone clients: Materials Project and OPTIMADE (design T-4).
 
 Each client owns one ``EgressTransport`` bound to its service, so every request it makes passes
 the zone rules. Each has an availability or credential check plus one query:
@@ -27,10 +27,10 @@ retries). Nothing here reads configuration: the key, the base URL and the policy
 A 5xx ``DependencyUnavailable`` carries ``redirect_followed``, read from the transport's
 ``REDIRECT_HOPS_EXTENSION``: ``False`` only for an int hop count of exactly 0; absent or anything
 else reads as followed (fail closed). ``info_probe_degraded`` and ``OptimadeClient.probe`` are the
-one place that evidence may become doctor's ``degraded`` (S-18/S-26 ruling 2.2-2.3; S-26 egress
-ruling (2)): an OPTIMADE ``/v1/info`` probe only. Everything else stays a hard failure.
+one place that evidence may become doctor's ``degraded``: an OPTIMADE ``/v1/info`` probe only.
+Everything else stays a hard failure.
 
-**M2 clients (plan S-93; seam manifest rows B1-B5).** Five further ``service``-zone clients --
+**M2 clients (seam manifest rows B1-B5).** Five further ``service``-zone clients --
 Brave Search API v1 ``web_search``, Crossref REST, OpenAlex, Unpaywall and the arXiv export API --
 follow the same pattern, each building **only its documented path and parameters** (a DOI entering
 a path is validated against the contract's shape first, so no path is assembled from raw caller
@@ -40,7 +40,7 @@ nomination), an OpenAlex ``429`` carries the provider's documented reason, and t
 runs under the machine-scoped rate budget's held lease (completion → start). No client stores
 provider result text, and the search exchange is bound with the request-derived taint for its
 whole call (``persist_text: never``), so the capture tool refuses it -- no proving run can promote
-a captured provider response (Brave ruling §2.2).
+a captured provider response.
 """
 
 from __future__ import annotations
@@ -654,7 +654,7 @@ class OptimadeClient:
 
 # ------------------------------------------------------------------ M2 external service clients
 
-# --- Brave Search API v1 web search (row B1; D15 §3) ---
+# --- Brave Search API v1 web search (row B1) ---
 BRAVE_SERVICE_ID: Final = "search"
 BRAVE_BASE_URL: Final = "https://api.search.brave.com"
 BRAVE_SEARCH_PATH: Final = "/res/v1/web/search"
@@ -671,7 +671,21 @@ CROSSREF_AGENCY_SUFFIX: Final = "/agency"
 # --- OpenAlex (row B3) ---
 OPENALEX_SERVICE_ID: Final = "openalex"
 OPENALEX_BASE_URL: Final = "https://api.openalex.org"
+# The one call shape the metering covers: a singleton work lookup. ``OpenAlexClient.work`` reads
+# each response's documented rate-limit cost header (``_rate_cost_usd``) into the client's
+# accumulator. A future list or search call has a different cost shape and must route its
+# response through the same meter, or a run's ``spend_used.openalex_usd`` silently reports zero
+# (or a partial sum) for calls it did make.
 OPENALEX_WORK_PREFIX: Final = "/works/doi:"
+# The documented rate-limit headers a response carries its cost in (help.openalex.org,
+# verified 2026-12-11): the request's USD charge, and its credit count as the fallback.
+OPENALEX_COST_USD_HEADER: Final = "x-ratelimit-cost-usd"
+OPENALEX_CREDITS_HEADER: Final = "x-ratelimit-credits-used"
+# One OpenAlex credit is **$0.0001**. ``x-ratelimit-credits-used`` is an integer credit count,
+# not USD, so the fallback multiplies by this value (help.openalex.org published rate table and
+# ``openapi.json``, 2026-12-11; a live capture pairs ``credits-used: 1`` with
+# ``cost-usd: 0.0001``). Reading the count 1:1 would overcount 10,000x.
+OPENALEX_CREDIT_USD: Final = 1e-4
 # The documented ``429`` reasons (help.openalex.org, verified 2026-12-03): the only reasons an
 # OpenAlex rate-limit error carries, so no arbitrary provider string enters a ``reason_code``.
 OPENALEX_RATE_REASONS: Final = frozenset(
@@ -918,7 +932,7 @@ class SearchResults:
 
     A result on a blocklisted host is dropped whole before these values exist; the provider's
     echo of the query is never read, and no provider-issued identifier is stored. Nothing on
-    one of these values enters a sink of the F-49 set (Brave ruling §3(b); amendment 2 §2).
+    one of these values enters a persisted sink (a row, a snapshot, a manifest or a log line).
     """
 
     query_id: str
@@ -926,11 +940,11 @@ class SearchResults:
 
 
 class BraveSearchClient:
-    """The Brave Search API v1 web-search client (``service`` zone ``search``; row B1; D15 §3).
+    """The Brave Search API v1 web-search client (``service`` zone ``search``; row B1).
 
     One GET of the documented endpoint with the query's vocabulary terms and the pinned request
     shape: ``count`` (1..20 documented) and ``offset`` (0..9 documented), ``extra_snippets`` and
-    ``text_decorations`` false (D15 §6.3 -- the request shape never widens). The endpoint is
+    ``text_decorations`` false (the request shape never widens). The endpoint is
     also documented for POST; the shipped service rules admit GET, so GET and these parameters
     only are built. No client reads configuration: the key is an input.
 
@@ -940,7 +954,7 @@ class BraveSearchClient:
 
     **The capture class is ``persist_text: never``**, bound as the request-derived taint for
     the whole exchange: the capture tool refuses every hop of a search call, so no proving run
-    can promote a captured provider response (Brave ruling §2.2; amendment 2 §9 item 9).
+    can promote a captured provider response.
     ``query.original``, Brave's echo of the query text, is never read -- the results are the
     provider's ``web.results``, hosted by the ``url`` each carries; a blocklisted host's result
     is dropped whole before the caller sees it.
@@ -1140,6 +1154,50 @@ def _rate_reason(response: httpx2.Response) -> str | None:
     return reason if isinstance(reason, str) and reason in OPENALEX_RATE_REASONS else None
 
 
+def _openalex_abstract(index: object) -> str | None:
+    """OpenAlex's ``abstract_inverted_index`` rebuilt as text, or ``None`` when absent.
+
+    The index maps each word to its positions. Only the canonical token multiset is hashed
+    (``contracts/_canonical.py``), so the rebuilt word order does not affect the digest.
+    """
+    if not isinstance(index, dict):
+        return None
+    positions: dict[int, str] = {}
+    for word, spots in index.items():
+        if not isinstance(word, str) or not isinstance(spots, list):
+            continue
+        for spot in spots:
+            if isinstance(spot, int):
+                positions[spot] = word
+    return " ".join(positions[key] for key in sorted(positions)) or None
+
+
+def _rate_cost_usd(headers: Mapping[str, str]) -> float | None:
+    """One response's USD cost from the documented rate-limit headers, or ``None``.
+
+    ``x-ratelimit-cost-usd`` is read first as USD. When it is absent or unusable, the fallback
+    reads ``x-ratelimit-credits-used`` -- an integer credit **count**, not USD -- and converts it
+    at ``OPENALEX_CREDIT_USD`` (``1e-4`` USD per credit); a 1:1 read would overcount 10,000x. A
+    value that is absent, unparseable, negative or non-finite from **both** headers yields
+    ``None`` so the caller preserves its accumulator: an unusable header never resets the meter
+    and never raises.
+    """
+    for name, multiplier in (
+        (OPENALEX_COST_USD_HEADER, 1.0),
+        (OPENALEX_CREDITS_HEADER, OPENALEX_CREDIT_USD),
+    ):
+        raw = headers.get(name)
+        if raw is None:
+            continue
+        try:
+            value = float(raw)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(value) and value >= 0.0:
+            return value * multiplier
+    return None
+
+
 class OpenAlexClient:
     """The OpenAlex work client (``service`` zone ``openalex``; row B3).
 
@@ -1156,12 +1214,19 @@ class OpenAlexClient:
     encounter order and the best location's landing URL last only when its best carries no
     file; ``is_oa: false`` is skipped and chosen URLs are deduped. ``location`` is the first
     ordered location, with the host derived from each returned URL.
+
+    **Cost metering.** ``openalex_usd`` accumulates the per-request USD each ``work`` response
+    reports in ``x-ratelimit-cost-usd`` (falling back to ``x-ratelimit-credits-used`` -- an
+    integer credit count -- converted to USD at ``OPENALEX_CREDIT_USD``, ``1e-4``). Only the
+    singleton ``work`` call shape is metered (``OPENALEX_WORK_PREFIX``): a future list or search
+    call must read its response through the same meter or the run silently under-reports.
     """
 
     def __init__(self, *, policy: EgressPolicy, audit: AuditWriter, api_key: str) -> None:
         if not isinstance(api_key, str) or not api_key or not api_key.isascii():
             raise EgressPolicyInvalid("openalex_key_invalid")
         self._key = api_key
+        self._openalex_usd = 0.0
         self._transport = EgressTransport(
             policy=policy, zone=ServiceZone(OPENALEX_SERVICE_ID), audit=audit
         )
@@ -1171,6 +1236,15 @@ class OpenAlexClient:
     def transport(self) -> EgressTransport:
         return self._transport
 
+    @property
+    def openalex_usd(self) -> float:
+        """The run's accumulated OpenAlex USD, read from each ``work`` response's cost header.
+
+        A singleton-only run whose responses carry no cost stays ``0.0``; an absent or unusable
+        header preserves the accumulated value (``_rate_cost_usd`` returns ``None``).
+        """
+        return self._openalex_usd
+
     async def work(self, doi: str) -> OpenAlexWork | None:
         """The work record of ``/works/doi:{doi}``: its verification facts and ordered
         locations."""
@@ -1179,6 +1253,9 @@ class OpenAlexClient:
             f"{OPENALEX_WORK_PREFIX}{validated}",
             headers={"Authorization": f"Bearer {self._key}"},
         )
+        cost = _rate_cost_usd(response.headers)
+        if cost is not None:
+            self._openalex_usd += cost
         if response.status_code == 429:
             raise DependencyRateLimited(
                 OPENALEX_SERVICE_ID, _rate_reason(response) or "dependency_rate_limited"
@@ -1187,12 +1264,23 @@ class OpenAlexClient:
             return None
         body = _json_object(OPENALEX_SERVICE_ID, response)
         access = body.get("open_access")
+        # The two digests are canonicalised here, exactly as the Crossref client does, so the
+        # admission compare has a provider-independent title/abstract even when Crossref is
+        # unreachable or unconfigured. No provider text leaves
+        # this method: only the digests are carried.
+        title = body.get("title")
+        if not isinstance(title, str) or not title.strip():
+            title = body.get("display_name")
         record = DoiRecord(
             doi=validated,
             verified_by="openalex",
             oa_status=_oa_status(
                 access.get("oa_status") if isinstance(access, dict) else None,
                 OPENALEX_SERVICE_ID,
+            ),
+            title_sha256=canonical_digest(title if isinstance(title, str) else None),
+            abstract_sha256=canonical_digest(
+                _openalex_abstract(body.get("abstract_inverted_index"))
             ),
         )
         locations = self._locations(body)
@@ -1333,7 +1421,7 @@ class ArxivClient:
     the response and its parse, the lease released only once the result is in hand or the
     exchange failed -- so the budget measures the ToU's completion → start interval exactly
     and admits at most one request in flight (``MachineRateBudget``; the cross-machine half of
-    the ToU is disclosed, not claimed -- amendment 1 §2.4). Wait too long for the budget and
+    the ToU is disclosed, not claimed). Wait too long for the budget and
     the exchange never starts: ``DependencyRateLimited``.
 
     The PDF link returned is **the URL the Atom response carried** (``title="pdf"``, in entry

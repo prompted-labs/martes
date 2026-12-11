@@ -1,6 +1,6 @@
 """``martes config show`` and the CLI start sequence, end to end in a child interpreter (S-04).
 
-Pinned by plan S-04: ``config show`` prints layer provenance, credential presence only and the
+Pinned here: ``config show`` prints layer provenance, credential presence only and the
 effective policy hash; a refused variable refuses startup naming the variable, never its value;
 the audit key is not an environment credential (``MARTES_AUDIT_KEY`` is retired; the key comes
 from ``audit.key_file``), so a weak or absent variable never refuses a start. Amendment 2:
@@ -85,7 +85,7 @@ def test_config_show_prints_provenance_presence_and_policy_hash(tmp_path: Path) 
             if isinstance(value, str):
                 assert "CANARY-" not in value
     keys = _key_records(result)
-    # The two absent_unset probe keys (S-83; Q-13) are the named exception: the package ships
+    # The two absent_unset probe keys (S-83) are the named exception: the package ships
     # neither value, so while no layer has set one, snapshot entries carry no key record and
     # config show prints nothing for it. The operator question they raise -- was the
     # cold-load reference supplied? -- is answered where it belongs, by doctor reading the
@@ -107,6 +107,34 @@ def test_config_show_prints_provenance_presence_and_policy_hash(tmp_path: Path) 
     assert result.logs() == []
 
 
+def test_the_site_flag_selects_the_named_layer_over_the_sources_argument(tmp_path: Path) -> None:
+    # The child passes ``sources`` with its own site path; an explicit flag must win, so a host
+    # without a writable ``/etc/martes`` can name the file it has.
+    default_site = _container_site(tmp_path) + "[log]\nbackups = 3\n"
+    flag_site = tmp_path / "flag_site.toml"
+    flag_site.write_text(_container_site(tmp_path) + "[log]\nbackups = 7\n", encoding="utf-8")
+
+    result = run_cli(
+        tmp_path,
+        ["--site", str(flag_site), "config", "show"],
+        environ=_container_env(),
+        site=default_site,
+    )
+
+    assert result.returncode == 0
+    _assert_conforming(result)
+    assert _key_records(result)["log.backups"]["value"] == 7
+
+
+def test_the_site_flag_without_a_value_is_a_usage_error(tmp_path: Path) -> None:
+    result = run_cli(tmp_path, ["--site"], environ=_container_env())
+
+    assert result.returncode != 0
+    _assert_conforming(result)
+    (fields,) = [r["fields"] for r in result.results() if r.get("command") == "usage"]
+    assert fields["reason_code"] == "argument_unknown"
+
+
 def test_summary_reports_no_site_extension_by_default(tmp_path: Path) -> None:
     result = run_cli(
         tmp_path, ["config", "show"], environ=_container_env(), site=_container_site(tmp_path)
@@ -117,7 +145,7 @@ def test_summary_reports_no_site_extension_by_default(tmp_path: Path) -> None:
 
 
 def test_summary_counts_site_blocklist_hosts_as_applied(tmp_path: Path) -> None:
-    # The M0 gap V14-07 named is closed (S-91: the `web`/`acquire` zones enforce the
+    # The M0 gap is closed (S-91: the `web`/`acquire` zones enforce the
     # blocklist), so config show names the member as extended, shows the applied count under
     # site_added_count, and the unapplied fields stay in shape and read zero.
     site = _container_site(tmp_path) + '[egress]\nblocklist = ["blocked.example.org"]\n'
@@ -311,7 +339,7 @@ def test_help_lists_only_working_commands(tmp_path: Path, argv: list[str]) -> No
     _assert_conforming(result)
     (record,) = result.results()
     assert record["command"] == "help"
-    # The command list is the working set: no ``ask``, ``review`` (M1 DoD 9; M2 C-25 adds
+    # The command list is the working set: no ``ask``, ``review`` (M2 C-25 adds
     # ``ingest``, which is a working command and therefore belongs in the exact set).
     assert record["fields"]["commands"] == (
         "audit verify, config show, doctor, eval, ingest, triage"

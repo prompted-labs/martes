@@ -33,6 +33,9 @@ from martes.policy.data import (
 
 FIXTURE = Path(__file__).parent / "fixture_data"
 
+# The gate texts exit 2; ``classifier_unavailable`` exits 3; the ask answer outcome exits 0.
+REFUSAL_EXIT_CODES = {"classifier_unavailable": 3, "refusal.insufficient_evidence": 0}
+
 
 def _copy(tmp_path: Path) -> Path:
     root = tmp_path / "policy_data"
@@ -92,11 +95,11 @@ def test_the_toy_tree_loads_rules_in_the_documented_file_order(tmp_path: Path) -
     }
 
 
-def test_the_nine_refusals_have_their_exit_codes_and_the_file_bytes_as_text(tmp_path: Path) -> None:
+def test_the_refusals_have_their_exit_codes_and_the_file_bytes_as_text(tmp_path: Path) -> None:
     data = load_policy_data(_copy(tmp_path))
     assert set(data.refusals) == set(REFUSAL_IDS) | set(RESERVED_REFUSAL_IDS)
     for refusal_id, entry in data.refusals.items():
-        expected = 3 if refusal_id == "classifier_unavailable" else 2
+        expected = REFUSAL_EXIT_CODES.get(refusal_id, 2)
         assert entry.exit_code == expected
         file_name = refusal_id + ".txt"
         assert entry.text == (FIXTURE / "refusals" / file_name).read_bytes().decode("utf-8")
@@ -503,7 +506,7 @@ def test_the_shipped_policy_data_loads_and_is_well_formed() -> None:
     assert all("," not in i and 0 < len(i) <= 64 for i in ids)
     categories = {r.category for r in data.rules}
     assert categories <= set(REFUSAL_IDS_TO_CATEGORIES)
-    # layer 1 covers all seven refusing categories (driver ruling on S36P-12, FORMAT.md)
+    # layer 1 covers all seven refusing categories (FORMAT.md)
     assert categories == set(REFUSAL_IDS_TO_CATEGORIES)
     checks = set(m1_vocabulary("layer1_check"))
     assert {r.check for r in data.rules} <= checks
@@ -530,7 +533,7 @@ def test_the_shipped_refusal_texts_meet_amendment_1_section_1_2() -> None:
         assert not any(ch in text for ch in "{}<>\"'`[]\\"), refusal_id
         assert not any(ch.isdigit() for ch in text), refusal_id
         assert "L1-" not in text, refusal_id
-        assert entry.exit_code == (3 if refusal_id == "classifier_unavailable" else 2)
+        assert entry.exit_code == REFUSAL_EXIT_CODES.get(refusal_id, 2)
     for refusal_id in REFUSAL_IDS:
         text = texts[refusal_id].text.lower()
         assert "martes" in text and "evidence" in text, refusal_id  # what martes does instead

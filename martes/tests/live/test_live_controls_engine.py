@@ -1,4 +1,4 @@
-"""F-37, F-43 and F-44: the engine-side controls on the S-17 lane (plan S-13).
+"""F-37, F-43 and F-44: the engine-side controls on the S-17 lane.
 
 Every case runs real engine containers on the compose definition, canary credentials only
 (``MARTES_SEARCH_KEY`` as the leak canary). The judges are pure functions in

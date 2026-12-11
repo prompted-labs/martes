@@ -1,4 +1,4 @@
-"""The named errors C-19 defines itself (design T-4 "Named errors"; plan S-47).
+"""The named errors C-19 defines itself (design T-4 "Named errors").
 
 ``SpendCapReached`` is the one: the spend ceiling of a run was reached before a remote call that
 still had to be made (exit 7). Its message is fixed and carries no number, tag or request value.

@@ -1,4 +1,4 @@
-"""``agents.ingestion``: the M3 ingestion roles' one call site (design §B.6.5; plan S11).
+"""``agents.ingestion``: the M3 ingestion roles' one call site (design §B.6.5).
 
 M3's four ingestion roles — ``transcribe``, ``extract``, ``claimify_select``,
 ``claimify_decompose`` — each hold exactly their one output tool (C-03; S10b). Design §B.6.5

@@ -155,7 +155,7 @@ def _declines(result: Any) -> dict[str, int]:
 def test_words_at_one_baseline_regroup_and_two_rows_join_with_content_intact() -> None:
     """Mutation: refuse every pair (``_join_reason`` returns ``leading``) -> no join, box not union.
 
-    DoD 5(i)'s material+value+unit content (``85 mAh g-1`` at ``0.1 degC``) must survive the
+    The material+value+unit content (``85 mAh g-1`` at ``0.1 degC``) must survive the
     join as one sentence, and the sentence's box must be the union of exactly the two row boxes.
     """
     first = (72.0, 100.0, 300.0, 112.0)
@@ -756,8 +756,8 @@ def test_the_title_and_abstract_control_reads_capture_lines_in_raw_order(tmp_pat
 # Test 15 -- the 7a C17 controls survive the joined model
 # --------------------------------------------------------------------------------------------
 
-# G1 amendment 7a, C17: the line-per-sentence tests named by the amendment. None may be deleted
-# or skipped; each still pins a fact the joined model must not move.
+# C17: the line-per-sentence tests. None may be deleted or skipped; each still pins a fact the
+# joined model must not move.
 C17_TESTS: tuple[tuple[str, str], ...] = (
     ("tests/unit/parse/test_worker_pure.py", "test_span_id_is_recomputable_and_shaped_like_an_id"),
     (

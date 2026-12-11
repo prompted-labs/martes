@@ -1,12 +1,14 @@
 """Contract registry: every shape present, versioned, immutable and closed (S-07, S-88, M3).
 
-M3 moves the registry from 11 LLM contracts / 8 records to **13 / 21** (design §D.2, round 3 §9):
+M3 moves the registry from 11 LLM contracts / 8 records to **13 / 21** (design §D.2):
 eleven new record contracts, two promoted records, ``claim_selection/2`` and
 ``vocabulary_reply/1`` — LLM-role contracts, not records — plus the two open-vocabulary records
 ``paper_vocabulary/1`` and ``term_mapping/1``. V14j (D1) adds ``extraction_reply/1``, the
 extraction stage's compact content-only reply, taking the count to **14 / 21**. V14n adds the
 ontology stage's two half replies ``vocabulary_terms/1`` and ``vocabulary_assertions/1``, taking
-the LLM count to **16 / 21**. The counts are
+the LLM count to **16 / 21**. M4 adds ``answer/1`` and swaps ``query_spec/2`` in for ``/1``
+(a prompt can produce ``/2`` only), taking the LLM count to **17**, and nine records (query-time
+fusion), taking the record count to **30**. The counts are
 asserted against the sets above them, so a registry edit that forgets a module fails here rather
 than passing on a count alone.
 """
@@ -27,7 +29,9 @@ PUB = "pub_" + "a" * 32
 TS = "2026-12-06T00:00:00Z"
 
 EXPECTED = {
-    "martes.query_spec/1": ("query_spec", "QuerySpec"),
+    # M4: ``/2`` replaces ``/1`` in ``CONTRACTS`` — a prompt can produce ``/2`` only.
+    # ``QuerySpec``/``/1`` stay in the module for reading old documents (a reader concern).
+    "martes.query_spec/2": ("query_spec", "QuerySpecV2"),
     "martes.write_up/1": ("write_up", "WriteUp"),
     "martes.transcription/0": ("transcription", "Transcription"),
     "martes.crop_check/0": ("crop_check", "CropCheck"),
@@ -54,6 +58,8 @@ EXPECTED = {
     # content only, by stage-global short sentence id; code supplies every id, quote and source
     # and builds the unchanged `martes.extraction/2` record.
     "martes.extraction_reply/1": ("extraction_reply", "ExtractionReply"),
+    # M4: the tool-less structured answer call's output (``martes.answer/1``).
+    "martes.answer/1": ("answer", "Answer"),
 }
 
 RECORDS = {
@@ -80,10 +86,21 @@ RECORDS = {
     "martes.ingest_result/2": ("ingest_result", "IngestResult"),
     "martes.shacl_report/1": ("shacl_report", "ShaclReport"),
     "martes.parse_job/1": ("parse_job", "ParseJob"),
-    # M3 open vocabulary (round 3 §2): one record carrying two immutable documents, and the
+    # M3 open vocabulary: one record carrying two immutable documents, and the
     # append-only mapping entry (a state table plus audit rows, with no CAS object).
     "martes.paper_vocabulary/1": ("paper_vocabulary", "PaperVocabulary"),
     "martes.term_mapping/1": ("term_mapping", "TermMapping"),
+    # M4 (query-time fusion): nine records martes writes; the answer, nomination, fusion-policy
+    # and query-spec/2 contracts are elsewhere (LLM outputs or shipped data, not run records).
+    "martes.coverage/1": ("coverage", "Coverage"),
+    "martes.paper_evidence/1": ("paper_evidence", "PaperEvidence"),
+    "martes.dossier/2": ("dossier_v2", "DossierV2"),
+    "martes.store_query/1": ("store_query", "StoreQuery"),
+    "martes.doi_outcome/1": ("doi_outcome", "DoiOutcome"),
+    "martes.retraction/1": ("retraction", "Retraction"),
+    "martes.review_decision/1": ("review_decision", "ReviewDecision"),
+    "martes.eval_verdict/1": ("eval_verdict", "EvalVerdict"),
+    "martes.result/3": ("result_v3", "MasterResultV3"),
 }
 
 # Round 4 §B.9.3: three shipped records diverge deliberately; exempt them, never rename.
@@ -91,6 +108,8 @@ EXEMPT_FROM_MODULE_EQUALITY: Final = {
     "martes.hazard_evaluation/1": "shares the dossier module; renaming moves a frozen M1 surface",
     "martes.result/2": "version-suffixed module for the v2 master result",
     "martes.inbox/2": "module names the record kind; the contract id names the surface",
+    "martes.dossier/2": "version-suffixed module for the fused dossier",
+    "martes.result/3": "version-suffixed module for the M4 master result",
 }
 
 # One minimal valid instance per M3 record, so registration is not confused with validation.
@@ -376,9 +395,9 @@ NEW_RECORDS: Final[dict[str, dict[str, Any]]] = {
 }
 
 
-def test_exactly_the_sixteen_llm_contracts_are_registered() -> None:
+def test_exactly_the_seventeen_llm_contracts_are_registered() -> None:
     assert set(CONTRACTS) == set(EXPECTED)
-    assert len(CONTRACTS) == 16 == len(EXPECTED)
+    assert len(CONTRACTS) == 17 == len(EXPECTED)
 
 
 def test_claim_selection_is_an_llm_contract_not_a_record() -> None:
@@ -388,7 +407,7 @@ def test_claim_selection_is_an_llm_contract_not_a_record() -> None:
 
 def test_records_are_registered_apart_from_the_llm_contracts() -> None:
     assert set(RECORD_CONTRACTS) == set(RECORDS)
-    assert len(RECORD_CONTRACTS) == 21 == len(RECORDS)
+    assert len(RECORD_CONTRACTS) == 30 == len(RECORDS)
     assert not set(RECORD_CONTRACTS) & set(CONTRACTS)
     for contract_id, (module_name, class_name) in RECORDS.items():
         module = importlib.import_module(f"martes.contracts.{module_name}")
@@ -406,11 +425,16 @@ def test_the_module_equality_exemptions_are_exactly_the_three_shipped_drifters()
         assert reason
 
 
+# A module that ships two versions records the second in ``CONTRACT_ID_V2``: the module's
+# primary ``CONTRACT_ID`` names the first version only (M4, ``query_spec``).
+SECOND_VERSIONS = {"martes.query_spec/2": "CONTRACT_ID_V2"}
+
+
 @pytest.mark.parametrize(("contract_id", "where"), EXPECTED.items())
 def test_each_module_records_its_version(contract_id: str, where: tuple[str, str]) -> None:
     module_name, class_name = where
     module = importlib.import_module(f"martes.contracts.{module_name}")
-    assert module.CONTRACT_ID == contract_id
+    assert getattr(module, SECOND_VERSIONS.get(contract_id, "CONTRACT_ID")) == contract_id
     assert CONTRACT_ID_PATTERN.match(contract_id)
     model = getattr(module, class_name)
     assert model.contract_id == contract_id

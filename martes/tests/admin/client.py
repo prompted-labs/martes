@@ -8,13 +8,13 @@ chat, embed, stop or unguarded delete, and its transport has no route for any of
 
 Protocol (T-4):
 
-Plus one composite, ``repoint`` (F-34 / A-25): make a tag **this run created** point at a
+Plus one composite, ``repoint``: make a tag **this run created** point at a
 fixed source's model under the same name. It is a guarded delete of that tag followed by an
 ordinary copy to the then-absent name, plus a chained ``test_tag_repointed`` row (old and new
 digest). An ordinary copy never names an existing destination: the transport's "a copy
 destination must be absent" rule holds for ``create_copy`` and ``repoint``.
 
-**The S-70 drill pair** (a recorded decision; the change record): ``create_drill_copy`` copies
+**The S-70 drill pair**: ``create_drill_copy`` copies
 ``qwen3:4b`` (and only it) to a test name; ``overwrite_repoint`` copies ``gpt-oss-safeguard:20b``
 (and only it) *onto* that name. ``/api/copy`` onto an existing name overwrites it, so the
 drill is two copies and, afterwards, one guarded delete: no delete in the middle. The overwrite is
@@ -143,7 +143,7 @@ _REMOTE_SUFFIXES: Final = (":cloud", "-cloud")
 def _require_read_only_source(
     listing: tuple[TagEntry, ...], source: str, temporary_digest: str
 ) -> None:
-    """The pre-use checks on the read-only re-point source (the change record), on one read.
+    """The pre-use checks on the read-only re-point source, on one read.
 
     A plain name (not a ``:cloud``/``-cloud`` form, not a temporary name), empty remote fields,
     a usable digest, and a digest that differs from both the embedding tag's and the temporary
@@ -212,7 +212,7 @@ class CleanupReport:
 
 @dataclass(frozen=True)
 class OrphanDeletion:
-    """One delete under the orphan rule (SEC-R4-02b): what was removed and what the chain holds.
+    """One delete under the orphan rule: what was removed and what the chain holds.
 
     ``decision`` is the orphan authorizer's verdict (``check_orphan_delete``), never
     ``check_delete``'s. ``digest`` is the digest the live listing carried. ``audit_recorded`` is
@@ -220,7 +220,7 @@ class OrphanDeletion:
     not be written -- the K2-over-K1 state refuses every append at the tail check. In that case
     ``record_reason_code`` names why, and the delete is **less** audited than a normal delete:
     the caller must persist ``tag_name`` and ``digest`` to a durable artifact, never describe it
-    as recorded (D18 §1.6; G2 delta-17 §2.4).
+    as recorded.
     """
 
     tag_name: str
@@ -264,7 +264,7 @@ class AdminClient:
         self._key = key
         self._writer = creation_writer(database, key)
         self._manifest_dir = manifest_dir
-        # Every compensating orphan delete this client carried out (F-2). The caller persists
+        # Every compensating orphan delete this client carried out. The caller persists
         # the entries to a durable artifact; they are not themselves the audit record.
         self._compensations: list[OrphanDeletion] = []
         transport = AdminTransport(
@@ -360,7 +360,7 @@ class AdminClient:
             raise AdminRefused("tag_name_exists")
         # ``leftover`` is the name the refusal reports. It stays set until the tag is proven
         # removed; a successful compensation clears it, so the caller is never told about a
-        # leftover that no longer exists (F-2; A-i limb 6).
+        # leftover that no longer exists.
         leftover: str | None = name
         try:
             response = self._send("POST", "/api/copy", {"source": source, "destination": name})
@@ -376,7 +376,7 @@ class AdminClient:
                     self._writer, run_id=self._run_id, tag_name=name, digest=created.digest
                 )
             except AdminRefused:
-                # F-2: the row could not be written after a 200 copy whose listing entry
+                # The row could not be written after a 200 copy whose listing entry
                 # exists. Compensate through the ORPHAN authorizer, never check_delete (which
                 # cannot pass a zero-row name), then re-raise the creation refusal.
                 compensation = self._compensate(name)
@@ -597,12 +597,12 @@ class AdminClient:
             return replace(decision, audit_recorded=False)
         return decision
 
-    # -- orphan delete (SEC-R4-02b) -------------------------------------------------------
+    # -- orphan delete -------------------------------------------------------
 
     def _delete_orphan(self, tag_name: str) -> OrphanDeletion:
         """Delete a zero-row name under the orphan rule. Reachable **only** when called by name.
 
-        This is the explicitly invoked routine of SEC-R4-02b -- ``cleanup_session`` and
+        This is the explicitly invoked orphan-delete routine --``cleanup_session`` and
         ``cleanup_leftovers`` never call it, so a stray manifest cannot trigger a delete. It
         re-reads the three facts at decision time (the manifests, the raw unfiltered chain names,
         the live listing) and asks ``check_orphan_delete``; the transport re-checks the same five

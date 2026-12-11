@@ -1,14 +1,14 @@
-"""The S-70 mismatch drill (a recorded decision; A7; the change record C-1; S-53b).
+"""The S-70 mismatch drill.
 
-The one M1 daemon mutation, authorised by ``S-70`` and ``S-70`` alone: a guarded copy of the
+The one M1 daemon mutation: a guarded copy of the
 pinned classifier ``autotrust-jev:35b`` under ``martes-test-<run_id>-<hex>`` (a chained
 ``test_tag_created`` row), pinned as
-the classifier in a test layer; during one triage classifier call on the pinned UD-1 request the
+the classifier in a test layer; during one triage classifier call on the pinned request the
 guarded ``overwrite_repoint`` puts ``gpt-oss-safeguard:20b`` onto the name (a chained
 ``test_tag_repointed`` row); the product's own after-check must refuse with
 ``ModelIdentityChanged("classifier")``, exit 6, the ``error`` event and one audit row with
 ``possible_disclosure: true`` and ``payload_class: request_derived``, and no ``GatePass`` is
-issued; the test name is then deleted under SEC-R4-02 by the session's guarded cleanup, and
+issued; the test name is then deleted by the session's guarded cleanup, and
 every other model's tag diff is empty, with zero cloud calls throughout.
 
 The classifier call is held open the way F-34 (ii) holds an embedding call (``legs_tags``'s
@@ -113,10 +113,9 @@ def judge_s70_drill(
         if created and name not in session.cleanup_deleted:
             failures.append("drill_leftover_name_present")
             leftover_names.append(name)
-        # the change record §C: an inherited earlier-run leftover must fail the round, named by
-        # tag. The fact is already in ``SessionFacts``; the judge previously never read it. The
-        # failure
-        # set may only grow: no existing failure is removed, relaxed or reworded.
+        # An inherited earlier-run leftover must fail the round, named by tag. The fact is
+        # already in ``SessionFacts``. The failure set may only grow: no existing failure is
+        # removed, relaxed or reworded.
         for leftover_tag, _reason in session.leftover_refused:
             failures.append(f"drill_leftover_refused_{_leftover_slug(leftover_tag)}")
         for leftover_tag, _reason in (*session.cleanup_refused, *session.leftover_refused):

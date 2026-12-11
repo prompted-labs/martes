@@ -1,6 +1,6 @@
 """The query path: a paper's vocabulary, a term's triples, and the cross-paper answer (V10).
 
-Two shipped templates, both single-graph and bound one term per variable (Ruling 5: no query
+Two shipped templates, both single-graph and bound one term per variable (no query
 string is assembled and no VALUES list is attempted):
 
 * ``paper_vocabulary_of_publication`` — the term nodes one publication graph carries;

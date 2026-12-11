@@ -1,4 +1,4 @@
-"""The model-assisted merge path (design §2.5; plan S12).
+"""The model-assisted merge path (design §2.5).
 
 A merge runs only on a deterministic failure, is anchored to the one exact key among its sources,
 records its rule/prompt/model provenance, and starts pending. Two different deterministic keys

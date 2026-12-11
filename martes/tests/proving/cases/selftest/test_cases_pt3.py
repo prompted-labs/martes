@@ -1,4 +1,4 @@
-"""Offline self-tests for the PT-3 judge and its two engine programs (plan S-13).
+"""Offline self-tests for the PT-3 judge and its two engine programs.
 
 The programs are loaded from their files, their network-facing names are replaced by fakes (a
 provider client, the zone HTTP client), and ``main`` runs for real, so the ``martes.result/1`` lines
@@ -284,7 +284,7 @@ RUNNING = observation_from(listing("running"))
 
 
 def clean_count(**over: Any) -> RealKeyCount:
-    """A counter result of the S28-02 shape (counts only)."""
+    """A counter result of the real-key count shape (counts only)."""
     base: dict[str, Any] = {
         "outcome": "counted",
         "matches": 0,
@@ -669,7 +669,7 @@ def test_the_m1_s67_case_runs_the_real_key_legs_with_both_receiver_looks() -> No
     assert '"--no-unpaywall"' in text
 
 
-# ------------------------------------------------------------ S28-02 (R1-02): receiver looks
+# ------------------------------------------------------------ receiver looks
 
 
 @pytest.mark.parametrize(

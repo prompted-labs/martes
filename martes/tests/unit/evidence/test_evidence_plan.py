@@ -1,4 +1,4 @@
-"""What the sources are asked, from a QuerySpec (plan S-43)."""
+"""What the sources are asked, from a QuerySpec."""
 
 from __future__ import annotations
 

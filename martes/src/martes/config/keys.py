@@ -6,7 +6,7 @@ The keys here are those M0 and M1 read; the rest of the B-8 table (``telemetry.c
 ``retention.*``) arrives with the milestones that read it. The protected set is in
 ``martes.config.protected``.
 
-M1 adds (plan S-38): ``rank.*`` and ``output.*`` (the four adjustable aspects of DoD 7),
+M1 adds: ``rank.*`` and ``output.*`` (the four adjustable aspects of ranking and output),
 ``hazards.list_path`` and ``hazards.mode.<preset>`` (both site layer only), ``alerts.*`` (pinned
 by S-31's ``obs/schema/m1_alerts.json``, read here so the data stays the one source),
 ``progress.*``, ``spend.*``, ``daemon.keep_alive``, ``daemon.classifier_timeout_seconds`` and
@@ -17,15 +17,15 @@ absent until measured).
 The keyed families (``rank.weights.<property_id>``, ``rank.missing_rule.<property_id>``,
 ``hazards.mode.<preset>``) are generated from the C-20 registry, so a property or preset the
 registry does not know is an unknown key (``ConfigInvalid``). The classifier call sends no
-``options`` and no ``think``: the head ignores sampler options (G1 amendment 6 section 2.2),
-so there is no such key, and ``options.json`` is removed entirely (plan amendment 5 S-38r).
+``options`` and no ``think``: the head ignores sampler options,
+so there is no such key, and ``options.json`` is removed entirely.
 The classifier's designation is ``models.classifier.tag`` plus its pinned digest
-``models.classifier.digest`` (the 35b tag and full digest G1 amendment 6 section 2.1 records).
+``models.classifier.digest`` (the 35b tag and its full digest).
 
-M2 adds (plan S-90; D15 § 3): the eight ``search.*`` keys. ``search.provider`` and
-``search.api_version`` are pinned to the G2 ruling's values (``brave`` / ``v1``): a web-search
+M2 adds: the eight ``search.*`` keys. ``search.provider`` and
+``search.api_version`` are pinned to the shipped values (``brave`` / ``v1``): a web-search
 provider or API version is a seam decision, not a config choice. ``search.extra_snippets`` and
-``search.text_decorations`` are pinned false (D15 § 6.3): the request shape never widens, and
+``search.text_decorations`` are pinned false: the request shape never widens, and
 more provider text is more to drop whole. All eight are site layer only: the search surface is
 provider-facing and spend-bearing, so neither the scientist nor a per-query flag may move it.
 
@@ -70,7 +70,7 @@ SITE_LAYER: Final = frozenset({"site"})
 SITE_AND_SCIENTIST: Final = frozenset({"site", "scientist"})
 SCIENTIST_LAYERS: Final = frozenset({"site", "scientist", "per_query"})
 
-# Roles of the one daemon (plan S-06 role registry). C-06 owns the registry; these are the
+# Roles of the one daemon (the role registry). C-06 owns the registry; these are the
 # names its configuration keys use.
 REMOTE_ROLES: Final = ("martes", "helpers", "ingestion")
 LOCAL_ROLES: Final = ("embedding", "classifier")
@@ -83,20 +83,20 @@ _PROFILES: Final = ("bare_host", "container")
 _TAG: Final = re.compile(r"[a-z0-9][a-z0-9._-]{0,127}(:[A-Za-z0-9._-]{1,64})?")
 _TOKEN: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:+-]{0,127}")
 _CONTAINER_DATA_DIR: Final = Path("/var/lib/martes")
-# The audit key file sits outside the chain's data directory (A10; NQ-7). In the container
-# profile it is the bind-mounted owner-only host file (NQ-11).
+# The audit key file sits outside the chain's data directory. In the container
+# profile it is the bind-mounted owner-only host file.
 _CONTAINER_AUDIT_KEY_FILE: Final = Path("/run/secrets/martes_audit_key")
 _OUTPUT_STYLES: Final = ("pi", "audit")
 _OUTPUT_FORMATS: Final = ("html", "md", "terminal")
 _OUTPUT_VERBOSITIES: Final = ("brief", "standard", "full")
 _HAZARD_MODES: Final = ("caveat", "exclude")
 _MISSING_RULES: Final = ("exclude", "penalize", "ignore")
-# A registered terminology map name (the per-query layer takes a name only, never a path: NQ-4).
+# A registered terminology map name (the per-query layer takes a name only, never a path).
 _NAME: Final = re.compile(r"[a-z][a-z0-9_-]{0,63}")
-# A daemon keep-alive duration. Zero would unload the model, which A-1/Q-A1-3 forbid, so the
+# A daemon keep-alive duration. Zero would unload the model, which is never allowed, so the
 # leading digit is 1 to 9 and a negative or zero form does not match.
 _DURATION: Final = re.compile(r"[1-9][0-9]{0,5}(s|m|h)")
-# A13: the classifier timeout is pinned at 60 s and never loosened, so the key may only tighten.
+# The classifier timeout is pinned at 60 s and never loosened, so the key may only tighten.
 CLASSIFIER_TIMEOUT_SECONDS: Final = 60
 
 
@@ -179,14 +179,21 @@ def _terminology(value: object) -> Value:
 
 
 def _terminology_name(value: object) -> Value:
-    """The per-query form: a registered name. A path would make the flag open a file (NQ-4)."""
+    """The per-query form: a registered name. A path would make the flag open a file."""
     if not isinstance(value, str) or _NAME.fullmatch(value) is None:
         raise ValueError("not a registered name")
     return value
 
 
+def _boolean(value: object) -> Value:
+    """A real boolean, true or false. A string, an integer (``0``, ``1``) or ``None`` is refused."""
+    if not isinstance(value, bool):
+        raise ValueError("not a boolean")
+    return value
+
+
 def _pinned_false(value: object) -> Value:
-    """A boolean pinned ``false`` (S-90; D15 § 6.3): the site may restate false, never enable."""
+    """A boolean pinned ``false``: the site may restate false, never enable."""
     if value is not False:
         raise ValueError("the value is pinned false")
     return False
@@ -205,7 +212,7 @@ def _positive_seconds(value: object) -> Value:
     """A finite duration above zero, in seconds.
 
     No upper bound is pinned: raising the configured budget past the package default is the
-    recorded operator decision the design names (round-4 design section 3.3).
+    recorded operator decision the design names.
     """
     if isinstance(value, bool) or not isinstance(value, int | float) or not math.isfinite(value):
         raise ValueError("not a positive duration")
@@ -314,7 +321,7 @@ def _m1_specs() -> list[KeySpec]:
         ),
     ]
     # The scientist and per-query layers set criteria weights and missing-value rules for the
-    # run. The hazard mode is site layer only (S-44 security consult, S44-02 option A): a mode a
+    # run. The hazard mode is site layer only: a mode a
     # scientist could set would let the scientist downgrade an exclude-class candidate, and it
     # has no per-query flag. A site sets it directly, so there is nothing to lock, and a scientist
     # or per-query attempt is refused as ``layer_not_permitted`` (``ConfigLocked``, exit 6).
@@ -346,7 +353,7 @@ def _keys() -> Mapping[str, KeySpec]:
         KeySpec("deployment.data_dir", None, _absolute_path, SITE_LAYER),
         KeySpec("daemon.gateway_address", None, _non_global_address, SITE_LAYER),
         KeySpec("daemon.expected_version", None, _pattern(_TOKEN), SITE_LAYER),
-        # The boot probe's two keys (S-83; G1 amendment 6 Q-13; round-4 design section 3.3).
+        # The boot probe's two keys (S-83).
         # Both are site layer only, and the package ships neither value: the probe defaults the
         # budget to its chosen 90 s margin and keeps the cold-load reference absent until it is
         # measured (the artifact then records "not_measured"), so both are ``absent_unset``.
@@ -365,27 +372,32 @@ def _keys() -> Mapping[str, KeySpec]:
             absent_unset=True,
         ),
     ]
-    # The M2 web-search keys (S-90; D15 § 3): provider and API version pinned to the G2
-    # ruling's values, the two provider-text controls pinned false (D15 § 6.3), the rest chosen
+    # The M2 web-search keys: provider and API version pinned to the shipped
+    # values, the two provider-text controls pinned false, the rest chosen
     # defaults. All eight site layer only; the credential itself is never a config key (it is
     # the MARTES_SEARCH_KEY environment variable, credentials.py).
     specs.extend(
         [
             KeySpec("search.provider", "brave", _enum(("brave",)), SITE_LAYER),
             KeySpec("search.api_version", "v1", _enum(("v1",)), SITE_LAYER),
-            # The Search plan's documented capacity is 50 requests/second (D15 § 3); the
+            # The Search plan's documented capacity is 50 requests/second; the
             # package default 1 sits well under it and the key cannot exceed the ceiling.
             KeySpec("search.rate_limit_rps", 1, _number(1, 50, integer=True), SITE_LAYER),
-            # The API's documented count bound is 20 (D15 § 9); the package default is 5.
+            # The API's documented count bound is 20; the package default is 5.
             KeySpec("search.max_results", 5, _number(1, 20, integer=True), SITE_LAYER),
             KeySpec("search.extra_snippets", False, _pinned_false, SITE_LAYER),
             KeySpec("search.text_decorations", False, _pinned_false, SITE_LAYER),
             # Per helper child: provider queries it may issue and result pages it may page
-            # through. Enforced in code, not in a prompt (the plan's S-97 vocabulary/caps rule).
+            # through. Enforced in code, not in a prompt (the vocabulary/caps rule).
             KeySpec("search.max_queries_per_child", 8, _number(1, integer=True), SITE_LAYER),
             KeySpec("search.max_pages_per_child", 5, _number(1, integer=True), SITE_LAYER),
         ]
     )
+    # Whether ``triage`` and ``ask`` may use the research arm (helper nomination, web search and
+    # paper acquisition). On by default; ``false`` leaves a property that no database or graph
+    # row answers as a gap with reason ``research_disabled``. Site layer only, like the other
+    # spend- and egress-bearing keys: the scientist and per-query layers cannot switch it.
+    specs.append(KeySpec("research.enabled", True, _boolean, SITE_LAYER))
     specs.extend(KeySpec(f"models.{role}.tag", None, _pattern(_TAG), SITE_LAYER) for role in ROLES)
     specs.extend(
         KeySpec(f"models.{role}.digest", None, _pattern(_TOKEN), SITE_LAYER) for role in LOCAL_ROLES

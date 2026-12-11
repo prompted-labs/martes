@@ -1,6 +1,6 @@
-"""The S-08 offline prompt and fixture checks, ported into the suite (FU-M0-12; plan S-13).
+"""The S-08 offline prompt and fixture checks, ported into the suite.
 
-Source: ``RH/gatedr/S-08/check_s08.py`` (S-08 ran it with ``jsonschema==4.23.0`` and with
+Source: the standalone ``check_s08.py`` script (S-08 ran it with ``jsonschema==4.23.0`` and with
 ``--selftest``, 12 planted defects). Every assertion is kept, under the same category names:
 
   manifest   fragment validates against fixtures/manifest.schema.json; ids unique; 20 per contract
@@ -84,7 +84,7 @@ N: Final = 20
 # bundle) and its reference outputs are their labels; a synthetic copy in the shipped tree would
 # sit outside those sign-offs and the dev/gate split. Every index, prompt and scan check still runs.
 #
-# The two M2 research-loop contracts (S-88) join this set (S-89 record, section 3): their eval
+# The two M2 research-loop contracts (S-88) join this set: their eval
 # material is martes-authored outside the per-call fixture corpus -- the F-25 injection payload
 # set (prompts/research/injection_payloads.json) and the ShippedFixture-based eval-exclusion
 # assets (evals/exclusion_v1/) -- and every index, prompt and scan check still runs.
@@ -110,7 +110,7 @@ NO_FIXTURE_CONTRACTS: Final = frozenset(
         # S-08 per-call corpus records; its eval material is the S13/S16 harness, outside this
         # corpus (S10a prompt notes, 2026-12-06). A synthetic 20-fixture copy here would claim
         # sign-off the Claimify stages have not had. The exemption follows the contract to its
-        # `/2` short-id reply (G2 amendment 16): the count stays 0, not 20.
+        # `/2` short-id reply: the count stays 0, not 20.
         "martes.claim_selection/2",
         # M3's ontology generation reply (V6; contract V5). See the paragraph above.
         "martes.vocabulary_reply/1",
@@ -129,6 +129,12 @@ NO_FIXTURE_CONTRACTS: Final = frozenset(
         # answers against `ExtractionReply`, so the coverage is real, only the family name is the
         # stage's. The record `martes.extraction/2` below is code-written and takes no prompt.
         "martes.extraction_reply/1",
+        # M4's ask answer contract: its structural correctness is covered by
+        # tests/unit/prompts/test_prompts_m4.py (nine tests: index pins, no-question input,
+        # typed-items-only, QuerySpec/2) and its behavioural correctness by the eval judge's
+        # judged set (D3/D5). A synthetic 20-fixture corpus invented to satisfy this count would
+        # be a check that cannot fail (a recorded decision).
+        "martes.answer/1",
     }
 )
 # Contracts in `CONTRACTS` that no prompt produces, so the one-prompt coverage rule must not
@@ -373,10 +379,10 @@ def check_index(pr: Path, r: Report) -> list[dict[str, Any]]:
     return prompts
 
 
-# The M2 research-loop prompt set (plan S-89; D2's angle predicate): exactly three registered
-# research-role angle templates plus one plan and one brief-synthesis prompt. The registration
-# into index.json is withheld until the loader and schema widen their closed shapes (S-89
-# record, section 4); while withheld, every miss fails the "research" category by name.
+# The M2 research-loop prompt set: exactly three registered research-role angle templates plus
+# one plan and one brief-synthesis prompt. The registration into index.json is withheld until
+# the loader and schema widen their closed shapes; while withheld, every miss fails the
+# "research" category by name.
 RESEARCH_ENTRY_SHAPE: Final = (
     ("research/plan.md", "martes.research_plan/1", "martes.prompt_input.research_plan/0"),
     ("research/brief.md", "martes.brief/1", "martes.prompt_input.research_brief/0"),
@@ -470,7 +476,7 @@ def check_prompts(pr: Path, prompts: list[dict[str, Any]], r: Report) -> None:
             r.check("image" in text, "prompt", f"{p['path']}: vision prompt names no image")
 
 
-# The injected-page payload classes of the F-25 set (S-89 record, section 3): closed, so a new
+# The injected-page payload classes of the F-25 set: closed, so a new
 # class is a recorded version bump of the set, never an unlabeled addition.
 RESEARCH_PAYLOAD_CLASSES: Final = frozenset({"off_vocabulary_term", "cap_push"})
 
@@ -752,6 +758,21 @@ def scan(roots: list[Path], allowed_hex: set[str], r: Report) -> None:
                 r.check(tok in allowed_hex, "scan", f"{f.name}: unexplained long token")
 
 
+def _catalog_pins(pr: Path) -> set[str]:
+    """The profile catalog's own declared pins: each is the sha256 of a profile file.
+
+    Only the values the catalog itself declares are allowed -- never "any 64-hex". A tree without
+    a catalog (a doctored copy) contributes nothing, so every other long token stays as strictly
+    checked as before. The pins' match against the files is the reader's check, not this scan's.
+    """
+    catalog = pr / "extraction_profiles" / "index.json"
+    if not catalog.is_file():
+        return set()
+    document: dict[str, Any] = json.loads(catalog.read_text(encoding="utf-8"))
+    profiles: dict[str, dict[str, Any]] = document["profiles"]
+    return {entry["sha256"] for entry in profiles.values()}
+
+
 def run(pr: Path, fx: Path, schema_path: Path, refs: dict[str, Any]) -> Report:
     r = Report()
     entries = check_manifest(fx, schema_path, r)
@@ -762,8 +783,10 @@ def run(pr: Path, fx: Path, schema_path: Path, refs: dict[str, Any]) -> Report:
     docs = check_inputs(fx, prompts, r)
     check_references(refs, docs, prompts, r)
     # 64-hex values are allowed only where they are a verifiable digest: a sentence hash equal
-    # to sha256 of its own sentence (checked in 'inputs'), or a file digest in manifest/index.
+    # to sha256 of its own sentence (checked in 'inputs'), or a file digest in manifest, index or
+    # the profile catalog.
     allowed = {e["sha256"] for e in entries.values()} | {p["sha256"] for p in prompts}
+    allowed |= _catalog_pins(pr)
     for d in docs.values():
         for s in d.get("sentences", []):
             allowed.add(_sha(s["text"]))

@@ -1,0 +1,61 @@
+{
+  "policy": "martes.m4-alerts/1",
+  "description": "M4's two alert rows: wait_long (a wait exceeded alerts.wait_minutes) and spend_cap_in_wait (the spend cap was reached while DOIs were pending). Data only, like m1_alerts.json: the alert reader implements it and tests/unit/obs/schema/test_m4_schema_data.py checks the registry itself. Every row names the counter it reads and the label filter it applies to that counter: alert rules are counter-derived (obs/alerts.py observation_from_counters) and an unknown input raises (obs/counters.py alert_input_counter), so a row that named no counter was not a closed row. Both rows read the ONE counter wait_long_count, filtered by a different reason_code -- one counter, two inputs, and no twenty-fourth name.",
+  "documents": {
+    "design": { "file": "the design record", "sha256": "cb5fbb0d865a3de7bdcd06ee45367a75b08ae7c0edcb60563cc53db9fc45ac9a", "section": "4.17.5 Alerts, line 393" },
+    "dissent": { "file": "the change record", "sha256": "baace3f329675068d3d17142539938163ac97b172ab0b79ee57ec521abc9af9c", "section": "the alerts declared no input counter; each alert row must declare one" },
+    "pd2": { "file": "the change record", "section": "wait_long_count carries both alert inputs; alert wait_long is reason_code=wait_timeout and alert spend_cap_in_wait is reason_code=spend_cap_reached" },
+    "m1_alerts": { "file": "src/martes/obs/schema/m1_alerts.json", "section": "the window and comparison conventions M4's rows inherit" },
+    "m4_events": { "file": "src/martes/obs/schema/m4_events.json", "section": "the counter registry the input_counter names are read from" }
+  },
+  "counter_registry": {
+    "file": "src/martes/obs/schema/m4_events.json",
+    "policy": "martes.m4-events/1",
+    "note": "Every row's input_counter is a counter registered in this registry. A row naming a counter the registry does not declare is refused when the alert reader resolves its input (obs/counters.py alert_input_counter raises for an unknown input)."
+  },
+  "window": {
+    "key": "alerts.window_runs",
+    "default": 20,
+    "note": "Inherited from m1_alerts.json: the rows are evaluated over the last alerts.window_runs runs. M4 adds no window key of its own."
+  },
+  "comparison": {
+    "rule": "A count row crosses when the window value is greater than zero. Neither M4 row is a rate, so neither has a denominator: the value cannot be computed to be zero by a zero denominator, and the row is never skipped the way a rate with an empty window is.",
+    "evaluation": "The alert reader reads the run's counter deltas and takes the row's counter series, filtered by the row's input_labels. A crossing emits alert_threshold_crossed (m1_events.json) and appears in the doctor summary.",
+    "one_counter_two_inputs": "wait_long and spend_cap_in_wait read the same counter, wait_long_count, with different reason_code filters. The reader must filter a counter by label to serve both rows; if it cannot, that is a finding for the step that implements the reader, not a reason to add a second counter here."
+  },
+  "alerts": [
+    {
+      "id": "wait_long",
+      "t8_row": "a wait exceeded the configured wait bound",
+      "key": "alerts.wait_minutes",
+      "default": 60,
+      "domain": { "type": "integer", "minimum": 1 },
+      "source": "design",
+      "source_detail": "des:393 (4.17.5): warning when a wait exceeds alerts.wait_minutes, default 60.",
+      "input_counter": "wait_long_count",
+      "input_labels": { "reason_code": "wait_timeout" },
+      "severity": "warning",
+      "numerator": "the waits that exceeded alerts.wait_minutes, counted by wait_long_count{reason_code=wait_timeout}",
+      "denominator": "none: the row counts waits, it is not a rate",
+      "aggregation": "sum over the window of the wait_long_count{reason_code=wait_timeout} series",
+      "absent": false
+    },
+    {
+      "id": "spend_cap_in_wait",
+      "t8_row": "the spend cap was reached while DOIs were pending",
+      "key": "spend.cap_per_run",
+      "default": 5.0,
+      "domain": { "type": "number", "minimum": 0 },
+      "source": "design",
+      "source_detail": "des:393 (4.17.5): the cap was reached while DOIs were pending.",
+      "input_counter": "wait_long_count",
+      "input_labels": { "reason_code": "spend_cap_reached" },
+      "severity": "warning",
+      "numerator": "the waits that ended because the spend cap was reached while DOIs were pending, counted by wait_long_count{reason_code=spend_cap_reached}",
+      "denominator": "none: the row counts waits, it is not a rate",
+      "aggregation": "sum over the window of the wait_long_count{reason_code=spend_cap_reached} series",
+      "absent": false
+    }
+  ],
+  "alert_rule": "Each row names the counter it reads and the label filter it applies. The counter is read in-process from the run's counter deltas; the filter is the row's input_labels, a closed set of label names and values (m4_events.json vocabularies). Neither row carries a DOI, a publication_id, a job_id, a query, a term, provider text, a URL, a path or a header. M4 adds no alert row beyond these two: a retrieval failure or a provider outage is a disposition in the coverage, not an alert (m2_events.json alerts.reason)."
+}

@@ -1,6 +1,5 @@
 """The CLI result channel: ``emit_result`` writes one ``martes.result/1`` line on stdout.
 
-A recorded change; an operational ruling, section 2.
 This is the only product code that writes a result. A result is a closed record: a snake_case
 ``command`` and a flat map of snake_case keys to short single-line scalars. Before writing:
 
@@ -9,7 +8,7 @@ This is the only product code that writes a result. A result is a closed record:
   ``None``) is refused, so a ``RequestDerived`` wrapper (or any ``str`` subclass carrying
   request text) never reaches the line;
 * any value under a credential key is refused, whatever it is: ``config show`` reports
-  credential presence as ``<name>_present`` booleans only (plan A14);
+  credential presence as ``<name>_present`` booleans only;
 * the record is validated against ``martes.result/1``; an invalid record is refused.
 
 A refusal raises ``ResultRefused`` naming the field, never the value, and writes nothing.

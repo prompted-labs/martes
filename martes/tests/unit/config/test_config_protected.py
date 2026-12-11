@@ -7,7 +7,7 @@
   member.
 * The policy files are referenced by key; a missing or invalid one fails closed.
 * The effective policy hash equals the package-only hash unless the site adds to the egress
-  policy (CP-D0 C1 / N-3).
+  policy.
 """
 
 from __future__ import annotations

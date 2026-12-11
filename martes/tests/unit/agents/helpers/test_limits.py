@@ -1,4 +1,4 @@
-"""The per-child caps and limits (plan S-94: caps enforced in code, never in a prompt).
+"""The per-child caps and limits (caps enforced in code, never in a prompt).
 
 Charging a cap that is exhausted is refused with the fixed code, in code, before any bound
 surface is reached. The design-shape limits carry the harness backstops (one delegation per

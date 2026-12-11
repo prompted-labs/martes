@@ -1,4 +1,4 @@
-"""The expansion: typed records to one inline-context document to quads (D5, plan D-P1).
+"""The expansion: typed records to one inline-context document to quads (D5).
 
 What this file proves, in the direction D5 measures it:
 

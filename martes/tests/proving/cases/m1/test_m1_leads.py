@@ -1,9 +1,8 @@
-"""Offline tests for the S-53b lead's judges and the M1 entries (DoD 4, 5, 7-9).
+"""Offline tests for the M1 judges and entries.
 
-Synthetic reports only: no live daemon, no member text, nothing recorded (a recorded
-decision). These hold the counting rules the live cases apply: the criteria's terms as failure
-labels, the F-13
-withheld budget, the DoD 7 grid's scientist route, the F-21 refusal table, the run-set checks
+Synthetic reports only: no live daemon, no member text, nothing recorded. These hold the
+counting rules the live cases apply: the criteria's terms as failure labels, the F-13
+withheld budget, the layer grid's scientist route, the F-21 refusal table, the run-set checks
 and the predicate's fail-closed prior.
 """
 
@@ -347,7 +346,7 @@ def test_wildcard_judges_the_posture_and_the_control() -> None:
     assert ok.measures["listing_addresses"] == ["*", "127.0.0.1"]
     assert ok.measures["container_reason_code"] == "dependency_unavailable"
     assert ok.measures["host_bind_reason_code"] == "daemon_listen_not_loopback"
-    # the container's transport refusal is never credited: the judge reads no triage_refused
+    # the container's transport refusal is never counted: the judge reads no triage_refused
     credited = judge_wildcard_m1(
         "MF-11.wildcard",
         port=41230,

@@ -1,4 +1,4 @@
-"""``python -m proving.cases``: run one registered leg in the test-runner container (plan S-13).
+"""``python -m proving.cases``: run one registered leg in the test-runner container.
 
 See ``proving.cases.legs`` for what a leg is and what its report may hold. Inside the container
 stdout passes the engine's fd filter (``martes.log/1`` and ``martes.result/1`` lines only), so
@@ -22,7 +22,7 @@ names against the run record's rule (``check_recordable``), then prints exactly 
 file (layers are round-tripped in memory) and makes no network call. Exit 2 for a module
 that is not a legs module or registers no leg.
 
-**R3-1 (the D-11 ruling, delta 14): the ambient scope is declaration-gated.** A leg that starts
+**The ambient scope is declaration-gated.** A leg that starts
 the product's own run scope (it can reach ``run_triage``/``run_scope``/``run_eval``) declares
 that fact on its registration module as an ``OWN_RUN_LEGS`` collection of its leg names; the
 dispatcher reads the declaration from the resolved function's own module (the shipped
@@ -32,7 +32,7 @@ leg's own scope is the only one it may run in. Every undeclared leg keeps today'
 byte-for-byte: ambient scope opened, leg called inside it. Over-declaration is a defect, not a
 margin: a declared leg loses the ambient run id, and an audit row appended outside a product
 run scope is refused (``AuditWriter.append`` refuses a ``None`` run id). The completeness
-(inertness proof and the fail-closed derivation, G1/G3) lives in
+(inertness proof and the fail-closed derivation) lives in
 ``proving.cases.selftest.test_cases_entry_points``; a new own-run leg that is not declared
 fails loudly at round time (the product refuses the nested scope), never silently.
 """
@@ -78,7 +78,7 @@ __all__ = [
 ]
 
 OWN_RUN_LEGS_ATTRIBUTE: Final = "OWN_RUN_LEGS"
-"""The module-level declaration (R3-1, D-11 ruling §4.4) a legs module uses to name its
+"""The module-level declaration a legs module uses to name its
 own-run legs, read by the dispatcher from the resolved function's module."""
 
 _LEG_NAME: Final = re.compile(r"[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*", re.ASCII)
@@ -111,13 +111,13 @@ def resolve_leg(name: str) -> LegFunction:
 
 
 def declares_own_run(module: ModuleType | None, function_name: str) -> bool:
-    """R3-1 (D-11 ruling §4.4): does ``function_name`` sit in ``module``'s own-run declaration?
+    """Does ``function_name`` sit in ``module``'s own-run declaration?
 
     The decision is one small pure helper: no I/O and no global reads beyond the module it is
     handed (the dispatcher resolves ``function.__module__`` through ``sys.modules.get`` before
     calling, so a selftest can drive it directly with a synthetic module). A module that
     declares nothing, and a function with no module, are undeclared: the ambient branch.
-    Over-declaration is a defect (ruling §4.3): a leg not on ``OWN_RUN_LEGS`` depends on the
+    Over-declaration is a defect: a leg not on ``OWN_RUN_LEGS`` depends on the
     ambient scope and keeps it.
     """
     if module is None:

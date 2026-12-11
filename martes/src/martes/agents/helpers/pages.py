@@ -1,8 +1,8 @@
-"""Page text from a ``web``-zone fetch (plan S-94; design C-08 tool schema).
+"""Page text from a ``web``-zone fetch (design C-08 tool schema).
 
 A fetched page's text is the helper's evidence: it is what ``Brief.summary_text`` may be
 synthesised from (and a snippet or a title never is). The extraction is stdlib-only (no new
-dependency is added — the robots parser ruling, A7's conclusion, holds for the whole package):
+dependency is added, as with the robots parser):
 a bounded, tags-only pass over the response body that keeps visible text and drops script and
 style content. The bound is a hard cut: text longer than the bound is truncated, never a page
 that silently swells the helper's context.

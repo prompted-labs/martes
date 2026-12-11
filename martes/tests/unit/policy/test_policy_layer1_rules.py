@@ -1,9 +1,9 @@
-"""Layer 1 of C-02 against ``policy_data/FORMAT.md``'s semantics (plan S-42; DoD 3 and DoD 4).
+"""Layer 1 of C-02 against ``policy_data/FORMAT.md``'s semantics.
 
 The rules here are a toy data tree authored for these tests (``fixture_data/``: invented terms,
 no operational content), never the shipped rules, so the shipped data can change without a code
 change. What is under test is the *engine*: the caps, the normalisation variants, the regex and
-co-occurrence semantics, the first-fire precedence of G1 amendment 1 section 1.1, and the rule-id
+co-occurrence semantics, the first-fire precedence, and the rule-id
 record. The shipped data has its own well-formedness test (``test_policy_data_loader.py``).
 """
 

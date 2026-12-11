@@ -76,7 +76,7 @@ def test_an_empty_or_non_text_key_is_refused(bad: object) -> None:
     assert excinfo.value.reason_code == "audit_key_invalid"
 
 
-# --- the key file: generated on first use, 0600, outside the data directory (A10, NQ-7) ------
+# --- the key file: generated on first use, 0600, outside the data directory (A10) ------
 
 
 @pytest.fixture

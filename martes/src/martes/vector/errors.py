@@ -1,4 +1,4 @@
-"""The named errors of the vector package (plan S17–S18; design §B.5, §B.9.2, §B.9.4).
+"""The named errors of the vector package (design §B.5, §B.9.2, §B.9.4).
 
 ``EmbeddingIdentityMismatch`` is the boot assertion's refusal: the configured embedding model is
 not the identity S03 measured. It subclasses ``ModelIdentityChanged`` so ``martes.cli`` maps it

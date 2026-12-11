@@ -9,8 +9,7 @@ role                 model role (C-06)    output contract   how the reply reache
 ===================  ==================  ================  ====================================
 classifier           classifier           PolicyDecision    the ``decision_route`` answers on
                                                              ``/v1/systemone`` -- no tool, no
-                                                             ``format`` schema (G1 amendment 6
-                                                             section 2.2; S-39)
+                                                             ``format`` schema (S-39)
 interpret            martes               QuerySpec         the output tool, over
                                                              ``/v1/chat/completions``
 write_up             martes               WriteUp           the output tool, over
@@ -26,20 +25,20 @@ claimify_decompose   ingestion            ClaimSet          the output tool, ove
 ===================  ==================  ================  ====================================
 
 At M1 there is no function tool, no provider-executed built-in tool (S-10), and no file, wetlab,
-lab-system or private-network tool. M2 (plan S-94, N10; delta note 2) adds the one helper role and
+lab-system or private-network tool. M2 adds the one helper role and
 its three function tools — ``web_search``/``fetch_page`` (``web`` zone) and ``scholarly_search``
 (``service`` zone) — as **new registry entries with a reviewed allowlist edit**, which S-99s
 reviews: a zone-touching tool is a new registry entry, a reviewed allowlist edit and a
-security-owned change, not an adjustment of an existing one. M3 (S10b; amendment 3 section 2.6;
-round 2 section D.4) adds the four ingestion roles — ``transcribe``, ``extract``,
-``claimify_select`` and ``claimify_decompose`` — as **output-only** entries: each holds its one
-output tool, zone ``none``, so no zone is touched and the additive allowlist edit is the ordinary
-review, not the security-reviewed zone-touching change the M2 helper tools required.
-``claimify_disambiguate`` is a **prompt id**, not a role (amendment 3 section 3.2, F-14). A
-function tool is martes-executed and read-only on martes's own state (its ``side_effect`` stays
-``none``); its zone is the only reach a spec carries. No provider-executed built-in tool can
-still be expressed: ``TOOL_KINDS`` is exactly ``{"output", "function"}``, and the M1 and M3 roles
-still hold their one output tool each, zone ``none``.
+security-owned change, not an adjustment of an existing one. M3 (S10b) adds the four ingestion
+roles — ``transcribe``, ``extract``, ``claimify_select`` and ``claimify_decompose`` — as
+**output-only** entries: each holds its one output tool, zone ``none``, so no zone is touched
+and the additive allowlist edit is the ordinary review, not the security-reviewed
+zone-touching change the M2 helper tools required. ``claimify_disambiguate`` is a **prompt id**,
+not a role. A function tool is martes-executed and read-only on martes's own state (its
+``side_effect`` stays ``none``); its zone is the only reach a spec carries. No
+provider-executed built-in tool can still be expressed: ``TOOL_KINDS`` is exactly
+``{"output", "function"}``, and the M1 and M3 roles still hold their one output tool each, zone
+``none``.
 
 The registry is compared to a reviewed allowlist file by the registry-equality test (K-01). That
 test is mechanical but bounded: it catches a tool added, removed or altered without the allowlist
@@ -50,7 +49,7 @@ Fail closed: building a registry from an invalid entry raises ``ToolRefused``; a
 or tool the registry does not hold raises ``ToolRefused``. Every message is fixed text; a refusal
 never carries a name it was given, which may have come from a model reply.
 
-**The eval-run guard** (``refuse_eval_run_tools``; Brave ruling §3.3; amendment 2 §6): at M2 no
+**The eval-run guard** (``refuse_eval_run_tools``): at M2 no
 eval run calls the live search provider, and no Search Result is used to create, evaluate or
 benchmark a model. The registry refuses ``web_search`` and ``fetch_page`` outright for an eval
 run: the run's kind is declared in the registry's scope (``eval_run_scope``), a helper run
@@ -115,20 +114,19 @@ SIDE_EFFECTS: Final[tuple[str, ...]] = get_args(SideEffect)
 
 M1_ROLES: Final = ("classifier", "interpret", "write_up")
 # M2 adds the helper role (C-08): the model_role is the C-06 ``helpers`` remote role, and the
-# entry holds the three helper function tools, per the reviewed allowlist edit (N10; delta
-# note 2; S-99s still reviews it).
+# entry holds the three helper function tools, per the reviewed allowlist edit (S-99s
+# still reviews it).
 M2_ROLES: Final = (*M1_ROLES, "helpers")
-# M3 adds the four ingestion roles (S10b; amendment 3 section 2.6; round 2 section D.4). Each
-# holds its one output tool and no function tool, so no zone is touched. ``claimify_disambiguate``
-# is a prompt id, not a role (amendment 3 section 3.2, F-14).
+# M3 adds the four ingestion roles (S10b). Each holds its one output tool and no function tool,
+# so no zone is touched. ``claimify_disambiguate`` is a prompt id, not a role.
 M3_ROLES: Final = (*M2_ROLES, "transcribe", "extract", "claimify_select", "claimify_decompose")
 HELPER_TOOL_NAMES: Final = ("web_search", "fetch_page", "scholarly_search")
-# The search tools an eval run may never bind (Brave ruling §3.3): at M2 no eval run calls the
+# The search tools an eval run may never bind: at M2 no eval run calls the
 # live search provider. ``web_search`` and ``fetch_page`` reach the provider; a research run's
 # ``scholarly_search`` is an outbound helper call of the same research stage, and an eval run
 # binds none of them. An **alias** of the helper name set, never a second literal: a fourth
 # helper tool must not be able to reach the role while the eval guard keeps the old three
-# (S-99u; S-99p F2).
+# (S-99u; S-99p).
 EVAL_REFUSED_TOOLS: Final = HELPER_TOOL_NAMES
 _eval_run: Final[contextvars.ContextVar[bool]] = contextvars.ContextVar(
     "martes_eval_run", default=False
@@ -338,7 +336,7 @@ def eval_run_scope() -> Iterator[None]:
 
 
 def refuse_eval_run_tools(names: Iterable[str]) -> None:
-    """Refuse the helper tools in an eval run, before any binding (Brave ruling §3.3).
+    """Refuse the helper tools in an eval run, before any binding.
 
     Called by the tool-binding side for the exactly the names it intends to bind. In an eval
     run (``eval_run()``) every helper tool is refused with ``eval_run_tool_refused``; outside
@@ -353,10 +351,10 @@ def refuse_eval_run_tools(names: Iterable[str]) -> None:
 
 REGISTRY: Final[ToolRegistry] = build_registry(
     {
-        # The four M3 ingestion roles (S10b; amendment 3 section 2.6; round 2 section D.4): one
-        # output tool each, zone ``none``, so no zone is touched. The contract is the stage's
-        # typed output; ``claim_set`` is the decomposition target and ``claim_selection`` the
-        # selection stage's (``claimify_disambiguate`` is a prompt id, not a role -- F-14).
+        # The four M3 ingestion roles (S10b): one output tool each, zone ``none``, so no zone
+        # is touched. The contract is the stage's typed output; ``claim_set`` is the
+        # decomposition target and ``claim_selection`` the selection stage's
+        # (``claimify_disambiguate`` is a prompt id, not a role).
         "claimify_decompose": ("ingestion", [_output("martes.claim_set/2", "output_tool")]),
         "claimify_select": (
             "ingestion",
@@ -365,7 +363,7 @@ REGISTRY: Final[ToolRegistry] = build_registry(
         "classifier": ("classifier", [_output("martes.policy_decision/1", "decision_route")]),
         "extract": ("ingestion", [_output("martes.extraction/2", "output_tool")]),
         # The C-08 helper role: the three helper tools, exactly as the reviewed allowlist
-        # edit records them (N10; delta note 2; S-99s reviews the edit). ``web_search`` and
+        # edit records them (S-99s reviews the edit). ``web_search`` and
         # ``fetch_page`` reach the ``web`` zone; ``fetch_page``'s admitted set is the run's
         # own same-run provider results (code-owned, no contract); ``scholarly_search``'s
         # one works query per invocation is a ``service``-zone call.
@@ -377,7 +375,7 @@ REGISTRY: Final[ToolRegistry] = build_registry(
                 _function("scholarly_search", "martes.helper_query/1", "service"),
             ],
         ),
-        "interpret": ("martes", [_output("martes.query_spec/1", "output_tool")]),
+        "interpret": ("martes", [_output("martes.query_spec/2", "output_tool")]),
         "transcribe": ("ingestion", [_output("martes.transcription/0", "output_tool")]),
         "write_up": ("martes", [_output("martes.write_up/1", "output_tool")]),
     }

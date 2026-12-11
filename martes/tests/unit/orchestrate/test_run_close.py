@@ -1,4 +1,4 @@
-"""The run row closes for every outcome ``run_pipeline`` returns (a recorded step; a review decision).
+"""The run row closes for every outcome ``run_pipeline`` returns.
 
 S20d measured the defect: ``claimify`` **returned** a failed row (``typed_output_failed``) and
 ``run_pipeline`` closed the run only when the machine raised or recorded a fault, so run
@@ -271,7 +271,7 @@ def test_the_reason_map_agrees_with_the_class_table() -> None:
 
 
 def test_the_zero_claim_reason_maps_to_exit_four() -> None:
-    """Both registrations, or the refusal itself breaks the run (amendment 18 §2.2).
+    """Both registrations, or the refusal itself breaks the run.
 
     Mutation: drop either registration → the pairing test above reddens and the closer leaves the
     run row ``run_row_unclosed`` at 70.
@@ -299,6 +299,18 @@ def test_the_subcall_latency_stop_maps_to_exit_four() -> None:
     assert REASON_EXIT_CODES["ontology_subcall_latency_exceeded"] == 4
     assert exit_for_reason("ontology_subcall_latency_exceeded") == 4
     assert status_for_exit(4) == "failed"
+
+
+def test_the_egress_timeout_maps_to_exit_three() -> None:
+    """V15 measured: the run row held 3 while the chain's summary printed 70 (run 526b778a…).
+
+    ``egress_timeout`` is a ``DependencyUnavailable`` subclass at the exception level, so the
+    run row was closed at 3; the returned stage row carries the finer code, and the chain's
+    exit mapping read the reason table. The key is what keeps both sides saying the same thing.
+    """
+    assert REASON_EXIT_CODES["egress_timeout"] == 3
+    assert exit_for_reason("egress_timeout") == 3
+    assert status_for_exit(3) == "failed"
 
 
 def test_every_mapped_reason_ends_in_a_status_or_the_internal_raise() -> None:

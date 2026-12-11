@@ -1,4 +1,4 @@
-"""The harness proving case of S-22 (plan S-13): PT-6, children on the deepseek tag."""
+"""The harness proving case of S-22: PT-6, children on the deepseek tag."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from proving.cases.pt6 import run_pt6
 
 @pytest.mark.live
 def test_pt6_harness_children(live_case: Authorisation) -> None:
-    """PT-6 (M0; harness at its pinned version, with deepseek). Typed child output, per-child tools, `max_calls`, usage, spend, timeouts and depth demonstrated live, and network-capable capabilities inventoried. A failure routes as a UD-2 change for the user.
+    """PT-6 (M0; harness at its pinned version, with deepseek). Typed child output, per-child tools, `max_calls`, usage, spend, timeouts and depth demonstrated live, and network-capable capabilities inventoried. A failure routes as a change for the user.
 
     The parent is a scripted model so that the controls, not the parent model's choice to delegate,
     are what is tested; every child runs live on the deepseek tag through the product's ledgered
@@ -23,7 +23,7 @@ def test_pt6_harness_children(live_case: Authorisation) -> None:
     returning the soft marker, a one-token `SpendLimits` budget raising `SpendLimitExceeded`, and
     a run at `max_depth` having no `delegate_task` (read off scripted levels; it needs no model).
     The network inventory is static (an AST scan of the installed harness package). No child
-    output is recorded. A failure is a UD-2 change for the user, routed, not fixed here.
+    output is recorded. A failure is a change for the user, reported, not fixed here.
     """  # noqa: E501
     spec = case("PT-6")
     with LiveHarness.open(spec, live_case) as h:

@@ -1,4 +1,4 @@
-"""The two lanes' handling of a non-PDF acquisition (S57; G2 amendment 19 §3).
+"""The two lanes' handling of a non-PDF acquisition (S57).
 
 * The **research** lane records the same gap disposition as a policy refusal and exits 0 --
   never 70 -- because its ``except`` catches the shared ``AcquireRefused`` base.

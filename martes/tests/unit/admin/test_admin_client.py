@@ -1,4 +1,4 @@
-"""The admin client end to end on the fake daemon (design T-4 steps 1 to 7; A13; F-45 offline).
+"""The admin client end to end on the fake daemon (design T-4 steps 1 to 7; offline).
 
 Every case runs on ``FakeDaemon`` through an ``httpx2.MockTransport``: nothing here reaches the
 real daemon. The fake copies silently over an existing name, as the real daemon does, so the
@@ -299,7 +299,7 @@ def test_show_probes_only_an_absent_temporary_name(
     assert shown.startswith(f"martes-test-{run_a}-") and shown + ":latest" not in daemon.models
 
 
-# -- leftovers across sessions (F-45, offline) ----------------------------------------------
+# -- leftovers across sessions (offline) ----------------------------------------------
 
 
 def test_a_killed_session_is_cleaned_up_by_the_next_one(

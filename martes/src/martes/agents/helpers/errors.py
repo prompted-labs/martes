@@ -1,13 +1,13 @@
-"""The helper edge's refusals (plan S-94): fixed reason codes, never values.
+"""The helper edge's refusals: fixed reason codes, never values.
 
-Two named errors, MF-4: a refusal is a code and a fixed sentence, never a term, a URL or any
+Two named errors: a refusal is a code and a fixed sentence, never a term, a URL or any
 other input value.
 
 * ``HelperRefused`` -- a helper query, page fetch or tool the runtime refuses: an empty
   filtered query, a cap the child has exhausted, a page outside the run's provider results
-  (also enforced by the ``web`` zone), or a search tool in an eval run (Brave ruling §3.3).
+  (also enforced by the ``web`` zone), or a search tool in an eval run.
 * ``MintingRefused`` -- a minting the C-08 rule refuses: a plan whose focus/task copy differs
-  from the registered template (a model-minted template is the D2 falsifier), an unknown or
+  from the registered template (a model-minted template is exactly what this refuses), an unknown or
   misordered angle.
 """
 

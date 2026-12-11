@@ -16,7 +16,7 @@ class DaemonClient:
         return await self._http.get("/api/tags")
 
     async def decide(self, body):
-        # the one route, spoken only from here (amendment 5): the constant comes from llm/roles
+        # the one route, spoken only from here: the constant comes from llm/roles
         return await self._http.post(SYSTEMONE_PATH, content=body)
 
     def lookup(self):

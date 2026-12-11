@@ -1,4 +1,4 @@
-"""The offline ``world`` of the C-19 tests, for the C-25 command tests (plan S-48).
+"""The offline ``world`` of the C-19 tests, for the C-25 command tests.
 
 ``world`` is the fixture of ``tests/unit/orchestrate/conftest.py`` (a real store, audit chain and
 gate over the toy policy tree, the real evidence, dossier, rank, validate and render stages, and a

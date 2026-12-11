@@ -1,4 +1,4 @@
-"""The bounded split-and-merge pure layer (V14s-L, frozen plan §3/§4).
+"""The bounded split-and-merge pure layer (V14s-L).
 
 Covers the sizing arithmetic (both boundaries and the exact denominator), the balanced contiguous
 partition, the slice-local cause remap with the coverage-cause rule, and the two deterministic

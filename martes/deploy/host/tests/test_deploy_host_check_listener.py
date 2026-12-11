@@ -1,4 +1,4 @@
-"""Offline tests for ``deploy/host/check-listener.sh`` (plan S-51; A9; security ruling CP-S0 s.3).
+"""Offline tests for ``deploy/host/check-listener.sh`` (S-51).
 
 No real ``lsof`` runs, no port is bound or contacted, and no daemon is touched. Each test puts a
 fake ``lsof`` (a shell script that prints a fixture and exits with a chosen status) alone on
@@ -169,7 +169,7 @@ def test_extra_arguments_fail_closed(tmp_path: Path) -> None:
 
 
 def test_script_asks_lsof_exactly_the_specified_question(tmp_path: Path) -> None:
-    """The fake lsof records its argv; the script must call it once, as specified (A9)."""
+    """The fake lsof records its argv; the script must call it once, as specified."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     log = tmp_path / "argv.log"

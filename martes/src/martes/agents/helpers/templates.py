@@ -1,12 +1,12 @@
-"""The registered research templates (design:355, design:628; pack § 2a; plan S-89/S-94).
+"""The registered research templates (design:355, design:628; pack § 2a).
 
 The three angle templates are shipped prompt assets (``martes/prompt.research_angle_*``);
 their ``# Focus`` and ``# Task`` sections are **martes's written text** — the words a helper
 child runs under. This module is their only code-side reader: it parses the registered
 sections once, hands the planning prompt its ``templates`` list, and cross-checks every
 ``ResearchPlan`` against the registered text character for character (a plan whose copy
-differs by a single character is refused — the model never mints a template's focus or task,
-D2's reading; S-88 pins the same rule on the contract side).
+differs by a single character is refused — the model never mints a template's focus or task;
+S-88 pins the same rule on the contract side).
 
 The parse is structural (section headers, in file order) and never follows page, pointer or
 instruction content: template files are package data, not model output.

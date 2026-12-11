@@ -1,4 +1,4 @@
-"""The ``acquire``-zone fetch paths of the acquisition engine on the wire (plan S-95).
+"""The ``acquire``-zone fetch paths of the acquisition engine on the wire.
 
 Loopback only, through the ``egress_tls`` seam (one ``route_wire`` per test): the verify and
 resolve services are stubbed clients (their exchanges are ``test_services_m2``'s subject),
@@ -168,6 +168,8 @@ def _engine(
         async def aclose(self) -> None: ...
 
     class StubOpenAlex:
+        openalex_usd = 0.0
+
         async def work(self, doi: str) -> OpenAlexWork | None:
             return stubs.openalex
 

@@ -1,4 +1,4 @@
-"""PT-9 receiver leg (S-24): what the ``otlp-receiver`` accepted (plan S-13; consult C7).
+"""PT-9 receiver leg (S-24): what the ``otlp-receiver`` accepted (S-13).
 
 Runs in the test-runner container, which mounts the receiver's ``otlp-received`` volume read-only
 at ``/received``. The receiver writes **one directory per run**, ``/data/<MARTES_RUN_ID>/`` (deploy

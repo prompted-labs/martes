@@ -1,4 +1,4 @@
-"""V3 prompt eval: the extraction prompt's bounded typed conditions (Ruling 2).
+"""V3 prompt eval: the extraction prompt's bounded typed conditions.
 
 The S-08 fixture check proves the structural contract for a template: every field and every
 closed-enum value of its contract is named, the required sections are present, and the index
@@ -100,7 +100,7 @@ def _reply(conditions: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def test_the_closed_sets_are_exactly_the_ruling_sets() -> None:
-    """Ruling 2's two closed sets, with ``other`` dropped from both."""
+    """The two closed condition sets, with ``other`` dropped from both."""
     assert set(get_args(ConditionKind)) == set(KINDS)
     assert set(get_args(ConditionQualifier)) == set(QUALIFIERS)
     assert "other" not in get_args(ConditionKind)

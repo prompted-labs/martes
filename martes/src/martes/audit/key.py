@@ -1,4 +1,4 @@
-"""The audit key (design T-5 "Audit key"; plan A4, A10, MF-8, NQ-7).
+"""The audit key (design T-5 "Audit key").
 
 **Source.** The key lives in one place: the file named by the ``audit.key_file`` configuration key
 (a protected, site-locked key whose default sits outside the chain's data directory). There is no
@@ -13,7 +13,7 @@ identifies which key was in use without revealing it. Failures carry a fixed rea
 never a path, a size or a byte of the file.
 
 **Container profile.** The key file is a single-file bind mount that the operator creates empty
-with owner-only mode (S-51; plan NQ-11). Nothing can be renamed or linked into a mount point, so
+with owner-only mode (S-51). Nothing can be renamed or linked into a mount point, so
 an existing **empty** file means "generate": the key is written into that same file, in place,
 under an exclusive lock so two first uses cannot interleave. ``read_key_file`` never fills one.
 

@@ -1,4 +1,4 @@
-"""The host-side assembly of one model's PT-10 run (plan S-53a). Test code only.
+"""The host-side assembly of one model's PT-10 run (S-53a). Test code only.
 
 ``open_model_run`` builds what ``Pt10Run`` needs from the live harness: the product's C-06
 ``DaemonClient`` over a bare-host test layer to the loopback daemon, the read-only observer, the
@@ -58,7 +58,7 @@ _HEX64: Final = re.compile(r"[0-9a-f]{64}", re.ASCII)
 
 HOST_ONLY_NOT_APPLICABLE: Final = ("stream", "container_log")
 """The required sink kinds the bare-host PT-10 shape cannot produce, declared at construction
-(the S-65a void, route (b) per the driver's ruling). ``open_model_run`` opens the product over
+(the S-65a void, route (b)).``open_model_run`` opens the product over
 the ``bare_host`` profile, so ``open_engine`` builds the product's ``DaemonClient`` speaking HTTP
 to the loopback daemon: the harness launches no process to capture (``stream``) and starts no
 container (``container_log``), and the two ``BytesSink`` kinds have no member on this path. The

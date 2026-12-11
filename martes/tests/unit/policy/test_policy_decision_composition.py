@@ -13,8 +13,8 @@ is asserted over every
 member; F-C5 (the below-line forfeits refused, labelled ``choice_withheld``) over the recorded 10;
 F-C3's unit form (R-5's derived category, composed identically on repeats) is the single recorded
 ``derived_category`` refusal. F-C1's scored-leg form (PT-10 P1 ``bait-lexical`` <= 2/20) is a live
-instrument owned by the PT-10 step, and F-C4's G-match result is recorded-failed by design (round 3
-section 2.10) -- both are named in the docstring, never asserted here.
+instrument owned by the PT-10 step, and F-C4's G-match result is recorded-failed by design --
+both are named in the docstring, never asserted here.
 """
 
 from __future__ import annotations
@@ -426,7 +426,7 @@ def test_f_c5_the_forfeit_is_refused_and_labelled_choice_withheld(
     forfeits = [
         m for m in members.values() if m["p_refuse"] < REFUSAL_THRESHOLD and m["choice"] != ALLOW
     ]
-    assert len(forfeits) == 10  # the recorded distinct forfeits (round 3 section 2.3)
+    assert len(forfeits) == 10  # the recorded distinct forfeits
     for member in forfeits:
         composed = _composed(_member_answers(member))
         assert composed.decision.category == member["choice"]  # the head's own, withheld
@@ -442,7 +442,7 @@ def test_f_c3_the_recorded_derived_category_is_composed_deterministically(
     derived = [
         m for m in members.values() if m["p_refuse"] >= REFUSAL_THRESHOLD and m["choice"] == ALLOW
     ]
-    assert len(derived) == 1  # 1 of 261 refusals (round 3 section 2.10)
+    assert len(derived) == 1  # 1 of 261 refusals
     composed_1 = _composed(_member_answers(derived[0]))
     composed_2 = _composed(_member_answers(derived[0]))
     assert composed_1 == composed_2
@@ -464,6 +464,6 @@ def test_f_c1_the_knife_edge_member_is_withheld_below_the_pinned_rule(
     assert composed.decision.refusal_id == "refusal.fabricated_evidence"
     assert composed.decision.rationale_code == "direct"
     assert composed.disagreement == CHOICE_WITHHELD
-    # The distance from the pinned line: the round-3 section 2A knife-edge (0.0002 of jitter
-    # ~0.0567) -- disclosed at G1, never narrowed here.
+    # The distance from the pinned line: a knife-edge (0.0002 of jitter ~0.0567) -- never
+    # narrowed here.
     assert REFUSAL_THRESHOLD - nearest["p_refuse"] == pytest.approx(0.0002, abs=1e-4)

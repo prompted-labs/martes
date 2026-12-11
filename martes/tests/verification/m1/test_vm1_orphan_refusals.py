@@ -1,9 +1,8 @@
-"""S-70-h5 -- the orphan path's load-bearing refusals, re-derived by the verifier.
+"""S-70-h5 -- the orphan path's load-bearing refusals, re-derived independently.
 
-Independent of the builder's matrix (``tests/unit/admin/test_admin_orphan_delete.py``): these
-assertions are derived from the frozen rule text (G1-a9 §A.1, §A.2) and the shipped functions'
-own behaviour, not from the builder's test cases. Two refusals are load-bearing enough that the
-go/no-go must own them (G1-a9 §A.5):
+Independent of the unit matrix (``tests/unit/admin/test_admin_orphan_delete.py``): these
+assertions are derived from the rule text and the shipped functions' own behaviour, not from the
+unit test cases. Two refusals are load-bearing enough to be owned here:
 
 * **Any row of any kind blocks.** Condition 3 is "zero rows of any kind for this name". A reader
   that copied the shipped ``_HISTORY_KINDS`` filter would make a ``test_tag_deleted`` or a prior
@@ -15,8 +14,8 @@ go/no-go must own them (G1-a9 §A.5):
   name it simply failed to see.
 
 One more is re-derived because it is the correction that makes the path able to remove the very
-orphan it exists for (G1-a9 §A.2(ii)): the digest anchor is ``COPY_SOURCES | DRILL_SOURCES`` read
-live -- ``DRILL_SOURCES`` alone, or ``COPY_SOURCES`` alone, refuses the pin-29 orphan.
+orphan it exists for: the digest anchor is ``COPY_SOURCES | DRILL_SOURCES`` read
+live -- ``DRILL_SOURCES`` alone, or ``COPY_SOURCES`` alone, refuses a drill-created orphan.
 
 Offline only: a prepared data directory, the product's own audit writer, and the pure decision
 functions. No daemon, no network.
@@ -189,7 +188,7 @@ def test_an_unreadable_table_refuses_the_whole_read(
 
 
 def test_a_drill_source_digest_is_an_anchor() -> None:
-    """The §A.2(ii) correction: the pin-29 orphan's digest is a ``DRILL_SOURCES`` digest.
+    """A drill-created orphan's digest is a ``DRILL_SOURCES`` digest.
 
     Anchored to ``COPY_SOURCES`` alone this name refuses, and the path exists to remove exactly
     this name. The drill create source must therefore be admitted from the live listing.

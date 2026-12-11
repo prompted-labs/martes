@@ -1,6 +1,6 @@
-"""The M2 research-loop repair proving harness (R3; panel ruling §3, §4).
+"""The M2 research-loop repair proving harness.
 
-Five claims the ruling makes mechanically checkable are exercised **offline** here, against
+Five mechanically checkable claims are exercised **offline** here, against
 the real S-97 run path and the real acceptance check:
 
 * **R-1** -- one durable outcome row per child attempt, on every exit path;

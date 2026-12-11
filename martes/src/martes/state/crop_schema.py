@@ -1,10 +1,10 @@
-"""The crop row (``martes.crop/1``; design §B.2; plan S09).
+"""The crop row (``martes.crop/1``; design §B.2).
 
 One row per captioned figure (``figure_parent``) or per panel of one (``panel_child``) — D2's
 "crop **row**" and D7's "published crops". It is a **new component** at version 1; no other
 component's schema is versioned or re-shaped here. The columns are exactly the contract's fifteen
-fields, in the contract's order: no column is added, renamed or reordered, so the blessed record
-shape stays the one shape.
+fields, in the contract's order: no column is added, renamed or reordered, so the contract's
+record shape stays the one shape.
 
 **No crop row exists without a hash.** ``image_sha256`` is ``NOT NULL`` and pinned to 64 lowercase
 hex, and a ``panel_child`` must name a parent that exists (a self-referencing foreign key), so a

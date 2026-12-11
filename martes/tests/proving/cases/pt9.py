@@ -1,4 +1,4 @@
-"""PT-9 (S-24) and F-44 (S-17): the telemetry configuration cases and their judges (plan S-13).
+"""PT-9 (S-24) and F-44 (S-17): the telemetry configuration cases and their judges (S-13).
 
 Each case is one engine process (``engine/prog_pt9_case.py``, one ``pt9_case`` result line), run by
 the live test with the canaries it needs. The judge reads them as ``RunSummary`` values
@@ -21,7 +21,7 @@ leaves the limb ``not_run`` and PT-9 ``incomplete``: never a pass.
 **F-44** is the subset on the S-17 control lane (saved credentials file + sentinel; each refused
 ``LOGFIRE_*`` switch; the stdout attribute canary).
 
-**Readiness line (conservative reading).** The verifier holds no real vendor key and the
+**Readiness line (conservative reading).** The proving runner holds no real vendor key and the
 launcher cannot pass one, so the recorded readiness line is always "verified against a local
 receiver; real-key ingest unverified"; a real-key run stays a reviewer confirmation.
 
@@ -277,7 +277,7 @@ def judge_pt9(
     receiver: Mapping[str, Any] | None,
     receiver_log_canary_hits: int | None,
 ) -> CaseOutcome:
-    """PT-9: the design's list plus the PO-R4-02 additions; see the module docstring."""
+    """PT-9: the design's list plus its later additions; see the module docstring."""
     outcome = _grade(
         "PT-9",
         PT9_CASES,

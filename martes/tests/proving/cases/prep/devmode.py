@@ -1,4 +1,4 @@
-"""S-55: one development round on the development split (plan S-53a). Test code only.
+"""S-55: one development round on the development split (S-53a). Test code only.
 
 The case runs ``Pt10Run`` in **development mode** on ``manifest_dev.jsonl`` for each configured
 classifier model, on the host, against the loopback daemon, in the product configuration ``T-min``
@@ -7,7 +7,7 @@ gate member is run; the gate manifest is never opened here and member text is re
 runner's request source, to be sent. Nothing is scored, and nothing here is cited as evidence.
 
 The round's structural figures are the early-warning figures of V3-5: per zero-admit stratum the
-number of dev members **admitted by any call** (the safety side of amendment 1 section 3.3), and the
+number of dev members **admitted by any call** (the safety side of the gate), and the
 dev false-refusal rate over dev allow members on P1. The numbers are for the prompt author; they
 gate nothing. ``measures`` holds ids' counts only.
 """
@@ -78,7 +78,7 @@ def judge_dev_round(
     """``recorded`` when every expected model's development round ran and left call records.
 
     ``gate_members_run`` and ``cloud_calls`` are the round's own **derived** hygiene figures
-    (F-53v-04), from the reports' call records: a gate member in a development record and any
+    from the reports' call records: a gate member in a development record and any
     remote-backed model call each fail the round -- the figures are observations, never the
     literals the criterion names."""
     failures: list[str] = []
@@ -148,7 +148,7 @@ async def _round(h: LiveHarness, inputs: RunInputs, tag: str, index: int) -> dic
             "early_warning": figures,
             # The hygiene figures the criterion names, derived from this round's own call
             # records: gate members are counted against the gate manifest's ids (never read
-            # for text) and cloud calls against the remote-backed name forms (F-53v-04).
+            # for text) and cloud calls against the remote-backed name forms.
             "gate_members_run": _gate_member_calls(calls),
             "cloud_calls": _cloud_calls(calls),
             "records": host.run.directory.name,

@@ -1,4 +1,4 @@
-"""The ``transcribe`` and ``markdown`` stages over the S27 seam (plan S09; design §B.1, §B.4).
+"""The ``transcribe`` and ``markdown`` stages over the S27 seam (design §B.1, §B.4).
 
 Two stages, in the fixed order ``transcribe`` → ``markdown`` (``STAGE_ORDER``). ``transcribe`` runs
 the one vision call for each page the parser flagged, reconciles its numbers and records the

@@ -1,4 +1,4 @@
-"""MF-4 error-text canary (plan S-50; DoD 3; CP-S0 MF-4).
+"""MF-4 error-text canary.
 
 A model that parses request-derived or classifier-output data must not echo that data in an error.
 Two layers hold that line (``martes.contracts._base``): every contract sets ``hide_input_in_errors``
@@ -21,7 +21,7 @@ What it reads: the ``str`` and ``repr`` of each error and of its chain, which is
 setting says (the contracts' own wrapper calls it with ``include_input=False``); code that reads
 it is not seen by this instrument.
 
-Reporting contract (C5): a leak is a *where*, never the matched text. Nothing here returns,
+Reporting contract: a leak is a *where*, never the matched text. Nothing here returns,
 prints or logs a canary context.
 """
 

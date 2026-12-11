@@ -1,4 +1,4 @@
-"""The prompt inputs of the two remote steps (plan S-47; design C-19; DoD 5; MF-4).
+"""The prompt inputs of the two remote steps (design C-19; MF-4).
 
 The interpret input is the only document that holds request text, and it leaves the process only
 as ``RequestDerived`` under the run's gate pass. The write-up input is built from typed values

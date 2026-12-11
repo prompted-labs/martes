@@ -1,12 +1,12 @@
 """The graph expansion: typed records to one inline-context JSON-LD document to quads (D5).
 
-The blessed write path is one expansion per stage (round 2 §B.6.1): the same document is hashed
+The write path is one expansion per stage (design §B.6.1): the same document is hashed
 into the ``jsonld`` CAS object and expanded into quads, so the record and the graph cannot
 diverge. The expander decides what is an **asserted fact**, which is why it lives here and not
 in the stage adapter:
 
 * a value is published iff its ``disposition`` is ``asserted`` — ``disputed`` (D5: absent as an
-  asserted fact) and ``duplicate`` (plan D-P1: a duplicate asserts nothing a node does not
+  asserted fact) and ``duplicate`` (a duplicate asserts nothing a node does not
   already assert) add no node;
 * a claim is published iff it is ``verified`` **and** carries no ``withheld_reason`` — the same
   conjunction ``martes.claim_set/1`` enforces when a store id is present, re-checked here so a
@@ -23,7 +23,7 @@ versioned ontology (``ontology.py``); a node's properties are the contracts' pro
 (``"doi"`` or ``"document"``) and exactly one identifier set beside it: a DOI publication keeps
 ``publicationDoi``; a document-origin publication carries ``documentId`` and ``documentStatement``
 and **no** DOI. A node with neither origin or both is refused at this boundary with the stage's
-named ``graph_expansion_refused`` — the fail-closed property SHACL loses (round 2 §4.5, SEC-O3).
+named ``graph_expansion_refused`` — the fail-closed property SHACL loses.
 
 **The generated layer is additive (V8).** When the paper's ``paper_vocabulary`` documents are
 passed, the same expansion also carries one typed term node per generated term and the document's
@@ -285,7 +285,7 @@ def _object_value(graph: str, obj: object) -> object:
 
 
 def _term_nodes(graph: str, vocabulary: PaperVocabulary) -> list[Node]:
-    """One node per generated term, typed only with the two core anchors (round 1 T18).
+    """One node per generated term, typed only with the two core anchors.
 
     A term's meaning lives in the record, not in new core predicates, so the node carries the
     anchor class and — for a condition term — the second anchor. Every term gets a node, so a
@@ -305,7 +305,7 @@ def _assertion_nodes(graph: str, vocabulary: PaperVocabulary) -> list[Node]:
 
     Assertions are sorted by id so the merged node properties keep one deterministic order
     regardless of the record's list order. A generated predicate/relation IRI is absolute and
-    under this publication's graph, never the core ``/ontology/1#`` namespace (round 1 T18).
+    under this publication's graph, never the core ``/ontology/1#`` namespace.
     """
     nodes: list[Node] = []
     for assertion in sorted(vocabulary.assertions, key=lambda item: item.assertion_id):
@@ -420,8 +420,8 @@ def claims_document(
     """The ``graph_claims`` stage's document: the publication node plus the verified claims.
 
     The publication node is repeated so the claims stage's own SHACL pass validates a
-    self-contained graph — node-local shapes must not need a node another stage wrote
-    (round 2 §B.6.1 residual 8). Repeating the triples is idempotent: RDF is a set.
+    self-contained graph — node-local shapes must not need a node another stage wrote.
+    Repeating the triples is idempotent: RDF is a set.
 
     The claim document is the second immutable ``paper_vocabulary/1`` document ``claimify``
     appends. Its term nodes and its claim-subject assertions ride here (V8); assertions for a

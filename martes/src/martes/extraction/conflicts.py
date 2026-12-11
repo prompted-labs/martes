@@ -1,6 +1,6 @@
-"""``disputed`` and ``duplicate``: intra-publication conflicts and the plan's duplicate reading.
+"""``disputed`` and ``duplicate``: intra-publication conflicts and the duplicate reading.
 
-Design §B.4.3 fixes the rule, and plan D-P1 fixes what a duplicate means for the graph:
+Design §B.4.3 fixes the rule, and what a duplicate means for the graph:
 
 * **Scope is one publication.** Two papers may legitimately report different values; cross-paper
   fusion is M4's and is not a conflict here.
@@ -9,7 +9,7 @@ Design §B.4.3 fixes the rule, and plan D-P1 fixes what a duplicate means for th
   has one (``martes.entity.key``) and the normalised mention otherwise. At extraction time the
   key is already derived from the mention, so the key the design names is available; a mention
   with no parseable composition groups by its text, which is the identity the extraction record
-  actually carries. **Condition identity** (Ruling 2) is the canonical form of the value's
+  actually carries. **Condition identity** is the canonical form of the value's
   conditions (``martes.contracts._types.condition_identity``): a value measured under a different
   condition is a different group, and an unstated condition is its own ``""`` bucket that never
   merges with a conditioned one.

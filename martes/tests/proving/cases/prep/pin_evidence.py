@@ -1,8 +1,8 @@
 """S-56: the pin-evidence fetch and the guards that make it a zero-daemon case (S-53a; MF-13).
 
-The fetch runs **inside a keyed ``engine`` one-off** (``docker compose run engine``, C-3 Route
-A, the change record) as ``proving.cases.engine.prog_pin_evidence``, shipped as
-``python -c <source>`` so the engine image is not rebuilt. The container-side composition it
+The fetch runs **inside a keyed ``engine`` one-off** (``docker compose run engine``) as
+``proving.cases.engine.prog_pin_evidence``, shipped as ``python -c <source>`` so the engine
+image is not rebuilt. The container-side composition it
 re-expresses is kept here as the offline-tested reference (``fetch_pin_evidence``): Materials
 Project and every listed OPTIMADE provider, through the ``service`` zone, for the 7 pinned
 requests' query specs, recording normalised values, retrieval times, database versions and
@@ -46,14 +46,14 @@ only from an ``ok`` entry that genuinely carries no version, and an entry whose 
 disagrees with its own data fails closed, as does a source that publishes a version and loses
 it in its rows.
 
-**Amendment 4 (F-6; FU-M1-53).** Availability is recorded, not failed: ``materials_project``
-(``REQUIRED_PROVIDER``, the product's own constant) is the one required source and the judge
-fails on it alone; every other listed provider is optional and its absence is disclosed
-(``providers_unavailable``, provider -> per-request count) -- the disclosure replaces the
-failure, nothing is dropped. And the engine one-off's budget is sized from the work
-(``pin_evidence_budget``): a conservative allowance at or above the live run's measured
-cadence, never the launcher's fixed 600 s default (the budget is threaded through the harness
-flow functions into ``_one_off``).
+**Provider availability (F-6; FU-M1-53).** Availability is recorded, not failed:
+``materials_project`` (``REQUIRED_PROVIDER``, the product's own constant) is the one required
+source and the judge fails on it alone; every other listed provider is optional and its
+absence is disclosed (``providers_unavailable``, provider -> per-request count) -- the
+disclosure replaces the failure, nothing is dropped. And the engine one-off's budget is sized
+from the work (``pin_evidence_budget``): a conservative allowance at or above the live run's
+measured cadence, never the launcher's fixed 600 s default (the budget is threaded through the
+harness flow functions into ``_one_off``).
 
 The Materials Project key reaches the engine container only by compose
 ``env_file`` (the route is a review and security decision, C-3 Route A); the relay holds no
@@ -123,7 +123,7 @@ PIN_EVIDENCE_SCHEMA: Final = "martes.pin_evidence/1"
 TAGS_PATH: Final = "/api/tags"
 DAEMON_PORT: Final = 11434
 EXECUTION_CONTEXT: Final = "engine_one_off_container"
-"""C-3 Route A (the change record): the fetch runs as a keyed ``docker compose run engine``
+"""The fetch runs as a keyed ``docker compose run engine``
 one-off. No engine *service* is started and no ranker runs; the judge fails on any other
 value."""
 DAEMON_COUNTERS: Final = ("egress_daemon_admitted_count", "egress_daemon_responses_count")
@@ -176,7 +176,7 @@ version (the OPTIMADE path carries none through the product); its rows are not v
 value-equality test asserts the engine program's copy."""
 
 REQUIRED_PROVIDER: Final = MP_PROVIDER
-"""Amendment 4 § 1 (F-6): the one provider whose absence invalidates the evidence. It is the
+"""F-6: the one provider whose absence invalidates the evidence. It is the
 product's own ``martes.evidence.normalize.MP_PROVIDER`` -- imported, never copied -- so a
 provider rename in the product cannot desynchronise the judge. The judge fails
 ``source_unavailable_<provider>`` on an entry of this provider only; every other listed
@@ -184,7 +184,7 @@ provider is optional, its absence recorded (``providers_unavailable``), never a 
 
 S56_MEASURED_MEAN_PER_REQUEST_S: Final = 121.0
 """FU-M1-53: the live S-56 run's measured cadence over the three fully-bounded requests
-(``S-56_live_run_20261130T152213Z.md`` § 4; the maximum observed was 140.7 s)."""
+(the maximum observed was 140.7 s)."""
 
 S56_MEASURED_MAX_PER_REQUEST_S: Final = 140.7
 """FU-M1-53: the slowest fully-bounded request of the same run (ud1, 140.7 s)."""
@@ -196,12 +196,12 @@ dominated by the two degraded optional providers' 30 s timeouts. A case value, n
 constant."""
 
 S56_BUDGET_MARGIN_S: Final = 120.0
-"""Amendment 4 § 2: the framework margin atop the sized per-request work (the same one the
+"""The framework margin atop the sized per-request work (the same one the
 ``LegBudget`` defaults carry); it covers the container start and the report write."""
 
 
 def pin_evidence_budget(request_count: int) -> LegBudget:
-    """Amendment 4 § 2 (FU-M1-53): the keyed engine one-off's budget, sized from the work --
+    """FU-M1-53: the keyed engine one-off's budget, sized from the work --
     ``1 x <request_count> x 180.0 s/request + 120.0 s margin`` (for the seven pinned requests,
     1 x 7 x 180.0 + 120.0 = 1380.0 s), with the arithmetic in the ``basis`` string the run
     record prints. 180 s is conservative against the live run's measured cadence: mean
@@ -544,15 +544,15 @@ def _value_gaps(rows: Iterable[Mapping[str, Any]], *, version_states: Mapping[st
 def judge_pin_evidence(
     case_id: str, report: Mapping[str, Any] | None, *, expected_requests: int
 ) -> CaseOutcome:
-    """The S-56 judge (the criterion's checkable parts; the credential scan of the run record is the
-    review's closing step and is not a property of this report).
+    """The S-56 judge (the criterion's checkable parts; the credential scan of the run's recorded
+    output is a separate closing step and is not a property of this report).
 
-    Amendment 4 § 1 (F-6): availability is recorded, not failed. ``REQUIRED_PROVIDER``
+    F-6: availability is recorded, not failed. ``REQUIRED_PROVIDER``
     (``materials_project``) alone is required -- an entry of it that is not ``ok`` fails
     ``source_unavailable_materials_project``, unchanged. Every other listed provider is
     optional: an entry that is not ``ok`` fails nothing, and is disclosed instead -- the
     request's own ``sources`` entry keeps it and the outcome's ``providers_unavailable``
-    measure (provider -> per-request count) names it, so the run record can carry it. Rows of
+    measure (provider -> per-request count) names it, so the run's report can carry it. Rows of
     every ``ok`` provider, optional ones included, are judged exactly as before
     (``value_without_source_time_or_version`` and the ``not_published`` derivation)."""
     if report is None or report.get("schema") != PIN_EVIDENCE_SCHEMA:

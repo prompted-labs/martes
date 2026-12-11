@@ -35,6 +35,7 @@ __all__ = [
     "STAGES_COMPONENT",
     "STAGES_SCHEMA_VERSION",
     "STAGE_COLUMNS",
+    "clear_stages_for_publication",
     "ensure_stage_schema",
     "read_stage",
     "read_stages_for_publication",
@@ -108,6 +109,7 @@ _SELECT: Final = (
     "SELECT publication_id, stage, seq, state, reason_code, duration_ms, started_at,"
     " stage_order_version FROM stages"
 )
+_DELETE: Final = "DELETE FROM stages WHERE publication_id = ?"
 
 
 def ensure_stage_schema(database: Database) -> None:
@@ -179,3 +181,15 @@ def read_stages_for_publication(database: Database, publication_id: str) -> list
     """Every stage row the publication has, in the fixed stage order."""
     rows = database.query(_SELECT + " WHERE publication_id = ? ORDER BY seq", (publication_id,))
     return [_row_for(values) for values in rows]
+
+
+def clear_stages_for_publication(database: Database, publication_id: str) -> int:
+    """Delete a publication's stage rows so a new run inherits none from a previous one.
+
+    The table is keyed ``(publication_id, stage)`` with no run column, so a second run of the same
+    publication would otherwise keep the later stages the first run wrote (FU-M3-121). A run's
+    stage set must be the stages that run reached; the write is one delete on that publication.
+    """
+    with database.transaction() as conn:
+        cursor = conn.execute(_DELETE, (publication_id,))
+    return cursor.rowcount

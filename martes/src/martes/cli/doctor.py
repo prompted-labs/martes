@@ -1,4 +1,4 @@
-"""``martes doctor``: real dependency checks and the install report (design C-25; plan S-14; DoD 6).
+"""``martes doctor``: real dependency checks and the install report (design C-25).
 
 Every line is a ``martes.result/1`` record written through ``martes.obs.emit_result``; nothing
 prints (a recorded change, item 4). A record is either a **check** (``record=check``, with
@@ -16,10 +16,10 @@ answer or a success path of its own:
 * ``role`` -- the daemon's model list read through the client: each role's tag, remote fields and
   digest, and the local-role identity rules of ``martes.llm.identity``;
 * ``role_call`` -- one minimal live call to each cloud role through ``DaemonClient.chat`` under a
-  ``StructuredInputPass`` over one shipped fixture (B-2). No text is printed or kept;
+  ``StructuredInputPass`` over one shipped fixture. No text is printed or kept;
 * ``materials_project`` and ``optimade`` -- the C-04 ``service`` zone clients;
 * ``policy_hash`` -- the effective and package-only policy hashes from C-01: the package part
-  must match and the hashes may differ only by validated site additions (CP-D0 N-3; see
+  must match and the hashes may differ only by validated site additions (see
   ``_policy_hash``);
 * ``egress_policy`` -- the C-04 policy every transport here takes (``cli.compose``: package plus
   validated site additions) holds every package and site-added refused range.
@@ -39,11 +39,11 @@ FU-M0-34) and falls through to 70 for the rest (the ``EgressError`` base, any ot
 ``_dependency_code`` makes every egress error 3 here, and nothing else: a non-egress error in a
 probe keeps the table's own code, 70 for an unnamed one (FU-M0-44).
 
-Report lines added at M1 (S-48, S-48r), all information: ``bind_check`` (the A9 value: observed
+Report lines added at M1 (S-48, S-48r), all information: ``bind_check`` (observed
 on the bare host, ``not_observed_by_engine`` in the container profile), ``audit_key`` (whether
 the key file exists, a flag and nothing else), ``classifier`` (tag and digest against the pin),
-and ``alerts`` with one ``alert`` line per M1 alert over the stored window (C-23). For DoD 9
-the last boot's startup probe is read from its durable artifact (round-3 section 5.5): the
+and ``alerts`` with one ``alert`` line per M1 alert over the stored window (C-23). The
+last boot's startup probe is read from its durable artifact: the
 ``startup_probe`` line names the recorded boot and its derived keys, and one
 ``startup_probe_step`` line per step carries the four results -- a step's closed result, its
 ``duration_ms`` when it ran (step 4's is the cold-start signal) and its reason code on a
@@ -60,8 +60,7 @@ directory from before the V2 rebuild) whose columns this build no longer selects
 
 ``--strict`` is the one option. A ``degraded`` line (below) is then a failure: exit 3.
 
-``degraded`` is a check outcome of its own, distinct from ``ok`` and ``failed`` (G2 plan
-amendment 4 item 5 (b); ``S-18_S-26_ruling.md`` sections 2.2 and 2.3; ``S-26_egress_ruling.md``).
+``degraded`` is a check outcome of its own, distinct from ``ok`` and ``failed``.
 It exists for one probe only: an OPTIMADE provider's ``/v1/info``, run through
 ``OptimadeClient.probe``. The egress layer's ``info_probe_degraded`` decides, from closed codes
 on the error and never from message text: this service's own ``egress_timeout`` while awaiting
@@ -182,7 +181,7 @@ _DISTRIBUTIONS: Final[Mapping[str, str]] = MappingProxyType(
 )
 
 # One OPTIMADE table for the package: ``martes.orchestrate.compose`` owns it and the fetcher reads
-# the same object, so ``doctor`` can never probe a base URL the fetcher does not use (F-01, S-60f).
+# the same object, so ``doctor`` can never probe a base URL the fetcher does not use.
 # The private names stay because the doctor tests pin against them.
 _OPTIMADE_BASES = OPTIMADE_BASES
 _optimade_providers = optimade_providers
@@ -386,7 +385,7 @@ def _log_locations(report: _Report, config: LoadedConfig) -> None:
 
 
 def _export_status(report: _Report, config: LoadedConfig) -> None:
-    """Telemetry export status (PO-R2-02).
+    """Telemetry export status.
 
     ``off`` when the send decision (C-23's explicit rule over ``LOGFIRE_TOKEN``) is off. When it
     is on, the CLI configures no exporter at M0 and so has no delivery outcome to read: the status
@@ -415,10 +414,10 @@ def _export_status(report: _Report, config: LoadedConfig) -> None:
 def _policy_hash(report: _Report, config: LoadedConfig) -> None:
     """The effective and package-only policy hashes, and what may make them differ.
 
-    CP-D0 N-3 section 1 item 4 requires the engine's effective hash to equal the package-only
+    The engine's effective hash is meant to equal the package-only
     hash so that no test overlay reaches product policy; the overlay enters only through a
     transport's ``policy=`` and never through configuration, and the PT-0 engine legs run on the
-    default policy (item 3). The G1 card (DoD 2, "C-01 protected set") lets a site layer extend a
+    default policy. A site layer may extend a
     protected member. So the protected **package** part must match, and the hashes may differ
     only by validated site additions:
 
@@ -478,7 +477,7 @@ def _egress_policy(report: _Report, config: LoadedConfig, policy: EgressPolicy) 
 
 
 async def _bind_line(report: _Report, config: LoadedConfig) -> None:
-    """The daemon bind line (A9; NQ-6): what the engine observed of the daemon's listeners.
+    """The daemon bind line: what the engine observed of the daemon's listeners.
 
     Bare host: the engine reads the operating system's listener list for the endpoint's port and
     applies the one rule table (``loopback_only``, ``non_loopback_refused`` or ``no_listener``).
@@ -515,7 +514,7 @@ def _audit_key_line(report: _Report, config: LoadedConfig) -> None:
 def _alert_summary(report: _Report, config: LoadedConfig) -> None:
     """The alert summary (C-23): one line per M1 alert over the stored window, then the header.
 
-    A row is ``ok``, ``crossed``, ``failing`` (the export row, F-38), ``not_evaluated`` or
+    A row is ``ok``, ``crossed``, ``failing`` (the export row), ``not_evaluated`` or
     ``absent`` with its reason. Without a readable window store no run is claimed: every row reads
     as the empty window's, and the header names the store's closed reason code.
     """
@@ -548,7 +547,7 @@ _STARTUP_PROBE_FACTS: Final = (
 
 
 def _startup_probe(report: _Report, config: LoadedConfig) -> None:
-    """The last boot's startup probe, read from its durable artifact (round-3 section 5.5; DoD 9).
+    """The last boot's startup probe, read from its durable artifact.
 
     ``read_last`` answers ``None`` for an absent, unreadable or out-of-schema ``last.json``: the
     ``startup_probe`` line then says ``not_recorded`` and nothing else. When the artifact is
@@ -558,7 +557,7 @@ def _startup_probe(report: _Report, config: LoadedConfig) -> None:
     signal) and its reason code on a failure. Information, never a check: doctor does not run
     the probe and never exits 6 for it. Whatever the artifact holds is printed as it was
     recorded -- a probe failure was written before the failing boot refused, so it is printed
-    here exactly as it happened (retrievable after exit, round-3 section 5.5).
+    here exactly as it happened (retrievable after exit).
     """
     artifact = read_last(config.data_dir)
     steps = artifact.get("steps") if artifact is not None else None
@@ -695,7 +694,7 @@ def _vocabulary_checks(report: _Report, store: _Store | None) -> None:
 
 def _named(exc: Exception) -> Exception:
     """The daemon startup role check reports a model absent from the daemon's list as a locked
-    role (exit 6); DoD 6 names it a dependency failure: ``ModelUnavailable``, exit 3."""
+    role (exit 6); it is a dependency failure: ``ModelUnavailable``, exit 3."""
     if (
         isinstance(exc, ConfigLocked)
         and exc.reason_code == _TAG_ABSENT
@@ -741,7 +740,7 @@ def _leftover_tags(report: _Report, entries: Sequence[TagEntry]) -> None:
 
     The tag manifest directory is a parameter of the test-only admin client; the product has no
     manifest location. The daemon's own list is the ground truth: any name of the form
-    ``martes-test-<run_id>-<hex>`` is reported. A manifest is a hint (CP-D0 C2) and is not read.
+    ``martes-test-<run_id>-<hex>`` is reported. A manifest is a hint and is not read.
     """
     names = sorted(e.name for e in entries if _LEFTOVER_TAG.fullmatch(e.name))
     report.line(
@@ -758,7 +757,7 @@ def _leftover_tags(report: _Report, entries: Sequence[TagEntry]) -> None:
 
 
 def _classifier_line(report: _Report, binding: RoleBinding, entries: Sequence[TagEntry]) -> None:
-    """The classifier's tag and digest against its pin (DoD 1, 6; plan S-48), information only.
+    """The classifier's tag and digest against its pin, information only.
 
     Printed only when a classifier tag is configured (an absent one is the ``role`` line's pinned
     text, never faked). ``digest_state`` is ``matches_pin``, ``differs_from_pin``, ``pin_unset``
@@ -837,7 +836,7 @@ async def _role_checks(report: _Report, client: DaemonClient) -> None:
     usable: set[str] = set()
     for binding in client.registry.bindings.values():
         if binding.tag is None and binding.role == "classifier":
-            # Absent, never faked (SEC-R4-11): the line is the pinned text and nothing more.
+            # Absent, never faked: the line is the pinned text and nothing more.
             report.line("role", _role_fields(binding, None))
             continue
         try:
@@ -1023,8 +1022,8 @@ def _optimade_failure(
 ) -> None:
     """Report a failed ``/v1/info`` probe: ``degraded`` only on the egress layer's evidence.
 
-    ``info_probe_degraded`` is the one classifier (G2 plan amendment 4 item 5 (b); S-26 egress
-    ruling): True only for this OPTIMADE service's own ``egress_timeout`` in the awaiting-response
+    ``info_probe_degraded`` is the one classifier: True only for this OPTIMADE
+    service's own ``egress_timeout`` in the awaiting-response
     or reading-body phase with a verified TLS session and no redirect, or its own 5xx with no
     redirect proven. Doctor decides from the error, not from ``InfoProbe.degraded``. Every other
     outcome is failed, exit 3. The phase of every timeout is recorded, as a code, from

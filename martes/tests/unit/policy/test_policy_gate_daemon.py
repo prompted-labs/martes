@@ -1,4 +1,4 @@
-"""The policy gate over the real C-06 client and a loopback daemon (plan S-42, S-42r; F-27).
+"""The policy gate over the real C-06 client and a loopback daemon.
 
 ``test_policy_gate_flow.py`` scripts the classifier. Here the classifier is the real
 ``DaemonClient.classify`` on the decision route ``POST /v1/systemone``, talking to

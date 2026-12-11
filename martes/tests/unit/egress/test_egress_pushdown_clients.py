@@ -1,4 +1,4 @@
-"""Filter pushdown and paging in the two service clients (plan S-43p), over a loopback server.
+"""Filter pushdown and paging in the two service clients, over a loopback server.
 
 Recorded-style answers only: a scripted TLS server on loopback stands in for each provider, the
 real ``EgressTransport`` carries the requests, and the request lines the server saw are the

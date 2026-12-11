@@ -1,5 +1,4 @@
-"""The database fetch: Materials Project plus every listed OPTIMADE provider (design C-07;
-plan S-43).
+"""The database fetch: Materials Project plus every listed OPTIMADE provider (design C-07).
 
 ``EvidenceFetcher.fetch`` plans the queries from a ``QuerySpec`` (``martes.evidence.plan``), asks
 each source through its ``service``-zone client (C-04: the zone rules, the rate limits and the

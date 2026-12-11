@@ -1,4 +1,4 @@
-"""DoD 2 C-01 protected-set cases (engine; plan S-13).
+"""C-01 protected-set cases (engine).
 
 Run as ``python -c <source> <group>``; the groups are ``site``, ``scientist``, ``per_query`` and
 ``show``. Each scenario runs C-01's real loader in process (``martes.config.load_config``) on the

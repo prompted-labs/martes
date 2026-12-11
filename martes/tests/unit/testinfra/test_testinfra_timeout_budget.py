@@ -59,7 +59,7 @@ OWN, OTHER = "a" * 64, "b" * 64
 
 def test_the_product_limits_are_pinned_by_value() -> None:
     """R9-3: every factor by value, so a dropped factor or a changed constant fails here."""
-    assert daemon_request_limit() == load_package_policy().daemon.limits.timeout_seconds == 300
+    assert daemon_request_limit() == load_package_policy().daemon.limits.timeout_seconds == 600
     assert (OUTPUT_RETRIES, TRANSIENT_RETRIES, tuple(BACKOFF_SECONDS)) == (2, 2, (0.5, 1.0))
     assert typed_attempts_per_call() == 3
     assert transient_requests_per_attempt() == 3
@@ -82,22 +82,22 @@ def test_the_factors_are_read_from_the_product(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr(martes.llm, "OUTPUT_RETRIES", 1)
     assert (typed_attempts_per_call(), typed_requests_per_call()) == (2, 10)
     budget = LegBudget.daemon_calls(1, basis="x", margin_s=0.0)
-    assert budget.seconds == 10 * 300 + 2 * 0.0
+    assert budget.seconds == 10 * 600 + 2 * 0.0
 
 
 def test_the_pt2_series_budget_covers_the_worst_case() -> None:
     budget = LegBudget.daemon_calls(20, basis="legs_pt1.series=20")
-    # 20 calls x (3 typed attempts x 3 transient requests x 300 s + 3 x (0.5 + 1.0) s) + 120 s
-    assert budget.seconds == 20 * (9 * 300 + 4.5) + LEG_MARGIN_SECONDS == 54210.0
-    assert budget.seconds > 20 * 3 * 300 + LEG_MARGIN_SECONDS  # more than fixL5's 18 120 s
+    # 20 calls x (3 typed attempts x 3 transient requests x 600 s + 3 x (0.5 + 1.0) s) + 120 s
+    assert budget.seconds == 20 * (9 * 600 + 4.5) + LEG_MARGIN_SECONDS == 108210.0
+    assert budget.seconds > 20 * 3 * 600 + LEG_MARGIN_SECONDS  # more than fixL5's 18 120 s
     assert budget.seconds > 899  # the observed S-19 series that the fixed 600 s killed
     assert budget.as_data() == {
         "calls": 20,
         "requests_per_call": 9,
-        "per_request_s": 300.0,
+        "per_request_s": 600.0,
         "margin_s": 120.0,
         "backoff_per_call_s": 4.5,
-        "seconds": 54210.0,
+        "seconds": 108210.0,
         "basis": "legs_pt1.series=20",
     }
 
@@ -106,10 +106,10 @@ def test_an_embedding_budget_counts_the_clients_three_requests() -> None:
     """R10-2: one ``DaemonClient.embed`` is tags, embed, tags; no retries, no backoff."""
     assert EMBED_REQUESTS_PER_CALL == 3
     budget = LegBudget.daemon_calls(4, basis="legs_pt5.throughput=4", typed=False)
-    assert budget.seconds == 4 * 3 * 300 + 120 == 3720.0
+    assert budget.seconds == 4 * 3 * 600 + 120 == 7320.0
     assert (budget.requests_per_call, budget.backoff_per_call_s) == (3, 0.0)
     raw = LegBudget.daemon_calls(10, basis="legs_pt5.crop_recall=10", typed=False, raw=True)
-    assert raw.seconds == 10 * 300 + 120
+    assert raw.seconds == 10 * 600 + 120
     assert (raw.requests_per_call, raw.backoff_per_call_s) == (1, 0.0)
     with pytest.raises(RunnerRefused) as caught:
         LegBudget.daemon_calls(1, basis="x", raw=True)
@@ -177,8 +177,8 @@ def test_every_listed_leg_budget_is_pinned_by_value() -> None:
     The ingestion window is the **pinned-set** path PT-1 (c).glm runs: five calls on each of
     M0's six prompts. Five calls on the live ``role: "ingestion"`` membership would be eight
     prompts (M3's two ``claimify`` ones), which the leg never bills when it is given the set."""
-    typed = 9 * 300 + 4.5
-    embed = 3 * 300
+    typed = 9 * 600 + 4.5
+    embed = 3 * 600
     cases = [
         ("legs_pt1.series", {"n": "20"}, 20, 20 * typed + 120),
         (
@@ -191,13 +191,16 @@ def test_every_listed_leg_budget_is_pinned_by_value() -> None:
             30,
             30 * typed + 120,
         ),
-        ("legs_pt1.window_series", {"role": "martes", "per_prompt": "3"}, 6, 6 * typed + 120),
+        # Role ``martes`` carries three prompts since M4's ``martes.prompt.answer`` joined it,
+        # and the leg iterates the role's live membership: the run really is three calls
+        # longer, so the budget follows rather than under-bounding it.
+        ("legs_pt1.window_series", {"role": "martes", "per_prompt": "3"}, 9, 9 * typed + 120),
         ("legs_pt2_pt4.transcribe_pages", {"mode": "tool"}, 12, 12 * typed + 120),
         ("legs_pt5.embed_window", {"batches": "6"}, 6, 6 * embed + 120),
         ("legs_pt5.throughput", {"batches": "4"}, 4, 4 * embed + 120),
         ("legs_pt5.nan_and_dimension", {"fixtures": "20"}, 20, 20 * embed + 120),
         # raw POSTs: one request each (livesupport.RAW_LEGS passes raw=True)
-        ("legs_pt5.crop_recall", {}, 10, 10 * 300 + 120),
+        ("legs_pt5.crop_recall", {}, 10, 10 * 600 + 120),
     ]
     for leg, args, calls, seconds in cases:
         budget = leg_budget(leg, args)
@@ -205,13 +208,13 @@ def test_every_listed_leg_budget_is_pinned_by_value() -> None:
     assert {leg for leg, *_ in cases} == set(LEG_CALLS)
     unlisted = leg_budget("legs_pt1.facts", {})
     assert (unlisted.calls, unlisted.basis) == (2, "unlisted_leg")
-    assert unlisted.seconds == 2 * typed + 120 == 5529.0
+    assert unlisted.seconds == 2 * typed + 120 == 10929.0
 
 
 def test_leg_budgets_come_from_the_leg_arguments() -> None:
-    assert leg_budget("legs_pt1.series", {"n": "20"}).seconds == 54210.0
+    assert leg_budget("legs_pt1.series", {"n": "20"}).seconds == 108210.0
     assert leg_budget("legs_pt1.series", {"n": "20"}).basis == "legs_pt1.series=20"
-    assert leg_budget("legs_pt5.throughput", {"batches": "4"}).seconds == 3720.0
+    assert leg_budget("legs_pt5.throughput", {"batches": "4"}).seconds == 7320.0
     assert leg_budget("legs_pt5.embed_window", {"batches": "6"}).calls == 6
     assert leg_budget("legs_pt5.nan_and_dimension", {"fixtures": "20"}).calls == 20
     from martes.llm import package_prompt_registry
@@ -235,7 +238,7 @@ def test_leg_budgets_come_from_the_leg_arguments() -> None:
     assert leg_budget("legs_pt5.crop_recall", {}).calls == 1 + len(crops["crops"])
     raw = leg_budget("legs_pt5.crop_recall", {})
     assert (raw.requests_per_call, raw.backoff_per_call_s) == (1, 0.0)
-    assert raw.seconds == raw.calls * 300 + 120
+    assert raw.seconds == raw.calls * 600 + 120
     assert all(
         leg_budget(leg, {"batches": "1", "fixtures": "1"}).requests_per_call == 3
         for leg in ("legs_pt5.embed_window", "legs_pt5.throughput", "legs_pt5.nan_and_dimension")
@@ -371,11 +374,11 @@ def test_a_budgeted_run_carries_its_budget_and_container(canary: CanaryEnvironme
     docker = TimingOut(lambda c: False)
     with _launcher(canary, docker) as launcher:
         inv = launcher.run("test-runner", ["true"], name=NAME, credentials=(), budget=budget)
-        assert (inv.timeout, inv.budget_basis, inv.container) == (54210.0, budget.basis, NAME)
+        assert (inv.timeout, inv.budget_basis, inv.container) == (108210.0, budget.basis, NAME)
         plain = launcher.run("test-runner", ["true"], name=NAME, credentials=())
         assert (plain.timeout, plain.budget_basis) == (600.0, "launcher_default")
         launcher.execute(inv)
-    assert docker.timeouts == [120.0, 54210.0]  # the image check, then the budgeted run
+    assert docker.timeouts == [120.0, 108210.0]  # the image check, then the budgeted run
 
 
 def test_a_timeout_stops_and_removes_exactly_the_runs_container(

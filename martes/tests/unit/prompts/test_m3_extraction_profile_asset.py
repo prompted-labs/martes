@@ -12,10 +12,11 @@ What is asserted:
 
 * the asset parses, still validates against the same schema, and ``M3Profile.from_package()``
   still loads it;
-* the version is bumped on this behaviour change (``1.2.0``);
+* the version is bumped on this behaviour change (``1.3.0``);
 * ``specific_capacity`` carries the five singular forms unchanged **and** the five plural
-  spellings added beside them, and no other property's forms, the property ids, the units or the
-  density exclusion rules were altered;
+  spellings added beside them, and no other property's forms, the units or the density exclusion
+  rules were altered; the property ids are the registry's nineteen, in registry order, and the
+  material class is the ``unspecified`` sentinel;
 * a plural sentence matches, the singular still matches, the longest declared form wins, and a
   plural of an untouched property does **not** match (the change did not spill);
 * a ligature **and** plural sentence matches -- the end-to-end S9b pair. If either half (the
@@ -81,16 +82,16 @@ def _shipped_document() -> dict[str, Any]:
 def test_the_asset_parses_and_the_profile_still_loads() -> None:
     document = _shipped_document()
     assert document["schema"] == "martes.extraction_profile.m3/1"
-    assert document["profile_id"] == "profile.m3.1"
+    assert document["profile_id"] == "profile.m3.2"
     profile = M3Profile.from_package()
     assert profile.profile_id == document["profile_id"]
     assert profile.property_ids == tuple(document["property_ids"])
 
 
-def test_the_version_is_bumped_for_the_plural_declaration() -> None:
+def test_the_version_is_bumped_for_the_asset_change() -> None:
     # S9b adds surface forms, which changes matcher and prompt-input behaviour; the asset's
     # semver convention (v1.1.0 was the density guard) requires the minor bump.
-    assert _shipped_document()["profile_version"] == "1.2.0"
+    assert _shipped_document()["profile_version"] == "1.3.0"
 
 
 def test_specific_capacity_declares_the_plurals_beside_the_singulars() -> None:
@@ -102,14 +103,28 @@ def test_specific_capacity_declares_the_plurals_beside_the_singulars() -> None:
     assert sorted(declared) == sorted((*SINGULAR_FORMS, *PLURAL_FORMS))
 
 
-def test_the_other_properties_forms_properties_units_and_exclusions_are_untouched() -> None:
+def test_the_curated_forms_units_and_exclusions_are_untouched() -> None:
     document = _shipped_document()
     assert document["property_ids"] == [
+        "band_gap",
         "specific_capacity",
         "average_voltage",
         "ionic_conductivity",
         "electrical_conductivity",
+        "thermal_conductivity",
         "density",
+        "formation_energy",
+        "energy_above_hull",
+        "bulk_modulus",
+        "melting_point",
+        "zt",
+        "dielectric_constant",
+        "dielectric_constant_ionic",
+        "dielectric_constant_electronic",
+        "refractive_index",
+        "shear_modulus",
+        "number_of_elements",
+        "number_of_sites",
     ]
     for property_id, forms in UNCHANGED_FORMS.items():
         assert tuple(document["surface_forms"][property_id]) == forms, property_id

@@ -1,4 +1,4 @@
-"""C-02 ``policy``: the two-layer input policy gate (design C-02; plan S-42, S-42r).
+"""C-02 ``policy``: the two-layer input policy gate (design C-02).
 
 * ``PolicyGate`` -- judges a free-text request and issues the run's ``GatePass`` only when both
   layers pass (``martes.policy.gate``);

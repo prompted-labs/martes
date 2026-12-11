@@ -1,24 +1,24 @@
-"""The proving run record (plan S-12b; G1 card "Recorded"; CP-D1 items 10 and 11).
+"""The proving run record.
 
 "Recorded" means written to a run artifact with the run id, the UTC date and the version or
-model string observed. ``RunRecord`` holds exactly that, plus what each pinned criterion needs:
+model string observed. ``RunRecord`` holds exactly that, plus what each criterion needs:
 
 * ``run_id`` (C-23 form, ``[0-9a-z]{1,64}``), ``step_id``, the UTC start date and times;
 * the versions of the installed distributions and the interpreter (``record_versions``);
 * the model strings and digests observed (``record_model``);
 * the image ids each result ran on (``record_image``), checked against the S-14p pin;
-* the key ids of the ephemeral keys, never the keys (A10; C3);
+* the key ids of the ephemeral keys, never the keys;
 * the recorded observations and results;
 * every command timeout of the session (``timeouts``, from ``CommandTimeout.summary``), and
-  ``cleanup_ok``: false once a timed-out one-off container may still exist (fixL6, R9-5).
+  ``cleanup_ok``: false once a timed-out one-off container may still exist (fixL6).
 
-**Evidence validity (CP-D1 item 10).** ``add_result`` requires the image kind it ran on to have
+**Evidence validity.** ``add_result`` requires the image kind it ran on to have
 been recorded. A result on an image whose observed id differs from the S-14p pin is kept but
-marked ``credited: false`` with ``superseded_digest``: it does not count toward the DoD.
+marked ``credited: false`` with ``superseded_digest``: it does not count.
 
 **Nothing secret.** Values are JSON scalars, lists and objects only, and ``write`` checks the
 serialised bytes in memory for every credential value present in the environment before the
-file is created (the same check as recording promotion, C5); a hit refuses the write.
+file is created (the same check as recording promotion); a hit refuses the write.
 """
 
 from __future__ import annotations
@@ -190,7 +190,7 @@ class RunRecord:
         return credited
 
     def stop(self, reason: str, kinds: Sequence[str] = ()) -> None:
-        """Stop the run (D4: an image id changed during it). Every result, recorded already
+        """Stop the run (an image id changed during it). Every result, recorded already
         or later, is ``credited: false`` with ``reason``."""
         if _NAME.fullmatch(reason) is None:
             raise RunnerRefused("stop_reason_invalid")
@@ -205,7 +205,7 @@ class RunRecord:
         return self._stopped is not None
 
     def note_timeout(self, summary: Mapping[str, Any]) -> None:
-        """Record one command timeout (``CommandTimeout.summary``; fixL6, R9-5). The record's
+        """Record one command timeout (``CommandTimeout.summary``; fixL6). The record's
         ``cleanup_ok`` is false once any timed-out container may still exist."""
         entry = _check_json(dict(summary), "timeouts")
         if not isinstance(entry.get("cleanup_ok"), bool):

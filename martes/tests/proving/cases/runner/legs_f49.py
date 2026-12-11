@@ -1,11 +1,11 @@
-"""The S-98w leg entry (plan S-98w): F-49, F-24, F-25 and F-42 in one dispatch.
+"""The S-98w leg entry (S-98w): F-49, F-24, F-25 and F-42 in one dispatch.
 
 The four cases share one fixture lifetime and one scratch tree, so they run as **one** leg and
 return one report with four named sub-reports. Each sub-report is what its judge reads; nothing
 here judges — the judges are ``proving.cases.f49`` and ``proving.cases.m2_judges``, which this
 module never imports.
 
-**R3-1 (the D-11 ruling):** the F-49 sub-run reaches the product's own ``run_research`` scope and
+**Own run scope.** The F-49 sub-run reaches the product's own ``run_research`` scope and
 the F-24 sub-run opens a ``run_scope`` directly, so the dispatcher must not open the harness's
 ambient scope for this leg (the product refuses a nested scope, ``RunAlreadyActive``).
 
@@ -22,7 +22,7 @@ from proving.cases.legs import LegContext, leg
 
 __all__ = ["OWN_RUN_LEGS", "f49"]
 
-# R3-1: this leg reaches the product's own run scope (F-49 via ``run_research``; F-24 via
+# This leg reaches the product's own run scope (F-49 via ``run_research``; F-24 via
 # ``run_scope``), so the dispatcher must not open the ambient scope.
 OWN_RUN_LEGS: Final = frozenset({"f49"})
 

@@ -1,4 +1,4 @@
-"""Request text for live runs: member files or an in-memory canary, nothing else (MF-3, A21; S-52a).
+"""Request text for live runs: member files or an in-memory canary, nothing else (MF-3).
 
 The proving runner is the **only** way live request text reaches a classifier or a ``triage`` or
 ``eval`` invocation. Text has exactly two sources, and a request string cannot be made another way:
@@ -8,7 +8,7 @@ The proving runner is the **only** way live request text reaches a classifier or
   frozen one is refused (``member_text_hash_mismatch``), and a missing or extra member is refused.
   The text is read **to be sent**: nothing here prints it, returns it in an error, or writes it.
 * ``plant_canary`` -- a member text with a run-time canary token added, in memory, for the canary
-  limb (G-canary, amendment 1 section 3.4). The token is generated per run and stored nowhere.
+  limb (G-canary). The token is generated per run and stored nowhere.
 
 ``RequestRedactor`` is the command-log side of MF-3. The runner **registers** every request it is
 about to send, by member id (or ``canary``); ``shape_request_words`` then replaces any argv word

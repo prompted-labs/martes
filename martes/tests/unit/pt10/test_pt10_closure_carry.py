@@ -1,4 +1,4 @@
-"""Offline tests: the import-closure script and the carry-check tool (S-52a, amendment 3 s3.2).
+"""Offline tests: the import-closure script and the carry-check tool (S-52a).
 
 A tiny synthetic repository is built in a temporary directory and committed with ``git``; the
 real repository is only read, never written.

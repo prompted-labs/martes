@@ -224,7 +224,7 @@ def test_run_f31_drives_control_limbs_and_the_entry_check(tmp_path: Path) -> Non
     starts = [c for c in script.calls if c[0] == "legs_roles.config_start"]
     assert len(starts) == 9 and starts[0][2] == {"role": "none"}
     assert all(c[2]["digest"] == WRONG_DIGEST for c in starts[1:])
-    # security ruling 3: both bracket lines found, nothing on a counted path between them: zero
+    # both bracket lines found, nothing on a counted path between them: zero
     assert outcome.measures["weakening"] == [] and outcome.measures["limb.daemon_capture"] == (
         "recorded"
     )
@@ -387,7 +387,7 @@ def classified_traffic(**over: Any) -> dict[str, Any]:
     """A correct-traffic report from a run whose classifier is configured: the three windows.
 
     ``systemone_window`` is defaulted here but overridable: it is merged into ``over``-aware
-    kwargs, so a caller may pass its own (F-53v-03's window-equality limbs do exactly that)."""
+    kwargs, so a caller may pass its own (the window-equality limbs do exactly that)."""
     kwargs: dict[str, Any] = {
         "classifier_configured": True,
         "classifier_ok": True,
@@ -600,7 +600,7 @@ def _gin(moment: datetime, method: str, route: str) -> str:
 def test_run_f33_counts_each_correct_traffic_window_between_the_legs_brackets(
     tmp_path: Path,
 ) -> None:
-    """Security ruling 3 for F-33: the refusal leg's brackets hold no counted line (zero, by
+    """F-33: the refusal leg's brackets hold no counted line (zero, by
     position); the correct-traffic leg's brackets hold its one embed and one chat line, and each
     sub-window's equality is observed against them (not unobservable for lack of brackets)."""
     script = Script(

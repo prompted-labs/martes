@@ -1,4 +1,4 @@
-"""Offline self-tests for the PT-11 judges, host probes and engine programs (plan S-13).
+"""Offline self-tests for the PT-11 judges, host probes and engine programs.
 
 The two engine programs are run for real in a subprocess against the loopback impostor
 (``DaemonImpostor``, ephemeral port); their output is read back through ``summarise_run`` and

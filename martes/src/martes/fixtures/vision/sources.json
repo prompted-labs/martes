@@ -6,7 +6,7 @@
   "client_name": "fixture-fetch/1.0 (generic; no contact address supplied)",
   "host": "arxiv.org",
   "requests": "GET /abs/<id> (licence read from the page), GET /pdf/<id>v1",
-  "by": "prompt-quality agent action (A1: not a martes call)"
+  "by": "a fixture-retrieval step run outside martes (not a martes call)"
  },
  "licence_confirmation": "The licence link on each arXiv abstract page (rel=license) was read on the retrieval date and is the CC BY 4.0 deed for every paper below.",
  "papers": [
@@ -89,7 +89,7 @@
  "reacquisition": {
   "on": "2026-11-28",
   "client_name": "fixture-fetch/1.0 (generic; no contact address supplied)",
-  "by": "prompt-quality agent action (S-09 fixL7)",
+  "by": "a fixture-retrieval step run outside martes",
   "result": "all three PDFs re-fetched from pdf_url; sha256 matched the recorded pdf_sha256 for every paper",
   "page_text_layers_identical_to_first_build": true,
   "page_and_crop_images_byte_identical_to_first_build": true

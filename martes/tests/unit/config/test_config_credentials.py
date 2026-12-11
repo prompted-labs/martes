@@ -1,10 +1,10 @@
 """C-01 credentials: environment-only, registered for redaction, presence only (S-04).
 
-SEC-R4-08 / CP-D0 C3: an empty, short (under 32 characters) or placeholder ``MARTES_QDRANT_KEY``
+An empty, short (under 32 characters) or placeholder ``MARTES_QDRANT_KEY``
 refuses the engine start when it is set. PT-0's canary form (``CANARY-`` and 32+ random
 characters) passes the rule.
 
-S-41 (NQ-7) retired ``MARTES_AUDIT_KEY``: the audit key now comes only from ``audit.key_file``,
+S-41 retired ``MARTES_AUDIT_KEY``: the audit key now comes only from ``audit.key_file``,
 so no value of that variable, and no absence of it, refuses a start or is ever read as a key.
 """
 

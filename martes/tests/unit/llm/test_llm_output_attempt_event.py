@@ -1,6 +1,6 @@
-"""F4 (amendment 6 item 2(b)): one closed ``llm_output_attempt_failed`` line per rejected output.
+"""F4: one closed ``llm_output_attempt_failed`` line per rejected output.
 
-Contract: ``martes/src/martes/obs/schema/event_addenda.json`` (an operational decision, 8c8a21c). Each line
+Contract: ``martes/src/martes/obs/schema/event_addenda.json`` (8c8a21c). Each line
 carries ``run_id``, ``role``, the configured ``model_tag`` and ``reason_code`` from the typed
 ``RetryInfo.cause`` (``no_output``, ``validation_error``, ``unknown_tool``, else ``other``); its
 level is ``warning`` when the gate admits the retry and ``info`` when it refuses it. It is emitted
@@ -372,14 +372,14 @@ def test_llm_prompted_validation_feedback_is_other() -> None:
     assert binding.retry_causes([ModelRequest(parts=[UserPromptPart(feedback + " ")])]) == []
 
 
-# ---------------------------------------------------------------- S-62a F-03 and F-07
+# ---------------------------------------------------------------- input retention
 
 
 def test_llm_derived_validation_errors_never_carry_the_input() -> None:
-    """S-62a F-03 (FU-M1-20): ``errors()`` is read with ``include_input=False`` on the shape side.
+    """FU-M1-20: ``errors()`` is read with ``include_input=False`` on the shape side.
 
     The input a payload failed on never enters the dumped list, so no future sink can write it.
-    The one side that keeps it is the rendered feedback (F-07): pydantic-ai keeps the input in
+    The one side that keeps it is the rendered feedback: pydantic-ai keeps the input in
     the prompt it shows the model, so the derived rendering must come from the same details.
     """
     binding = _binding()
@@ -395,7 +395,7 @@ def test_llm_derived_validation_errors_never_carry_the_input() -> None:
 
 
 def test_llm_a_legitimate_retried_tool_return_is_still_admitted() -> None:
-    """S-62a F-07: the content side keeps its input (pydantic-ai does), and the match still holds.
+    """The content side keeps its input (pydantic-ai does), and the match still holds.
 
     The content is built exactly the way pydantic-ai's retry does it (``_dump_error_details`` of
     ``errors(include_url=False, include_context=False)``), input kept; the comparison is over the

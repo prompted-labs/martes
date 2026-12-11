@@ -1,4 +1,4 @@
-"""The ``ontology`` lane: one paper's generated vocabulary (plan V7).
+"""The ``ontology`` lane: one paper's generated vocabulary.
 
 The stage lives in :mod:`martes.ontology.stage`; this package exists so the lane has one import
 surface, mirroring ``martes.extraction`` and ``martes.graph``.

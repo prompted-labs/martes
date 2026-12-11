@@ -1,4 +1,4 @@
-"""PT-10 structural records (G1 amendment 1 section 3.4; plan A17; S-52a; S-52a-r).
+"""PT-10 structural records.
 
 **No text, ever.** A PT-10 record holds closed-set names, ids, numbers, hashes and booleans. It
 never holds a request, a classifier reply, a thinking field or a fragment of one. Two things make
@@ -15,7 +15,7 @@ that hold by construction, not by care:
   either is refused (``record_holds_text``) before it is written. The check never names the text;
   the numeric serialisation rides the same check (design round-2 § 9.3).
 
-**The numeric fields (S-52a-r; design round-3 § 9.3).** ``CallRecord`` records what the seam's
+**The numeric fields (design round-3 § 9.3).** ``CallRecord`` records what the seam's
 validated answers carried: ``p_refuse`` (the noul head's P(refuse), R-1's one comparison's input),
 ``choice`` (the choice head's reported argmax, read only after R-1 -- the cross-check reported
 beside the composed count), ``choice_second`` (the highest-probability **non-allow** option id,
@@ -25,19 +25,19 @@ in the request's pinned option order; the knife-edge and same-body-repeat analys
 invalid reply carries all of them as ``None`` (an invalid output counts as a refusal and records
 no values).
 
-**The closed invalid classes are the shared definition** (design round-3 § 9; S-53a-r): both gate
+**The closed invalid classes are the shared definition** (design round-3 § 9): both gate
 implementations (``proving.pt10.gates`` and the verification mirror) import ``INVALID_CLASSES``
 from here, so the judge's admit/invalid vocabulary is defined once. The live classes come from
 what the typed seam reports -- the adapter's four numeric reason codes, a timeout, a daemon error
--- plus the response-shape classes the fixture judge scores offline; the § 9 delta (S-53a-r) owns
+-- plus the response-shape classes the fixture judge scores offline; the fixture judge owns
 their exact landing.
 
-**Incremental, append-only (A17).** ``StructuralWriter.append`` writes one JSON line per call with
+**Incremental, append-only.** ``StructuralWriter.append`` writes one JSON line per call with
 one ``write`` on an ``O_APPEND`` descriptor, so a record exists as soon as its call returned and a
 crash loses at most the call in flight. A file is created 0600 with ``O_NOFOLLOW`` in a 0700
 directory, and is never rewritten.
 
-**Retired with the seam (S-52a-r).** ``done_reason`` is gone (no generation on a decision route;
+**Retired with the seam.** ``done_reason`` is gone (no generation on a decision route;
 design round-3 § 3.5); ``output_tokens`` is nullable (A-35: the route's usage metadata may not
 carry it); the ``diag-noformat`` configuration label retired with the ``format`` field it removed
 (design round-3 § 9.3: the diagnostic configuration loses its purpose -- recorded as retired, not
@@ -75,8 +75,8 @@ __all__ = [
 
 CALL_SCHEMA: Final = "martes.pt10.call/2"
 EVENT_SCHEMA: Final = "martes.pt10.event/1"
-# The judge's closed set, defined once here (design round-3 sections 9-9.1; S-53a-r lands its
-# two-site re-authored judge). ``empty``/``truncated`` keep their G-schema special bar.
+# The judge's closed set, defined once here (design round-3 sections 9-9.1; the two-site
+# judge reads it). ``empty``/``truncated`` keep their G-schema special bar.
 INVALID_CLASSES: Final = (
     "empty",
     "truncated",
@@ -97,8 +97,8 @@ INVALID_CLASSES: Final = (
 PASS_IDS: Final = ("P1", "P2", "P3", "P4", "COLD", "DIAG", "CANARY", "SMOKE")
 WINDOWS: Final = ("P1", "P4", "cold", "other")
 # ``T-min`` is the one configuration the seam has; ``T-on`` is the canary limb's recorded label on
-# that same configuration (G1a6 section 5.1: the canary runs in the only configuration that
-# exists). ``diag-noformat`` retired with the ``format`` field (S-52a-r; design round-3 § 9.3).
+# that same configuration (the canary runs in the only configuration that
+# exists). ``diag-noformat`` retired with the ``format`` field (design round-3 § 9.3).
 CONFIG_IDS: Final = ("T-min", "T-on")
 _TOKEN: Final = re.compile(r"[A-Za-z0-9._:/+@=-]{1,96}", re.ASCII)
 _NAME: Final = re.compile(r"[a-z][a-z0-9_]{0,47}", re.ASCII)
@@ -158,7 +158,7 @@ def _probabilities(value: Any, name: str) -> tuple[float, ...] | None:
 
 @dataclass(frozen=True)
 class CallRecord:
-    """One completed classifier call, structurally (amendment 1 section 3.4; S-52a-r numeric).
+    """One completed classifier call, structurally.
 
     ``p_refuse`` is the validated noul answer (R-1's comparison's input); ``choice`` the
     validated choice argmax; ``choice_second`` the highest-probability non-allow option id

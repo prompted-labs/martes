@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Final
 
 if TYPE_CHECKING:
@@ -25,6 +25,7 @@ if TYPE_CHECKING:
     from martes.extraction.profile import M3Profile
 
 __all__ = [
+    "canonical_unit",
     "conditions_stated",
     "literal_position",
     "material_stated",
@@ -33,6 +34,7 @@ __all__ = [
     "numeric_tokens",
     "six_significant",
     "unit_stated",
+    "units_equivalent",
     "value_stated",
 ]
 
@@ -95,28 +97,66 @@ def unit_stated(sentence: str, unit: str) -> bool:
     return _phrase(unit).search(normalise(sentence)) is not None
 
 
-def conditions_stated(sentence: str, conditions: Sequence[Condition], profile: M3Profile) -> bool:
-    """Whether the sentence states every typed condition the record carries (Ruling 2).
+def canonical_unit(unit: str, equivalences: Mapping[str, str]) -> str:
+    """A unit's canonical spelling under a profile's ``unit_surface_equivalents``.
+
+    The one unit identity both lanes use: the claim gate's ``M3Profile.canonical_unit`` delegates
+    here, and the ontology stage's literal comparison calls :func:`units_equivalent`, which uses
+    it. An undeclared spelling is its own canonical form.
+    """
+    folded = normalise(unit)
+    return equivalences.get(folded, folded)
+
+
+def units_equivalent(left: str, right: str, equivalences: Mapping[str, str]) -> bool:
+    """Whether two unit spellings name the same unit under the declared equivalences.
+
+    ``mAh/g`` and ``mAh g-1`` are equivalent exactly when the profile declares them so; an
+    undeclared pair is equivalent only when its normalised spellings already agree.
+    """
+    return canonical_unit(left, equivalences) == canonical_unit(right, equivalences)
+
+
+def conditions_stated(
+    sentence: str,
+    conditions: Sequence[Condition],
+    profile: M3Profile,
+    *,
+    scope_text: str | None = None,
+) -> bool:
+    """Whether the cited sentence states every typed condition the record carries.
 
     A condition is a typed field the model supplies, so it is checked against the sentence the way
     the value and unit limbs are: a numeric condition checks its amount among the sentence's
     numeric tokens and its unit among the profile's declared spellings; a label checks its own
     word. Both lanes share this one definition, so the extraction stage and the claim gate agree
     on what "the sentence states the condition" means.
+
+    ``scope_text`` is the cell's own resolved row-label sentence, supplied only for a table cell
+    (V14t F-4). Each component is admitted when **either** text states it — a per-component OR,
+    the table-context reading — never a whole-condition match in one text. The cited sentence
+    stays authoritative; the scope contributes one additional text and never replaces it.
     """
+    texts = (sentence,) if scope_text is None else (sentence, scope_text)
     for condition in conditions:
-        if condition.amount is not None and not value_stated(sentence, condition.amount):
-            return False
-        if condition.unit is not None and not any(
-            unit_stated(sentence, spelling) for spelling in profile.equivalent_units(condition.unit)
+        if condition.amount is not None and not any(
+            value_stated(text, condition.amount) for text in texts
         ):
             return False
-        if condition.qualifier is not None and not unit_stated(sentence, condition.qualifier):
+        if condition.unit is not None and not any(
+            unit_stated(text, spelling)
+            for text in texts
+            for spelling in profile.equivalent_units(condition.unit)
+        ):
+            return False
+        if condition.qualifier is not None and not any(
+            unit_stated(text, condition.qualifier) for text in texts
+        ):
             return False
     return True
 
 
-def material_stated(sentence: str, mention: str) -> bool:
+def material_stated(sentence: str, mention: str, *, scope_text: str | None = None) -> bool:
     """Whether the mention is a **contiguous token sequence** of the sentence (limb 5c).
 
     Round 3 compared casefolded substrings, so ``Al`` matched "also"; the design replaced that
@@ -125,9 +165,18 @@ def material_stated(sentence: str, mention: str) -> bool:
     the sentence's. Both ends are therefore bounded by token edges, and a formula that is one
     token (``LiFePO4``) still matches while a fragment inside a longer word does not.
 
-    This mirrors ``martes.claims.verification``'s gate for the same limb rather than inventing a
-    third spelling of the rule.
+    ``scope_text`` is the cell's own resolved row-label sentence, supplied only for a table cell
+    (V14t F-1/F-2). The **same** contiguous-token test runs over either text; this widening changes
+    the operand, never the match. Both lanes (``martes.extraction.provenance`` and
+    ``martes.claims.verification``) call this one definition, so they cannot drift apart.
     """
+    if _material_in_text(sentence, mention):
+        return True
+    return scope_text is not None and _material_in_text(scope_text, mention)
+
+
+def _material_in_text(sentence: str, mention: str) -> bool:
+    """The pinned contiguous-token match over one text (unchanged by the V14t operand widen)."""
     wanted = _tokens(mention)
     haystack = _tokens(sentence)
     if not wanted or len(wanted) > len(haystack):

@@ -1,4 +1,4 @@
-"""The capture tool and the test-only replay transport (plan S-12b; design T-5, T-8).
+"""The capture tool and the test-only replay transport (design T-5, T-8).
 
 **Test code only.** Lives under ``martes/tests/``, which the engine image never holds (S-10
 image scan) and no product module imports (S-11 CS-P1). Imported as ``capture`` because pytest

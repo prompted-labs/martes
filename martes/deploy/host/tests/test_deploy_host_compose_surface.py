@@ -1,13 +1,13 @@
-"""Offline tests for the compose surface and the S-51 build inputs (plan S-51; A9, A10, NQ-11).
+"""Offline tests for the compose surface and the S-51 build inputs.
 
 The compose-surface rule is the one mechanical control on martes's own exposure in the container
-profile (security ruling CP-S0 s.3, MF-10): no service has ``ports:``, no service runs with
+profile: no service has ``ports:``, no service runs with
 ``network_mode: host``, and no service is told to bind a non-loopback address. The rule is
 proven on planted compose documents (each fails) and on the real ``deploy/compose.yaml`` (passes).
 
 The build-input tests check, from the ignore files alone, that the engine image ships
 ``martes/evals/`` and not ``martes/tests/``, that env and key files never enter a context, and
-that the audit key file is mounted into the engine only, from outside the data volume (A10).
+that the audit key file is mounted into the engine only, from outside the data volume.
 
 No docker command runs. The YAML subset parser and the ignore matcher are the ones the deploy
 scans use (``tests/scans/deploy/deploy_scans.py``), loaded read-only.
@@ -217,7 +217,7 @@ def test_real_compose_surface_is_clean() -> None:
 
 
 # --------------------------------------------------------------------------------------------
-# The audit key mount (A10, NQ-11) and the engine image inputs (A4, NQ-3).
+# The audit key mount and the engine image inputs.
 # --------------------------------------------------------------------------------------------
 
 KEY_SOURCE = "${MARTES_AUDIT_KEY_FILE:-./secrets/audit.key}"

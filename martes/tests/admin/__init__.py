@@ -1,4 +1,4 @@
-"""Test-only Ollama admin client and the SEC-R4-02 delete guard (plan S-12a; design T-4; A13).
+"""Test-only Ollama admin client and the delete guard (design T-4).
 
 **Test code only.** This package lives under ``martes/tests/``, which the engine image never
 contains (S-10 image scan), and no product module imports it (S-11 scan). It is imported as

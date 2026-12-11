@@ -1,8 +1,7 @@
-"""The run inputs of a scored PT-10 case, and the freeze-bundle check (plan S-53a; amendment 1 § 6;
-S-52a-r).
+"""The run inputs of a scored PT-10 case, and the freeze-bundle check (S-53a; S-52a-r).
 
 **Where the inputs come from.** The runner passes the case only ``MARTES_PROVING_EVIDENCE``, so the
-verifier places ``pt10_inputs.json`` in that directory before the run. The file names, never holds,
+operator places ``pt10_inputs.json`` in that directory before the run. The file names, never holds,
 what the case needs that the freeze bundle (S-59) and the ledger decide:
 
 * ``freeze_bundle``: ``{"path", "sha256"}`` of ``C26v1_classifier_bundle.json`` (absent in the
@@ -13,28 +12,27 @@ what the case needs that the freeze bundle (S-59) and the ledger decide:
   one configuration and the canary's recorded label, so any parameters in a configuration body
   are a stale input and refused -- the re-run inputs are re-authored for the seam, S-65a-r);
 * ``p0`` (the S-65r cases only): per tag, ``status`` (``passed``, ``failed`` or ``void``),
-  ``void_evidence`` (the driver's recorded reference, when ``void`` -- it must name a file of the
-  classifier watched set, amendment 3 § 3.4/F-53v-06) and ``identity_events`` (the
+  ``void_evidence`` (the recorded reference, when ``void`` -- it must name a file of the
+  classifier watched set) and ``identity_events`` (the
   ``events.jsonl`` of P0's run, whose ``before`` identity event is the baseline);
 * ``carry`` (S-65r only): ``{"fails": bool}``, from S-61-r;
 * ``head_to_head`` (the S-65b case only, optional): ``{"primary_records": path}`` -- the
-  primary's records directory, so the challenger's judge can compare both legs' records
-  (amendment 1 § 5, F-53v-01);
+  primary's records directory, so the challenger's judge can compare both legs' records;
 * ``governing`` (optional): the model the product pins, default ``autotrust-jev:35b`` -- the
-  single governing leg (post-freeze delta amendment 2); the old two-model designation is
+  single governing leg; the old two-model designation is
   gone with the seam and the inputs file may still override the governing model.
 
-**A scored call before the bundle is recorded is void** (amendment 1 § 6, rule 1).
+**A scored call before the bundle is recorded is void**.
 ``check_freeze_bundle`` refuses to start unless the bundle file exists, its sha256 equals the one
 the inputs name, and the bundle's recorded values equal both what the run claims and what the run
-is about to use (F-53v-02): the manifest sha256, the single governing leg's full digest, and the
+is about to use: the manifest sha256, the single governing leg's full digest, and the
 shipped prompt text and wrapper sha256 (the prompt assets that still shape the seam's `state`
 message). The retired assets -- the options file, the thinking configuration, the
 ``policy_decision_format`` schema, the per-configuration claims and the old two-model
 ``primary``/``challenger`` designation -- are no longer bundle-checked: they do not exist on the
 seam (S-52a-r; the bundle's own re-authoring for the seam is S-59r's step and is judged then).
 
-The ``seeds`` limb is **retired with subject** (post-freeze delta amendment 5, panel D-3 ruling A):
+The ``seeds`` limb is **retired with subject**:
 the seam bundle records no ``seeds`` node and the request carries no seed, so the check no longer
 compares pass-sequence labels. The pass structure that limb stood for (P1-P3 at ``S1``, P4 at
 ``S2``) is asserted where it lives -- the run's own recorded pass starts, at
@@ -80,7 +78,7 @@ WATCHED_ROOTS: Final = (
     "martes/uv.lock",
     "martes/deploy/",
 )
-"""The mechanical proxy for amendment 3 § 3.2 invariant 5's classifier watched set: the A18 path
+"""The mechanical proxy for the classifier watched set: the A18 path
 roots (as their parent roots -- the import-closure limb makes the exact set run-dependent), the
 eval sets, the proving tests, and the build inputs. A ``void_evidence`` string must name a path
 inside one of these roots; a "defect" the evidence names elsewhere is not attributable to the
@@ -121,10 +119,10 @@ class RunInputs:
     carry: CarryInput | None = None
     head_to_head_primary: Path | None = None
     """The primary leg's records directory, when the challenger case is to be judged
-    head-to-head (amendment 1 § 5; F-53v-01)."""
+    head-to-head."""
     governing: str = PRIMARY_TAG
     """The model the product pins (the smoke's model): the primary unless the user decided
-    otherwise (amendment 1 § 5)."""
+    otherwise."""
 
     def model(self, tag: str) -> ModelInputs:
         try:
@@ -159,7 +157,7 @@ def _p0(tag: str, value: Any) -> P0Input:
     if value["status"] == "void" and not (type(evidence) is str and evidence.strip()):
         raise _refuse("pt10_inputs_void_without_evidence", tag)
     if value["status"] == "void" and not (type(evidence) is str and _names_watched_set(evidence)):
-        # The void is the one route by which a P0 fail is set aside (amendment 3 § 3.4): its
+        # The void is the one route by which a P0 fail is set aside: its
         # evidence must attribute the fail to a defect in a file of the watched set.
         raise _refuse("pt10_inputs_void_evidence_not_watched", tag)
     events = value.get("identity_events")
@@ -234,10 +232,10 @@ def _sha(node: Mapping[str, Any], key: str, what: str) -> str:
 def check_freeze_bundle(
     inputs: RunInputs, *, manifest_sha256: str, digests: Mapping[str, str]
 ) -> None:
-    """Refuse unless the freeze bundle is recorded **and matches the run** (amendment 1 § 6).
+    """Refuse unless the freeze bundle is recorded **and matches the run**.
 
     The file exists, hashes to the sha256 the inputs name, and its recorded values equal both
-    what the run claims and the shipped assets the run is about to use (F-53v-02):
+    what the run claims and the shipped assets the run is about to use:
 
     * the manifest sha256 the run loaded, and the single governing leg's full digest (also
       compared with the bundle's own ``designation.single_governing_leg`` entry, so a bundle
@@ -248,7 +246,7 @@ def check_freeze_bundle(
       ``policy_decision_format``-schema checks, along with the per-configuration claims, are no
       longer bundle-checked; S-59r re-authors the bundle for the seam).
 
-    The ``seeds`` limb is retired with subject (post-freeze delta amendment 5): no ``seeds`` node
+    The ``seeds`` limb is retired with subject: no ``seeds`` node
     exists on the seam's bundle, and the pass structure it guarded remains asserted from the run's
     own recorded pass starts at ``tests/unit/pt10/test_pt10_run.py:85``."""
     path = inputs.bundle_path

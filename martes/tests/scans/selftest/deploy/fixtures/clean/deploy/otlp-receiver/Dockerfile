@@ -1,5 +1,5 @@
-# otlp-receiver image (plan S-10): the OpenTelemetry Collector (contrib) with the fixed
-# configuration beside this file. Pinned by digest (S-01 item 2; RH/gatedr/S-10/image_pins.md).
+# otlp-receiver image: the OpenTelemetry Collector (contrib) with the fixed
+# configuration beside this file. Pinned by digest.
 # Build: from martes/, `docker build -f deploy/otlp-receiver/Dockerfile -t martes-otlp-receiver:m0 .`;
 # the context is filtered by Dockerfile.dockerignore.
 FROM otel/opentelemetry-collector-contrib:0.165.0@sha256:e40d61f10c9a617cca1ffd1be4d7e2b3a4b0f0001798ff07e58cabe82e618cea

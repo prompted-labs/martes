@@ -1,4 +1,4 @@
-"""Named-graph addressing and IRI construction for the template surface (plan S14; F-4; D5).
+"""Named-graph addressing and IRI construction for the template surface (F-4; D5).
 
 This is the design's named instrument for two objections: O-SEC3-3 (the IRI is **built**, never
 accepted — no caller supplies a graph IRI to a query) and D13 (a single-graph template with no

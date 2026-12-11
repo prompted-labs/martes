@@ -1,4 +1,4 @@
-"""F-02 and the purity of C-16 ``rank`` (plan S-45, DoD 6): the same spec and snapshot give a
+"""F-02 and the purity of C-16 ``rank``: the same spec and snapshot give a
 byte-identical rank list, whatever the order inputs arrive in and whatever the process, and the
 package does no I/O, reads no clock and uses no randomness. Offline."""
 

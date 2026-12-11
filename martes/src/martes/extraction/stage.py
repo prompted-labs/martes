@@ -89,6 +89,7 @@ from martes.extraction.table import (
     TableScope,
     derive_table_geometry,
     resolve_table_scope,
+    row_scope_text,
 )
 from martes.llm import (
     ChatResult,
@@ -114,12 +115,12 @@ __all__ = [
 
 EXTRACTION_PROMPT_ID = "martes.prompt.extraction"
 
-# Ruling 2: a condition the reply supplies but the sentence does not state is a refused value,
+# A condition the reply supplies but the sentence does not state is a refused value,
 # never a persisted one. The code names the drop the same way the provenance limbs do.
 CONDITION_REASON = "condition_not_in_sentence"
 
 # The record's ``quote`` is the ``Sentence`` type's 1,000-character bound. A resolved sentence over
-# it cannot be a quote, so the value is dropped with its own closed reason (a review ruling).
+# it cannot be a quote, so the value is dropped with its own closed reason.
 MAX_QUOTE_CHARS = 1000
 QUOTE_TOO_LONG_REASON = "quote_too_long"
 
@@ -304,9 +305,8 @@ class ExtractionStage:
             value_id = _value_id(
                 context.publication_id, item.property_id, sentence.sentence_hash, index
             )
-            record = _item_record(
-                context.publication_id, value_id, item, sentence, table_geometry, self._profile
-            )
+            scope = _cell_scope(table_geometry, sentence, item, self._profile)
+            record = _item_record(context.publication_id, value_id, item, sentence, scope)
             records.append(record)
             if len(sentence.text) > MAX_QUOTE_CHARS:
                 dropped.append((QUOTE_TOO_LONG_REASON, item.property_id, value_id))
@@ -324,7 +324,12 @@ class ExtractionStage:
                 dropped.append((reason, item.property_id, value_id))
                 record.disposition = reason
                 continue
-            if not conditions_stated(sentence.text, candidate.conditions, self._profile):
+            if not conditions_stated(
+                sentence.text,
+                candidate.conditions,
+                self._profile,
+                scope_text=row_scope_text(scope),
+            ):
                 dropped.append((CONDITION_REASON, item.property_id, value_id))
                 record.disposition = CONDITION_REASON
                 continue
@@ -401,7 +406,7 @@ def _resolve(sentence_id: str, numbered: Mapping[str, Sentence]) -> Sentence:
 
     ``passages.sentence_ids`` numbers the stage's in-scope passages ``s1..sN`` in body order, so a
     reply that cites any other id names no sentence. That is the resolver's refusal under the
-    ``sentence_hash_unresolved`` code (a review ruling) — never a silent skip.
+    ``sentence_hash_unresolved`` code — never a silent skip.
     """
     sentence = numbered.get(sentence_id)
     if sentence is None:
@@ -539,11 +544,9 @@ def _item_record(
     value_id: str,
     item: ReplyItem,
     sentence: Sentence,
-    table_geometry: Mapping[str, TableGeometry] | None,
-    profile: M3Profile,
+    scope: TableScope | None,
 ) -> _ItemRecord:
-    """One reply item's text-free carrier line; the scope is recomputed from the derivation."""
-    scope = _cell_scope(table_geometry, sentence, item, profile)
+    """One reply item's text-free carrier line from the scope resolved by its caller."""
     if scope is None:
         return _ItemRecord(
             publication_id=publication_id,

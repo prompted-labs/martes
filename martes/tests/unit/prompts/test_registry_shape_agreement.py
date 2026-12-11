@@ -102,7 +102,9 @@ def test_the_shipped_registry_agrees_with_the_schema() -> None:
     index = json.loads((PKG / "prompts" / "index.json").read_text("utf-8"))
     assert index["schema"] == "martes.prompt-index/1"
     assert all(_schema_admits(e) for e in index["prompts"]), "a shipped entry the schema refuses"
-    assert len(index["prompts"]) == 18  # V14n retires two ontology prompts, registers two halves
+    # 16 at the merge base; V14n retires two ontology prompts and registers two halves (18);
+    # M4 registers the ask answer prompt (19).
+    assert len(index["prompts"]) == 19
     angles = [e for e in index["prompts"] if str(e["path"]).startswith("research/angles/")]
     assert len(angles) == 3
     research = [e for e in index["prompts"] if e.get("role") == "research"]

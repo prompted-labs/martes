@@ -45,7 +45,9 @@ from support import (
     make_world,
 )
 
+import martes.ontology.stage as ontology_stage
 from martes.audit import AuditKey, read_rows
+from martes.contracts._types import canonical_term_text
 from martes.contracts.extraction import Extraction
 from martes.contracts.stage import Stage as StageRow
 from martes.contracts.vocabulary_assertions import (
@@ -66,6 +68,9 @@ from martes.ontology.stage import (
     OntologyRefused,
     OntologyStage,
     build_vocabulary,
+)
+from martes.ontology.stage import (
+    ONTOLOGY_LITERAL_SUBCODES as SUBCODE_CODES,
 )
 from martes.parse.worker import sentence_hash, span_id
 
@@ -95,6 +100,17 @@ CASES: tuple[tuple[str, str, int | None], ...] = (
     ("vocabulary_contract_invalid", "contract", None),
 )
 DETAIL_CODES = frozenset(case for case, _collection, _index in CASES)
+
+# CASES keys each fixture by one of the fifteen original detail codes, and DETAIL_CODES stays that
+# fifteen (V14v). A refused literal now records a closed relation sub-code, so the one fixture whose
+# pair classifies away from its key names the code it records here; every other case's record
+# detail is its own key. Renaming the CASES entry instead would break the
+# ``DETAIL_CODES | SUBCODE_CODES`` union.
+_LITERAL_FIXTURE_DETAIL = {"assertion_literal_unmatched": "assertion_literal_no_overlap"}
+
+
+def _expected_detail(case: str) -> str:
+    return _LITERAL_FIXTURE_DETAIL.get(case, case)
 
 
 class ScriptedChat:
@@ -520,10 +536,12 @@ def _repair_records(dump_path: Path) -> list[dict[str, Any]]:
     [
         ("150mAh/g", "assertion_literal_whitespace_only"),
         ("1 50 mAh/g", "assertion_literal_whitespace_only"),
-        ("99 mAh/g", "assertion_literal_unmatched"),
+        # A different value with no stated token agreeing is the explicit residual (V14v).
+        ("99 mAh/g", "assertion_literal_no_overlap"),
         # A different value that happens to be a whitespace-joined substring of the stated
-        # ``150 mAh/g`` is unmatched, not whitespace-only (V14e).
-        ("50mAh/g", "assertion_literal_unmatched"),
+        # ``150 mAh/g`` is unmatched, not whitespace-only (V14e); it needs two transforms
+        # (span join *and* value inside a token), so it is the residual too (V14v).
+        ("50mAh/g", "assertion_literal_no_overlap"),
     ],
 )
 def test_literal_classified_whitespace_only_vs_absent(
@@ -557,18 +575,20 @@ def test_literal_classified_whitespace_only_vs_absent(
 
 
 # V14f (D2): a value the sentence only states in qualified/signed/rescaled form is unmatched, never
-# "whitespace only" -- the diagnosis and the production rule agree on what the sentence states.
+# "whitespace only" -- the diagnosis and the production rule agree on what the sentence states. The
+# code each pair records names the relation the token fold's reach covers (V14v); the decision does
+# not change.
 @pytest.mark.parametrize(
-    ("sentence", "literal"),
+    ("sentence", "literal", "expected"),
     [
-        ("capacity > 150 mAh/g.", "150 mAh/g"),
-        ("capacity > 150 mAh/g.", "150mAh/g"),
-        ("capacity >150 mAh/g.", "150 mAh/g"),
-        ("capacity < 150 mAh/g.", "150 mAh/g"),
-        ("below <0.1 %.", "0.1 %"),
-        ("the temperature was –150 degrees.", "150 degrees"),
-        ("the temperature was —150 degrees.", "150 degrees"),
-        ("a strain of .5 %.", "5 %"),
+        ("capacity > 150 mAh/g.", "150 mAh/g", "assertion_literal_no_overlap"),
+        ("capacity > 150 mAh/g.", "150mAh/g", "assertion_literal_span_join"),
+        ("capacity >150 mAh/g.", "150 mAh/g", "assertion_literal_value_inside_token"),
+        ("capacity < 150 mAh/g.", "150 mAh/g", "assertion_literal_no_overlap"),
+        ("below <0.1 %.", "0.1 %", "assertion_literal_value_inside_token"),
+        ("the temperature was –150 degrees.", "150 degrees", "assertion_literal_sign_or_dash"),
+        ("the temperature was —150 degrees.", "150 degrees", "assertion_literal_sign_or_dash"),
+        ("a strain of .5 %.", "5 %", "assertion_literal_value_inside_token"),
     ],
 )
 def test_a_qualified_value_is_never_whitespace_only(
@@ -576,6 +596,7 @@ def test_a_qualified_value_is_never_whitespace_only(
     monkeypatch: pytest.MonkeyPatch,
     sentence: str,
     literal: str,
+    expected: str,
 ) -> None:
     """Red-on-revert: stripping ``< > – — .`` labels a qualified value whitespace-only (V14f)."""
     dump_path = tmp_path / "edge.jsonl"
@@ -604,11 +625,11 @@ def test_a_qualified_value_is_never_whitespace_only(
         refusal = _build_refusal(world, _reply(assertions=assertions))
 
         assert (refusal.detail, refusal.collection, refusal.index) == (
-            "assertion_literal_unmatched",
+            expected,
             "assertions",
             4,
         )
-        assert _refusal_record(dump_path)["detail"] == "assertion_literal_unmatched"
+        assert _refusal_record(dump_path)["detail"] == expected
     finally:
         world.database.close()
 
@@ -620,8 +641,9 @@ def test_a_qualified_value_is_never_whitespace_only(
         # ``mAh/g``, ``0.2 C`` against a sentence-final ``0.2 C.``); this phrase proves a
         # multi-token run matches verbatim.
         ("specific capacity", None),
-        # ``50`` sits inside the stated ``150``: a raw substring test would ground it.
-        ("50 mAh/g", "assertion_literal_unmatched"),
+        # ``50`` sits inside the stated ``150``: a raw substring test would ground it (V14e). The
+        # recorded code names that relation (V14v).
+        ("50 mAh/g", "assertion_literal_value_inside_token"),
         # The right value in one token is not the stated two-token run; production refuses it and
         # the diagnosis names only the whitespace difference.
         ("150mAh/g", "assertion_literal_whitespace_only"),
@@ -731,11 +753,19 @@ def test_detail_names_each_check(
         _direct_refusal(world, reply) if case in _DEFENSIVE_CASES else _build_refusal(world, reply)
     )
 
-    assert (refusal.detail, refusal.collection, refusal.index) == (case, collection, index)
+    assert (refusal.detail, refusal.collection, refusal.index) == (
+        _expected_detail(case),
+        collection,
+        index,
+    )
     assert refusal.reason_code == "paper_vocabulary_refused"
     record = _refusal_record(dump_path)
     assert record["record"] == "ontology_refusal"
-    assert (record["detail"], record["collection"], record["index"]) == (case, collection, index)
+    assert (record["detail"], record["collection"], record["index"]) == (
+        _expected_detail(case),
+        collection,
+        index,
+    )
     assert record["reason_code"] == "paper_vocabulary_refused"
 
 
@@ -829,7 +859,7 @@ def test_aggregated_histogram_records_every_failure(
 
     record = _refusal_record(dump_path)
     assert record["histogram"] == {
-        "assertion_literal_unmatched": [4],
+        "assertion_literal_no_overlap": [4],
         "term_surface_form_unmatched": [0, 1],
         "term_unit_not_in_spine": [2],
     }
@@ -884,11 +914,165 @@ def test_persisted_reason_code_unchanged(
 
 
 def test_detail_codes_are_a_closed_set() -> None:
-    """The declared set is exactly the fifteen codes, unique, and disjoint from persisted codes."""
-    assert len(ONTOLOGY_REFUSAL_DETAILS) == 15
-    assert len(set(ONTOLOGY_REFUSAL_DETAILS)) == 15
-    assert frozenset(ONTOLOGY_REFUSAL_DETAILS) == DETAIL_CODES
-    assert DETAIL_CODES.isdisjoint(ONTOLOGY_STAGE_REASON_CODES)
+    """The declared set is the fifteen codes plus the closed literal sub-codes, all unique."""
+    assert len(ONTOLOGY_REFUSAL_DETAILS) == 15 + len(SUBCODE_CODES)
+    assert len(set(ONTOLOGY_REFUSAL_DETAILS)) == 15 + len(SUBCODE_CODES)
+    assert frozenset(ONTOLOGY_REFUSAL_DETAILS) == DETAIL_CODES | SUBCODE_CODES
+    assert DETAIL_CODES.isdisjoint(SUBCODE_CODES)
+    assert (DETAIL_CODES | SUBCODE_CODES).isdisjoint(ONTOLOGY_STAGE_REASON_CODES)
+
+
+# One canonical (literal, sentence) pair per sub-code, plus the residual: the classifier must reach
+# every member, and a helper that always returned the residual would fail this table (V14v, F-9).
+_LITERAL_RELATION_CASES = (
+    # ``50`` sits inside the stated ``150``.
+    ("50 mAh/g", CAPACITY, "assertion_literal_value_inside_token"),
+    # The right value joined into one token: the whitespace-free form equals a stated run, but the
+    # token boundaries differ (the run is qualified, so this is not the whitespace-only path).
+    ("150mAh/g", "capacity > 150 mAh/g.", "assertion_literal_span_join"),
+    # Only the sign/dash on the stated token differs.
+    ("150 degrees", "the temperature was –150 degrees.", "assertion_literal_sign_or_dash"),
+    # Only closing punctuation left on a literal token differs.
+    ("150 mAh/g.", "capacity > 150 mAh/g.", "assertion_literal_punctuation_unfolded"),
+    # A numeric token that differs only by rounding precision.
+    ("150 mAh/g", "the capacity is 149.7 mAh/g.", "assertion_literal_numeric_rounding"),
+    # The numeric token agrees; the unit spelling differs.
+    ("150 gram", "the capacity is 150 mAh/g.", "assertion_literal_unit_variant"),
+    # No stated token relates to any literal token: the explicit residual.
+    ("not-in-the-sentence", CAPACITY, "assertion_literal_no_overlap"),
+)
+
+
+def test_every_literal_sub_code_is_reachable() -> None:
+    """The table reaches every member, and its code set is exactly the frozenset (V14v, F-9)."""
+    reached = set()
+    for literal, sentence, expected in _LITERAL_RELATION_CASES:
+        code = ontology_stage._literal_relation_code(
+            canonical_term_text(literal), canonical_term_text(sentence)
+        )
+        assert code == expected, (literal, sentence)
+        reached.add(code)
+    assert reached == SUBCODE_CODES
+    # An absolute pin (OBJ-B1): every other check here is relative to ``SUBCODE_CODES``, so dropping
+    # one member from the frozenset, its refusal-details entry and its table row together would stay
+    # green. The seven names are written out so a coordinated shrink fails loudly.
+    assert len(SUBCODE_CODES) == 7
+    assert SUBCODE_CODES == frozenset(
+        {
+            "assertion_literal_no_overlap",
+            "assertion_literal_numeric_rounding",
+            "assertion_literal_punctuation_unfolded",
+            "assertion_literal_sign_or_dash",
+            "assertion_literal_span_join",
+            "assertion_literal_unit_variant",
+            "assertion_literal_value_inside_token",
+        }
+    )
+
+
+# The accept/reject decision of the two literal predicates is unchanged by V14v (F-1): every
+# fixture the literal tables drive is pinned here to the same (stated_run, whitespace_only) pair.
+_LITERAL_DECISION_CASES = (
+    ("150 mAh/g", CAPACITY, True, True),
+    ("mAh/g", CAPACITY, True, True),
+    ("0.2 C", CAPACITY, True, True),
+    ("specific capacity", CAPACITY, True, True),
+    ("3.45 V", VOLTAGE, True, True),
+    ("150mAh/g", CAPACITY, False, True),
+    ("1 50 mAh/g", CAPACITY, False, True),
+    ("99 mAh/g", CAPACITY, False, False),
+    ("50 mAh/g", CAPACITY, False, False),
+    ("50mAh/g", CAPACITY, False, False),
+    ("150 mAh/g", "capacity > 150 mAh/g.", False, False),
+    ("150mAh/g", "capacity > 150 mAh/g.", False, False),
+    ("0.1 %", "below <0.1 %.", False, False),
+    ("150 degrees", "the temperature was –150 degrees.", False, False),
+    ("5 %", "a strain of .5 %.", False, False),
+)
+
+
+def test_literal_decision_is_unchanged() -> None:
+    """The stated-run and whitespace-only predicates keep every decision V14v inherits (F-1)."""
+    for literal, sentence, stated_run, whitespace_only in _LITERAL_DECISION_CASES:
+        folded_literal = canonical_term_text(literal)
+        folded_sentence = canonical_term_text(sentence)
+        assert (
+            ontology_stage._literal_is_a_stated_token_run(folded_literal, folded_sentence)
+            is stated_run
+        ), (literal, sentence)
+        assert (
+            ontology_stage._literal_differs_only_by_whitespace(folded_literal, folded_sentence)
+            is whitespace_only
+        ), (literal, sentence)
+
+
+def test_a_declared_unit_spelling_is_in_the_term_spine(world: World) -> None:
+    """The term-side unit check folds too: ``mAh/g`` is in a spine stating ``mAh g-1``.
+
+    The spine unit is read from the extraction, so the world's stated unit is moved to the declared
+    alternative spelling. Without the map the term refuses; with it the vocabulary builds.
+    """
+    from martes.extraction.profile import M3Profile
+    from martes.state.crop_schema import read_crops_for_publication
+
+    items = list(world.extraction.items)
+    items[0] = items[0].model_copy(update={"unit": "mAh g-1"})
+    extraction = world.extraction.model_copy(update={"items": items})
+    result = ChatResult(
+        output=_valid_reply(),
+        role="ingestion",
+        model_tag="glm-5.3-flash:cloud",
+        prompt_id="martes.prompt.ontology_terms",
+        prompt_version="0.1.0",
+        prompt_sha256="e" * 64,
+        output_mode="tool",
+        requests=1,
+        input_tokens=100,
+        output_tokens=20,
+        call_ids=(7,),
+        persist_text="never",
+    )
+    keywords = {
+        "publication_id": PUBLICATION_ID,
+        "sentences": _sentences(world),
+        "extraction": extraction,
+        "crops": read_crops_for_publication(world.database, PUBLICATION_ID),
+        "result": result,
+    }
+    with pytest.raises(OntologyRefused):
+        build_vocabulary(_valid_reply(), **keywords)
+    record = build_vocabulary(
+        _valid_reply(),
+        **keywords,
+        unit_equivalences=M3Profile.from_package().unit_equivalents,
+    )
+    assert any(term.kind == "unit" for term in record.terms)
+
+
+def test_a_declared_unit_spelling_is_a_stated_run_under_the_profile() -> None:
+    """One shared unit fold: a declared equivalent spelling grounds the literal (V14w L).
+
+    The pair is the V14w refusal's shape: the literal writes ``mAh/g`` and the sentence writes
+    ``mAh g-1``, both declared in the shipped profile's ``unit_surface_equivalents``. Without the
+    map (the strict default) it still refuses; with the map it grounds, and a genuinely different
+    unit still refuses.
+    """
+    from martes.extraction.profile import M3Profile
+
+    equivalences = M3Profile.from_package().unit_equivalents
+    literal = canonical_term_text("150 mAh/g")
+    sentence = canonical_term_text("the discharge capacity is 150 mAh g-1 after 100 cycles.")
+    assert ontology_stage._literal_is_a_stated_token_run(literal, sentence) is False
+    assert ontology_stage._literal_is_a_stated_token_run(literal, sentence, equivalences) is True
+    # A different unit is not made equivalent by the map.
+    assert (
+        ontology_stage._literal_is_a_stated_token_run(
+            canonical_term_text("150 gram"),
+            canonical_term_text("the capacity is 150 mAh/g."),
+            equivalences,
+        )
+        is False
+    )
 
 
 def test_extraction_publication_mismatch_stays_its_own_code(

@@ -122,10 +122,10 @@ def _launcher(
 
 
 def test_the_authorised_steps_are_exactly_the_secrets_file_steps() -> None:
-    # S-53b adjudication: the secrets-file legs widen with the M1 steps that run with the real
-    # Materials Project key (S-67 PT-3 and the live triage steps S-73/S-74/S-75). S-56 joins the
-    # set here (C-3 Route A, driver amendment 2): the pinned-evidence fetch re-hosts into a keyed
-    # engine one-off. Exact equality on purpose: a widened set must never pass as a superset.
+    # The secrets-file legs widen with the M1 steps that run with the real Materials Project
+    # key (S-67 PT-3 and the live triage steps S-73/S-74/S-75). S-56 joins the set: the
+    # pinned-evidence fetch re-hosts into a keyed engine one-off. Exact equality on purpose: a
+    # widened set must never pass as a superset.
     assert frozenset({"S-20", "S-26", "S-56", "S-67", "S-73", "S-74", "S-75"}) == SECRETS_FILE_STEPS
     assert SECRETS_FILE_CREDENTIALS == ("MARTES_MP_KEY",)
     assert DEFAULT_SECRETS_FILE == COMPOSE_FILE.parent / ".env"

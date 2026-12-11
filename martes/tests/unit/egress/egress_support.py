@@ -1,6 +1,6 @@
 """Shared helpers for the C-04 egress tests (S-05).
 
-``CaptureListener`` is a loopback capture listener (plan A1): bound to 127.0.0.1 on an ephemeral
+``CaptureListener`` is a loopback capture listener: bound to 127.0.0.1 on an ephemeral
 port inside the test process, it records the bytes it receives and closes the connection. It
 never sends a byte back, so no service response is synthesised; an admitted request therefore
 ends in ``DependencyUnavailable``, and a refused one never reaches it at all.

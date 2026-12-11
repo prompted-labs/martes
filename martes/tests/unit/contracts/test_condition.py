@@ -1,4 +1,4 @@
-"""The typed measurement condition and its canonical identity (Ruling 2).
+"""The typed measurement condition and its canonical identity.
 
 The condition is one closed shape shared by ``ExtractedValue`` and ``Claim``: a numeric kind with
 an amount and unit, and/or one of four labels. Its reading is code's, not the model's — a rate

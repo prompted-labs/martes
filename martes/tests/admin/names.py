@@ -1,4 +1,4 @@
-"""Temporary-tag names and the two copy sources (design T-4 "Temporary test tags"; plan A13; C2).
+"""Temporary-tag names and the two copy sources (design T-4 "Temporary test tags").
 
 A temporary tag is named ``martes-test-<run_id>-<hex>``. ``run_id`` is a C-23 run id
 (``[0-9a-z]{1,64}``, no hyphen), so the name splits unambiguously at its last hyphen. Every
@@ -11,10 +11,10 @@ or the name plus ``:latest``. The comparison is also made case-insensitively, an
 is equal only when case-folded is treated as a **conflict**, never as the same tag: the daemon's
 name resolution may fold case, so a differently-cased user tag must block a copy or a delete.
 
-**Copy sources** are the two exact names the proving cases copy, fixed here as constants
-(CP-D0 C2): the ``:cloud`` tag PT-1 (f) copies and the pinned embedding tag F-34 copies.
-``repoint`` may also copy from one **read-only** source, the user-confirmed F-34 re-point
-source (the change record; a recorded decision), and from nothing else. Changing any of them
+**Copy sources** are the two exact names the proving cases copy, fixed here as constants:
+the ``:cloud`` tag PT-1 (f) copies and the pinned embedding tag the re-point flow copies.
+``repoint`` may also copy from one **read-only** source, the confirmed re-point source (a
+recorded decision), and from nothing else. Changing any of them
 is a reviewed code change, never a parameter.
 """
 
@@ -53,12 +53,12 @@ SUFFIX_BYTES: Final = 8  # 16 lowercase hex characters
 COPY_SOURCE_CLOUD: Final = "glm-5.3-flash:cloud"
 """The ``:cloud`` tag PT-1 (f) copies (present on the host; the pinned ingestion tag)."""
 COPY_SOURCE_EMBEDDING: Final = "embeddinggemma-2:270m"
-"""The embedding tag F-34 copies (the observed embedding-role candidate; PT-5 confirms it)."""
+"""The embedding tag the re-point flow copies (the observed candidate; PT-5 confirms it)."""
 COPY_SOURCES: Final = frozenset({COPY_SOURCE_CLOUD, COPY_SOURCE_EMBEDDING})
 """Sources ``create_copy`` may copy from (and ``repoint`` too)."""
 
 REPOINT_SOURCE_READ_ONLY: Final = "nomic-embed-text:latest"
-"""The F-34 read-only re-point source (the change record; a recorded decision).
+"""The read-only re-point source (a recorded decision).
 
 Allowed **only** as the source of ``AdminClient.repoint``: never a ``create_copy`` source, a
 delete target or a re-point target, and used only after the pre-use checks (plain name, empty
@@ -73,10 +73,10 @@ DRILL_OVERWRITE_SOURCE: Final = "gpt-oss-safeguard:20b"
 """The S-70 drill's re-point source (a recorded decision): copied onto the test name mid-request.
 
 It is allowed only for ``AdminClient.overwrite_repoint``: never a creation source, never a delete
-target. ``/api/copy`` onto an existing name overwrites it (C-1 (d)), so the drill
+target. ``/api/copy`` onto an existing name overwrites it, so the drill
 re-points in place and the only delete is the final guarded one."""
 DRILL_SOURCES: Final = frozenset({DRILL_CREATE_SOURCE, DRILL_OVERWRITE_SOURCE})
-"""Exactly the drill's two copy sources (the change record, C-1 (c)). Separate from
+"""Exactly the drill's two copy sources. Separate from
 ``COPY_SOURCES``, which the M0 cases use; changing either set is a reviewed code change."""
 
 _ANY_TEST_TAG: Final = re.compile(r"martes-test-([0-9a-z]{1,64})-[0-9a-f]+", re.ASCII)

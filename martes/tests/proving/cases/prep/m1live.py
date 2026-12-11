@@ -1,4 +1,4 @@
-"""Collection and authorisation for the M1 live cases (plan S-53a). Test code only.
+"""Collection and authorisation for the M1 live cases (S-53a). Test code only.
 
 The M0 cases live in ``tests/live`` and are checked by that directory's conftest against
 ``CATALOG``. The M1 cases (``proving.cases.pt10`` and ``proving.cases.prep``) sit beside their own
@@ -65,7 +65,7 @@ def _marks(node: ast.FunctionDef) -> set[str]:
 def conformance_problems(spec: CaseSpec) -> list[str]:
     """What is wrong with one M1 case, read from its source: an empty list when it conforms.
 
-    The catalog-against-docstring check (plan S-53a): the test function exists at the node the
+    The catalog-against-docstring check (S-53a): the test function exists at the node the
     entry names, its docstring carries the entry's criterion verbatim (whitespace folded), it is
     marked ``live`` and never ``daemon_mutating``, and it takes the ``live_case`` fixture."""
     path = MARTES_ROOT / spec.test_file

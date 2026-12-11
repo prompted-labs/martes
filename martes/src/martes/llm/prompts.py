@@ -6,8 +6,8 @@ template from the package, and checks the template's SHA-256 against the index. 
 names a contract in ``martes.contracts.CONTRACTS``. Any failure fails closed with
 ``ConfigInvalid("prompts.index")`` (exit 6).
 
-The ``(id, version, sha256)`` triple is what the LLM-call ledger records for every chat call
-(DoD 3). A template never contains request text: per-call input goes in the user message.
+The ``(id, version, sha256)`` triple is what the LLM-call ledger records for every chat call.
+A template never contains request text: per-call input goes in the user message.
 
 Only the package's templates are bound to a remote-role request (S28-14): ``PromptRegistry`` is
 built only by ``load_prompt_registry`` (``is_package`` only for the package's own root), and

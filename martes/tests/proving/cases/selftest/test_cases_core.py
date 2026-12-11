@@ -310,8 +310,8 @@ def test_secrets_file_reaches_the_engine_as_a_path_for_secrets_file_steps_only(
 ) -> None:
     # The exact current set: S-20/S-26 (the original PT-3/DOCTOR engine runs),
     # S-67 (PT-3's live sibling run, which uses the real Materials Project key),
-    # S-73/S-74/S-75 (the live triage steps), and S-56 (C-3 Route A: the pinned-evidence
-    # fetch re-hosted into a keyed engine one-off, driver amendment 2). Exact equality on
+    # S-73/S-74/S-75 (the live triage steps), and S-56 (the pinned-evidence
+    # fetch re-hosted into a keyed engine one-off). Exact equality on
     # purpose: a widened set must never pass this check as a superset.
     assert frozenset({"S-20", "S-26", "S-56", "S-67", "S-73", "S-74", "S-75"}) == SECRETS_FILE_STEPS
     spec = case(case_id)
@@ -589,7 +589,7 @@ def test_wildcard_bound_exists_only_inside_the_block() -> None:
         probe.close()
 
 
-# ---------------------------------------------------------------- S28-02 count, S28-05 build entry
+# ---------------------------------------------------------------- real-key count, build entry
 
 
 def test_count_real_key_frames_every_stream_and_staging_file_on_the_secrets_launcher(
@@ -674,7 +674,7 @@ def test_observe_receiver_reads_the_runner_listing_by_ids_and_states_only(
     state: str,
     reason: str | None,
 ) -> None:
-    """S28-02 (R1-02): running / not running / unobservable, never assumed absent."""
+    """Running / not running / unobservable, never assumed absent."""
     spec = case("PT-3")
     env = _secrets_harness_env(host_env, "S-20")
     recording_runner.answer(_ps, returncode, stdout)

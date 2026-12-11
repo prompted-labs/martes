@@ -1,4 +1,4 @@
-"""The ``claimify`` stage: the four Claimify stages and the publishability determination (plan S16).
+"""The ``claimify`` stage: the four Claimify stages and the publishability determination.
 
 The stage implements the S27 seam (``martes.orchestrate.stage.Stage``): a ``martes.publish/1``
 row in, one ``martes.stage/1`` row out. It does its work and hands the result on; it neither
@@ -6,7 +6,7 @@ advances the publication row nor writes another stage's state — the wire pass 
 row, fills the store ids for the claims this stage marks publishable, and sends the claim set to
 the graph and the vector store.
 
-**The four stages, in D6's order.**
+**The four stages, in order.**
 
 1. **Sentence splitting with context** (``martes.claims.sentences``) — deterministic, from the
    canonical body and its sidecar; no model call.
@@ -22,7 +22,7 @@ the graph and the vector store.
    never a merged ``ClaimSelection``: a paper whose sentence count exceeds the contract's
    2,000-item cap has no conforming single reply, and building one anyway re-triggers that cap.
 3. **Disambiguation or drop** (``martes.prompt.claimify_disambiguate``, role ``claimify_select``
-   — the disambiguation prompt is a prompt id, not a role, F-14) — one typed reply per contiguous
+   — the disambiguation prompt is a prompt id, not a role) — one typed reply per contiguous
    window of selected sentences (:data:`DISAMBIGUATION_CHUNK_SENTENCES`; the reply shares the
    ``martes.claim_selection/2`` 2,000-item cap), merged in body order; a dropped sentence records
    its reason and stops here.
@@ -40,7 +40,7 @@ re-derived here from the code's own sources rather than trusted from the model: 
 ``span_id``/``page``/``section``/``origin`` (from the resolved body sentence), ``material_key``
 and ``material_entity_id`` (from ``martes.entity``), ``verification`` and ``withheld_reason``
 (``martes.claims.verification``), the store ids (left null: the wire pass assigns them), and the
-prompt/model triple (from each ``ChatResult``). ``conditions`` too are code-owned: Ruling 2
+prompt/model triple (from each ``ChatResult``). ``conditions`` too are code-owned: code
 inherits them from the extraction item the claim restates
 (``martes.claims.verification.inherit_conditions``) rather than asking the model again. A claim
 whose sentence hash did not survive selection and disambiguation is dropped, because decomposition
@@ -70,7 +70,7 @@ terminal reply decides its slice plus surplus ids is accepted — the surplus is
 registry is closed and
 belongs to the observability lane, so the sentence,
 selected, disambiguated and dropped tallies and the verified/contradicted/unverifiable tallies are
-carried on :class:`ClaimOutcome` for the run record rather than minted as new counters.
+carried on :class:`ClaimOutcome` for the run's summary rather than minted as new counters.
 """
 
 from __future__ import annotations
@@ -186,7 +186,7 @@ CLAIMIFY_DECOMPOSE_PROMPT_ID = "martes.prompt.claim_set"
 # At that rate 150 x 3.51 s is 526.5 s, outside the zone (three of eight requests ran
 # 377-526 s); 60 x 3.51 s is ~211 s, inside it with ~90 s headroom. This is the measured-safe
 # default, not a correctness bound; if a chunk approaches ~240 s, lower the constant — never
-# raise the zone to fit a chunk (a review ruling, Decision 1).
+# raise the zone to fit a chunk.
 SELECT_CHUNK_SENTENCES: Final = 60
 
 # The disambiguation call's batch size, in sentences. It reuses the selection call's shape: the
@@ -195,7 +195,7 @@ SELECT_CHUNK_SENTENCES: Final = 60
 # measured 3.51 s/sentence worst (525.7 s for 150 sentences), so 150 x 3.51 s is 526.5 s — outside
 # the 300 s zone — while 60 x 3.51 s is ~211 s, inside it, and 60 items sit far under the 2,000 cap.
 # The rate is an inference from the selection call's shape, not a disambiguation measurement
-# (amendment 15 §5). If a chunk approaches ~240 s, lower the constant; never raise the zone.
+# If a chunk approaches ~240 s, lower the constant; never raise the zone.
 # Tuned from S38c's counts.
 DISAMBIGUATION_CHUNK_SENTENCES: Final = 60
 
@@ -208,11 +208,11 @@ DISAMBIGUATION_CHUNK_SENTENCES: Final = 60
 #     window), which puts 100 sentences at ~351 s — outside the 300 s zone — and 60 at ~211 s,
 #     inside it with ~90 s headroom. The former ~0.29 s/sentence derivation was falsified by
 #     that run. The rate is an inference from the selection call's shape, not a decomposition
-#     measurement (amendment 15 §5).
+#     measurement.
 # A window whose reply is still refused is halved and retried down to
 # :data:`_MIN_DECOMPOSE_WINDOW`, which stays as the rescue for a genuinely claim-dense window;
 # extending that halving to timeouts is FU-M3-37, not this constant. Never raise the contract's
-# cap or the zone to fit a chunk (a review ruling).
+# cap or the zone to fit a chunk.
 DECOMPOSE_CHUNK_SENTENCES: Final = 60
 
 # The floor an adaptive decomposition window halves down to before a refusal propagates. At 25
@@ -221,7 +221,7 @@ _MIN_DECOMPOSE_WINDOW: Final = 25
 
 SELECT_ROLE = "claimify_select"
 # The disambiguation prompt carries the selection stage's contract and role;
-# ``claimify_disambiguate`` is a prompt id, not a role (amendment 3 §3.2, F-14), so the registry's
+# ``claimify_disambiguate`` is a prompt id, not a role, so the registry's
 # ``claimify_select`` role is the one it runs under.
 DISAMBIGUATION_ROLE = "claimify_select"
 DECOMPOSE_ROLE = "claimify_decompose"
@@ -250,7 +250,7 @@ class _ModelCallTally:
 
 @dataclass(frozen=True)
 class ClaimCounts:
-    """D6's stage and outcome tallies for one run (the run record reads these)."""
+    """The stage and outcome tallies for one run (the run summary reads these)."""
 
     sentences: int
     selected: int
@@ -740,7 +740,7 @@ class ClaimsStage:
         index = sentences_index(candidate_sentences)
         # Derive the table geometry **once per publication** over the full indexed sentence set
         # (every body sentence, not only the claims that survive selection), so a header or row
-        # label an earlier stage dropped is still available to the verifier (V14r-C').
+        # label an earlier stage dropped is still available to the verifier.
         table_geometry = derive_table_geometry(candidate_sentences, sidecar)
         resolved_hashes = {candidate.sentence.sentence_hash for candidate in resolved}
         claim_context = ClaimContext(
@@ -801,7 +801,7 @@ class ClaimsStage:
                 stage_prompt_ids=stage_prompt_ids,
                 result=result,
             )
-            # Ruling 2: conditions are code-derived from the extraction item, never a second model
+            # Conditions are code-derived from the extraction item, never a second model
             # output. Inherit before verification so the condition limb reads the matched item's
             # typed conditions, and before the dispute/publishability limbs so they read them too.
             claim = inherit_conditions(claim, claim_context)
@@ -835,7 +835,7 @@ class ClaimsStage:
                     ),
                 )
             if verification != "verified":
-                # D6: contradicted and unverifiable claims are recorded with their outcome and
+                # Contradicted and unverifiable claims are recorded with their outcome and
                 # routed to review; they carry no store id and no ``withheld_reason``.
                 reviews.append(
                     make_review_row(
@@ -1207,7 +1207,7 @@ def build_claim_assertions(
 ) -> PaperVocabulary:
     """The ``claim_assertions`` document: the vocabulary's claim-side triples, re-stated (V8).
 
-    Production is code, not a second model call (round 3 §2). For each publishable claim, the
+    Production is code, not a second model call. For each publishable claim, the
     vocabulary document's assertions whose evidence cites the **same sentence** as the claim and
     whose term ``applies_to`` ``claim`` or ``both`` are re-stated with the claim subject and the
     claim's own evidence. A term declared ``claim`` must then have at least one claim assertion;

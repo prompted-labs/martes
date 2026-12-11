@@ -1,4 +1,4 @@
-"""What the validator checks a write-up against (design C-17; plan S-46).
+"""What the validator checks a write-up against (design C-17).
 
 The run's evidence set is the frozen snapshot's records; the slots are the ``RankResult``'s
 ranks, each joined to its dossier for the formula and the evidence ids the candidate carries.

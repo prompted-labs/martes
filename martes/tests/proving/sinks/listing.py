@@ -1,5 +1,5 @@
-"""Before-and-after listings of a file tree (G1 DoD 1: the sink set "is enumerated
-mechanically, by a before-and-after listing").
+"""Before-and-after listings of a file tree: the sink set is enumerated
+mechanically, by a before-and-after listing.
 
 A listing maps each path under a root (POSIX, relative) to its type, size, mtime and SHA-256.
 Symbolic links are listed, never followed. A file with an env-style or key-material name

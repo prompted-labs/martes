@@ -1,0 +1,6 @@
+{
+  "schema": "martes.fusion_policy/1",
+  "default_rel_tol": 0.1,
+  "source_order": ["mp", "optimade", "paper"],
+  "properties": []
+}

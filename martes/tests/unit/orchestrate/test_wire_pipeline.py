@@ -1,4 +1,4 @@
-"""The wire pass end to end (plan S28; design §B.6.2, §B.6.3, §B.9.5).
+"""The wire pass end to end (design §B.6.2, §B.6.3, §B.9.5).
 
 Only the two external collaborators are scripted: the parser (its output is placed where the
 container puts it, exactly as ``test_parse_stage.py`` does) and the ingestion/claimify model
@@ -1433,11 +1433,11 @@ def test_a_disputed_transcription_is_absent_from_the_graph_and_vectors(world: Wo
     assert any(row.reason_code == "disputed" for row in reviews)
 
 
-# ---- the hooks the two carried G4 fixtures use ----------------------------------------------
+# ---- the hooks the two carried fixtures use -------------------------------------------------
 
 
 def test_the_two_carried_g4_fixture_hooks_are_present() -> None:
-    """S28 provides the hooks; S21 owns the fixtures' assertions (roster amendment 2 §B).
+    """S28 provides the hooks; S21 owns the fixtures' assertions.
 
     R1-a (spool-mutation TOCTOU) needs the engine's one read of an untrusted spool file to be
     the bytes it hashes and stores. That hook is ``_read_spool_file``: one ``O_NOFOLLOW`` open,

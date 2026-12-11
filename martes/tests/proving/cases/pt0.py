@@ -1,4 +1,4 @@
-"""PT-0's judge: the canary sink scan (the plan record, section 2 item 6; the requirements; a recorded step).
+"""PT-0's judge: the canary sink scan.
 
 ``Pt0Evidence`` is what the PT-0 case collected, in recorded shape (``pt0_leg`` result fields from
 the engine programs, the echo leg's report, ``config show`` and ``doctor`` result fields, the
@@ -11,9 +11,9 @@ that the case can measure are failures too: the two canary legs and the echo leg
 zone and reason code only, the effective policy hash from ``config show`` and ``doctor`` equals
 the package-only hash and both say ``site_extended = false`` (V14-06: PT-0 runs on the package
 policy only), a ``test_overlay_active`` row exists for the runner only, the embedding digest was
-observed, and the echo leg is credited only after N3-1 to N3-6 pass.
+observed, and the echo leg counts only after N3-1 to N3-6 pass.
 
-**Recorded, not gated:** the daemon-log canary count (CP-U3 (i)); "present" routes Q-H. A
+**Recorded, not gated:** the daemon-log canary count; "present" is reported. A
 declined or unavailable observation reads ``not observed`` and is never a pass or a failure.
 
 **The echo recording (S28-06).** The uncredentialed capture is staged by the echo leg; the case

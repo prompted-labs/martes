@@ -1,4 +1,4 @@
-"""``martes triage "<request>"``: the CLI side of C-19 (design C-25; plan S-48; DoD 4, 7, 9).
+"""``martes triage "<request>"``: the CLI side of C-19 (design C-25).
 
 The command line is parsed **before** the configuration is loaded, so the per-query flags join the
 effective configuration as its ``per_query`` layer (and so appear in ``effective_config_hash`` and

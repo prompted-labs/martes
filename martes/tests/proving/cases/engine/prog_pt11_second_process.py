@@ -1,7 +1,7 @@
 """PT-11 (e), engine side: a second process reaches ``GET /api/tags`` and, if approved, probes.
 
 Run as ``python -c <source> <name> <probes>``: ``<name>`` is a nonexistent ``martes-test-`` tag name
-the host chose (never a real tag), ``<probes>`` is ``yes`` when CP-U3 (iii) is approved, else
+the host chose (never a real tag), ``<probes>`` is ``yes`` when the probe limb is enabled, else
 ``no``. Standard library only, so it avoids C-04. It never sends an ``Authorization`` header and
 never sends a chat request. Records the ``/api/tags`` status and entry count (no tag name), and
 with probes: that the name is absent from ``/api/tags``, then the status of ``POST /api/show`` on

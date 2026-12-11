@@ -1,6 +1,6 @@
 """Redirect evidence on a 5xx, the ``/v1/info`` probe classification, and the unchanged policy.
 
-S-26 egress ruling, condition 4 and (2); S-18/S-26 ruling 2.2-2.3. The transport puts
+The transport puts
 ``REDIRECT_HOPS_EXTENSION`` (the redirects followed) on every ``service``-zone response it
 builds; ``check_status`` turns it into ``redirect_followed`` on a 5xx, failing closed;
 ``info_probe_degraded`` / ``OptimadeClient.probe`` are the only route to ``degraded``. The
@@ -353,16 +353,17 @@ def test_only_the_optimade_client_has_a_probe() -> None:
 
 # ------------------------------------------------------------------ the policy is unchanged
 
-# The package-only policy hash and the shipped zones.json bytes at 647007a/778d66a (S-26 confirms
-# both, ruling 2.3 item 4). Any change to a timeout, a host, a limit, the refused set or the
-# daemon binding moves one; S-85's binding delta (v2: /v1/systemone in, /api/chat out) moved the
-# hash deliberately; S-90's zone policy delta (martes.egress.zones/2: the `web` and `acquire`
+# The package-only policy hash and the shipped zones.json bytes at 647007a/778d66a. Any change
+# to a timeout, a host, a limit, the refused set or the daemon binding moves one; S-85's
+# binding delta (v2: /v1/systemone in, /api/chat out) moved the hash deliberately;
+# S-90's zone policy delta (martes.egress.zones/2: the `web` and `acquire`
 # zones land with the loader's closed set, and the M2 service ids join the `service` hosts)
 # moved both in the same class of deliberate move; S-91's transport delta (the `web`/`acquire`
 # limits and the blocked-host set become enforced policy values inside describe()) moved the
-# hash again, zones.json staying byte-identical.
-PACKAGE_POLICY_HASH = "e5c4beaa236f6b66d2e181b7c14ed3ecdd62cb00a71d81f6d91103321f961a82"
-ZONES_JSON_SHA256 = "dff98725c30feb2bd4d55e8c90ef7076b70e2c2953b4f351e5e18f4acd7fe0d8"
+# hash again, zones.json staying byte-identical. Raising the `daemon` zone wall from 300 s to
+# 600 s (2026-12-11) was a deliberate policy change that moves both pins.
+PACKAGE_POLICY_HASH = "bcd718a244ae0480210455f393648a5a960c7a77fae0403f8ee46055798d854c"
+ZONES_JSON_SHA256 = "3d4b4a0b21c81b5848612e11a3beb6120956bf565d1e098fc46a43c43ae40f97"
 
 
 def test_the_package_policy_hash_and_the_zone_timeouts_are_unchanged() -> None:
@@ -371,5 +372,5 @@ def test_the_package_policy_hash_and_the_zone_timeouts_are_unchanged() -> None:
     zones = resources.files("martes.egress").joinpath("policy", "zones.json").read_bytes()
     assert hashlib.sha256(zones).hexdigest() == ZONES_JSON_SHA256
     assert policy.service.limits.timeout_seconds == 30.0
-    assert policy.daemon.limits.timeout_seconds == 300.0
+    assert policy.daemon.limits.timeout_seconds == 600.0
     assert policy.internal.limits.timeout_seconds == 30.0

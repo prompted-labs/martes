@@ -1,16 +1,16 @@
-"""C-19 ``triage``: the database-only state machine for ``martes triage`` (design C-19; plan S-47).
+"""C-19 ``triage``: the database-only state machine for ``martes triage`` (design C-19).
 
 One run is, in order::
 
     run row -> bind check -> daemon client -> GATE (C-02) -> config snapshot row
             -> interpret -> fetch -> dossier -> rank -> write-up -> validate -> render -> finish
 
-* **The startup probe precedes the gate** (G1 amendment 6 section 2.2.15; plan S-83, folding
-  S-47's placement): inside the run scope, after the run row and after the daemon client is
-  opened, the classifier's ordered boot probe runs over the same seam -- version floor, tag and
-  digest, the three malformed-shape validations, one positive known-polarity noul inference --
-  and any failure is ``ConfigLocked("models.classifier")`` (exit 6) after the closed-key
-  artifact is written (``martes.obs.startup_probe``). The run row finishes ``failed``.
+* **The startup probe precedes the gate** (S-83): inside the run scope, after the run row and
+  after the daemon client is opened, the classifier's ordered boot probe runs over the same seam
+  -- version floor, tag and digest, the three malformed-shape validations, one positive
+  known-polarity noul inference -- and any failure is ``ConfigLocked("models.classifier")``
+  (exit 6) after the closed-key artifact is written (``martes.obs.startup_probe``). The run row
+  finishes ``failed``.
 * **The gate comes first.** The request is wrapped as ``RequestDerived`` at the boundary and
   judged by ``PolicyGate`` before any remote-role call: ``policy.classified`` is emitted inside the
   gate, and the run's ``GatePass`` exists only after a two-layer pass. A refusal is
@@ -118,6 +118,10 @@ from martes.state import (
     set_daemon_bind_check,
     set_query_spec,
     start_run,
+)
+from martes.state.retraction_schema import (
+    ensure_retraction_schema,
+    retracted_publication_ids,
 )
 from martes.state.runs import RunStatus
 from martes.validate import (
@@ -383,6 +387,7 @@ async def run_triage(
     interval = progress_interval if progress_interval is not None else settings.progress_interval
     ensure_runs(database)
     ensure_evidence_schema(database)
+    ensure_retraction_schema(database)
     with run_scope(chosen_id):
         digest = services.key.keyed_hash(wrapped.reveal().encode("utf-8", "surrogatepass"))
         start_run(
@@ -539,7 +544,7 @@ async def _stages(
         run.gaps.append("candidate_set_incomplete")
 
     verdict = await _write_up(run, daemon, gate_pass, spec, ranked, built, snapshot)
-    return _render(run, spec, snapshot, ranked, built, verdict, sources, daemon, run_id)
+    return _render(run, spec, snapshot, ranked, built, verdict, sources, daemon, run_id, database)
 
 
 async def _chat_within(
@@ -613,6 +618,7 @@ def _render(
     sources: Sequence[SourceRef],
     daemon: TriageDaemon,
     run_id: str,
+    database: Database,
 ) -> TriageOutcome:
     settings = run.settings
     with run.stage("render"):
@@ -629,7 +635,12 @@ def _render(
             spend_used=run.spend.used,
             gaps=run.gaps,
         )
-        rendered = render(result, settings.render, evidence=evidence_index(snapshot))
+        rendered = render(
+            result,
+            settings.render,
+            evidence=evidence_index(snapshot),
+            retracted=retracted_publication_ids(database),
+        )
         result_json = master_result_json(result)
     partial = bool(run.partial)
     return TriageOutcome(

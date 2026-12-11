@@ -1,4 +1,4 @@
-"""S-66 (PT-9 logs limb): the keyed run and what the receiver's two files hold (plan S-53b).
+"""S-66 (PT-9 logs limb): the keyed run and what the receiver's two files hold (S-53b).
 
 ``leg_pt9_logs_pipeline`` runs **in the test-runner container** (registered as the thin leg
 ``runner.legs_m1.pt9_logs_pipeline``): it configures the product telemetry keyed, with the

@@ -1,27 +1,25 @@
-"""Shared assembly for the cases: PT-1 (c)'s count equality, DoD 3 ledger fields, refusal limbs.
+"""Shared assembly for the cases: PT-1 (c)'s count equality, ledger fields, refusal limbs.
 
 **Two sides.** A *leg* (``proving.cases.runner.*``, in the test-runner container) measures what
 only the process that made the calls can see, and reports it as JSON data:
 
-* ``WindowMeter`` / ``window_report`` -- terms 1 and 2 of CP-D1 item 3: the ``daemon``-zone
+* ``WindowMeter`` / ``window_report`` -- terms 1 and 2 of the count equality: the ``daemon``-zone
   admitted-request counter as the delta across the window (``martes.obs.counters_snapshot`` before
   and after, ``proving.runner.windows.zone_counts``), the ledger rows of the roles bound to the
   path (``ledger_counts``), and the first-start and last-end UTC times of the calls;
-* ``ledger_field_problems`` -- M-1: every ledger row of the window carries the DoD 3 fields
+* ``ledger_field_problems`` -- M-1: every ledger row of the window carries the required fields
   (prompt id, version and sha256 for chat calls; model id, plus digest for a local role; output
   mode; token counts for a call that returned; duration). Names and counts only.
 
 The **host** then adds term 3, the daemon's access lines for the path, from the daemon log
-(``observe_access`` over ``proving.sinks.daemon_log``; CP-U3 (ii), approved by a recorded
-decision, still passed explicitly) and assembles the comparison with
-``proving.runner.windows.count_equality``
+(``observe_access`` over ``proving.sinks.daemon_log``, still passed explicitly) and
+assembles the comparison with ``proving.runner.windows.count_equality``
 (``equality_from_report``). ``judge_equality`` is the pure judge: it holds only when a real call
 left evidence (a non-zero zone counter), every compared term is equal, no off-lane run voided the
-window, and every ledger row carries the DoD 3 fields. An access-line term that cannot be
-observed is recorded as a weakening (PO-R4-01 (i)), never as a failure; the other terms must
-still be equal.
+window, and every ledger row carries the required fields. An access-line term that cannot be
+observed is recorded as a weakening, never as a failure; the other terms must still be equal.
 
-**Bracketed windows** (fixL4; S-17 security ruling 3; the PT-5 verdict's neighbour overlap).
+**Bracketed windows** (the PT-5 verdict's neighbour overlap).
 Every observed window is bracketed: ``bracketed_leg_call`` wraps a case's ``LegCall`` so that
 each counted leg (``BRACKETED_LEGS``) is preceded and followed by one read-only
 ``GET /api/version`` from the host (PT-11 (d)'s approved route, ``pt11.host_get``), with a quiet
@@ -172,7 +170,7 @@ def leg_failure(report: Mapping[str, Any] | None) -> str | None:
 
 
 def ledger_field_problems(rows: Sequence[LlmCallRow]) -> dict[str, int]:
-    """DoD 3 fields missing from ``rows``, by field name, with how many rows miss each.
+    """Required ledger fields missing from ``rows``, by field name, with how many rows miss each.
 
     A chat row needs its prompt id, version and sha256; an embedding row needs the model digest
     (a local role's model id includes it); every row needs a model tag, an output mode and a
@@ -241,7 +239,7 @@ def window_report(
     run_id: str,
     path: str,
 ) -> dict[str, Any]:
-    """Terms 1 and 2 of CP-D1 item 3 for one window, plus the DoD 3 field check (JSON data)."""
+    """Terms 1 and 2 of the count equality for one window, plus the ledger-field check (JSON)."""
     zone = zone_counts(before, after, path)
     bounds = Interval(start - _LEDGER_SLACK, end + _LEDGER_SLACK)
     ledger = ledger_counts(database, run_id=run_id, path=path, bounds=bounds)
@@ -305,7 +303,7 @@ class AccessObservation:
 def daemon_log_observer(
     environ: Mapping[str, str] | None = None, *, utc_offset: timedelta | None = None
 ) -> DaemonLogObserver:
-    """The access-line observer, approved by a recorded decision and passed explicitly (CP-U3 (ii)).
+    """The access-line observer, passed explicitly.
 
     The log path is the daemon's default, or ``MARTES_DAEMON_LOG`` when set.
     """
@@ -528,7 +526,7 @@ def equality_from_report(
     observer: DaemonLogObserver | None,
     off_lane_runs: Sequence[OffLaneRun] = (),
 ) -> tuple[CountEquality, AccessObservation]:
-    """Assemble CP-D1 item 3's comparison from a leg's window report and the daemon log."""
+    """Assemble the count-equality comparison from a leg's window report and the daemon log."""
     path = str(report["path"])
     calls = Interval(parse_utc(str(report["started_at"])), parse_utc(str(report["ended_at"])))
     observation = observe_access(observer, calls, [path], brackets=report.get("brackets"))
@@ -564,12 +562,12 @@ def describe_equality(equality: CountEquality) -> dict[str, Any]:
 def equality_failures(
     equality: CountEquality, report: Mapping[str, Any], *, models: Sequence[str] = ()
 ) -> list[str]:
-    """The failure labels of one count-equality window (CP-D1 item 3, extended by M-1).
+    """The failure labels of one count-equality window (extended by M-1).
 
     Fails on: no real call observed (a zero zone counter); a ledger with no row; any compared
     term unequal (the zone counter against the ledger rows, in total and per model; against the
     access lines when they are observed); a window voided by an off-lane run; a ledger row missing
-    a DoD 3 field or not checked; and, when ``models`` names the expected models, a model other
+    a required field or not checked; and, when ``models`` names the expected models, a model other
     than those in the zone counter or an expected model never called. An unobservable access-line
     term is a recorded weakening, not a failure.
     """

@@ -1,4 +1,4 @@
-"""The F4 event contract, llm_output_attempt_failed (S-03a addendum, amendment 6 item 2(b))."""
+"""The F4 event contract, llm_output_attempt_failed (S-03a addendum)."""
 
 from __future__ import annotations
 

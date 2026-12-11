@@ -1,4 +1,4 @@
-"""``StructuredInputPass`` (design T-4 "Passes"; K-47; plan A3).
+"""``StructuredInputPass`` (design T-4 "Passes"; K-47).
 
 A pass for payloads that contain no request text by construction. At M0 it is built from
 ``ShippedFixture`` parts only: an id in the package's fixture manifest, with its SHA-256, read
@@ -16,7 +16,7 @@ and from nothing else (``martes.llm.client``), and binds the pass in the call co
 **Final, immutable, and bound to the package (S28-14).** ``StructuredInputPass`` cannot be
 subclassed (``__init_subclass__`` refuses), every check of a pass is ``type(p) is
 StructuredInputPass``, never a name or ``isinstance``, and the pass is immutable after
-construction (``__slots__`` with a refusing ``__setattr__``/``__delattr__``, S-62a F-01). Its
+construction (``__slots__`` with a refusing ``__setattr__``/``__delattr__``). Its
 parts are verified against the **package** fixture manifest
 only (``martes.fixtures.loader.package_content``): the ``manifest`` argument is accepted only when
 it is the package's own manifest, and is otherwise refused. The remote-role content check

@@ -1,6 +1,6 @@
-"""The robots decision on the wire (plan S-92; robots ruling § 1, § 6 limb set).
+"""The robots decision on the wire.
 
-Every branch in the ruling's table has a test here: 200 with rules (disallowed and allowed,
+Every branch in the decision table has a test here: 200 with rules (disallowed and allowed,
 the most-specific rule regardless of file order, a tie admits), 200 with no parseable rules
 (``info`` only, no audit row), malformed lines skipped, a body beyond 500 KiB truncated and
 parsed, a body refused by the zone cap, 401/403, 429, other 4xx, 5xx, a transport failure,
@@ -56,7 +56,7 @@ from martes.obs.schema import validate_log_record
 from martes.state import Database
 
 DOI: str = "10.12345/martes.test"
-ACQUIRE_DOI: Final = "martes_acquire_doi"  # transport-owned request extension (plan S-91)
+ACQUIRE_DOI: Final = "martes_acquire_doi"  # transport-owned request extension
 
 _ADDRESSES: dict[str, str] = {HOST: ADDRESS, ALT_HOST: ALT_ADDRESS}
 
@@ -454,14 +454,14 @@ def test_a_body_refused_by_the_zone_cap_refuses_robots_unreachable(
             return refused, rows, served
 
     refused, rows, served = asyncio.run(main())
-    assert refused.reason_code == "robots_unreachable"  # the ruling's cap row, fail closed
+    assert refused.reason_code == "robots_unreachable"  # the cap row, fail closed
     assert served == 1  # only the robots fetch connected; the target never did
     assert rows == [
         {"zone": "web", "host_or_endpoint_id": HOST, "reason_code": "robots_unreachable"}
     ]
 
 
-# --------- wildcard, anchoring and group-merging conformance (S-92a; amendment 1 limbs j-n)
+# --------- wildcard, anchoring and group-merging conformance (S-92a)
 
 
 @pytest.mark.parametrize(
@@ -487,7 +487,7 @@ def test_a_wildcard_disallow_refuses_its_target_and_records_the_row(
 
     The stdlib parser on the runtime's Python 3.12 percent-encodes both wildcard
     characters and matches with a bare ``startswith``, so the rule is inert and each
-    of these fetched before the correction (finding S-1, verified on the wire): the
+    of these fetched before the correction (verified on the wire): the
     assertions fail on that shipped behaviour.
     """
     decision = RobotsDecision(max_wait_seconds=30.0)
@@ -554,7 +554,7 @@ def test_a_fragment_cannot_defeat_a_dollar_anchored_rule(
     monkeypatch: pytest.MonkeyPatch,
     certificate: tuple[Any, ...],
 ) -> None:
-    """Finding S-99i F1: ``Disallow: /private$`` governs ``/private#x``.
+    """``Disallow: /private$`` governs ``/private#x``.
 
     The wire never carries the fragment (RFC 9112 § 3.2.1), so the rule must be
     evaluated against ``/private``; before the fix the appended ``#x`` defeated the
@@ -592,7 +592,7 @@ def test_a_fragment_cannot_defeat_an_anchored_wildcard_rule(
     monkeypatch: pytest.MonkeyPatch,
     certificate: tuple[Any, ...],
 ) -> None:
-    """Finding S-99i F1: ``Disallow: /*.pdf$`` governs ``/doc.pdf#page=2``."""
+    """``Disallow: /*.pdf$`` governs ``/doc.pdf#page=2``."""
     decision = RobotsDecision(max_wait_seconds=30.0)
     target = f"https://{HOST}/doc.pdf#page=2"
 
@@ -742,8 +742,8 @@ def test_two_groups_naming_one_agent_are_combined(
 ) -> None:
     """Amendment 1 limb n (§ 2.2.1 combine MUST): the second group's ``Disallow`` governs.
 
-    The shipped selection takes the first matching group and drops the rest (finding
-    S-2); a second ``User-agent: *`` group is dropped wholesale by the stdlib parser.
+    The shipped selection takes the first matching group and drops the rest; a second
+    ``User-agent: *`` group is dropped wholesale by the stdlib parser.
     """
     decision = RobotsDecision(max_wait_seconds=30.0)
     body = (
@@ -777,7 +777,7 @@ def test_a_crawl_delay_in_a_second_group_naming_the_token_is_combined(
     monkeypatch: pytest.MonkeyPatch,
     certificate: tuple[Any, ...],
 ) -> None:
-    """Finding S-5: the crawl-delay partitioner must agree with the rule selection.
+    """The crawl-delay partitioner must agree with the rule selection.
 
     The delay sits in the second of two ``martes`` groups, so the shipped first-wins
     partitioner saw none; the group selection is one shared decision.
@@ -872,7 +872,7 @@ def test_a_whole_site_block_refuses_and_is_never_silently_allowed(
     monkeypatch: pytest.MonkeyPatch,
     certificate: tuple[Any, ...],
 ) -> None:
-    """Finding S-3's shape: ``Disallow: /`` refuses whatever grouping produced it.
+    """``Disallow: /`` refuses whatever grouping produced it.
 
     The prior correction layer derived its verdicts over the stdlib parser's private
     internals, whose ``*``-group shape changed across CPython versions and let a
@@ -902,7 +902,7 @@ def test_a_whole_site_block_refuses_and_is_never_silently_allowed(
     ]
 
 
-# --------- percent-encoding and group-boundary conformance (S-92b; verifier cases E/G)
+# --------- percent-encoding and group-boundary conformance (S-92b; cases E/G)
 
 
 @pytest.mark.parametrize(
@@ -919,7 +919,7 @@ def test_a_percent_encoded_dollar_in_a_rule_matches_its_own_character(
     robots_body: bytes,
     target: str,
 ) -> None:
-    """Cases E03 and E18 (verifier finding D-1): ``%24`` in a pattern is a literal ``$``.
+    """Cases E03 and E18: ``%24`` in a pattern is a literal ``$``.
 
     The first § 2.2.3 implementation percent-decoded the rule value before compiling
     the pattern, so ``%24`` was promoted to a live end anchor and the publisher's
@@ -954,7 +954,7 @@ def test_a_percent_encoded_dollar_in_the_url_matches_the_encoded_rule(
     certificate: tuple[Any, ...],
     target: str,
 ) -> None:
-    """Case E15 (verifier finding D-1): rule ``/path/foo-%24`` vs path ``/path/foo-%24``.
+    """Case E15: rule ``/path/foo-%24`` vs path ``/path/foo-%24``.
 
     Both sides carry the encoded form and both decode to the literal ``$`` path, so the
     rule holds; with the rule decoded into a live anchor before compiling this was a
@@ -1003,7 +1003,7 @@ def test_a_percent_encoded_metacharacter_never_widens_a_literal_rule(
     robots_body: bytes,
     target: str,
 ) -> None:
-    """Cases E02, E17 and E04 (verifier finding D-1): the encoded character is a literal.
+    """Cases E02, E17 and E04: the encoded character is a literal.
 
     With the whole rule value decoded before compiling, ``%2A`` became a live wildcard
     and one file name's ``Disallow`` swallowed unrelated siblings (a false refuse), and
@@ -1050,13 +1050,13 @@ def test_a_blank_line_inside_a_group_terminates_nothing(
     robots_body: bytes,
     target: str,
 ) -> None:
-    """Cases G01-G03 (verifier finding D-2, RFC 9309 § 2.1/§ 2.2.1): a blank line ends
+    """Cases G01-G03 (RFC 9309 § 2.1/§ 2.2.1): a blank line ends
     no group.
 
     Only a ``User-agent`` line and end of file terminate a group; the parse took
     ``urllib.robotparser`` 3.12's blank-line boundary instead, so every rule after a
-    blank line inside its group was silently discarded (a false allow — the same shape
-    as finding S-1: a publisher's ``Disallow`` ignored, the path fetched).
+    blank line inside its group was silently discarded (a false allow: a
+    publisher's ``Disallow`` ignored, the path fetched).
     """
     decision = RobotsDecision(max_wait_seconds=30.0)
 
@@ -1082,7 +1082,7 @@ def test_a_ruleless_named_group_governs_and_implicitly_allows(
     monkeypatch: pytest.MonkeyPatch,
     certificate: tuple[Any, ...],
 ) -> None:
-    """Case G05 (verifier finding D-3, RFC 9309 § 2.1/§ 2.2.1) — the safe direction.
+    """Case G05 (RFC 9309 § 2.1/§ 2.2.1) — the safe direction.
 
     A group naming the product token with no rules governs alone and implicitly allows
     everything; the parse dropped such a group and let the ``*`` group's
@@ -1110,7 +1110,7 @@ def test_a_ruleless_named_group_governs_and_implicitly_allows(
     assert made == 2
 
 
-# ------------------------- product-token matching (S-99n; finding S-99h-1)
+# ------------------------- product-token matching (S-99n)
 
 
 def test_a_stray_substring_group_cannot_shadow_the_star_disallow(
@@ -1121,7 +1121,7 @@ def test_a_stray_substring_group_cannot_shadow_the_star_disallow(
     monkeypatch: pytest.MonkeyPatch,
     certificate: tuple[Any, ...],
 ) -> None:
-    """S-99h-1 / RFC 9309 § 2.2.1: the product token matches by full-token equality.
+    """RFC 9309 § 2.2.1: the product token matches by full-token equality.
 
     ``a`` is a substring of ``martes``; under the parent's substring match the ``a``
     group governed alone and its empty ``Disallow:`` allowed everything, so the ``*``
@@ -1157,7 +1157,7 @@ def test_a_mart_named_group_does_not_govern_the_star_disallow(
     monkeypatch: pytest.MonkeyPatch,
     certificate: tuple[Any, ...],
 ) -> None:
-    """S-99h-1: ``mart`` is a substring of the token, not the token; ``*`` governs."""
+    """``mart`` is a substring of the token, not the token; ``*`` governs."""
     decision = RobotsDecision(max_wait_seconds=30.0)
     body = b"User-agent: mart\nDisallow:\n\nUser-agent: *\nDisallow: /\n"
 
@@ -1183,7 +1183,7 @@ def test_the_exact_token_governs_while_a_substring_does_not(
     monkeypatch: pytest.MonkeyPatch,
     certificate: tuple[Any, ...],
 ) -> None:
-    """S-99h-1: ``MARTES`` (case-insensitive equality) governs; ``mart`` does not.
+    """``MARTES`` (case-insensitive equality) governs; ``mart`` does not.
 
     On the parent both groups matched, so ``mart``'s ``Disallow: /`` refused a path the
     exact-token group allows. After the fix only ``MARTES`` governs and its empty
@@ -1227,7 +1227,7 @@ def test_the_exact_token_governs_while_a_substring_does_not(
 def test_the_token_matcher_matches_only_a_full_token(
     agents: tuple[str, ...], expected: bool
 ) -> None:
-    """S-99h-1: the predicate is full-token equality, case-insensitive; ``*`` is separate."""
+    """The predicate is full-token equality, case-insensitive; ``*`` is separate."""
     assert _matches_token(agents) is expected
 
 
@@ -1304,7 +1304,7 @@ def test_a_reserved_question_mark_is_structure_never_a_decoded_octet(
     rule: bytes,
     target: str,
 ) -> None:
-    """Cases E11 and E12 (verifier finding D-1, round two): ``?`` is reserved.
+    """Cases E11 and E12: ``?`` is reserved.
 
     RFC 3986 § 2.2 names ``?`` a reserved character, and § 2.2.2 keeps reserved octets
     percent-encoded for comparison: the raw ``?`` is path/query structure on both
@@ -1341,7 +1341,7 @@ def test_an_encoded_metacharacter_governs_both_of_its_forms_and_is_not_a_wildcar
     monkeypatch: pytest.MonkeyPatch,
     certificate: tuple[Any, ...],
 ) -> None:
-    """Cases E01 and E16 (verifier must-stay guards, sitting beside E02): the encoded
+    """Cases E01 and E16 (must-stay guards, sitting beside E02): the encoded
     ``%2A`` matches both its percent-encoded and its literal form and is not a
     wildcard.
 
@@ -1463,7 +1463,7 @@ def test_a_transport_failure_of_the_robots_fetch_refuses_robots_unreachable(
     async def main() -> tuple[EgressRefused, list[dict[str, object]], int, int]:
         _resolver(monkeypatch)
         # A pinned address that refuses the connect: the robots fetch's network failure
-        # raises inside the derived fetch, and the decision maps it to the ruling's refusal.
+        # raises inside the derived fetch, and the decision maps it to a refusal.
         wire = route_wire(monkeypatch, {(ADDRESS, 443): _closed_port()}, trust=None)
         transport = _web_transport(audit, policy, decision, {f"https://{HOST}/p"})
         refused = await _expect_refused(transport, f"https://{HOST}/p")

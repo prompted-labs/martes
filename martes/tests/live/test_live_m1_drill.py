@@ -1,4 +1,4 @@
-"""The S-70 mismatch drill's live test (a recorded decision; A7; the change record; S-53b).
+"""The S-70 mismatch drill's live test (A7; S-53b).
 
 ``daemon_mutating`` and authorised by ``S-70`` and ``S-70`` alone: the M0 pattern of the
 temporary-tag cases, at ``staging/S-70/admin-state``. The guarded admin client makes the one

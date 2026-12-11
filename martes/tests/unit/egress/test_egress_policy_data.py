@@ -1,6 +1,6 @@
 """The policy data files: strict format, fail-closed loading, the echo-host refusal, the hash.
 
-The M2 amendments (plan S-90; robots ruling § 6.4 item 3): ``web``/``acquire`` load only with
+The M2 zones: ``web``/``acquire`` load only with
 the pinned semantics (``robots: true``, ``credentials: none``, ``dns_check``, ``blocklist``,
 ``rechecked_per_hop``); a zone document asking for anything else is refused, never
 half-honoured. The package zones document carries all five zones (the landing is atomic).
@@ -31,10 +31,10 @@ from martes.egress import (
 )
 
 SRC = Path(__file__).resolve().parents[3] / "src" / "martes"
-# The public echo services the proving runner may use (research pack S-01 item 5). Named here,
+# The public echo services the proving runner may use. Named here,
 # in test code only; the product tree holds their digests.
 ECHO_HOSTS = ("httpbin.org", "postman-echo.com")
-# The M2 zone semantics (robots ruling § 0 and § 1; D15 § 3): the only values the code
+# The M2 zone semantics: the only values the code
 # implements for ``web`` and ``acquire``. A document asking for anything else asks for
 # behaviour the package does not have.
 ZONES_URL_SOURCES: Final = ("search_provider_same_run", "resolver_for_doi")
@@ -63,7 +63,7 @@ def test_package_policy_loads_the_five_zones_and_services() -> None:
         "arxiv",
         "search",
     }
-    # The M2 service ids (robots ruling § 3.1; D15 § 3) each list exactly one host.
+    # The M2 service ids each list exactly one host.
     assert {
         rule.host
         for service_id in ("crossref", "openalex", "arxiv", "search")
@@ -108,7 +108,7 @@ def test_service_rules_from_data_admit_https_get_on_443_only() -> None:
 
 
 def test_the_service_rate_limit_sits_below_the_materials_project_ceiling() -> None:
-    # S-01 item 4: "rate limits on requests starting at 25/second".
+    # The provider documents "rate limits on requests starting at 25/second".
     rate = load_package_policy().service.limits.rate_limit_per_host_per_minute
     assert rate is not None and rate < 25 * 60
 
@@ -161,7 +161,7 @@ def test_any_deviation_from_the_format_fails_closed(docs: dict[str, Any], mutate
 
 
 def _web_or_acquire_zone(url_source: str, /, **overrides: Any) -> dict[str, Any]:
-    """A per-plan M2 zone document (robots ruling § 0/§ 1): the only shape the code implements.
+    """An M2 zone document: the only shape the code implements.
 
     ``url_source`` is positional so an override may replace it (the mutation cases do)."""
     zone: dict[str, Any] = {
@@ -277,7 +277,7 @@ def test_the_rate_budgets_document_carries_the_arxiv_machine_budget() -> None:
     assert set(document["budgets"]) == {"arxiv"}
     budget = document["budgets"]["arxiv"]
     assert set(budget) == {"hosts", "min_interval_seconds", "max_concurrency", "scope"}
-    # The service-keyed group (robots ruling § 3): both hosts draw one budget, so a per-host
+    # The service-keyed group: both hosts draw one budget, so a per-host
     # split reading (two hosts, two allotments) is not representable in this shape.
     assert budget["hosts"] == ["export.arxiv.org", "arxiv.org"]
     assert budget["min_interval_seconds"] == 3.0
@@ -286,9 +286,8 @@ def test_the_rate_budgets_document_carries_the_arxiv_machine_budget() -> None:
 
 
 def test_the_user_agent_is_the_package_constant_and_carries_no_contact() -> None:
-    # The robots ruling § 1.1 limb: the UA is package-coded, carries no "@", and never the
-    # contact address (a credential-canary class in the test infrastructure: F-24 by
-    # construction otherwise).
+    # The UA is package-coded, carries no "@", and never the contact address (a
+    # credential-canary class in the test infrastructure).
     from martes.egress.useragent import MARTES_USER_AGENT
 
     assert re.fullmatch(r"martes/[0-9][0-9A-Za-z.+-]* \(research client\)", MARTES_USER_AGENT)

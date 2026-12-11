@@ -1,4 +1,4 @@
-"""The ``crops`` state component: its blessed columns and the integrity the table must hold (S09).
+"""The ``crops`` state component: its designed columns and the integrity the table must hold (S09).
 
 The table is the second half of "no crop row exists without a hash": the contract refuses the row
 first, and this table refuses a raw row that got past it. The tests below insert raw rows on

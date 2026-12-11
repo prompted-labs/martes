@@ -1,4 +1,4 @@
-"""F-43 case 1: a forced uncaught exception carrying a canary (engine; plan S-13).
+"""F-43 case 1: a forced uncaught exception carrying a canary (engine).
 
 Reads ``MARTES_SEARCH_KEY`` (a canary of the session) from the environment by name, installs
 C-23 (``deployment="container"``), raises an uncaught exception in a thread, then on the main

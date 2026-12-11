@@ -17,7 +17,7 @@ per stage:
 The world is honest the way ``test_wire_pipeline.py``'s is: only the parser and the model replies
 are scripted; the SQLite components, the content store, the Oxigraph store, the in-memory Qdrant
 client, the stage machine and the publish protocol are real. That file is pinned and must not
-move — the document-lane tests live here by deliberate split (amendment 21 § table).
+move — the document-lane tests live here by deliberate split.
 """
 
 from __future__ import annotations
@@ -778,7 +778,7 @@ def test_the_staged_row_names_the_jobs_origin_both_ways() -> None:
     assert doi_row.document_origin is None
 
 
-# ---- the mutual-exclusion seam (S88; F-D1, F-D4, F-D13, F-D17, F-D20) ---------------------------
+# ---- the mutual-exclusion seam (S88) ---------------------------
 
 
 def _schema_tables(world: World) -> set[str]:
@@ -791,7 +791,7 @@ def _minted_for(document_id: str) -> Any:
 
 
 def test_a_document_row_refuses_a_gate_pass_and_closes_the_run_row(world: World) -> None:
-    """F-D1/F-D13: the first act refuses before any database work, and the row closes 4.
+    """The first act refuses before any database work, and the row closes 4.
 
     Deleting ``admitted_pass_for_row``'s call from ``run_pipeline`` lets the pipeline run to the
     stage seam under a ``GatePass``; the publication schema would then exist and the "before any
@@ -816,7 +816,7 @@ def test_a_document_row_refuses_a_gate_pass_and_closes_the_run_row(world: World)
 
 
 def test_a_document_pass_for_another_document_refuses(world: World) -> None:
-    """F-D4: the pass is bound to the row's ``document_id``; another document's pass is no pass."""
+    """The pass is bound to the row's ``document_id``; another document's pass is no pass."""
     other = "doc_" + "f" * 32
     with run_scope(RUN_ID):
         with pytest.raises(DocumentPassRefused) as caught:
@@ -832,7 +832,7 @@ def test_a_document_pass_for_another_document_refuses(world: World) -> None:
 
 
 def test_a_doi_row_refuses_a_document_pass(world: World) -> None:
-    """F-D1: a DOI row admits only an admitted ``GatePass``."""
+    """A DOI row admits only an admitted ``GatePass``."""
     doi_row = _doi_inbox_job(hashlib.sha256(PDF).hexdigest())
     with run_scope(RUN_ID):
         with pytest.raises(DocumentPassRefused) as caught:
@@ -848,7 +848,7 @@ def test_a_doi_row_refuses_a_document_pass(world: World) -> None:
 
 
 def test_a_malformed_origin_at_the_first_act_is_document_pass_required(world: World) -> None:
-    """F-D17/F-D20: a present-but-malformed origin refuses, never ``AttributeError``."""
+    """A present-but-malformed origin refuses, never ``AttributeError``."""
     values = {name: getattr(world.inbox_job, name) for name in InboxJob.model_fields}
     values["document_origin"] = "synthetic"
     malformed = InboxJob.model_construct(**values)

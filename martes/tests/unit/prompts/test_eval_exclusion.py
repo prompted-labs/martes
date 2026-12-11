@@ -1,4 +1,4 @@
-"""The M2 provider eval-exclusion check as ordinary pytest tests (plan S-89; Brave ruling §3).
+"""The M2 provider eval-exclusion check as ordinary pytest tests.
 
 * ``test_shipped_tree_passes`` -- every category of ``m2_exclusion_check.py`` is clean on the
   repo as shipped: the runner tool-set assertion, the fixture-manifest scan, the payload

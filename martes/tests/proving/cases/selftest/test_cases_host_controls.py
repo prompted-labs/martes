@@ -1,4 +1,4 @@
-"""Offline self-tests for F-36, SEC-R4-05 wildcard and the origins reading (plan S-13)."""
+"""Offline self-tests for F-36, the wildcard bind and the origins reading."""
 
 from __future__ import annotations
 

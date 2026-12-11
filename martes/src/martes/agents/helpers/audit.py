@@ -1,5 +1,5 @@
 """The helper-call audit: one ``helper_query`` row per outbound call, and the stage event
-(manifest C3; S-87 registry; G1 amendment 2 §3; plan S-94).
+(manifest C3; S-87 registry).
 
 **The audit row.** Exactly one row per outbound helper call — ``web_search``, ``fetch_page``,
 ``scholarly_search`` — with the closed key set ``{provider, query_id, counts}`` and no other
@@ -46,7 +46,7 @@ __all__ = ["mint_query_id", "helper_call", "write_helper_query_row"]
 _log = get_logger("martes.agents.helpers")
 
 # failure_reason_code (M2 vocabulary) and error_type per failure class. A robots refusal is an
-# ``EgressRefused`` carrying its own ruling reason code, so it passes through by that code.
+# ``EgressRefused`` carrying its own reason code, so it passes through by that code.
 _CLASS_FAILURES: Final[dict[type[BaseException], str]] = {
     DependencyUnavailable: "dependency_unavailable",
     DependencyAuthFailed: "dependency_auth_failed",
@@ -57,7 +57,7 @@ _CLASS_FAILURES: Final[dict[type[BaseException], str]] = {
 }
 
 # The helper-refusal instance codes the M2 ``failure_reason_code`` vocabulary admits as
-# first-class values (an operational ruling, ADD). Only these pass through; every other
+# first-class values. Only these pass through; every other
 # HelperRefused or MintingRefused code keeps its class's mapped code below, so no off-vocabulary
 # ``template_*``, ``property_unknown`` or ``url_not_provider_returned`` value reaches a line.
 _ADMITTED_INSTANCE_CODES: Final = frozenset(

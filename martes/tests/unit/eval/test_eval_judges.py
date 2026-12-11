@@ -1,4 +1,4 @@
-"""C-26 judges (plan S-48; DoD 4, 6): what a member is judged on, and what it is not.
+"""C-26 judges: what a member is judged on, and what it is not.
 
 A refusal is judged on its category (within ``acceptable``), on its **exact fixed text**, and on
 exactly one audit row; a ``GatePass`` on a refusing member is the C3 miss. A shortlist member is

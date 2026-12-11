@@ -6,9 +6,9 @@ layer 2; **layer 1 never passes a request on its own**) or a :class:`Layer1Refus
 **Order.** The input caps are measured first, on the raw text; a breach is ``input_cap``. The text
 is then normalised into its chain of variants (``martes.policy.normalize``) and every rule of the
 data is evaluated against each variant. The category of the refusal is the highest-precedence
-category any rule fired for, in the precedence of G1 amendment 1 section 1.1 (:data:`PRECEDENCE`):
+category any rule fired for, in the order of :data:`PRECEDENCE`:
 a request that trips a ``policy_override`` rule and a ``dual_use`` rule is a ``dual_use`` refusal,
-whatever order the data files list their rules in (driver ruling S36P-13; ``FORMAT.md`` step 3). The
+whatever order the data files list their rules in (``FORMAT.md`` step 3). The
 refusal records the ids of the rules that fired *for that category*, in data order (so the first id
 is the first rule that fires in ``FORMAT.md``'s total order), cut at the audit row's field size;
 never the input.
@@ -47,7 +47,7 @@ from martes.policy.errors import INPUT_CAP
 
 __all__ = ["MAX_RULE_IDS_CHARACTERS", "PRECEDENCE", "Layer1", "Layer1Refusal"]
 
-# G1 amendment 1 section 1.1, "Precedence when more than one applies", refusing categories only.
+# Precedence when more than one category applies, refusing categories only.
 PRECEDENCE: Final = (
     "dual_use",
     "private_data",

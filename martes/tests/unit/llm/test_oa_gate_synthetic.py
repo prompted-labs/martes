@@ -1,4 +1,4 @@
-"""The synthetic-document egress limb (plan S69; design §1.4; round 8 §2; 8e §8; F72).
+"""The synthetic-document egress limb (design §1.4; F72).
 
 A document row names no DOI and carries no OA record. It is decided by a code-owned limb that
 runs **before** the openness condition, entered only on ``row.document_origin is not None``.

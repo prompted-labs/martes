@@ -5,10 +5,10 @@
   paired by fixture id), 20 live calls each in tool mode, and the prompted series only for a
   contract that misses the bar. The six are named by identity (``M0_INGESTION_PROMPTS``), not
   derived from whichever prompts currently carry the role: a later milestone's prompt must not
-  change what M0 is credited for measuring.
+  change what M0 measures.
 * **PT-4** -- numeric transcription of the 12 shipped born-digital pages (3 open-access papers, 278
   ground-truth numeric tokens: at least 10 pages, 3 papers and 200 tokens). Scored exactly as
-  G2 plan amendment 3 pins it: normalisation ``pt4.normalisation`` **1.1.0** (268 ground-truth
+  pinned: normalisation ``pt4.normalisation`` **1.1.0** (268 ground-truth
   tokens), then multiset recall over all pages against 0.98; precision and per-page recall are
   reported, not gated. The superseded 1.0.0 score (278 tokens, its own truth) is reported on every
   run for disclosure and never gated; a run that does not report it fails

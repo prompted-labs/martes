@@ -1,6 +1,6 @@
 """C-23 ``obs``: the only module that configures logging and tracing (design T-8; K-31).
 
-Runtime (plan step S-03b), built on the decision artifacts in ``martes.obs.schema`` (S-03a):
+Runtime, built on the decision artifacts in ``martes.obs.schema``:
 
 * ``get_logger`` -- event loggers that emit ``martes.log/1`` lines (``martes.obs.log``);
 * ``install_logging`` -- the root handler, the excepthooks and the sinks (``martes.obs.handlers``);

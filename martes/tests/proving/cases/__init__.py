@@ -1,12 +1,12 @@
-"""The M0 proving and control cases (plan S-13; CP-D1 pins; CP-D0 N-3 and C1 to C8).
+"""The M0 proving and control cases.
 
 Test code only: lives under ``martes/tests/``, which the engine image never holds (S-10 image
 scan) and no product module imports (S-11). Imported as ``proving.cases``.
 
-**What S-13 delivers and what it does not.** S-13 authors every case the verifier runs in S-15 to
+**What S-13 delivers and what it does not.** S-13 authors every case that is run in S-15 to
 S-26 and proves offline that each one collects, is marked correctly, is refused without the
 runner's explicit live authorisation, and judges correctly on recorded-shape inputs. It runs
-nothing live and records no evidence: every verdict is the verifier's.
+nothing live and records no evidence: every verdict comes from the live run.
 
 * ``catalog`` -- one ``CaseSpec`` per case: its id, the steps that run it, its pinned criterion
   (verbatim, also carried in the case's docstring), its test node and its markers;

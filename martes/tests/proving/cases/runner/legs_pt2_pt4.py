@@ -4,7 +4,7 @@
   paired with the S-08 text fixture ``contracts.transcription.NN``; the model's numeric tokens are
   scored in this process against the shipped ground truth under the pinned normalisation
   ``pt4.normalisation`` 1.1.0 (the gate), and again against the superseded 1.0.0 truth under
-  1.0.0 (reported only, ``v1_0_0`` per page; G2 plan amendment 3). The
+  1.0.0 (reported only, ``v1_0_0`` per page). The
   counts, the missed *ground-truth* tokens (fixture content) and, so a later run can re-score and
   audit the pages, each page's ``numeric_tokens`` are reported -- numbers only: a token is kept
   verbatim when it has ``NUMERIC_FORM`` (a digit and nothing but digits, signs, separators and

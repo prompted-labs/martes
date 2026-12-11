@@ -1,4 +1,4 @@
-"""The append-only ``term_mappings`` log (design round 1 §2; Ruling 5 §2; plan V2).
+"""The append-only ``term_mappings`` log.
 
 One row per appended ``martes.term_mapping/1`` entry. The log is global and **append-only**: a
 mapping is never edited or deleted, only superseded by a later append for the same source term, so

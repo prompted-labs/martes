@@ -1,4 +1,4 @@
-"""The named errors of the graph package (design §B.5.1, §B.6.1; plan S14).
+"""The named errors of the graph package (design §B.5.1, §B.6.1).
 
 Every class carries a fixed snake_case ``reason_code`` and a fixed message, so a failure is
 identified the way every other martes error is (T-4 "Named errors", T-8 "Exceptions"). Messages

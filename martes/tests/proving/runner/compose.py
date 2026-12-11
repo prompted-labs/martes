@@ -1,4 +1,4 @@
-"""Compose launches for proving runs, on a canary-only environment (plan S-12b; C5; N3-6).
+"""Compose launches for proving runs, on a canary-only environment.
 
 The runner never executes anything live by itself: ``ComposeLauncher`` builds each command line
 and environment, and a ``CommandRunner`` executes it (``subprocess_runner`` for live use by the
@@ -19,9 +19,9 @@ engine's optional ``env_file`` (``${MARTES_SECRETS_FILE:-/dev/null}``) and the p
 
 **Canary values only.** Every credential reaches a container as ``-e NAME`` (the value comes from
 the child environment, never from the command line), and the whole child environment must pass
-``require_canary_environment`` (N3-6). The two ephemeral keys are canary values too (A10).
+``require_canary_environment``. The two ephemeral keys are canary values too.
 
-**An audit key file for the engine (S-41m; NQ-7).** The engine service bind-mounts
+**An audit key file for the engine (S-41m).** The engine service bind-mounts
 ``${MARTES_AUDIT_KEY_FILE}`` at the container profile's ``audit.key_file`` and martes generates
 the key into it at first use, so no key is passed as a credential and the retired
 ``MARTES_AUDIT_KEY`` variable is not the key. A session names one empty, owner-only (mode 0600)
@@ -32,11 +32,11 @@ without one makes its own in its private temporary directory and removes it on e
 martes writes there is per session and throwaway, and this process never reads it.
 
 **No environment-rendering command.** ``config`` and ``inspect`` are refused, and so is any
-subcommand outside ``ALLOWED_SUBCOMMANDS`` (C5: never capture ``docker compose config`` or
+subcommand outside ``ALLOWED_SUBCOMMANDS`` (never capture ``docker compose config`` or
 ``docker inspect``). Image digests are read with ``docker image ls``; container logs with
 ``docker logs``.
 
-**The secrets-file legs (S-20 PT-3, S-26 doctor; S-13 handoff H-1).** ``secrets_file=<path>``
+**The secrets-file legs (S-20 PT-3, S-26 doctor).** ``secrets_file=<path>``
 is accepted only when ``step_id`` is in ``SECRETS_FILE_STEPS``; every other step, PT-0 above all,
 is refused and keeps the closure above unchanged. For those two steps exactly one more variable
 enters the child environment: ``MARTES_SECRETS_FILE=<path>``, which the compose file
@@ -47,24 +47,24 @@ stays disabled (the empty ``--env-file`` and ``COMPOSE_DISABLE_ENV_FILE=1`` are 
 Because a ``-e NAME`` value overrides an ``env_file`` value, the credentials the secrets file
 supplies (``SECRETS_FILE_CREDENTIALS``) are left out of the child environment and are never
 passed with ``-e``; only the ``engine`` service may be ``run`` (the test-runner never receives
-the file, N3-6). A secrets-file launcher also refuses ``up`` (``up_with_secrets_file``, C-3
-Route A precondition P1): the key must never sit in a long-lived service container's
-environment; a keyed launcher issues ``run`` one-offs only.
+the file). A secrets-file launcher also refuses ``up`` (``up_with_secrets_file``): the key must
+never sit in a long-lived service container's environment; a keyed launcher issues ``run``
+one-offs only.
 
-**Run and build go through their own entries (S28-05).** ``compose(["run", ...])`` is refused:
+**Run and build go through their own entries.** ``compose(["run", ...])`` is refused:
 a one-off goes through ``run()`` (its engine-only and ``-e`` rules). ``build()`` is the image build
 entry for S-14p (``python -m proving.runner build``): the same three-way closure, never with a
 secrets file. ``stdin=True`` on ``run`` adds ``-T`` (no pseudo-TTY) so ``execute_with_input``
-can pipe bytes in memory to the container (the PT-3 real-key count, S28-02). A
+can pipe bytes in memory to the container (the PT-3 real-key count). A
 ``MARTES_SITE_CONFIG`` with an env-style or key-material file name is refused.
 
-**No build, no pull, and the pins hold (S28-05; D4).** compose.yaml has no ``build:`` section and
+**No build, no pull, and the pins hold.** compose.yaml has no ``build:`` section and
 the local images carry ``pull_policy: never`` (S-10 fixL1). ``up`` also always carries
 ``--no-build --pull never``. With a ``PinGuard`` (``proving.runner.pins``; a session launcher
 gets one from ``MARTES_PROVING_PINS``), every ``run`` and ``up`` is checked before and after:
 the image id behind each pinned tag must equal its pin before (else ``image_pin_mismatch``,
 nothing starts), and must be unchanged after (else ``ImagePinBreach``: the session stops and its
-run is not credited). Without a guard, each local image the command needs must at least be
+run is not counted). Without a guard, each local image the command needs must at least be
 present (``image_absent``).
 
 **A failed timeout clean-up stops the session (fixL6b).** A timed-out one-off container that
@@ -88,7 +88,7 @@ pinned image id, with the compose service's hardening (read-only root, tmpfs ``/
 capabilities dropped, no new privileges, uid 10001), so a program can be started in its real
 image with no network at all.
 
-**Service state without rendering (R1-02).** ``service_state(service)`` lists the containers of
+**Service state without rendering.** ``service_state(service)`` lists the containers of
 one Compose service with ``docker ps --all --filter label=... --format {{.ID}}\t{{.State}}``.
 It returns ids and states only, with no ``inspect``, no ``config`` and no environment.
 
@@ -189,13 +189,13 @@ TESTS_ROOT: Final = Path(__file__).resolve().parents[2]
 COMPOSE_FILE: Final = TESTS_ROOT.parent / "deploy" / "compose.yaml"
 PROVING_PROFILE: Final = "proving"
 DEFAULT_SECRETS_FILE: Final = COMPOSE_FILE.parent / ".env"
-"""The documented location (plan amendment 1). Named here as a path only; never opened."""
+"""The documented location. Named here as a path only; never opened."""
 SECRETS_FILE_STEPS: Final = frozenset({"S-20", "S-26", "S-56", "S-67", "S-73", "S-74", "S-75"})
 """Pinned by exact equality in ``test_testinfra_secrets_file`` and ``selftest.test_cases_core``:
-the widening to ``S-56`` is the C-3 Route A amendment, one id, countable."""
+the widening to ``S-56`` is one id, countable."""
 SECRETS_FILE_CREDENTIALS: Final = ("MARTES_MP_KEY",)
 SCIENTIST_FILE_STEPS: Final = frozenset({"S-74"})
-"""The steps whose cases run the DoD 7 scientist-layer limbs (S-53b adjudication): test
+"""The steps whose cases run the scientist-layer limbs: test
 infrastructure only -- the product already supports the scientist layer at C-01, and the
 production engine reads its scientist file at the same configured home-relative path."""
 SCIENTIST_CONTAINER_PATH: Final = "/home/martes/.config/martes/scientist.toml"
@@ -203,7 +203,7 @@ SCIENTIST_CONTAINER_PATH: Final = "/home/martes/.config/martes/scientist.toml"
 ``deploy/engine/Dockerfile`` and the product's ``ConfigSources.scientist_file()`` default is the
 home-relative ``.config/martes/scientist.toml`` (no env var exists for it in the product), so
 the mounted file IS the configured path -- no product change and no new product env var."""
-"""What the secrets file supplies (CP-U2): never overridden by a ``-e`` canary value."""
+"""What the secrets file supplies: never overridden by a ``-e`` canary value."""
 ALLOWED_SUBCOMMANDS: Final = frozenset({"run", "up", "down", "logs", "stop", "rm"})
 FORBIDDEN_SUBCOMMANDS: Final = frozenset({"config", "inspect"})
 # What a docker CLI needs from the caller's environment; nothing else is inherited.
@@ -942,7 +942,7 @@ class ComposeLauncher:
         try:
             result = call()
         except subprocess.TimeoutExpired:
-            # the after-check runs once the container is cleaned up (``_logged``; R9-6)
+            # the after-check runs once the container is cleaned up (``_logged``)
             raise _GuardedTimeout(tuple(kinds)) from None
         changed = self._pins_changed(kinds)
         if changed:
@@ -1048,10 +1048,10 @@ class ComposeLauncher:
     ) -> tuple[list[dict[str, object]], bool]:
         """Stop and remove exactly the timed-out command's own container, and say whether it is
         gone. Fail closed (fixL6): the container must carry this launcher's run id (a launcher
-        with no run id touches nothing, R9-7), and the project-and-name listing must name
-        exactly one container (two or more: nothing is touched, R9-4; non-blank output naming
-        none exactly: ``unparsed_listing``, R10-1). ``ok`` is false whenever
-        the container may still exist (R9-5). A command with no container needs no clean-up."""
+        with no run id touches nothing), and the project-and-name listing must name
+        exactly one container (two or more: nothing is touched; non-blank output naming
+        none exactly: ``unparsed_listing``). ``ok`` is false whenever
+        the container may still exist. A command with no container needs no clean-up."""
         name = invocation.container
         if name is None:
             return [], True
@@ -1071,7 +1071,7 @@ class ComposeLauncher:
         if not named:
             unparsed = sum(1 for line in listed.stdout.splitlines() if line.strip())
             if unparsed:
-                # output that names no container exactly is not "none found" (R10-1)
+                # output that names no container exactly is not "none found"
                 steps.append({"unparsed_listing": unparsed})
                 return steps, False
             steps.append({"found": 0})

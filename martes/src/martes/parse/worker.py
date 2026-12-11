@@ -678,7 +678,14 @@ def _bbox(value: object) -> tuple[float, float, float, float] | None:
 
 
 def _title_and_abstract(captures: Sequence[PageCapture]) -> tuple[str, str]:
-    """The first line of page 1 is the title; the abstract runs from its heading to a section."""
+    """Page 1's **first line** as the title; the abstract runs from its heading to a section.
+
+    The first line is a layout fact, not a promise that it is the paper's title: a journal's
+    running header sits above a wrapped title (measured on a real MDPI page, 2026-12-11), so this
+    field can name the header. The admission compare does **not** trust it — it re-derives
+    candidate windows from the markdown in memory (`orchestrate/ingest.py`) — and no ingestion
+    consumer reads it. Keep the meaning honest here for any future reader (FU-M3-127).
+    """
     if not captures:
         return "", ""
     lines = [text for text, _, _ in captures[0].lines]
@@ -896,7 +903,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--admit-root", type=Path, default=spool.SPOOL_ADMIT)
     parser.add_argument("--out-root", type=Path, default=spool.SPOOL_OUT)
     arguments = parser.parse_args(argv)
-    # C-23 owns every log path in this process (design §7.6; dissent D-1): the root handler is
+    # C-23 owns every log path in this process (design §7.6): the root handler is
     # the container sink (stdout, no file surface). ``install_logging`` also installs the process
     # excepthooks (``sys.excepthook``, ``threading.excepthook``, ``sys.unraisablehook``) and the
     # warnings hook -- scoped to this parser process, so an uncaught crash emits one admitted

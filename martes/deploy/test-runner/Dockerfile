@@ -1,4 +1,4 @@
-# martes test-runner image (plan S-10, A7; closes SEC-R4-01): the ENGINE image plus the dev
+# martes test-runner image: the ENGINE image plus the dev
 # dependency group and martes/tests/. It exists only in the `proving` compose profile; the
 # engine image itself never holds martes/tests/ (the image scan checks that).
 #
@@ -11,7 +11,7 @@
 # ../../.dockerignore: tests/recordings and tests/staging are NOT build inputs (compose mounts
 # them at run time), so committing a recording does not change this image's inputs.
 # martes/evals/ is not copied here: the engine image already holds it at /opt/martes/evals, and
-# this image is built FROM that image (plan A4, NQ-3, S-51).
+# this image is built FROM that image.
 
 FROM engine_image AS test-deps
 USER root

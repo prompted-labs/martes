@@ -1,6 +1,6 @@
-"""Non-dominated fronts and the weighted order within them (design C-16; plan S-45).
+"""Non-dominated fronts and the weighted order within them (design C-16).
 
-**Missing is not zero (F-04).** A candidate with no usable value for a criterion is handled by
+**Missing is not zero.** A candidate with no usable value for a criterion is handled by
 that criterion's missing rule, and no rule substitutes a number for the value:
 
 * ``penalize`` -- *Pareto*: the missing value is worse than every observed value (and equal to

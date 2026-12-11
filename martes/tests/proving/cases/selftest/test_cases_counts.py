@@ -1,4 +1,4 @@
-"""Offline self-tests for the shared count-equality assembly (plan S-13; PT-1 (c), M-1).
+"""Offline self-tests for the shared count-equality assembly (PT-1 (c), M-1).
 
 A real SQLite ledger and the real in-process counter are used; the daemon log is a constructed
 file of gin lines. No daemon, no network.
@@ -218,7 +218,7 @@ def test_a_failed_call_is_checked_too(ledger: Database) -> None:
 
 
 def test_remote_row_count_counts_remote_roles_only(ledger: Database) -> None:
-    """S-70-asset-fix-1 (D-14 rev 8 rider R2): the check assets' "remote rows" count is the
+    """The check assets' "remote rows" count is the
     shipped remote-role filter, never the table's row count. The S-70 boot probe writes local
     ``classifier`` rows into the run's ledger, so the leg's ``remote_rows`` reads 0 on a
     refusing run only when a local row is not counted; a local ``embedding`` row (which the
@@ -343,7 +343,7 @@ def test_unobservable_access_is_a_weakening_not_a_failure(tmp_path: Path) -> Non
 
 
 def test_a_log_without_the_bracket_lines_is_unobservable_never_zero(tmp_path: Path) -> None:
-    """Security ruling 3: a window the log covers but that holds no bracket line proves
+    """A window the log covers but that holds no bracket line proves
     nothing (buffered, rotated, another file): unobservable, never zero."""
     calls = Interval(CALLS_START, CALLS_START + timedelta(seconds=4))
     observer = daemon_log_observer(
@@ -551,7 +551,7 @@ def test_send_bracket_is_one_read_only_version_request() -> None:
     assert out == {"started_at": format_utc(NOW), "ended_at": format_utc(NOW), "status": 200}
 
 
-# ------------------------------------------------- the sink: bracketed_lines (security ruling 3)
+# ------------------------------------------------- the sink: bracketed_lines
 
 
 def _observer(tmp_path: Path, lines: list[str]) -> Any:
@@ -565,7 +565,7 @@ CLOSE = Interval(NOW + timedelta(seconds=12, milliseconds=200), NOW + timedelta(
 
 
 def test_bracketed_lines_order_by_position_not_timestamp(tmp_path: Path) -> None:
-    """Ruling 3 item 4: ties at 1 s resolution are expected; position decides. A line stamped
+    """Ties at 1 s resolution are expected; position decides. A line stamped
     before the opening bracket but written after it is in; a line stamped inside the window but
     written after the closing bracket is out."""
     observer = _observer(

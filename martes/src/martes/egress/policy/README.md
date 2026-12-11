@@ -107,30 +107,17 @@ characters (§ 2.2.3). No standard-library parser is in that decision path, so
 the robots decision does not depend on which 3.x interpreter runs it.
 
 The Python standard library is **not** the robots compliance authority on this
-runtime. The robots ruling names `urllib.robotparser` as meeting RFC 9309 for
-every case tested; that sentence was verified on CPython 3.14.7, not on the
-interpreter this project pins (3.12), where that parser percent-encodes `*` and
-`$` and matches by plain prefix, so a rule written with either wildcard does not
-match. The sentence is withdrawn by
-`the run record`
-(sha `4f83cfd8…`), recorded beside the ruling, whose bytes are unchanged. The
-plan constraint that sentence rested on is withdrawn the same way, by a delta
-note beside the plan —
-`the plan record`
-(sha `2e78588d…`). That note carries a correction of its own, recorded beside it
-as `the plan erratum`,
-which fixes a claim the note made about its own citations. It is a live record
-rather than a frozen one — its content moved as the run continued — so it is
-cited by path here, not by a sha that would go stale. The frozen plan's bytes
-are unchanged too.
+runtime. An earlier claim that `urllib.robotparser` meets RFC 9309 for every
+case tested was verified on CPython 3.14.7, not on the interpreter this project
+pins (3.12), where that parser percent-encodes `*` and `$` and matches by plain
+prefix, so a rule written with either wildcard does not match. That claim is
+withdrawn, and so is the constraint it rested on.
 
 **The dependency surface got smaller, not larger.** No third-party parser was
 introduced: the product brings no parser dependency at all, the standard
 library's parser is not relied on, and `httpx2` stays the only transport. Any
 future third-party parser would be a recorded dependency change, not a silent
 swap.
-
-All cited paths are run evidence and are git-ignored, not shipped files.
 
 ## `rate_budgets.json` — schema `martes.egress.rate-budgets/1`
 

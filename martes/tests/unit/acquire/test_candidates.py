@@ -1,4 +1,4 @@
-"""The widened resolver candidate surface (S58; G2 amendment 20 §2 and §6).
+"""The widened resolver candidate surface (S58).
 
 Offline throughout: the two record adapters are driven over the loopback TLS stub with a
 synthetic provider body (never a captured response, never a live provider), and the
@@ -233,6 +233,8 @@ class _Crossref:
 
 
 class _OpenAlexClient:
+    openalex_usd = 0.0
+
     def __init__(self, work: Any) -> None:
         self._work = work
 

@@ -1,8 +1,8 @@
-"""The stage-seam state components: ``stages`` and ``publications`` (plan S27; design §B.6.2).
+"""The stage-seam state components: ``stages`` and ``publications`` (design §B.6.2).
 
 Both are **new** components at version 1 — except that S63 moved ``publications`` 1 -> 2 with the
 document-origin columns and V2 moved it 2 -> 3 with the vocabulary stats and ``stages`` 1 -> 2 with
-``stage_order_version``. The test pins the blessed column sets (eight for the stage row, twenty-six
+``stage_order_version``. The test pins the declared column sets (eight for the stage row, twenty-six
 for the publication row), round-trips a ``martes.publish/2`` row and a ``martes.stage/2`` row
 through the tables, and proves each write is idempotent (one row after a repeated write). A dummy
 stage implements the ``Stage`` protocol and is the thing that produces
@@ -46,6 +46,7 @@ from martes.state.stage_schema import (
     STAGE_COLUMNS,
     STAGES_COMPONENT,
     STAGES_SCHEMA_VERSION,
+    clear_stages_for_publication,
     ensure_stage_schema,
     read_stage,
     read_stages_for_publication,
@@ -244,6 +245,41 @@ def test_a_stage_write_is_idempotent(database: Database) -> None:
     write_stage(database, row)
     assert database.query("SELECT count(*) FROM stages") == [(1,)]
     assert read_stages_for_publication(database, PUBLICATION_ID) == [row]
+
+
+def test_clearing_a_publication_leaves_no_row_from_a_previous_run(database: Database) -> None:
+    """A re-run starts with no inherited rows (FU-M3-121).
+
+    The table is keyed by (publication, stage), so a publication re-run under a new stage order
+    would otherwise keep the later stages the first run wrote. Clearing removes only that
+    publication's rows.
+    """
+    write_publication(database, make_staged())
+    other = "pub_" + "b" * 32
+    write_publication(database, make_staged(publication_id=other))
+    stale = StageRow(
+        publication_id=PUBLICATION_ID,
+        stage="publish",
+        seq=12,
+        state="failed",
+        reason_code="publication_without_claims",
+        duration_ms=1,
+        started_at=STARTED_AT,
+    )
+    fresh = StageRow(
+        publication_id=other,
+        stage="parse",
+        seq=2,
+        state="ok",
+        reason_code=None,
+        duration_ms=1,
+        started_at=STARTED_AT,
+    )
+    write_stage(database, stale)
+    write_stage(database, fresh)
+    assert clear_stages_for_publication(database, PUBLICATION_ID) == 1
+    assert read_stages_for_publication(database, PUBLICATION_ID) == []
+    assert read_stages_for_publication(database, other) == [fresh]
 
 
 def test_a_stage_row_requires_its_publication(database: Database) -> None:

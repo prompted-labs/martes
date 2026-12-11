@@ -1,4 +1,4 @@
-"""C-06 ``llm``: the only module that talks to models (design T-3 C-06; T-4; plan S-06).
+"""C-06 ``llm``: the only module that talks to models (design T-3 C-06; T-4).
 
 * ``DaemonClient`` -- the daemon client: startup floor checks, remote-role chat under a pass,
   the embedding role with the before/after identity check, the classifier's decision calls on

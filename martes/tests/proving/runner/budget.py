@@ -1,4 +1,4 @@
-"""Command time budgets (fixL5, fixL6; S-19 PT-2 defect 1): sized from the work, never a silent
+"""Command time budgets (fixL5, fixL6): sized from the work, never a silent
 constant.
 
 A one-off container that makes model calls through the daemon zone is given
@@ -10,17 +10,18 @@ Each term:
 * ``calls`` is what the leg declares it will make. ``proving.cases.livesupport.leg_budget``
   derives it from the leg's own arguments.
 * ``per_request_limit`` is the product's daemon-zone ``timeout_seconds``, read from the
-  packaged egress policy (``load_package_policy().daemon.limits``). It is 300 s at M0.
+  packaged egress policy (``load_package_policy().daemon.limits``). It is 600 s (raised from
+  300 s).
 * ``requests_per_call``, for a typed-output call, is the product's worst case,
-  ``(1 + OUTPUT_RETRIES) x (1 + TRANSIENT_RETRIES)`` (fixL6, R9-1). That is 3 x 3 = 9 at M0:
+  ``(1 + OUTPUT_RETRIES) x (1 + TRANSIENT_RETRIES)`` (fixL6). That is 3 x 3 = 9 at M0:
   * ``1 + OUTPUT_RETRIES`` is the agent's ``UsageLimits(request_limit=...)``;
   * each of those model requests may itself be retried ``TRANSIENT_RETRIES`` times in
     ``martes.llm.model`` (on a timeout, 5xx or 429).
 
   For an embedding call through the product client (``DaemonClient.embed``) it is
   ``EMBED_REQUESTS_PER_CALL`` = 3: ``GET /api/tags`` before, the ``POST /api/embed``, and
-  ``GET /api/tags`` after (the identity check), each under the same daemon limit (fixL7,
-  R10-2). The product has no constant for it, so it is pinned by value here; a test checks it
+  ``GET /api/tags`` after (the identity check), each under the same daemon limit (fixL7).
+  The product has no constant for it, so it is pinned by value here; a test checks it
   against the product client's source. A raw ``POST /api/embed`` made by a leg itself
   (``raw=True``) is 1 request, with no retry.
 * ``backoff_per_call`` is the product's worst-case sleep between those transient retries.
@@ -32,7 +33,8 @@ Each term:
 Every product number is read from the product at call time, never copied here.
 
 The S-19 PT-2 Transcription series (20 calls) was killed by the fixed 600 s at 899 s, though
-every call stayed under 300 s. Its budget is now 20 x (9 x 300 + 4.5) + 120 = 54 210 s.
+every call stayed under the then-shipped 300 s. Its budget is now
+20 x (9 x 600 + 4.5) + 120 = 108 210 s.
 
 Every budget carries a ``basis`` string. The per-command evidence line records the budget
 (``budget_s``) and its basis (``budget_basis``). A command the caller gives no budget runs on
@@ -60,9 +62,12 @@ __all__ = [
 
 LEG_MARGIN_SECONDS: Final = 120.0
 EMBED_REQUESTS_PER_CALL: Final = 3
-"""Daemon requests of one ``DaemonClient.embed``: tags read, embed POST, tags read (R10-2)."""
+"""Daemon requests of one ``DaemonClient.embed``: tags read, embed POST, tags read."""
 MAX_CALLS: Final = 1000
-MAX_BUDGET_SECONDS: Final = 48 * 3600.0
+# 96 h: the same headroom over the largest live-window leg (50 typed calls, 9 requests each) that
+# 48 h gave at the former 300 s daemon wall. Doubling that wall to 600 s doubled
+# the leg's worst-case budget (37.6 h -> 75.1 h); a 48 h cap would refuse it as ``too_long``.
+MAX_BUDGET_SECONDS: Final = 96 * 3600.0
 _BASIS_CHARS: Final = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_.=x*+-")
 
 

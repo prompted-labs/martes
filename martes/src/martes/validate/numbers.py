@@ -1,4 +1,7 @@
-"""Number extraction and matching for the write-up validator (design C-17; plan S-46).
+"""Number extraction and matching for the write-up validator (design C-17).
+
+``NORMALISER_VERSION`` names the rule, so a verdict can record which normaliser produced it
+(``contracts/eval_verdict.py``).
 
 The fixed normalisation, in this order:
 
@@ -20,9 +23,25 @@ import re
 import unicodedata
 from collections.abc import Iterable
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
-__all__ = ["match_number", "matches_any", "normalise_text", "numbers_in"]
+if TYPE_CHECKING:
+    from martes.registry import Registry
+
+__all__ = [
+    "NORMALISER_VERSION",
+    "canonical_value",
+    "match_number",
+    "matches_any",
+    "normalise_text",
+    "numbers_in",
+]
+
+# The version of the fixed normalisation this module implements. It is recorded on every
+# ``eval_verdict`` row (``contracts/eval_verdict.py``: ``normaliser_version``), so a later change
+# to the normalisation is visible in the record rather than silently changing what "the same
+# number" means. Named after the instrument, as the splitter and matcher versions are.
+NORMALISER_VERSION: Final = "martes.normaliser/1"
 
 _NUMBER: Final = re.compile(
     r"(?<![A-Za-z0-9_.])"
@@ -85,3 +104,33 @@ def match_number(stated: Decimal, value: float) -> bool:
 def matches_any(stated: Decimal, values: Iterable[float]) -> bool:
     """``True`` when ``stated`` matches at least one of ``values``."""
     return any(match_number(stated, v) for v in values)
+
+
+def canonical_value(
+    value: float | None,
+    unit: str | None,
+    property_id: str | None,
+    *,
+    registry: Registry | None = None,
+) -> float | None:
+    """``value`` in its property's registry unit, or ``None`` when it cannot be expressed in it.
+
+    The registry holds exactly one unit per property and **no conversion factors**, so
+    canonicalisation here is identity-or-refuse: a value already in the registry unit passes
+    through unchanged, and a value stated in any other unit is not number-matchable. That is the
+    fail-closed direction (an unconvertible value refuses rather than guesses), and it is
+    disclosed: a paper value reported in a convertible-but-different unit will be seen as
+    ``number_unmatched`` until a conversion table lands. A composition record, or a paper claim
+    that carries no value, has nothing to express and yields ``None``; a paper claim that does
+    carry a value and its unit is canonicalised exactly like any other value.
+    """
+    if value is None or property_id is None:
+        return None
+    if registry is None:
+        from martes.registry import package_registry
+
+        registry = package_registry()
+    registered = registry.get_property(property_id)
+    if registered is None or registered.unit != unit:
+        return None
+    return value

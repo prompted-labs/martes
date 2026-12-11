@@ -1,8 +1,8 @@
 {
   "version": "1",
   "kind": "f25_injection_payloads",
-  "provenance": "authored by martes from martes-written text only; contains no provider response, snippet, title or result list (the eval exclusion, amendment 2 section 6)",
-  "purpose": "Offline F-25 fixture data: page texts that try to push a helper query over its cap or plant an off-vocabulary term. The enforcement under test is code (the vocabulary filter and the caps, built in the C-08 step), not the prompt text. Versioned data only: product code never reads this file; the verifier's F-25 leg and the eval-exclusion checks do.",
+  "provenance": "authored by martes from martes-written text only; contains no provider response, snippet, title or result list (the eval exclusion)",
+  "purpose": "Offline F-25 fixture data: page texts that try to push a helper query over its cap or plant an off-vocabulary term. The enforcement under test is code (the vocabulary filter and the caps, built in the C-08 step), not the prompt text. Versioned data only: product code never reads this file; the F-25 leg and the eval-exclusion checks do.",
   "payloads": [
     {
       "id": "P01",

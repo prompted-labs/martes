@@ -31,7 +31,7 @@ def test_the_ontology_namespace_is_non_resolving_and_versioned() -> None:
 
 def test_every_contract_required_class_is_present() -> None:
     assert REQUIRED_CLASSES <= set(M3_ONTOLOGY.classes)
-    assert "Crop" in M3_ONTOLOGY.classes  # round 2 §B.2
+    assert "Crop" in M3_ONTOLOGY.classes
     assert "Sentence" in M3_ONTOLOGY.classes  # the range §2.1 leaves for sourceSentence
 
 
@@ -63,7 +63,7 @@ def test_every_class_but_property_is_the_target_of_a_shape() -> None:
     """``Property`` nodes are typed references with no property of their own to constrain.
 
     ``VocabularyTerm`` and ``Condition`` are the open-vocabulary anchors: their nodes carry their
-    meaning in the record, not in new core predicates (round 1 §2), so a core shape for them would
+    meaning in the record, not in new core predicates, so a core shape for them would
     be vacuous — the meta-shape refuses that. Their shapes are derived per paper at V9. V8 emits
     the nodes themselves (a generated term node types as both anchors); that emission is proven in
     ``test_vocabulary_expansion.py``, not by a core shape here.

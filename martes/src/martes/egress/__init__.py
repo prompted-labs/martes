@@ -1,4 +1,4 @@
-"""C-04 ``egress``: the only product HTTP path (design T-3 C-04, T-4; plan S-05; K-03).
+"""C-04 ``egress``: the only product HTTP path (design T-3 C-04, T-4; K-03).
 
 * ``EgressTransport`` -- the one ``httpx2`` transport, bound to one zone (``ServiceZone``,
   ``DaemonZone`` or ``InternalZone``), taking its policy only as ``policy=``
@@ -12,13 +12,12 @@
 * ``DaemonPass`` / ``pass_scope`` -- the call-context pass seam for the ``daemon`` zone
   (``martes.egress.passes``).
 * ``WebZone`` / ``AcquireZone`` / ``RobotsHook`` -- the two M2 open zones and the robots
-  decision seam (``martes.egress.transport``; plan S-91); ``RobotsDecision`` -- the decision
-  itself, the ruling's branch table (``martes.egress.robots``; plan S-92);
+  decision seam (``martes.egress.transport``); ``RobotsDecision`` -- the decision
+  itself, with its branch table (``martes.egress.robots``);
   ``ACQUIRE_DOI_EXTENSION`` names the DOI an ``acquire`` request is for.
 * ``RateBudget`` / ``RateBudgets`` / ``load_package_rate_budgets`` -- the machine-scoped
   fetch budgets keyed by service identity (``martes.egress.rules``); ``MachineRateBudget`` /
-  ``BudgetLease`` -- the lock-guarded machine budget behind them (``martes.egress.ratelimit``;
-  robots ruling § 3).
+  ``BudgetLease`` -- the lock-guarded machine budget behind them (``martes.egress.ratelimit``).
 * ``MaterialsProjectClient`` / ``OptimadeClient`` -- the thin service clients
   (``martes.egress.services``); ``OptimadeClient.probe`` and ``info_probe_degraded`` are the only
   route from the transport's timeout and redirect evidence to doctor's ``degraded``.

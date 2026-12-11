@@ -1,4 +1,4 @@
-"""The ``entity_merges`` component: provenance rows, review status, immutability (plan S12).
+"""The ``entity_merges`` component: provenance rows, review status, immutability.
 
 The table keeps exactly the contract's ten columns and pins the shapes the contract's fields have:
 a deterministic row keeps its key and needs no review, a merge names its rule/prompt/model. The

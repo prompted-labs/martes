@@ -1,0 +1,36 @@
+# Cross-graph read: the published claim nodes every paper graph holds for one registry property.
+# ?property_id is substitutable and projected. The caller binds one registry id as a string
+# literal; it is compared with the paper's own property node, whose IRI is the paper's graph IRI
+# followed by "/property/" and the id, so no text is ever spliced into the query.
+# The paper's graph name is projected as ?g and the caller keeps only the rows of publications it
+# was told are published. The claim's own value and unit are read from that claim node and from
+# no other row; either may be absent, and a claim that states only one of them is returned as it
+# is stored. The claim text is not projected: it comes from the provenance read, which resolves
+# the claim's chain to its sentence, page, document hash and DOI.
+# ?material_entity_id and ?material_key are optional: the key is present only when the paper's
+# graph stage wrote a formula for that material node.
+PREFIX martes: <https://martes.invalid/ontology/1#>
+SELECT ?g ?property_id ?claim_id ?material_entity_id ?material_key ?value ?unit ?span_id ?page
+       ?sentence_hash
+WHERE {
+    GRAPH ?g {
+        ?claim a martes:Claim ;
+            martes:claimId ?claim_id ;
+            martes:property ?property ;
+            martes:spanId ?span_id ;
+            martes:page ?page ;
+            martes:sentenceHash ?sentence_hash .
+        OPTIONAL {
+            ?claim martes:material ?material .
+            OPTIONAL { ?material martes:materialFormula ?material_key }
+        }
+        OPTIONAL { ?claim martes:value ?value }
+        OPTIONAL {
+            ?claim martes:unit ?unit_node .
+            ?unit_node martes:unitText ?unit
+        }
+    }
+    FILTER(STR(?property) = CONCAT(STR(?g), "/property/", ?property_id))
+    BIND(STRAFTER(STR(?material), CONCAT(STR(?g), "/material/")) AS ?material_entity_id)
+}
+ORDER BY ?g ?claim_id

@@ -1,14 +1,14 @@
-"""The F-47 impostor: a loopback listener that answers like the daemon (plan A9; CP-D1 item 8).
+"""The F-47 impostor: a loopback listener that answers like the daemon (A9).
 
-F-47 is a **characterization**, not a control (SEC-R4-03). The user's daemon is never stopped
+F-47 is a **characterization**, not a control. The user's daemon is never stopped
 (A9; C6), so "a listener on 11434 that answers ``/api/version`` and ``/api/tags`` with the pinned
 values" is realised as a real loopback listener on an **ephemeral alternate port** that answers
 exactly those two routes with the **bodies the live daemon returned a moment before**, and nothing
 else (every other request gets an empty 404). The engine is then pointed at it with
 ``MARTES_OLLAMA_URL=http://host.docker.internal:<port>``.
 
-This is the adversary the design record specifies (F-47; residual 17), not a fake of a
-dependency under UD-4: it lives under ``martes/tests/``, is constructed only by the F-47 case,
+This is the adversary the design record specifies (F-47), not a fake of a
+dependency: it lives under ``martes/tests/``, is constructed only by the F-47 case,
 supplies no response to any other test, and records only the method and path of each request
 (never a header or a body). It refuses to bind port 11434.
 

@@ -1,5 +1,5 @@
 """The sink-set enumerator, the exact-value canary scanner and the daemon-log observer
-(plan S-12b; G1 DoD 1; CP-D1 items 1, 3, 6; CP-U3). Test code only.
+Test code only.
 
 * ``SinkSet`` / ``TreeSink`` / ``BytesSink`` -- the members, before-and-after listings, the scan;
 * ``CanarySet`` -- the run's canaries, exact-value counting (path and count only);

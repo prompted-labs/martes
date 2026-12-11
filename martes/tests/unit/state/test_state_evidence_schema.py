@@ -1,4 +1,4 @@
-"""The evidence and snapshot tables (DoD 5 (d)): run-scoped ids, no body column, append-only."""
+"""The evidence and snapshot tables: run-scoped ids, no body column, append-only."""
 
 from __future__ import annotations
 

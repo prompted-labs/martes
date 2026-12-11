@@ -1,4 +1,4 @@
-"""Offline self-tests for F-37 (runtime) and F-43 judges and the run summary (plan S-13).
+"""Offline self-tests for F-37 (runtime) and F-43 judges and the run summary.
 
 No live call: container runs are constructed ``CommandResult`` values of recorded shape.
 """

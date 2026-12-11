@@ -1,4 +1,4 @@
-"""``rank(spec, snapshot, dossiers) -> RankResult`` (design C-16; plan S-45, DoD 6).
+"""``rank(spec, snapshot, dossiers) -> RankResult`` (design C-16).
 
 The candidates are the dossiers (C-15), taken as they come: the ranker does not group evidence
 itself, so it never assumes one candidate per formula, and a ``conflicting`` property is a missing
@@ -22,7 +22,7 @@ all renormalised), the hash of the order that gives, and whether the top candida
 the registry only: no I/O, no clock, no randomness, no iteration over an unordered collection.
 ``rank_list_hash`` is the SHA-256 of the canonical JSON of the snapshot id, the registry digest,
 the ranked list (rank, front, canonical id, completeness), the exclusions, and what the ranker
-was told about truncation and caps; same inputs give the same hash, byte for byte (F-02).
+was told about truncation and caps; same inputs give the same hash, byte for byte.
 
 **Honesty about what the ranker could not see.** ``RankResult`` has no field for it, so
 ``rank_outcome`` returns the result with a ``RankOutcome``: the providers whose fetch was

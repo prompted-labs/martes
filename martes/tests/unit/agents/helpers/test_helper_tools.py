@@ -797,7 +797,7 @@ def test_return_shape_family_equals_helper_tool_names() -> None:
 
 def test_a_return_shape_carries_no_provider_text_or_example() -> None:
     """F3 T3: a descriptor's values are only the marker, tool name, body token, one integer and
-    ``name:type`` tokens -- so it can never quietly become a sample return (panel ruling §2.6).
+    ``name:type`` tokens -- so it can never quietly become a sample return.
 
     The eval-exclusion scan is blind to this fixture family (it walks object keys, and the
     field names are list values); this pin is the guarantee that keeps the fixture clear of
@@ -870,7 +870,7 @@ def test_the_run_zone_admits_every_searchs_url_and_grew_no_hole(
     templates: tuple[RegisteredTemplate, ...],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The seam the S-94 web-admission rule turns on (driver rule (a)): one transport bound
+    """The seam the web-admission rule turns on: one transport bound
     for the run, whose admitted set grows exactly through the search client's own returned
     results — a URL from the second search is admitted by the same bound zone, and a URL no
     search returned is never admitted, whatever the run has grown through. Admitted-path

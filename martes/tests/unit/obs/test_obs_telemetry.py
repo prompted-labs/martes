@@ -319,7 +319,7 @@ def test_the_exported_resource_is_the_allowlist_rule() -> None:
     assert dict(EXPORT_RESOURCE.attributes) == export_resource_attributes()
 
 
-# --- F-38: a failing export becomes visible (plan step S-49) ----------------------------------
+# --- F-38: a failing export becomes visible (S-49) ----------------------------------
 
 _FAILURES = "export_failures_count"
 

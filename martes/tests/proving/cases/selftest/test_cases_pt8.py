@@ -1,4 +1,4 @@
-"""Offline self-tests for PT-8 (plan S-13): figures assembled from constructed run records."""
+"""Offline self-tests for PT-8: figures assembled from constructed run records."""
 
 from __future__ import annotations
 

@@ -6,7 +6,7 @@ format ``proving.cases.harness.ImagePins`` reads: ``engine`` and ``test_runner``
 and ``otlp_receiver`` is optional. Only ``python -m proving.runner build --step S-14p`` writes
 it, from the ids it observes right after building, so the pin and the build cannot drift.
 
-**Identity (L4).** Each pinned image has two identity forms, and a v2 pins file records both
+**Identity.** Each pinned image has two identity forms, and a v2 pins file records both
 (``identity_form: "image_id+content/1"``):
 
 * the **image id** (``sha256:...``). Under the containerd image store this host uses, it is
@@ -49,7 +49,7 @@ launcher with a guard checks every compose ``run`` and ``up`` twice:
 * **after:** the ids are read again. If one changed during the command, for example because
   Compose built or re-tagged an image, the guard is breached. ``ImagePinBreach`` is raised,
   carrying the command's result. Every ``on_breach`` callback runs (the session uses one to
-  mark its run record not credited). Every later ``run`` or ``up`` on any launcher of the
+  mark its run record not counted). Every later ``run`` or ``up`` on any launcher of the
   session is refused with ``session_stopped``. Clean-up commands (``logs``, ``rm``, ``down``,
   ``stop``) still run.
 """

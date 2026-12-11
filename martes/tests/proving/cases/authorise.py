@@ -1,4 +1,4 @@
-"""The live authorisation of a case (S-12a session gate; A11; A13; S-53b).
+"""The live authorisation of a case (S-12a session gate; S-53b).
 
 A case makes live calls only when the proving runner has explicitly authorised its step:
 
@@ -8,7 +8,7 @@ A case makes live calls only when the proving runner has explicitly authorised i
 * a ``daemon_mutating`` case is authorised only by a session step **of its own**, named as its
   one and only step: the M0 temporary-tag cases by ``S-18`` (the same value the admin client's
   own gate requires, ``admin.session``, which this check does not replace) and, since S-53b,
-  the M1 mismatch drill by ``S-70`` and ``S-70`` alone (a recorded decision; A7: the only M1
+  the M1 mismatch drill by ``S-70`` and ``S-70`` alone (A7: the only M1
   step that may change the model list). It refuses everywhere else, including next to every
   other step.
 

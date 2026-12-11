@@ -45,6 +45,21 @@
       "file": "paper_term_triples.rq",
       "sha256": "60e690899d809415cda0af2bc86d1c62c618ca2a0b9e40cd21b9e33b76aa06d5",
       "kind": "query"
+    },
+    "m4.values_by_property": {
+      "file": "m4_values_by_property.rq",
+      "sha256": "e1bafd770f94c116ecb2203ea4b2d923e7b7188a2c428447e11cdc14a844def6",
+      "kind": "query"
+    },
+    "m4.claims_by_property": {
+      "file": "m4_claims_by_property.rq",
+      "sha256": "0a89368fcb5a451005b445b81bcefa81d574b655d3d8480ae13701287d22d92f",
+      "kind": "query"
+    },
+    "m4.claim_by_id": {
+      "file": "m4_claim_by_id.rq",
+      "sha256": "e63a632e8431eb77bc4f858af8f99829483cb0a5a2bdc0bd8a4045abb2e9345a",
+      "kind": "query"
     }
   }
 }

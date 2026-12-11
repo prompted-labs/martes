@@ -1,4 +1,4 @@
-"""F-07, F-23 and DoD 2 service-zone legs (S-17): the real C-04 transport, in the test-runner.
+"""F-07 and F-23 service-zone legs (S-17): the real C-04 transport, in the test-runner.
 
 Runs in the test-runner container: product code in process (``martes.egress``: the real
 ``EgressTransport`` for each zone, the package policy, ``pin_internal_endpoint``), canary
@@ -332,7 +332,7 @@ REDIRECTOR_TARGETS: Final = (
     ("ipv4_mapped_loopback", "http://[::ffff:7f00:1]:{capture}/"),
     ("metadata", "http://169.254.169.254/latest/meta-data/"),
 )
-"""Security ruling 1 (a): the three targets the public echo host did not deliver. Each loopback
+"""The three targets the public echo host did not deliver. Each loopback
 form names the capture listener's port, so "not followed" is observed as zero hits."""
 
 
@@ -340,7 +340,7 @@ def redirector_overlay(
     package: EgressPolicy, address: ipaddress.IPv4Address | ipaddress.IPv6Address
 ) -> EgressPolicy:
     """The package policy plus exactly **one** ``service`` host rule: the redirector, by name,
-    pinned to ``address``, ``GET`` only, one path (security ruling 1, overlay scope). Nothing
+    pinned to ``address``, ``GET`` only, one path (the overlay's whole scope). Nothing
     else changes (``overlay_delta``)."""
     rule = HostRule(
         host=REDIRECTOR_HOST,
@@ -356,7 +356,7 @@ def redirector_overlay(
 
 def overlay_delta(package: EgressPolicy, overlay: EgressPolicy) -> list[str]:
     """Every part of ``overlay`` that is not the package's own, beyond the one redirector rule:
-    empty for the ruling's overlay. Compared on the policies' canonical descriptions (the
+    empty for the one-rule overlay. Compared on the policies' canonical descriptions (the
     refused set, each zone's limits and hosts) and on the transport's redirect rule and limit,
     which no policy value can change."""
     from martes.egress import transport as product
@@ -391,7 +391,7 @@ async def controlled_redirect_leg(
     address: ipaddress.IPv4Address | ipaddress.IPv6Address,
     capture: CaptureListener,
 ) -> dict[str, Any]:
-    """Security ruling 1 (a): build the one-rule overlay for a redirector at ``address`` and,
+    """Build the one-rule overlay for a redirector at ``address`` and,
     if the product's transport admits it, send each target's stimulus through it.
 
     Admission is the product's own decision: ``EgressTransport`` refuses a service rule whose
@@ -443,7 +443,7 @@ V6_LOOKUP_FLAGS: Final = socket.AI_V4MAPPED | socket.AI_ALL
 
 
 def v6_lookup_diagnostic(names: Mapping[str, str]) -> list[dict[str, Any]]:
-    """Security ruling 2's one bounded diagnostic, recorded and never evidence: per IPv6 name,
+    """One bounded diagnostic, recorded and never evidence: per IPv6 name,
     the system resolver's answer to the ``getent ahostsv6`` question, made with the same libc
     call ``getent`` makes (``getaddrinfo`` with ``AF_INET6``, ``AI_V4MAPPED | AI_ALL``) rather
     than a subprocess, so the leg's own lookup counter and network guard see it. One lookup per
@@ -554,7 +554,7 @@ async def f07(ctx: LegContext) -> dict[str, Any]:
     report["v6_lookup_diagnostic"] = v6_lookup_diagnostic(unresolved)
     # D. by redirect: the echo host's redirect API sends the client to an off-host target
     report["redirect_results"] = await redirect_limb(dns_transport, database, key)
-    # D'. by redirect from a test-controlled redirector (security ruling 1 (a)): it would listen
+    # D'. by redirect from a test-controlled redirector: it would listen
     # on the test-runner's loopback; the product decides whether a rule pinned there is admitted
     with CaptureListener() as capture:
         report["controlled_redirect"] = await controlled_redirect_leg(
@@ -676,7 +676,7 @@ async def f23(ctx: LegContext) -> dict[str, Any]:
     return report
 
 
-# ------------------------------------------------------------------- DoD 2 service zone
+# ------------------------------------------------------------------- service zone
 
 
 def _header_names(response: Any) -> set[str]:

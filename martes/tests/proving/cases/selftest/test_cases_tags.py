@@ -475,7 +475,7 @@ def test_f31_iii_without_a_copy_never_holds() -> None:
 
 
 CLOUD_DIGEST = "1" * 64  # the fake daemon's cloud-source digest
-SOURCE_DIGEST = "4" * 64  # the local re-point source's digest (F-34, the change record item 4)
+SOURCE_DIGEST = "4" * 64  # the local re-point source's digest (F-34)
 SOURCE_FACTS = TagFacts(F34_REPOINT_SOURCE, True, None, None, SOURCE_DIGEST)
 EMBED_OK = {
     "fixture_id": "contracts.query_spec.01",
@@ -1096,7 +1096,7 @@ def test_f45_records_the_second_creations_refusal_as_client_made(
     }
 
 
-# -------------------------------------------------------------- the change record item 1: copy limb
+# -------------------------------------------------------------- copy limb
 
 COPY_400 = (400, b'{"error":"zz-daemon-body-text-7 cloud copy"}')
 
@@ -1200,7 +1200,7 @@ def test_a_400_with_a_tag_left_behind_never_closes_the_limb() -> None:
     assert iii.status == "fails" and "copy_refused_copy_failed" in iii.failures
 
 
-# ---------------------------------------------------------- the change record item 4: F-34 source
+# ---------------------------------------------------------- F-34 source
 
 
 @pytest.mark.parametrize(

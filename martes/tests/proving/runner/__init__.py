@@ -1,12 +1,12 @@
-"""The proving runner (plan S-12b; CP-D1; CP-D0 § 1, C3, C5). Test code only: lives under
+"""The proving runner. Test code only: lives under
 ``martes/tests/``, which the engine image never holds; imported as ``proving.runner``.
 
 * ``ProvingSession`` -- one run: run id, canary environment, record, launcher, audit writer;
 * ``RunRecord`` -- run id, UTC date, versions, model strings, image ids, key ids, results;
-* ``CanaryEnvironment`` / ``require_canary_environment`` -- canary values; the N3-6 rule;
+* ``CanaryEnvironment`` / ``require_canary_environment`` -- canary values; the credential rule;
 * ``ComposeLauncher`` -- canary-only Compose commands (never reads ``martes/deploy/.env``);
 * ``parse_cli_output`` -- ``martes.result/1`` lines through the schema validators;
-* ``ExclusiveWindow`` / ``count_equality`` -- the A15 windows and PT-1 (c)'s three terms.
+* ``ExclusiveWindow`` / ``count_equality`` -- the exclusive windows and PT-1 (c)'s three terms.
 """
 
 from proving.runner.canary_env import (

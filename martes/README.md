@@ -7,21 +7,23 @@ it. It is milestone-tagged: a later milestone updates it when behaviour changes.
 martes is an evidence-grounded triage engine for materials-candidate papers. It has the M0
 configuration and safety foundations, the M1 database-only triage commands, the M2 ingest path
 that turns one DOI into a stored paper or a recorded terminal disposition, the M3 document
-admission lane, and the M3 paper-to-graph path (built, and exercised end to end on a
-self-authored seed document, but not reachable from a shipped command). It does not yet answer
+admission lane, and the M3 paper-to-graph path, which `ingest --doi` runs end to end. It does not yet answer
 questions.
 
 Status: **M0 to M2 text, plus the M3 operator text; no closure claimed.** The M0 facts below come
-from the credited pin-9 proving run at HEAD `fd999ea`. The M2 facts come from the uncredited live
-runs of 2026-12-05 on branch `repair-work` at HEAD `5f919f5`, recorded in the M2 run records. The M3
-facts come from the uncredited live runs of 2026-12-08 and 2026-12-09, recorded in the M3 run
-records. Whether M0, M2 or M3 closes is decided at the closing gate, not by this README.
+from the M0 proving run. The M2 facts come from live runs of 2026-12-05. The M3 facts come from live
+runs of 2026-12-08, 2026-12-09 and 2026-12-11. Whether M0, M2 or M3 closes is decided at the closing
+review, not by this README.
 
 ## What works now
 
 - `martes ingest --doi DOI`: the M2 paper-acquisition path (see "Ingest and research acquisition
   (M2)" below).
-- `martes triage`: the M1 database-only triage command; its flags are listed by `martes --help`.
+- `martes triage`: the M1 triage command; its flags are listed by `martes --help`. It answers from
+  structure databases (Materials Project and OPTIMADE) and, when the request names a property, from
+  the research arm. It does not read the ingested papers' claims, and its answer cites no claim from
+  the graph. On 2026-12-11 a triage run exited 0 with 815 structure candidates and status
+  `database_only`, and its result carries no claim id.
 - `martes eval SET`: runs an eval set. `martes audit verify`: verifies the audit chain.
 - `martes config show`: prints the effective configuration and its policy hash. Secrets are
   reported by presence only (`<name>_present`), never by value.
@@ -31,14 +33,15 @@ records. Whether M0, M2 or M3 closes is decided at the closing gate, not by this
 - `martes` with no arguments, or `help`: prints the command list and exits 0.
 
 **Shipped command list.** `martes --help` prints exactly these commands: `audit verify`,
-`config show`, `doctor`, `eval`, `ingest` and `triage`. The options it lists are `doctor
+`config show`, `doctor`, `eval`, `ingest` and `triage`. The options it lists are `--site PATH` (all commands), `doctor
 --strict`, `ingest --doi`, `ingest --pdf`, `ingest --operator-rights-attested`, `ingest
 --document-manifest`, `ingest --document-authored-by`, and the `triage` flags. There is no
 per-command help: `martes ingest --help` is refused as `argument_unknown` (exit 6), because
 `--help` is understood only before a command. A command that is not in the list is not available,
 and it does not print a placeholder result. An unknown command exits 6 (`command_unknown`).
 
-**`ingest` has three lanes.** The `--doi` lane acquires a DOI and writes an inbox row. The
+**`ingest` has three lanes.** Each lane runs the paid chain after admission, so each needs the Ollama
+daemon and spends against the spend cap. The `--doi` lane acquires a DOI and writes an inbox row. The
 `--pdf` lane admits an operator's local copy of a paper that already has a DOI. The **document
 lane**, which is `--pdf` together with `--document-manifest` and a non-empty
 `--document-authored-by` and no DOI at all, admits a pre-registered document: the manifest names
@@ -83,11 +86,11 @@ stays deferred at M2: `ingest --doi` takes a DOI string, not a typed `DoiInput`.
   predecessor shape this build no longer selects, it says `not_recorded` and nothing else. It
   never migrates that schema.
 
-- **Verified on pin 9.** The credited pin-9 `doctor` run was five invocations. The positive run
+- **Verified on the M0 proving run.** Its `doctor` checks were five invocations. The positive run
   printed every check line with 0 failed checks (exit 0). Four negative runs each failed one
   check with its named error and exit 3: wrong Materials Project key, removed key, unreachable
   daemon, and an absent tag.
-- **Not exercised live.** `--strict` and the `degraded` outcome did not occur in any pin-9
+- **Not exercised live.** `--strict` and the `degraded` outcome did not occur in any M0
   `doctor` run. They have offline tests only.
 
 ## Prerequisites
@@ -97,17 +100,18 @@ stays deferred at M2: `ingest --doi` takes a DOI string, not a typed `DoiInput`.
    **0.40.19**.
 2. **Exact model tags.** `doctor` reports whether each tag is listed and the digest the daemon
    reports for it.
-   - `glm-5.3-flash:cloud`: ingestion. Listed on the credited pin-9 run. Digest
+   - `glm-5.3-flash:cloud`: ingestion. Listed on the M0 proving run. Digest
      `3e780905abc0e7240dd1489935ec1e3c7fcf1854a6f4e7f8688f9bb0bdacb1a5`. The proving records
      do not hold a pull line for this tag.
    - `deepseek-v4.1-flash:cloud`: martes and helpers. Listed on the host after its pull:
      listed id `4ac3801a8d7e`, remote model `deepseek-v4.1-flash:1017`. The pull line is
-     `ollama pull deepseek-v4.1-flash:cloud`. You run it; no agent runs it.
-   - `embeddinggemma-2:270m`: embedding, local. Digest
-     `9e1df58d197e80e5a6c12110efb67b38ba6c8e23790a5044e1cafe6bea34b8f4`, 768 dimensions measured
-     on the pin-9 run.
-   - No classifier model is configured at M0.
-3. **Materials Project key**, yours. Read by `doctor` only at M0.
+     `ollama pull deepseek-v4.1-flash:cloud`. You run it; martes never runs it for you.
+   - `embeddinggemma-2:440m`: embedding, local. Digest
+     `sha256:1740d08dd29c925b4290e2d1e10df4c1f9af977f637918c408f4215c23c249df`. `/api/embed` returns 768 dimensions,
+     measured on the M0 proving run.
+   - `autotrust-jev:35b`: classifier, local, digest-pinned in the site file only. Digest
+     `sha256:973a7b9bdf9faa82a21359b151945f67184a131e143a07839a32301a63abc178`.
+3. **Materials Project key**, yours. Read by `triage` and `doctor`.
 4. **Docker Compose**, for the engine and Qdrant now. The parser needs it from M3.
 5. **Settings file and environment.** Put the secrets in `martes/deploy/.env`, mode `0600`.
    It is git-ignored and excluded from image builds. `MARTES_SECRETS_FILE` names that file.
@@ -116,7 +120,7 @@ stays deferred at M2: `ingest --doi` takes a DOI string, not a typed `DoiInput`.
 |---|---|---|---|---|
 | `MARTES_OLLAMA_URL` | every start | yes | no | The host daemon endpoint for your profile (see Profiles). Absent or blank: exit 6. |
 | `MARTES_QDRANT_KEY` | the container stack | yes for the compose stack | yes | Read only if set, with the same 32-character rule. Compose requires it for Qdrant. |
-| `MARTES_MP_KEY` | `doctor` only | for the Materials Project check | yes | Read by `doctor` only at M0. |
+| `MARTES_MP_KEY` | `triage` and `doctor` | for `triage` and `doctor` | yes | Read by the Materials Project fetch. Without it, every `triage` run exits 3 with `credential_absent`. |
 | `MARTES_SECRETS_FILE` | compose | yes for compose | no | The path to the secrets file. Not a credential. |
 | `MARTES_CONTACT_ADDRESS` | discovery; the DOI and paid lanes | for discovery, `ingest` and the paid leg | yes (scrubbed) | Sent to **Crossref** as the `?mailto=` query parameter on every request and in the User-Agent's `mailto:`, and to **Unpaywall** as its `?email=` parameter. Both sends are `service`-zone requests; it never appears in a `web` or `acquire` header. Unset, `ingest` refuses with `credential_absent`, so it is never sent unset. No record stores it; the redaction scan treats it as a credential. |
 | `MARTES_OPENALEX_KEY` | the DOI and paid lanes | for `ingest` and the paid leg | yes | Read by the OpenAlex resolver. |
@@ -125,7 +129,9 @@ stays deferred at M2: `ingest --doi` takes a DOI string, not a typed `DoiInput`.
 
 **The three lanes and their credentials.** The **admission** lane, which is `ingest --pdf` with
 `--document-manifest` and `--document-authored-by`, reads **no provider credential** and makes
-no network call: it opens the store, the engine lock and the audit key, and nothing else. The
+no network call: it opens the store, the engine lock and the audit key, and nothing else. After
+admission, the document lane runs the paid chain, so the lane as a whole needs the daemon and spends
+against the spend cap. The
 **discovery** lane, the Crossref works-by-query that the acquisition loop uses, needs
 `MARTES_CONTACT_ADDRESS` and nothing else. The **paid leg**, which is the DOI acquisition path
 and the paper-to-graph pipeline, needs **both**, because it builds the acquisition engine and
@@ -172,6 +178,10 @@ The path is:
 4. **Store** the PDF in the content-addressed store (CAS) and write **one** inbox-job row. The
    row carries the DOI, the OA host and scheme, the licence, the CAS `sha256`, the byte length,
    the evidence id and the `fetch_run_id`.
+5. **Run the paid chain.** After the inbox row, `ingest` runs the paper-to-graph stages (see below)
+   and commits a publication when they pass. Before the first paid call it prints the spend cap and
+   the spend so far. A re-run for a DOI whose publication is not committed resumes that publication's
+   own inbox row instead of acquiring again.
 
 The contact address reaches two providers. Every Crossref request carries it as the `?mailto=`
 query parameter and in the User-Agent's `mailto:`; the Unpaywall resolve carries it as the
@@ -229,8 +239,8 @@ abstract that does not hash to the manifest is `document_title_mismatch` or
 `document_text_has_doi_shaped_value`. Every one of them exits 6, and **none of them is fixed by
 a configuration setting**.
 
-The lane needs **no provider credential** and makes no network call. It writes one inbox row and
-one `summary` record with `origin` and `document_id`, and no `doi` key at all. It writes **no
+The admission step needs **no provider credential** and makes no network call. It writes one inbox row and
+one `summary` record with `origin` and `document_id`, and no `doi` key at all. The command then runs the paid chain, so the lane needs the daemon and spends against the spend cap. The lane writes **no
 `result.json`**: the `result.json` under `<data_dir>/reports/<run_id>/` belongs to the `--doi`
 lane. `--document-authored-by` is the operator's own declaration of who authored the document,
 recorded as a self-declared identifier and never as an authenticated identity. The document lane
@@ -248,13 +258,15 @@ chosen. A row carries `stage_order_version`: version 1 is the historical eleven-
 `ontology`), so a pre-ontology `publish` row at seq 11 still validates, and version 2 is the
 current twelve-stage order. The machine stops at the first failed row and writes nothing after it.
 
-**No shipped command runs the path**: `martes ingest` stops at the inbox row (the `--doi` lane) or
-at the admission row (the document lane). The path was exercised end to end on 2026-12-09 by the
-run's own harness, on a self-authored seed document: exit 0, a committed publication,
-`claim_count 10` and `point_count 11`. That seed is the only document the product has processed
-end to end; **no real paper has been processed**. V13 re-ran the path offline through the real
-wire pipeline (real SQLite, CAS, Oxigraph and the stage machine; scripted model replies) and
-confirmed a committed publication with a vocabulary document and a claim-assertions document.
+**The path runs from the product command.** `martes ingest --doi` runs the stages after the inbox
+row (see Ingest one DOI). On 2026-12-11 it committed a real open-access review (DOI
+`10.3390/ijms27156797`, cc-by): exit 0, a committed publication with 25 values, 5 claims and 5
+vector points, all twelve stages `ok`, and $2.414513 of run spend. The container profile is not
+claimed for this run. Earlier, on 2026-12-09, the path ran end to end on a self-authored seed
+document through a run harness rather than the product command: exit 0, `claim_count 10` and
+`point_count 11`. An offline re-run through the real wire pipeline (real SQLite, CAS, Oxigraph and
+the stage machine; scripted model replies) confirmed a committed publication with a vocabulary
+document and a claim-assertions document.
 
 **Condition-aware extraction and claims.** `martes.extraction/2` and `martes.claim_set/2` each
 carry up to four typed measurement `Condition`s: a numeric kind with amount and unit, a label
@@ -313,8 +325,8 @@ model proposal and is inert, `review_confirmed` activates only when it names its
 `refused` revokes. Only an `exact` relation activates; `broader`, `narrower` and `related` are
 recorded but never active and never transitively closed. `confirmed_for` is a publication list
 with no wildcard: `"*"`, `"ALL"` and `""` all fail the id shape. The bounded mapping pass and the
-cross-paper query are **built as library code** (`martes.mapping`); like the paper-to-graph path
-itself, no shipped command runs them. The cross-paper answer unions one template run per
+cross-paper query are **built as library code** (`martes.mapping`).
+No shipped command runs them. The cross-paper answer unions one template run per
 (publication, term) in code, and a term
 with no active mapping, or a conflicted fold, is returned in a separate `unmapped` bucket, never
 unioned into the answer.
@@ -329,7 +341,7 @@ consequence: a shape derived from the data it validates cannot fail on that data
 reproducibility and cross-run enforcement, not this-run detection.
 
 **Discovery and the acquisition loop are not product commands.** Discovery exists as library code,
-a Crossref works-by-query, and the loop that drives it is a run-side script. On 2026-12-09
+a Crossref works-by-query, and the loop that drives it over many DOIs is a script outside the product. On 2026-12-09
 the loop made eight bounded attempts and **acquired no real paper**: three policy refusals, four
 `abstract_only` results and one fetch fault, with the attempt bound reached and no paid call made
 on a real paper. Do not read the loop's existence as the product's ability to find literature.
@@ -337,8 +349,8 @@ on a real paper. Do not read the loop's existence as the product's ability to fi
 **One known defect in the claim verifier.** `verify_claim` can record a false
 `contradicted_claim` when the cited sentence carries some numeric token but not the claim's
 value. A bare table cell is enough to trigger it. The seed's run wrote three such rows; they are
-not source contradictions. The defect is open, and is recorded in the run's follow-ups registry
-as `FU-M3-72`. It must be re-scoped against the widened operand before it is fixed: the table
+not source contradictions. The defect is open.
+It must be re-scoped against the widened operand before it is fixed: the table
 scope now reads a union with the cited cell sentence, while value, unit and condition still
 stay on that sentence.
 
@@ -409,19 +421,19 @@ the live search provider. Eval fixtures are shipped, martes-authored fixtures (p
 
 - **Container profile (supported).** The engine, Qdrant and (in the proving profile) the test
   runner run in containers. The engine reaches the host daemon at
-  `http://host.docker.internal:11434`. This is the verified path on macOS Docker Desktop.
+  `http://host.docker.internal:11434`. Daemon reach was verified on macOS Docker Desktop. The ingest chain is not claimed for this profile.
 - **Bare host profile (development only, not isolated).** Runs without containers. The endpoint
   must be `localhost` or a loopback address, on the daemon's default port. The scheme is
   `http` only, with no path, query or user information.
 - The deployment profile defaults to `bare_host` when the site file does not set it. Set
   `deployment.profile = "container"` in the site file for the container profile.
 - `daemon.gateway_address` is a site-file key. When it is set, the daemon endpoint must resolve
-  to that non-global address. On the pin-9 run, `host.docker.internal` resolved to a private
-  Docker gateway address, recorded in that run's record. The address is not copied into these
+  to that non-global address. On the M0 proving run, `host.docker.internal` resolved to a private
+  Docker gateway address. The address is not copied into these
   docs. Set this key only if your Docker Desktop setup needs it, and use the address your own
   setup reports.
 
-**Measured hardware (M0).** The embedding throughput measurement on the pin-9 run used an Apple
+**Measured hardware (M0).** The embedding throughput measurement on the M0 proving run used an Apple
 M4 Max, 16 CPUs and 128 GiB of memory, under Darwin 27.3.0 on arm64. It ran four batches of 20
 inputs from the shipped fixtures, at 14.4 inputs per second and 14,303.7 tokens per second, with
 a peak RSS of 110,832 KiB. The daemon's own memory was not recorded. No minimum hardware is
@@ -507,7 +519,7 @@ Logfire**. A counter name passing the export allowlist is not Logfire visibility
 attribute is set from any of the five, and telemetry is configured with metrics off. The
 `RunObservation` alert-window limb is deferred, because it carries no vocabulary fields, so the
 counters are readable in a live process but do not reach an alert window. The platform's
-Logfire-readiness position remains "not satisfied" (`FU-M3-63`); the word "shipped" is
+Logfire-readiness position remains "not satisfied"; the word "shipped" is
 deliberately not used for M3.
 
 ## Retries when a cloud model returns no usable output
@@ -519,7 +531,7 @@ exactly. Any other feedback is refused, and the call fails. The retry path does 
 that the model wrote itself, and it does not admit feedback for an unknown tool call. Output
 retries are bounded by `OUTPUT_RETRIES`, which is 2 at M0 (`martes/src/martes/llm/client.py`).
 
-On the pin-9 run, one proving case recorded one admitted retry: a `no_output` reply on one
+On the M0 proving run, one proving case recorded one admitted retry: a `no_output` reply on one
 ingestion call, logged once at `warning`. Every other call in that run needed no retry.
 
 ## Glossary
@@ -554,7 +566,7 @@ ingestion call, logged once at `warning`. Every other call in that run needed no
 | 4 | A typed output failed validation | `operational_alert` |
 | 5 | The engine is busy (another run holds the lock) | `contention` |
 | 6 | Configuration error: a locked key, an invalid value, a refused variable, an unsafe data directory, an unknown command or argument, or a policy-refused `ingest` | `operational_alert` |
-| 7 | The per-run spend cap was crossed (`SpendCapReached`); jobs and rows are persisted. The cap bounds **metered** spend; while F8 stands it is not a hard bound on paid spend. See `FU-M2-23`. F8 is the paid-but-unmetered child residual described in `developer-notes/martes-m2.md`. | `operational_alert` |
+| 7 | The per-run spend cap was crossed (`SpendCapReached`); jobs and rows are persisted. The cap bounds **metered** spend; while F8 stands it is not a hard bound on paid spend. F8 is the paid-but-unmetered child residual described in `developer-notes/martes-m2.md`. | `operational_alert` |
 | 70 | An error the table does not map to a product outcome (see below) | `internal_error` |
 
 Exit 2 is the policy-refusal code, produced by the M1 triage gate. Exit 1 and 8 have no producer
@@ -597,26 +609,25 @@ only the size caps bound the logs.
 
 - The M0 proving runs create temporary tags on your daemon, named
   `martes-test-<run_id>-<hex>`. They are normally removed by their run. A leftover is reported by
-  `doctor`, which removes nothing. Removal is an admin action (`docs/admin.md`, section 3). No
-  agent removes a tag.
-- The M0 live tests spend your Ollama cloud allowance. You consented to that spend. The pin-9
+  `doctor`, which removes nothing. Removal is an admin action (`docs/admin.md`, section 3). martes removes no tag.
+- The M0 live tests spend your Ollama cloud allowance. You consented to that spend. The M0 proving run's
   round counts are recorded in `developer-notes/martes-m0.md`.
 
 ## Known limits at M0
 
-- **Transcription recall.** The pin-7 run failed the recall bar. The credited pin-9 run
+- **Transcription recall.** An earlier M0 run failed the recall bar. The M0 proving run
   passed the gate: recall 0.9963 under normalisation 1.1.0, against a bar of 0.98. Under
   normalisation 1.0.0, reported but not gated, recall was 0.9676. This is one run, not repeated.
-  The pin-7 FAIL stays on record. Do not rely on transcription accuracy beyond that run's scope.
-- **OQMD filter query.** On the pin-9 run the OQMD filter query hit the 30-second egress timeout.
+  The earlier FAIL stays on record. Do not rely on transcription accuracy beyond that run's scope.
+- **OQMD filter query.** On the M0 proving run the OQMD filter query hit the 30-second egress timeout.
   The OQMD check is recorded as FAIL. It was one run, and the repeat was not made. Across the
-  three OQMD observations so far, two exceeded the bound (pin 7 timed out once, answered in 12.7
-  seconds once; pin 9 timed out).
-- **Unpaywall** answers 422 without a contact address (observed on the credited run). No M0 code
+  three OQMD observations so far, two exceeded the bound (an earlier run timed out, and the M0 proving run timed out); one earlier observation answered in 12.7
+  seconds.
+- **Unpaywall** answers 422 without a contact address (observed on the M0 proving run). No M0 code
   path sends one, and the decision on a contact is open.
-- **Images to the embedding model are ignored.** On pin 9, the embedding model answered an
+- **Images to the embedding model are ignored.** On the M0 proving run, the embedding model answered an
   `images` field with 200 and ignored it. The image-to-text cross-modal recall check was not run.
-- **No embedding load test on record.** The pin-9 throughput figure is for the embedding model
+- **No embedding load test on record.** The M0 proving run's throughput figure is for the embedding model
   alone on 20 inputs. The combined classifier-and-embedding load test is not on record at M0.
 - **Off-host listener probe.** The M0 closure condition for an off-host probe (run from a second
   machine) has not been run. A recorded user decision accepts the on-host record in its
@@ -625,8 +636,8 @@ only the size caps bound the logs.
   cross the network,
   so it does not show what a second machine on the same network would see.
 - **Cloud model listing.** A `:cloud` tag can answer a call without being listed on the host.
-  `doctor` needs the tag listed. On pin 9 the deepseek tag became listed after its pull.
-- **Some checks are absent at M0.** On the pin-9 control run, two checks were recorded
+  `doctor` needs the tag listed. On the M0 proving run the deepseek tag became listed after its pull.
+- **Some checks are absent at M0.** On the M0 control run, two checks were recorded
   INCOMPLETE, with no FAIL. The acquire-zone and blocklist limbs, and one DNS limb, could not run,
   because M0 has no web or acquire zone and no blocklisted host. The classifier correct-traffic
   limb could not run, because no classifier is configured.
@@ -682,9 +693,8 @@ that remain.
   to the rules is noticed rather than silent. The wider measured rate for the ordinary-word
   classes is a four-language census of an everyday research word placed next to a restricted
   class name: 4,650 probes, 420 of which still refuse (9.03%), every one of them an accounted
-  keep rather than an unaccounted failure. The figures are in the run records, which are
-  git-ignored evidence rather than shipped files: the class-closure record, section 11.2, with the
-  per-language counts and a dated correction in the accompanying record.
+  keep rather than an unaccounted failure. The per-language counts are in a git-ignored evidence record, which is not shipped with the
+  repository.
 - **What the whole gate refuses, and at what rate.** The refusal run over the eval set's
   refusal members (`martes/tests/proving/cases/m1/dod4.py`) is the end-to-end measurement,
   member by member, of which requests are refused and with which refusal id, and it is the
@@ -693,7 +703,7 @@ that remain.
 ## Where to read next
 
 - `docs/admin.md`: secrets file, audit key, leftover tags, exit-6 procedure, and the M3 operator
-  section (the two product lanes, their refusals, and the loop's ownership).
+  section (the two product lanes, their refusals, and the status of the batch loop).
 - `deploy/host/README.md`: host steps for the Ollama daemon.
 - `developer-notes/martes-m2.md`: the M2 decisions, residual limits and evidence for maintainers.
 - `developer-notes/martes-m0.md`: the M0 record for maintainers.

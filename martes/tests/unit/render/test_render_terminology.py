@@ -1,4 +1,4 @@
-"""C-18 terminology maps (plan S-46, S-38, NQ-4): a registered name or an absolute path, a closed
+"""C-18 terminology maps: a registered name or an absolute path, a closed
 key set, closed errors. Offline: the only files read are the packaged map and ``tmp_path`` files."""
 
 from __future__ import annotations

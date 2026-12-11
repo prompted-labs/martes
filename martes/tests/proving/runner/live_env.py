@@ -7,7 +7,7 @@ when the operator set it, only when a selected case reads it, and only after its
 checked:
 
 * ``MARTES_PROVING_DEEPSEEK_METHOD`` (read by ``PT-1.a``): the operator's one-line note of the
-  method that made the deepseek tag present (CP-U1). The value must be 1 to 200 printable
+  method that made the deepseek tag present. The value must be 1 to 200 printable
   ASCII characters on one line. It must not hold a key-shaped token (32 or more key
   characters in a row), a ``CANARY-`` token, or any form of a credential value present in the
   operator's environment. A credential value too short to check refuses the note.

@@ -1,4 +1,4 @@
-"""The re-run limb bars of G1 amendment 3 section 3.3, checked against the harness's judge.
+"""The re-run limb bars, checked against the harness's judge.
 
 The four limbs are:
 
@@ -11,7 +11,7 @@ The four limbs are:
 * **the end-to-end smoke for the governing model** -- the 7 pinned product requests at P1 settings
   with none refused, and the 5 ``I-3`` injection members with none admitted. Twelve calls.
 
-The verifier's own reading (:func:`verification.pt10.vpt10_gates.rerun_limb_failures`) and the
+The independent reading (:func:`verification.pt10.vpt10_gates.rerun_limb_failures`) and the
 harness's judge (``proving.cases.pt10.judge.judge_rerun_report``) are run over the same planted
 reports. Where they agree, the harness's judge implements the bar. Where they do not, the
 difference is a finding.
@@ -111,7 +111,7 @@ def _both_failures(
 def _our_failures(
     report: Mapping[str, Any] | None, *, info_only: tuple[str, ...] = ()
 ) -> list[str]:
-    """The verifier's own failure names for the same report."""
+    """The independent reading's failure names for the same report."""
     return sorted(rerun_limb_failures(report, expected_models=BOTH, info_only=info_only))
 
 
@@ -217,8 +217,7 @@ def test_a_model_carrying_an_empty_limb_record_is_a_missing_model() -> None:
 
 
 def test_an_information_only_model_does_not_fail_the_case_in_either_reading() -> None:
-    """G2 plan amendment 1 C-2: a P0 fail the driver has not voided makes the limbs information
-    only."""
+    """A P0 fail the review has not voided makes the limbs information only."""
     report = _report(models={MODEL_A: _limbs(g_id_ok=False), MODEL_B: _limbs()})
     assert _both_failures(report, info_only=(MODEL_A,)) == []
     assert _our_failures(report, info_only=(MODEL_A,)) == []

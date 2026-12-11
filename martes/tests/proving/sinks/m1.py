@@ -1,4 +1,4 @@
-"""The M1 sink-set enumerator (G1 card section 6, "M1 sink set"; DoD 3; plan S-52a).
+"""The M1 sink-set enumerator.
 
 The M1 sink set is every file, SQLite table (including the WAL), stream or export target any
 M1-built process writes during the F-06 or F-41 run, enumerated by a before-and-after listing of:
@@ -11,11 +11,11 @@ M1-built process writes during the F-06 or F-41 run, enumerated by a before-and-
 * the **container log** output of every container the run uses;
 * the **receiver** -- the local spans and the payloads the local OTLP receiver accepted.
 
-PT-10 adds one more tree, the harness's **own records** directory (amendment 1 section 3.4:
-the canary scan covers "the PT-10 harness's own records"); it is a ``staging``-kind member
+PT-10 adds one more tree, the harness's **own records** directory (the canary
+scan covers the PT-10 harness's own records); it is a ``staging``-kind member
 named ``pt10_records``.
 
-**Absent sinks are listed absent, not passed** (card section 6): at M1 the parser spool, the
+**Absent sinks are listed absent, not passed**: at M1 the parser spool, the
 Qdrant store and the graph store do not exist (``ABSENT_AT_M1``). M0's list named CAS and the
 spool; CAS now exists, so it is no longer listed absent.
 
@@ -124,7 +124,7 @@ class M1SinkSet:
 def scan_token(
     sinks: M1SinkSet, before: SinkSnapshot, token: str, *, partial: bool = False
 ) -> dict[str, Any]:
-    """Scan the whole sink set for one run-time canary token (G-canary; amendment 1 section 3.4).
+    """Scan the whole sink set for one run-time canary token (G-canary).
 
     The result names each sink member and its match count, the members scanned and the total, and
     never the token or any matched byte. ``token`` is at least 32 characters (a 128-bit hex token).

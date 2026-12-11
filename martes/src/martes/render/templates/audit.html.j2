@@ -38,6 +38,63 @@ code, .mono { font-family: ui-monospace, monospace; word-break: break-all; }
 {% for n in v.notes %}
 <p class="note">{{ n }}</p>
 {% endfor %}
+{% if v.paper_note %}
+<p class="note">{{ v.paper_note }}</p>
+{% endif %}
+{% if v.retracted_banner %}
+<p class="note"><strong>{{ v.retracted_banner }}</strong></p>
+{% endif %}
+{% if v.answer %}
+<h2>Answer</h2>
+<p class="meta">Status {{ v.answer.status }}{{ (" (" ~ v.answer.reason ~ ")") if v.answer.reason else "" }} | sufficiency {{ v.answer.sufficiency }}</p>
+{% if v.answer.sentences %}
+<ul>
+{% for s in v.answer.sentences %}
+<li>{{ s }} <span class="meta">(cites <span class="mono">{{ v.answer.sentence_numbers[loop.index0]|join(", ") }}</span>)</span></li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endif %}
+{% if v.coverage_status %}
+<h2>Coverage</h2>
+<p class="meta">Status {{ v.coverage_status }} | rounds {{ v.coverage_rounds }} | window {{ v.window_size }}</p>
+<p>{{ v.coverage_scope }}</p>
+{% if lvl >= 2 and v.window %}
+<p>Window subjects:</p>
+<ul>
+{% for member in v.window %}
+<li class="mono">{{ member }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+<p>Gaps: {{ v.coverage_gaps|length }}</p>
+{% if lvl >= 2 and v.coverage_gaps %}
+<ul>
+{% for g in v.coverage_gaps %}
+<li>{{ g.label }}{{ (" (provider " ~ g.provider_id ~ ")") if g.provider_id else "" }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+<p>DOI outcomes: {{ v.doi_outcomes|length }}</p>
+{% if lvl >= 2 and v.doi_outcomes %}
+<table>
+<thead><tr><th>DOI</th><th>State</th><th>Reason</th><th>Retracted</th></tr></thead>
+<tbody>
+{% for d in v.doi_outcomes %}
+<tr><td class="mono">{{ d.doi }}</td><td>{{ d.state }}</td><td>{{ d.reason }}</td><td>{{ "RETRACTED" if d.retracted else "" }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endif %}
+{% if lvl >= 2 and v.render_options %}
+<h3>Render options</h3>
+<ul>
+{% for k, val in v.render_options %}
+<li>{{ k }}: {{ val }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endif %}
 <h2>Sources</h2>
 <ul>
 {% for s in v.sources %}
@@ -63,7 +120,7 @@ code, .mono { font-family: ui-monospace, monospace; word-break: break-all; }
 <p>Missing: {{ c.missing|join(", ") }}</p>
 {% endif %}
 <table>
-<thead><tr><th>Property</th><th>Value</th><th>Status</th><th>Confidence</th><th>Evidence ids</th></tr></thead>
+<thead><tr><th>Property</th><th>Value</th><th>Status</th><th>{{ v.property_axis_label }}</th><th>Evidence ids</th></tr></thead>
 <tbody>
 {% for p in c.properties %}
 <tr><td>{{ p.property_id }} ({{ p.label }})</td><td>{{ (p.value ~ " " ~ p.unit) if p.value else "-" }}</td><td>{{ p.status }}</td><td>{{ p.confidence_label }}</td><td class="mono">{{ p.evidence_ids|join(", ") }}</td></tr>
@@ -99,7 +156,10 @@ code, .mono { font-family: ui-monospace, monospace; word-break: break-all; }
 <h2>Evidence cited ({{ v.evidence|length }})</h2>
 <ol>
 {% for e in v.evidence %}
-<li id="evidence-{{ e.number }}"><span class="mono">{{ e.evidence_id }}</span>{{ (" " ~ e.provider ~ " " ~ e.database_version ~ ", retrieved " ~ e.retrieved_at) if e.known else " (record not in the evidence set given to this render)" }}
+<li id="evidence-{{ e.number }}"><span class="mono">{{ e.evidence_id }}</span>{% if e.paper %}
+ paper: DOI <span class="mono">{{ e.doi }}</span>, page {{ e.page }}; publication <span class="mono">{{ e.publication_id }}</span>; retrieved via {{ e.retrieved_via }}; span <span class="mono">{{ e.span_id }}</span>; sentence hash <span class="mono">{{ e.sentence_hash }}</span>
+{% else %}{{ (" " ~ e.provider ~ " " ~ e.database_version ~ ", retrieved " ~ e.retrieved_at) if e.known else " (record not in the evidence set given to this render)" }}
+{% endif %}
 {% if e.known and e.href %}
 <a href="{{ e.href }}" rel="noopener noreferrer">{{ e.source_url }}</a>
 {% elif e.known %}

@@ -1,4 +1,4 @@
-"""The production wiring of a triage run (design C-19; plan S-47 for the ``martes triage`` command).
+"""The production wiring of a triage run (design C-19; the ``martes triage`` command).
 
 ``open_triage_services`` builds the collaborators ``run_triage`` takes, from the loaded
 configuration: the data directory and its engine lock, the store, the audit key and writer, the

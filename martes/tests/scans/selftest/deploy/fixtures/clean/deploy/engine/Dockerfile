@@ -1,4 +1,4 @@
-# martes engine image (plan S-10; design T-2, T-7, T-8; SEC-R4-01, SEC-R4-04, SEC-R4-09).
+# martes engine image (design T-2, T-7, T-8).
 #
 # - Build: from martes/, `docker build -f deploy/engine/Dockerfile -t martes-engine:m0 .`; the
 #   context is filtered by Dockerfile.dockerignore
@@ -6,9 +6,9 @@
 # - Dependencies come from uv.lock only (`uv sync --frozen`, hashes verified). uv and the build
 #   backend (hatchling and its dependencies) are installed from uv-requirements.txt and
 #   build-requirements.txt under --require-hashes and stay in the build stage.
-# - The base image is pinned by tag AND digest (S-01 item 2; RH/gatedr/S-10/image_pins.md).
+# - The base image is pinned by tag AND digest.
 # - The final image runs as a non-root user and starts every command under C-23's fd filter
-#   (SEC-R4-04 (a); amendment 2: the filter admits martes.log/1 and martes.result/1 lines).
+#   (the filter admits martes.log/1 and martes.result/1 lines).
 
 FROM python:3.12.15-slim-bookworm@sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3a14bcbe37dee6f0e3bbc70 AS build
 
@@ -51,7 +51,7 @@ RUN groupadd --system --gid 10001 martes \
  && install -d -m 0755 -o root -g root /etc/martes
 
 COPY --from=build /opt/venv /opt/venv
-# The eval sets ship in the engine image (plan A4, NQ-3, S-51); martes/tests/ does not.
+# The eval sets ship in the engine image; martes/tests/ does not.
 COPY evals /opt/martes/evals
 
 ENV PATH=/opt/venv/bin:$PATH \

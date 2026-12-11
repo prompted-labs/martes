@@ -1,4 +1,4 @@
-"""Source records to evidence rows (plan S-43): normalised fields, no raw body, run-scoped ids."""
+"""Source records to evidence rows: normalised fields, no raw body, run-scoped ids."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Offline self-tests for the S-21 embedding-role judges and host runs (plan S-13). No daemon."""
+"""Offline self-tests for the S-21 embedding-role judges and host runs. No daemon."""
 
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ def facts(**over: Any) -> dict[str, Any]:
 
 
 EARLIER = {"run_id": "p00credited0001", "digest": "sha256:" + PIN}
-"""The digest recorded at the earlier credited run (``<evidence>/embedding_pin.json``)."""
+"""The digest recorded at the earlier recorded run (``<evidence>/embedding_pin.json``)."""
 
 
 def test_pt5_a_holds_on_a_pinned_local_entry_with_a_measured_dimension() -> None:
@@ -110,7 +110,7 @@ def test_pt5_a_without_an_embed_call_never_holds() -> None:
 
 def test_pt5_a_a_digest_changed_since_the_earlier_credited_run_fails() -> None:
     """The session pin is the daemon's own digest at session start, so (a)'s other checks agree
-    with a drifted daemon; only the earlier credited run's record can catch the drift."""
+    with a drifted daemon; only the earlier recorded run's record can catch the drift."""
     drifted = facts(digest_pin="sha256:" + "9" * 64, digest_listed="9" * 64, result_digest="9" * 64)
     assert judge_pt5_a(drifted).failures == ()  # self-consistent: invisible without a record
     out = judge_pt5_a(drifted, EARLIER)

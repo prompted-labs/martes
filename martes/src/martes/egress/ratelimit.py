@@ -1,4 +1,4 @@
-"""Per-host rate limits and the machine-scoped service budget (design T-4; plan S-92).
+"""Per-host rate limits and the machine-scoped service budget (design T-4).
 
 ``HostRateLimiter`` is the general per-host control: a sliding one-minute window per host.
 ``acquire`` waits for a free slot; if the wait would run past ``max_wait_seconds`` (the zone's
@@ -6,8 +6,8 @@ time cap) it raises ``DependencyRateLimited`` instead of sleeping. The clock and
 function are constructor inputs, so the window arithmetic can be checked without waiting in
 real time.
 
-``MachineRateBudget`` is the narrower second control beside it (robots ruling § 3; plan
-S-92): one budget keyed by **service identity**, shared by every host in its group (the
+``MachineRateBudget`` is the narrower second control beside it: one budget keyed by
+**service identity**, shared by every host in its group (the
 shipped ``arxiv`` budget spans ``export.arxiv.org`` and ``arxiv.org``), with
 ``min_interval_seconds`` measured **completion → start** and **at most one request in
 flight**. Its state is one small lock-guarded file the caller places under the 0700 data
@@ -22,7 +22,7 @@ the interval from the completion. The protocol implements exactly one flight
 
 The state file is pacing state, not evidence: one fixed-record write under the flock, torn
 only by a process death mid-write, re-read leniently (an unparseable record reopens
-admission rather than bricking the budget). **Disclosed, not claimed** (amendment 1 § 2.4):
+admission rather than bricking the budget). **Disclosed, not claimed:**
 the budget enforces the interval *per machine across processes*. The ToU that motivates it
 counts every machine the operator controls; nothing in this package can observe another
 host, so running concurrent instances on two machines against the same service breaches
@@ -46,7 +46,7 @@ __all__ = ["BudgetLease", "WINDOW_SECONDS", "HostRateLimiter", "MachineRateBudge
 
 WINDOW_SECONDS: Final = 60.0
 # The fixed record format: one completion time, space-padded to this many bytes, written by a
-# single ``os.pwrite`` under the flock (ruling § 3.4's "one small file"). 24 bytes holds any
+# single ``os.pwrite`` under the flock ("one small file"). 24 bytes holds any
 # plausible epoch seconds with six decimal places and room to spare.
 _RECORD_BYTES: Final = 24
 # The poll interval while another process's flight holds the lock: bounded, never a spin.
@@ -94,7 +94,7 @@ class HostRateLimiter:
 
 
 class BudgetLease:
-    """One admitted flight of a ``MachineRateBudget`` (ruling § 3.4's held lock).
+    """One admitted flight of a ``MachineRateBudget`` (the held lock).
 
     The flock stays held from the admission -- which may have slept under it -- until
     ``complete`` records the completion time and releases it; a second ``complete`` is a
@@ -118,7 +118,7 @@ class BudgetLease:
 
 
 class MachineRateBudget:
-    """The machine-scoped budget keyed by service identity (plan S-92; ruling § 3).
+    """The machine-scoped budget keyed by service identity.
 
     ``state_path`` is the one lock-guarded state file, under the 0700 data directory
     (``O_CREAT|O_RDWR``; the file itself is ``0600``). ``hosts`` are the normalized group

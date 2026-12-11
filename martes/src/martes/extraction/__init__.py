@@ -1,4 +1,4 @@
-"""The extraction lane: typed values and their provenance before anything is persisted (plan S11).
+"""The extraction lane: typed values and their provenance before anything is persisted.
 
 The stage reads one publication's canonical body (``martes/markdown/canonical.py``) and its
 ``martes.parse/1`` sidecar, builds the ``martes.prompt_input.extraction/0`` document the shipped
@@ -11,17 +11,17 @@ ingestion-agent construction helper (``martes.agents.ingestion``). The model's r
   ``prompt_id``/``prompt_version``/``model_tag`` triple (from the registry and the binding), and
   ``material_key``/``material_entity_id`` (from ``martes.entity.key``, the deterministic key the
   prompt says code derives);
-* the **provenance limbs** of design §B.4.1 and round 3 §B.3 — the sentence hash resolves, the
+* the **provenance limbs** of design §B.4.1 — the sentence hash resolves, the
   quote is in that line, the page matches, the span resolves, value/unit/material are stated, and
   the property has a declared surface form (or is attestation-grade);
 * **intra-publication conflict detection** (§B.4.3) — equal values collapse to one asserted value
-  and its duplicates (plan D-P1); differing values are all ``disputed`` under one conflict group;
+  and its duplicates; differing values are all ``disputed`` under one conflict group;
 * the **review rows** a drop or a conflict writes (design §B.10.1: ids and counts only).
 
 The modules import by submodule path until S28 adds the package re-exports (lane rule 2):
 
 * ``profile`` -- the shipped M3 extraction profile and its surface-form matcher;
-* ``normalise`` -- the pinned matching normalisation and the numeric-token rule (round 3 §B.3);
+* ``normalise`` -- the pinned matching normalisation and the numeric-token rule;
 * ``passages`` -- the body + sidecar → the prompt input document;
 * ``provenance`` -- the limbs, and the wrong-material crossing guard;
 * ``conflicts`` -- ``disputed``/``duplicate`` and the conflict group;

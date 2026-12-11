@@ -1,4 +1,4 @@
-"""``martes.claim_selection/2``: the Claimify selection stage's typed reply (design round 2 §E).
+"""``martes.claim_selection/2``: the Claimify selection stage's typed reply.
 
 The Claimify method selects check-worthy sentences before decomposition; this contract gives
 that stage a closed typed output so nothing downstream parses free text. ``reason_code`` is a

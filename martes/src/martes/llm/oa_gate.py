@@ -60,9 +60,9 @@ __all__ = [
     "valid_document_origin",
 ]
 
-# The basis an allow record must name (security ruling section 4). It is never "verified".
+# The basis an allow record must name. It is never "verified".
 ALLOW_BASIS: Final = "operator_attestation"
-# The one sentence an allow may carry (security ruling section 4). Pinned so a later, weaker
+# The one sentence an allow may carry. Pinned so a later, weaker
 # wording is a different value and never a silent edit.
 ALLOW_WORDING: Final = "operator attested rights to the supplied copy — not verified"
 # The only statement version the M3 attestation carries (``martes.inbox/2``).

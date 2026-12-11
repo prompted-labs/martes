@@ -1,8 +1,8 @@
-"""Verification and the publishability conjunction (design §B.4.2; G1 D6, H-2, C-5).
+"""Verification and the publishability conjunction (design §B.4.2).
 
 **Verification is a post-decomposition gate, not a fifth stage.** It is decided from the claim and
-its resolved source sentence, with the same pinned normalisation the extraction lane uses (round 3
-§B.3), so a claim and an extraction value that state the same number agree on what "stated" means:
+its resolved source sentence, with the same pinned normalisation the extraction lane uses
+(§B.3), so a claim and an extraction value that state the same number agree on what "stated" means:
 
 * ``verified`` — the claim's material, property, value and unit are all stated by the source
   sentence: the material mention is a token sequence of the sentence, the property's declared
@@ -15,13 +15,17 @@ its resolved source sentence, with the same pinned normalisation the extraction 
   discusses, a value it never states, a condition it never states). That is the safe direction: an
   unverifiable claim is recorded and reviewed, never published.
 
-**The table scope (V14r-C').** When a claim's cited sentence is a table cell for that claim — its
-column resolves exactly one declaring header and its row side resolves — the **property** and
-**material** limbs read the union of the cited sentence and that scope (the column-header sentence
-for the property, the row-label sentence for the material). Value, unit and condition stay on the
-cited sentence. An unresolved scope keeps the cited-sentence-only reading unchanged.
+**The table scope.** When a claim's cited sentence is a table cell for that claim —
+**its row side resolves**, with a column header used where the column resolves exactly one declaring
+header — the **property** and **material** limbs read the union of the cited sentence and that scope
+(the column-header sentence for the property when one resolved, the row-label sentence for the
+material). The row side, not the header, is the admission gate, so the claim gate and the extraction
+lane agree: a headerless or non-declaring-header cell still supplies its row label.
+The **condition** limb also reads the claim's own resolved row-label sentence, per component;
+value and unit stay on the cited sentence. An unresolved row side keeps the cited-sentence-only
+reading unchanged.
 
-**Conditions (Ruling 2).** A claim's conditions are code-derived by **inheritance** from the
+**Conditions.** A claim's conditions are code-derived by **inheritance** from the
 extraction item it restates (:func:`inherit_conditions`) — no second model call. A condition the
 model supplied on the claim but the source sentence does not state makes the claim
 ``unverifiable`` (with no ``withheld_reason``, like every verification failure). ``source_value_
@@ -60,10 +64,8 @@ first and only adopts a merge the entity stage already recorded and confirmed.
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Final
 
 from martes.contracts._types import EntityId, MaterialKey, condition_identity
 from martes.contracts.claim_set import Claim, Verification, WithheldReason
@@ -75,6 +77,7 @@ from martes.entity.key import ResolvedMaterial, resolve_mention
 from martes.extraction.conflicts import label_material_identity
 from martes.extraction.normalise import (
     conditions_stated,
+    material_stated,
     normalise,
     numeric_tokens,
     six_significant,
@@ -83,7 +86,12 @@ from martes.extraction.normalise import (
 )
 from martes.extraction.passages import Sentence
 from martes.extraction.profile import M3Profile
-from martes.extraction.table import TableGeometry, TableScope, resolve_table_scope
+from martes.extraction.table import (
+    TableGeometry,
+    TableScope,
+    resolve_table_scope,
+    row_scope_text,
+)
 from martes.state.database import Database
 from martes.state.entity_merge_schema import read_entity_identities, read_review_status
 
@@ -118,7 +126,7 @@ class ClaimContext:
 
 
 def verify_claim(claim: Claim, context: ClaimContext) -> Verification:
-    """The post-decomposition verification outcome for one claim (D6)."""
+    """The post-decomposition verification outcome for one claim."""
     return verify_claim_detail(claim, context)[0]
 
 
@@ -129,13 +137,14 @@ def verify_claim_detail(claim: Claim, context: ClaimContext) -> tuple[Verificati
     ``contradicted_claim`` needs and is consumed only by the opt-in claim-record dump, never
     persisted. Each reason names one limb of the gate below.
 
-    **The table scope is a union, not a replacement (V14r-C').** When the cited span is a table
-    cell *for this claim* (:func:`claim_table_scope`), the property limb also reads the cell's
-    column-header sentence and the material limb also reads its row-label sentence: a claim passes
-    when the cited sentence **or** the scope states the fact. An exclusion or an unmatched declared
-    form in either text fails closed, and the cited sentence stays authoritative so a cell that
-    states its own tuple is unchanged. Value, unit and condition stay on the cited sentence; an
-    unresolved scope keeps exactly today's behaviour.
+    **The table scope is a union, not a replacement.** When the cited span is a
+    table cell *for this claim* (:func:`claim_table_scope`), the property limb also reads the
+    cell's column-header sentence, the material limb also reads its row-label sentence, and the
+    condition limb reads the row-label sentence per component: a claim passes when the cited
+    sentence **or** the scope states the fact. An exclusion or an unmatched declared form in
+    either text fails closed, and the cited sentence stays authoritative so a cell that states its
+    own tuple is unchanged. Value and unit stay on the cited sentence; an unresolved scope keeps
+    exactly today's behaviour.
     """
     sentence = _resolved_sentence(claim, context)
     if sentence is None:
@@ -156,10 +165,8 @@ def verify_claim_detail(claim: Claim, context: ClaimContext) -> tuple[Verificati
     )
     if excluded or (declared and not matched):
         return "unverifiable", "property_surface_mismatch"
-    row_label = scope.row_label if scope is not None else None
-    if not _material_stated(sentence.text, claim.material_mention) and not (
-        row_label is not None and _material_stated(row_label.text, claim.material_mention)
-    ):
+    row_label = row_scope_text(scope)
+    if not material_stated(sentence.text, claim.material_mention, scope_text=row_label):
         return "unverifiable", "material_not_stated"
     if claim.value is not None and not value_stated(sentence.text, claim.value):
         if numeric_tokens(sentence.text):
@@ -170,7 +177,12 @@ def verify_claim_detail(claim: Claim, context: ClaimContext) -> tuple[Verificati
             if _different_known_unit(sentence.text, claim.unit, claim.property_id, context.profile):
                 return "contradicted", "unit_contradicted"
             return "unverifiable", "unit_not_stated"
-    if not conditions_stated(sentence.text, claim.conditions, context.profile):
+    if not conditions_stated(
+        sentence.text,
+        claim.conditions,
+        context.profile,
+        scope_text=row_label,
+    ):
         return "unverifiable", "condition_not_stated"
     return "verified", "verified"
 
@@ -178,15 +190,19 @@ def verify_claim_detail(claim: Claim, context: ClaimContext) -> tuple[Verificati
 def claim_table_scope(claim: Claim, context: ClaimContext) -> TableScope | None:
     """The cited cell's resolved table scope, or ``None`` when it is not a cell for this claim.
 
-    The scope is read from the same derivation ``V14r-C`` produced: the cited span's geometry, the
-    item's declaring column header and its row side. A span contributes scope only when **both**
-    sides resolve (``header_code is None`` and ``row_code is None``) — the item-aware admission —
-    so a span with no header, an ambiguous header, no left label, or an ambiguous left label keeps
-    today's cited-sentence-only behaviour for its claim.
+    The scope is read from the same table-geometry derivation: the cited span's geometry, the
+    item's declaring column header and its row side. A span contributes scope once its **row side
+    resolves** (``row_code is None``) — the item-aware admission — so a cell whose column header
+    fails to resolve (no header above, an ambiguous header, a header that does not declare the
+    item) still reads its own row label, exactly as the extraction lane's :func:`row_scope_text`
+    does. A cell with no left label, or an ambiguous one, keeps today's
+    cited-sentence-only behaviour for its claim. The header side is never an admission gate here:
+    the property limb is guarded separately by ``scope.column_header is not None`` in
+    :func:`verify_claim_detail`, so an unresolved header leaves it cited-only.
 
-    The row side's sentence route (``V14r-S2`` (3b)) binds the claim's **non-empty** material
-    mention to the cited sentence with this lane's own token check (``_material_stated``); an
-    absent or blank mention supplies no route, so "no material" is never treated as satisfied.
+    The row side's sentence route binds the claim's **non-empty** material
+    mention to the cited sentence with the shared material token check; an absent or blank mention
+    supplies no route, so "no material" is never treated as satisfied.
     """
     sentence = _resolved_sentence(claim, context)
     if sentence is None:
@@ -199,7 +215,7 @@ def claim_table_scope(claim: Claim, context: ClaimContext) -> TableScope | None:
         declares=lambda text: context.profile.surface_verdict(claim.property_id, text).matches,
         material_check=_material_check(claim.material_mention, sentence.text),
     )
-    if scope.header_code is not None or scope.row_code is not None:
+    if scope.row_code is not None:
         return None
     return scope
 
@@ -234,9 +250,9 @@ def source_value_disputed(claim: Claim, context: ClaimContext) -> bool:
     identity and value. Any other extracted value — a different sentence, property, material or
     number — is not this claim's source and cannot make it disputed.
 
-    The material identity is read through the same label leaf the conflict key uses (V14s-C3), so a
+    The material identity is read through the same label leaf the conflict key uses, so a
     row-label cell — whose item carries neither a key nor a mention — matches the identity the
-    conflict reader assigned it. Conditions match asymmetrically (Ruling 2): a **conditioned** claim
+    conflict reader assigned it. Conditions match asymmetrically: a **conditioned** claim
     matches only an item with the same condition identity, while an **unconditioned** claim matches
     any item. The fallback is withhold-only — it can add a ``source_disputed`` withholding, never
     clear one.
@@ -253,11 +269,11 @@ def source_value_disputed(claim: Claim, context: ClaimContext) -> bool:
 
 
 def inherit_conditions(claim: Claim, context: ClaimContext) -> Claim:
-    """The claim with the conditions of the extraction item it restates (Ruling 2).
+    """The claim with the conditions of the extraction item it restates.
 
     Claim-side conditions are **code-derived, never a second model output**: the claim inherits
     the typed conditions of the extraction value it restates under the same match rule
-    :func:`source_value_disputed` uses (including the shared label identity, V14s-C3). An
+    :func:`source_value_disputed` uses (including the shared label identity). An
     already-conditioned claim is returned unchanged (code never overwrites what it was given), and
     a claim whose value no extraction item matches keeps no conditions rather than inventing one.
     The first matching item wins when several match, which is the same order
@@ -314,7 +330,7 @@ def _claim_label(claim: Claim, context: ClaimContext) -> str | None:
 
 
 def _claim_material_identity(claim: Claim, label: str | None) -> str:
-    """The claim's identity: its own key/mention, else the shared label leaf (V14s-C3)."""
+    """The claim's identity: its own key/mention, else the shared label leaf."""
     if claim.material_key is not None or claim.material_mention is not None:
         return _material_identity(claim.material_key, claim.material_mention)
     resolved = label_material_identity(label) if label is not None else None
@@ -322,7 +338,7 @@ def _claim_material_identity(claim: Claim, label: str | None) -> str:
 
 
 def _item_material_identity(item: ExtractedValue, label: str | None) -> str:
-    """The extraction item's identity: its own key/mention, else the shared label leaf (V14s-C3).
+    """The extraction item's identity: its own key/mention, else the shared label leaf.
 
     A row-label cell's item carries no key or mention of its own; its identity is the label's
     identity through the same leaf the conflict key uses, so the claim lane reads the identity the
@@ -380,7 +396,7 @@ def resolve_claim_entity(
     A mention that resolves deterministically normally keeps its own ``mat_`` id; if the entity
     stage recorded a **confirmed** merge over that identity, the merged id is adopted so the claim
     and the graph name one cluster. A pending or refused merge is not adopted: the claim keeps the
-    deterministic id and publishes under it, which is the recomputable identity D4 permits.
+    deterministic id and publishes under it, which is the recomputable identity the design permits.
     """
     resolution = resolve_mention(mention)
     if not isinstance(resolution, ResolvedMaterial):
@@ -439,44 +455,17 @@ def _material_identity(key: MaterialKey | None, mention: str | None) -> str:
     return ""
 
 
-_TOKEN: Final = re.compile(r"[^0-9a-z]+")
-
-
 def _material_check(mention: str, sentence: str) -> Callable[[], bool] | None:
     """The item-aware sentence route (3b), bound to a non-empty mention and the cited sentence.
 
     An absent or blank mention yields ``None`` so the row side fails closed rather than treating
-    "no material" as satisfied (the ``V14r-S2`` vacuity pin). The check is this lane's own
-    :func:`_material_stated`, never a new tokeniser or a second material rule.
+    "no material" as satisfied. The check is the one shared
+    :func:`martes.extraction.normalise.material_stated`, never a second tokeniser or a second
+    material rule.
     """
     if not mention.strip():
         return None
-    return lambda: _material_stated(sentence, mention)
-
-
-def _material_stated(sentence: str, mention: str) -> bool:
-    """Whether the mention is a **token sequence** of the sentence (round 4 §B.3.2(a)).
-
-    This is deliberately not the extraction lane's substring helper
-    (``martes.extraction.normalise.material_stated``): a substring test lets the mention ``Al``
-    match the word "also", publishing a claim against a material the sentence never names. The
-    token rule is the design's mechanical fix for exactly that fixture, and it is safe to hold here
-    even while the extraction limb still uses the substring form — the claim gate is stricter, so
-    it can never publish what the design refuses (recorded as a cross-lane finding in the S16
-    report).
-    """
-    wanted = _tokens(mention)
-    haystack = _tokens(sentence)
-    if not wanted or len(wanted) > len(haystack):
-        return False
-    width = len(wanted)
-    return any(
-        haystack[start : start + width] == wanted for start in range(len(haystack) - width + 1)
-    )
-
-
-def _tokens(text: str) -> list[str]:
-    return [part for part in _TOKEN.split(normalise(text)) if part]
+    return lambda: material_stated(sentence, mention)
 
 
 def _same_value(left: float | None, right: float | None) -> bool:

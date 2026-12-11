@@ -1,10 +1,10 @@
-"""Offline self-tests for the DOCTOR judge after doctor's ``degraded`` outcome (fixL8d, plan S-13).
+"""Offline self-tests for the DOCTOR judge after doctor's ``degraded`` outcome (fixL8d).
 
-G2 plan amendment 4 item 6 and ``S-18_S-26_ruling.md`` sections 2.1 to 2.3: the judge keys on
+The judge keys on
 ``checks_failed``, not on ``outcome == "ok"``; a fenced ``degraded`` OPTIMADE line is not a
 failure; every OPTIMADE timeout records its phase as a code and a ``connect``-phase timeout is a
-hard failure routed to the driver; ``policy_hash`` equals the package-only hash; and each listed
-provider returns ``ok`` in at least one S-26 run (the credit floor) or the limb is not run, unmet
+hard failure; ``policy_hash`` equals the package-only hash; and each listed
+provider returns ``ok`` in at least one S-26 run (the ok floor) or the limb is not run, unmet
 for provider reasons.
 
 The degraded and timed-out lines are written by the product itself: ``doctor._optimade_failure``
@@ -351,7 +351,7 @@ def test_policy_hash_package_only_is_recorded_on_a_pass(
     assert out.status == "holds" and out.measures["policy_hash_package_only"] is True
 
 
-# ------------------------------------------------------------------------- credit floor
+# ------------------------------------------------------------------------- ok floor
 
 
 def test_a_provider_never_ok_leaves_the_floor_not_run_unmet_for_provider_reasons(

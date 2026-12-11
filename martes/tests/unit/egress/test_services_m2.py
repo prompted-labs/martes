@@ -1,4 +1,4 @@
-"""The five M2 external service clients over a loopback stub provider (plan S-93).
+"""The five M2 external service clients over a loopback stub provider.
 
 Recorded-style answers only: a scripted TLS server on loopback stands in for each provider, the
 real ``EgressTransport`` carries every request, and the request lines the server saw are the
@@ -59,6 +59,8 @@ from martes.egress.services import (
     CROSSREF_BASE_URL,
     CROSSREF_WORKS_PREFIX,
     OPENALEX_BASE_URL,
+    OPENALEX_COST_USD_HEADER,
+    OPENALEX_CREDITS_HEADER,
     OPENALEX_RATE_REASONS,  # noqa: F401 -- pinned below
     OPENALEX_WORK_PREFIX,
     UNPAYWALL_BASE_URL,
@@ -512,7 +514,7 @@ def test_the_search_key_is_stripped_before_a_same_host_redirect_hop(
     monkeypatch: pytest.MonkeyPatch,
     certificate: tuple[Path, Path, Path],
 ) -> None:
-    """Manifest row B1 / D15 §3 pin the key header **stripped on redirect** (a C-04
+    """Manifest row B1 pins the key header **stripped on redirect** (a C-04
     ``CREDENTIAL_HEADERS`` limb, not a new rule): a same-host 302 → 200 search exchange. The
     first request carries the token -- otherwise a build that never sends the credential
     would pass -- and the second request line and headers carry it nowhere, asserted on the
@@ -789,6 +791,34 @@ def test_openalex_work_builds_the_documented_request(
     ) == ("https://pdf.example.test/a.pdf", "pdf.example.test", "cc-by")
 
 
+def test_openalex_carries_canonical_title_and_abstract_digests(
+    policy: EgressPolicy,
+    audit: AuditWriter,
+    monkeypatch: pytest.MonkeyPatch,
+    certificate: tuple[Path, Path, Path],
+) -> None:
+    """OpenAlex's title and inverted-index abstract are reduced to the same fold as Crossref."""
+    body = dict(_OPENALEX_BODY)
+    body["title"] = "A Study of Things"
+    body["abstract_inverted_index"] = {"alpha": [0], "beta": [1]}
+    page, _requests = run_exchange(
+        policy,
+        audit,
+        monkeypatch,
+        certificate,
+        service="openalex",
+        host=OPENALEX_HOST,
+        actions=[Answer(200, json.dumps(body).encode())],
+        build=lambda p, a: OpenAlexClient(policy=p, audit=a, api_key=KEY),
+        call=lambda client: client.work(DOI),
+    )
+    assert page is not None
+    assert page.record.title_sha256 == canonical_digest("A Study of Things")
+    assert page.record.abstract_sha256 == canonical_digest("alpha beta")
+    # No provider text is carried on the record; only the digests leave the client.
+    assert "A Study of Things" not in page.record.model_dump_json()
+
+
 def test_openalex_429_carries_only_the_documented_reason(
     policy: EgressPolicy,
     audit: AuditWriter,
@@ -829,6 +859,191 @@ def _openalex_builder() -> Build:
         return OpenAlexClient(policy=p, audit=a, api_key=KEY)
 
     return build
+
+
+def test_openalex_work_accumulates_the_cost_usd_header(
+    policy: EgressPolicy,
+    audit: AuditWriter,
+    monkeypatch: pytest.MonkeyPatch,
+    certificate: tuple[Path, Path, Path],
+) -> None:
+    """S5 (v2 amendment §3.1): each ``work`` response's ``x-ratelimit-cost-usd`` is accumulated."""
+
+    async def call(client: OpenAlexClient) -> float:
+        await client.work(DOI)
+        await client.work(DOI)
+        return client.openalex_usd
+
+    total, requests = run_exchange(
+        policy,
+        audit,
+        monkeypatch,
+        certificate,
+        service="openalex",
+        host=OPENALEX_HOST,
+        actions=[
+            Answer(
+                200,
+                json.dumps(_OPENALEX_BODY).encode(),
+                headers=((OPENALEX_COST_USD_HEADER, "0.0010"),),
+            ),
+            Answer(
+                200,
+                json.dumps(_OPENALEX_BODY).encode(),
+                headers=((OPENALEX_COST_USD_HEADER, "0.0020"),),
+            ),
+        ],
+        build=_openalex_builder(),
+        call=call,
+    )
+    assert len(requests) == 2
+    assert total == pytest.approx(0.0030)
+
+
+def test_openalex_work_falls_back_to_the_credits_header(
+    policy: EgressPolicy,
+    audit: AuditWriter,
+    monkeypatch: pytest.MonkeyPatch,
+    certificate: tuple[Path, Path, Path],
+) -> None:
+    """S5 (v3 amendment §2): the credits header is an integer count, converted to USD at 1e-4."""
+
+    async def call(client: OpenAlexClient) -> float:
+        await client.work(DOI)
+        return client.openalex_usd
+
+    total, _ = run_exchange(
+        policy,
+        audit,
+        monkeypatch,
+        certificate,
+        service="openalex",
+        host=OPENALEX_HOST,
+        actions=[
+            Answer(
+                200,
+                json.dumps(_OPENALEX_BODY).encode(),
+                headers=((OPENALEX_CREDITS_HEADER, "1"),),
+            ),
+        ],
+        build=_openalex_builder(),
+        call=call,
+    )
+    # One credit is $0.0001 (the documented live pair ``credits-used: 1`` / ``cost-usd: 0.0001``).
+    assert total == pytest.approx(0.0001)
+
+
+def test_openalex_credits_header_is_a_unit_tripwire(
+    policy: EgressPolicy,
+    audit: AuditWriter,
+    monkeypatch: pytest.MonkeyPatch,
+    certificate: tuple[Path, Path, Path],
+) -> None:
+    """v3 amendment §4: a credit count at or above 1.0 bills a *fractional* USD cost.
+
+    The count is 5, so the conversion bills $0.0005. A regression to a 1:1 read bills the raw
+    count -- 5.0 USD -- and the ``total < 1.0`` bound (a per-call cost >= 1.0 is a unit error)
+    makes that regression fail loudly.
+    """
+
+    async def call(client: OpenAlexClient) -> float:
+        await client.work(DOI)
+        return client.openalex_usd
+
+    total, _ = run_exchange(
+        policy,
+        audit,
+        monkeypatch,
+        certificate,
+        service="openalex",
+        host=OPENALEX_HOST,
+        actions=[
+            Answer(
+                200,
+                json.dumps(_OPENALEX_BODY).encode(),
+                headers=((OPENALEX_CREDITS_HEADER, "5"),),
+            ),
+        ],
+        build=_openalex_builder(),
+        call=call,
+    )
+    assert total == pytest.approx(0.0005)
+    assert 0.0 < total < 1.0
+
+
+def test_openalex_cost_usd_header_wins_when_both_are_present(
+    policy: EgressPolicy,
+    audit: AuditWriter,
+    monkeypatch: pytest.MonkeyPatch,
+    certificate: tuple[Path, Path, Path],
+) -> None:
+    """v3 amendment §1: the USD header is preferred, so the credit count is not added."""
+
+    async def call(client: OpenAlexClient) -> float:
+        await client.work(DOI)
+        return client.openalex_usd
+
+    total, _ = run_exchange(
+        policy,
+        audit,
+        monkeypatch,
+        certificate,
+        service="openalex",
+        host=OPENALEX_HOST,
+        actions=[
+            Answer(
+                200,
+                json.dumps(_OPENALEX_BODY).encode(),
+                headers=(
+                    (OPENALEX_COST_USD_HEADER, "0.5000"),
+                    (OPENALEX_CREDITS_HEADER, "3"),
+                ),
+            ),
+        ],
+        build=_openalex_builder(),
+        call=call,
+    )
+    assert total == pytest.approx(0.5000)
+
+
+def test_openalex_an_absent_or_unusable_cost_header_preserves_the_total(
+    policy: EgressPolicy,
+    audit: AuditWriter,
+    monkeypatch: pytest.MonkeyPatch,
+    certificate: tuple[Path, Path, Path],
+) -> None:
+    """S5 (v2 amendment §3.2): an absent or unparseable header never resets or raises."""
+
+    async def call(client: OpenAlexClient) -> float:
+        await client.work(DOI)  # a real cost
+        await client.work(DOI)  # no cost header at all
+        await client.work(DOI)  # an unparseable cost header
+        return client.openalex_usd
+
+    total, _ = run_exchange(
+        policy,
+        audit,
+        monkeypatch,
+        certificate,
+        service="openalex",
+        host=OPENALEX_HOST,
+        actions=[
+            Answer(
+                200,
+                json.dumps(_OPENALEX_BODY).encode(),
+                headers=((OPENALEX_COST_USD_HEADER, "0.0042"),),
+            ),
+            Answer(200, json.dumps(_OPENALEX_BODY).encode()),
+            Answer(
+                200,
+                json.dumps(_OPENALEX_BODY).encode(),
+                headers=((OPENALEX_COST_USD_HEADER, "not-a-number"),),
+            ),
+        ],
+        build=_openalex_builder(),
+        call=call,
+    )
+    assert total == pytest.approx(0.0042)
 
 
 def test_openalex_auth_unavailable_unusable_and_unknown_doi(

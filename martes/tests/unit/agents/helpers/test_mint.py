@@ -1,4 +1,4 @@
-"""Minting the helper children (plan S-94; UD-2/UD-3): three per property, registered text.
+"""Minting the helper children: three per property, registered text.
 
 The minted specs carry the registered template (identity, focus, task), the limits and a
 fresh budget; a refused plan minted nothing. The tools a child will carry are named, per the

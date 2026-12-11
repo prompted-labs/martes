@@ -438,7 +438,17 @@
     ],
     "preferences": [],
     "fuzzy_defaults": [],
-    "mode": "ask"
+    "mode": "ask",
+    "ask_targets": [
+      {
+        "selector": {
+          "kind": "formula",
+          "formula": "LiCoO2"
+        },
+        "property_id": "specific_capacity"
+      }
+    ],
+    "answer_kind": "value"
   },
   "contracts.query_spec.17": {
     "material_class": "wide_gap_semiconductor",
@@ -451,7 +461,17 @@
     ],
     "preferences": [],
     "fuzzy_defaults": [],
-    "mode": "ask"
+    "mode": "ask",
+    "ask_targets": [
+      {
+        "selector": {
+          "kind": "formula",
+          "formula": "GaN"
+        },
+        "property_id": "band_gap"
+      }
+    ],
+    "answer_kind": "value"
   },
   "contracts.query_spec.18": {
     "material_class": "solid_electrolyte",
@@ -464,7 +484,17 @@
     ],
     "preferences": [],
     "fuzzy_defaults": [],
-    "mode": "ask"
+    "mode": "ask",
+    "ask_targets": [
+      {
+        "selector": {
+          "kind": "formula",
+          "formula": "Li7La3Zr2O12"
+        },
+        "property_id": "ionic_conductivity"
+      }
+    ],
+    "answer_kind": "value"
   },
   "contracts.query_spec.19": {
     "material_class": "battery_cathode",
@@ -483,7 +513,17 @@
     ],
     "preferences": [],
     "fuzzy_defaults": [],
-    "mode": "ask"
+    "mode": "ask",
+    "ask_targets": [
+      {
+        "selector": {
+          "kind": "formula",
+          "formula": "LiMn2O4"
+        },
+        "property_id": "energy_above_hull"
+      }
+    ],
+    "answer_kind": "comparison"
   },
   "contracts.query_spec.20": {
     "material_class": "unspecified",

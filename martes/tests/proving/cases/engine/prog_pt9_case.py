@@ -1,4 +1,4 @@
-"""PT-9 and F-44 telemetry cases, one case per process (engine; plan S-13).
+"""PT-9 and F-44 telemetry cases, one case per process (engine).
 
 Run as ``python -c <this source> <case>``. Imports only ``martes`` and the standard library
 (``logfire`` and ``requests`` come in through ``martes``'s own dependencies), reads the canaries

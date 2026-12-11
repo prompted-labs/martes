@@ -1,13 +1,13 @@
-"""``martes.research_plan/1``: the research-loop planning output (design:628; plan S-88).
+"""``martes.research_plan/1``: the research-loop planning output (design:628).
 
 The research planning step produces this plan: exactly three ``angle_tasks`` per property,
-matching the exactly-three registered research-role templates (D2's angle predicate). The
+matching the exactly-three registered research-role templates (the angle predicate). The
 ``focus`` and ``task`` sentences the helper children run under are martes-written — they
 come from the registered template assets, and S-94 cross-checks the plan against them; the
 model never mints the template's focus or task.
 
 Every property is a registry-bound id, and a property or angle cannot appear twice.
-Errors are fixed codes, never values (MF-4).
+Errors are fixed codes, never values.
 """
 
 from __future__ import annotations

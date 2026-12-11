@@ -1,4 +1,4 @@
-"""S-62f round 2 (F-53v-03): the re-run judge reads the limbs' own numbers, for both models.
+"""S-62f: the re-run judge reads the limbs' own numbers, for both models.
 
 Planted re-run reports reproducing the auditor's disagreement set (S-53v-pt10 audit § 6): five
 reports the old judge passed because it trusted the report's summary flags and never required the
@@ -101,7 +101,7 @@ def test_the_two_readings_fail_together_on_a_named_limb() -> None:
 
 
 def test_a_one_model_report_fails_the_judge() -> None:
-    """The amendment's bars name both models; a report carrying one model's limbs holds nothing."""
+    """The re-run bars name both models; a report carrying one model's limbs holds nothing."""
     report = _report(models={MODEL_A: _limbs()})
     assert _harness(report) == ["missing_model_planted-model-b"]
     assert _verifier(report) == ["missing_model_planted-model-b"]

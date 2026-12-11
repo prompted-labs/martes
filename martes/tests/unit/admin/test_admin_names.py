@@ -1,4 +1,4 @@
-"""Temporary-tag names, run ids and the two copy constants (S-12a; A13; C2)."""
+"""Temporary-tag names, run ids and the two copy constants (S-12a)."""
 
 from __future__ import annotations
 

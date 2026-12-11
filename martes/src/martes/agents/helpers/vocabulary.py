@@ -1,4 +1,4 @@
-"""The helper query vocabulary (design:641; pack § 2b; plan S-94).
+"""The helper query vocabulary (design:641; pack § 2b).
 
 A helper query term is a vocabulary token: a registry name or synonym, an element symbol, one
 of the run's formulas, an angle keyword or a lexicon term. The model proposes terms; this

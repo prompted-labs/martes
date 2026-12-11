@@ -1,4 +1,4 @@
-"""C-23 alert evaluation (plan step S-49; G1 card DoD 8): every M1 row, offline.
+"""C-23 alert evaluation: every M1 row, offline.
 
 The traffic in these tests is the real counters the product increments (``martes.obs.counters``),
 turned into a run observation by ``observation_from_counters``, stored, evaluated and emitted
@@ -409,7 +409,7 @@ def test_aggregations_follow_the_s31_rows() -> None:
     assert results["spend_fraction"].observed == 0.2  # the latest run, not summed
 
 
-# --- DoD 8: a forced crossing of each M1 alert, offline --------------------------------------
+# --- a forced crossing of each M1 alert, offline --------------------------------------
 
 
 @pytest.mark.parametrize("rule_id", RULE_IDS)

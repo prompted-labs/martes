@@ -30,7 +30,7 @@ from martes.egress import (
 from martes.egress.transport import redirect_target
 from martes.state import Database
 
-# A test-constructed overlay in the shape CP-D0 section 1 rules (one host, https on 443, one
+# A test-constructed overlay in the shape the overlay rules allow (one host, https on 443, one
 # exact path, GET and POST, an address pinned when the overlay is built). The address is a
 # global literal standing in for a resolved public address (a pinned address must pass the
 # refused set); every request these tests send to the overlay is refused before connect.

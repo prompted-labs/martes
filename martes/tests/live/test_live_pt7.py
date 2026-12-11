@@ -1,4 +1,4 @@
-"""PT-7 (S-23): Oxigraph queries, second open, and the Qdrant key and payload filter (plan S-13).
+"""PT-7 (S-23): Oxigraph queries, second open, and the Qdrant key and payload filter.
 
 Off-daemon lane: no chat, embed or tag call, nothing aimed at port 11434. (a) and (b) are one
 engine process (``prog_pt7_oxigraph``) over an on-disk store in the engine's ``/tmp`` with synthetic

@@ -22,7 +22,7 @@ No HTTP, Pydantic, pydantic-ai or OpenAI instrumentation is ever called from her
 is imported only inside the functions that need it, after the environment checks, because it
 reads ``LOGFIRE_*`` variables when it is imported.
 
-``ExportFailureWatch`` (plan step S-49, F-38) is how a failing export becomes visible. The SDK
+``ExportFailureWatch`` is how a failing export becomes visible. The SDK
 never raises an export failure to the caller; it logs it (the OpenTelemetry exporter on
 ``opentelemetry.*``, Logfire's disk retryer on ``logfire``). When export is on, a handler on those
 two loggers recognises the SDK's own failure records by their fixed format strings and adds one

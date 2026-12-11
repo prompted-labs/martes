@@ -14,7 +14,7 @@ handle, no path and no byte parameter on :class:`ChatClient` to carry an image a
 **It holds the publication id, never the pass's.** ``publication_id`` is supplied at construction
 and is the only one the transcriber mints under; after the mint the pass is passed straight to
 ``chat`` and no attribute is read back off it. This is a security property, not tidiness: the
-transcriber cannot see what the pass carries, so it cannot leak it (SEC-R8-14, E6-a).
+transcriber cannot see what the pass carries, so it cannot leak it.
 
 **A refusal is not caught.** ``chat`` refuses a mismatched role/prompt, a forged or other-run pass
 or a reached spend cap with its own typed failure; the transcriber propagates it unchanged. A

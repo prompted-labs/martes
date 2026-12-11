@@ -1,4 +1,4 @@
-"""Judges of the N-3 falsifiers N3-1 to N3-6 (G2_security_consult.md § 1; plan S-13, S-15).
+"""Judges of the N-3 falsifiers N3-1 to N3-6 (S-13, S-15).
 
 Each judge is a pure function from what a leg or scan reported (recorded-shape data: a
 ``pt0_leg`` result's fields, a leg report, scan findings) to a ``CaseOutcome``. ``calls`` names
@@ -6,8 +6,8 @@ only evidence the real code path left behind: an ``egress_denied`` row the produ
 image archive that was saved and read, a C-01 start that ran, an overlay that was pinned. A judge
 given no such evidence cannot hold.
 
-``n3_statuses`` reads the N3 outcomes the current session recorded, for PT-0's crediting rule:
-the echo leg "is credited only after N3-1 to N3-6 pass".
+``n3_statuses`` reads the N3 outcomes the current session recorded, for PT-0's counting rule:
+the echo leg "counts only after N3-1 to N3-6 pass".
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ def limb_outcomes(limbs: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]
 
 
 def denial_row_failures(fields: Mapping[str, Any], prefix: str = "") -> list[str]:
-    """An ``egress_denied`` row carries host, zone and reason code only (SEC-R2-03)."""
+    """An ``egress_denied`` row carries host, zone and reason code only."""
     failures: list[str] = []
     if int(fields.get("new_rows", 0)) < 1:
         return [f"{prefix}egress_denied_row_missing"]
@@ -214,7 +214,7 @@ def n3_statuses(step_id: str, *, since: datetime, staging_root: Path) -> dict[st
     """The latest N3 outcome per case in the step's run records started at or after ``since``.
 
     A case outcome counts as ``holds`` only when its data says so and, where it ran on an image,
-    the result was credited (its image id equals the S-14p pin). A case with no record is
+    the result counted (its image id equals the S-14p pin). A case with no record is
     ``not_recorded``.
     """
     names = {c.lower(): c for c in N3_CASES}

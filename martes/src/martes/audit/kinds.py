@@ -8,10 +8,10 @@ file path or file content ("never a URL path, query value, header, body, file pa
 content", T-4). ``ts`` and ``run_id`` are the writer's envelope, not kind fields.
 
 ``PRODUCT_KINDS`` is the whole product registry: egress denial, model identity change and
-protected-key violation (M0, plan A4), at M1 the request refusal (category, rule ids and the
-keyed hash of the request; the key id is the row's own) and the run's configuration snapshot hash
-(plan S-41), and at M2 the helper query (manifest C3: one row per outbound helper call, the
-closed three-key set ``{provider, query_id, counts}``; plan S-94). Further kinds arrive with the
+protected-key violation (M0), at M1 the request refusal (category, rule ids and the
+keyed hash of the request; the key id is the row's own) and the run's configuration snapshot hash,
+and at M2 the helper query (manifest C3: one row per outbound helper call, the
+closed three-key set ``{provider, query_id, counts}``). Further kinds arrive with the
 milestone that emits them. A kind that is not in this registry is a test kind: the product writer
 refuses it, and ``verify_chain`` reports it by name.
 """
@@ -241,7 +241,7 @@ def _product_kinds() -> Mapping[str, KindSpec]:
             once_per_run=True,
             config_hash=StringField(r"[0-9a-f]{64}", max_length=64),
         ),
-        # The M2 helper-query row (manifest C3; G1 amendment 2 §3; plan S-94): the closed
+        # The M2 helper-query row (manifest C3): the closed
         # three-key set for one outbound helper call. The shape is the S-87 registry's
         # (obs/schema/m2_events.json audit_kinds.helper_query); no query term, URL, path,
         # header, body or provider-issued id is expressible here -- ``provider`` is the
@@ -252,7 +252,7 @@ def _product_kinds() -> Mapping[str, KindSpec]:
             query_id=StringField(r"[0-9a-f]{32}", max_length=32),
             counts=IntField(minimum=0),
         ),
-        # The M3 local-admission refusal (design C-09 step 7; F-40): the closed pair
+        # The M3 local-admission refusal (design C-09 step 7): the closed pair
         # ``(reason_code, byte_length)`` only. No path, no content and no title/abstract text is
         # expressible here, and ``byte_length`` is the one fact about the refused file the row may
         # hold. An admitted row writes no such row: only a refusal is audited.
@@ -261,7 +261,7 @@ def _product_kinds() -> Mapping[str, KindSpec]:
             reason_code=reason,
             byte_length=IntField(minimum=0),
         ),
-        # The M3 vocabulary-generation row (plan V7; round 3 §6.4): the publication and the
+        # The M3 vocabulary-generation row: the publication and the
         # number of terms its vocabulary document carries. Its HMAC ``row_hash`` is the run's
         # ``vocabulary_digest``; no label, definition or assertion text is expressible here.
         KindSpec.of(
@@ -269,7 +269,7 @@ def _product_kinds() -> Mapping[str, KindSpec]:
             publication_id=StringField(r"pub_[0-9a-f]{32}", max_length=36),
             term_count=IntField(minimum=0),
         ),
-        # The M3 mapping-log row (plan V10; round 2 §4.2; round 3 §6.5): one per appended
+        # The M3 mapping-log row: one per appended
         # ``martes.term_mapping/1`` entry, whose HMAC ``row_hash`` is ``mapping_digest``. The
         # fields are the entry's identifier-like facts only -- no label, definition, reviewer
         # note or paper text is expressible. ``target_ref`` is the canonical target token

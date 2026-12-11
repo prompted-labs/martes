@@ -1,4 +1,4 @@
-"""The inbox-job row (manifest C1, ``martes.inbox/2``; D-13 §10; plan S-96; amendment 12 §3;
+"""The inbox-job row (manifest C1, ``martes.inbox/2``; D-13 §10;
 S63: version 3, the document-origin columns).
 
 One row per **admitted** document — the C-09↔C-10 contract — at version 3. The state version moved

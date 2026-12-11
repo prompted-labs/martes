@@ -1,4 +1,4 @@
-"""The ``ingest --doi`` lane (plan S-97; D1, D2, F-42).
+"""The ``ingest --doi`` lane.
 
 The acquisition engine is the S-95 collaborator here: these tests drive the lane's own
 decisions — the terminal disposition it records, the exit code each refusal maps to, the row it
@@ -48,6 +48,8 @@ SHA = "a" * 64
 
 class FakeAcquisition:
     """The C-09 collaborator, scripted: one row or one typed refusal per call."""
+
+    openalex_usd = 0.0
 
     def __init__(self, *, row: AcquisitionRow | None = None, error: BaseException | None = None):
         self.row = row
@@ -199,15 +201,15 @@ def test_a_second_doi_is_not_accepted_by_the_lane(world: Any) -> None:
 
 
 def test_the_open_access_statuses_have_exactly_one_home() -> None:
-    # The admission lane and the egress gate must read one constant, not two copies that drift
-    # (plan amendment 12 §4): the name imported here is the very object contracts defines.
+    # The admission lane and the egress gate must read one constant, not two copies that drift:
+    # the name imported here is the very object contracts defines.
     assert OA_OPEN_STATUSES is PROVIDER_OPEN_STATUSES
     assert PROVIDER_OPEN_STATUSES == frozenset({"gold", "green", "hybrid", "bronze"})
 
 
 def test_the_doi_record_carries_the_inbox_rows_content_digest_as_tier_zero(world: Any) -> None:
     # The row's sha256 is the bytes martes fetched; the admission holds it as tier 0 so a
-    # byte-identical local copy can be admitted without a provider read (plan amendment 12 §2).
+    # byte-identical local copy can be admitted without a provider read.
     ensure_inbox_schema(world.database)
     start_run(
         world.database,
@@ -251,7 +253,7 @@ def test_the_doi_record_carries_the_inbox_rows_content_digest_as_tier_zero(world
     assert record.title_sha256 is None  # the row carries no provider digest; absence is honest
 
 
-# ---- the local admission's one inbox row (amendment 12 §3) -----------------------------------
+# ---- the local admission's one inbox row -----------------------------------
 
 
 def _start_run(world: Any, run_id: str = "run1") -> None:

@@ -1,4 +1,4 @@
-"""The non-fetching verify-and-resolve path (plan S29).
+"""The non-fetching verify-and-resolve path.
 
 Loopback only, and the point is the negative: a recording ``StubServer`` is bound at the DOI's
 advertised location host and would answer a PDF if the engine fetched one. ``verify_and_resolve``
@@ -77,6 +77,8 @@ class StubCrossref:
 
 
 class StubOpenAlex:
+    openalex_usd = 0.0
+
     def __init__(self, work: OpenAlexWork | None, calls: list[str]) -> None:
         self._work = work
         self.calls = calls
@@ -227,7 +229,7 @@ def test_an_unknown_doi_is_unverified_and_no_resolver_is_asked(
     assert "arxiv.pdf_links" not in calls
 
 
-def test_an_openalex_only_verification_carries_no_digests(
+def test_an_openalex_record_without_digests_carries_none(
     setup: tuple[Database, ContentStore, Any, list[str]],
 ) -> None:
     work = OpenAlexWork(
@@ -239,8 +241,30 @@ def test_an_openalex_only_verification_carries_no_digests(
 
     assert result.verified_by == "openalex"
     assert result.oa_status == "green"
-    # Only Crossref computes the canonical digests in this step; absence is honest, not assumed.
+    # Neither provider carried a digest; absence is honest, never invented.
     assert result.title_sha256 is None and result.abstract_sha256 is None
+
+
+def test_an_openalex_only_verification_carries_its_own_digests(
+    setup: tuple[Database, ContentStore, Any, list[str]],
+) -> None:
+    """Crossref absent: the OpenAlex record's canonical digests are used."""
+    work = OpenAlexWork(
+        record=DoiRecord(
+            doi=DOI,
+            verified_by="openalex",
+            oa_status="green",
+            title_sha256=canonical_digest(TITLE),
+            abstract_sha256=canonical_digest(ABSTRACT),
+        ),
+        location=None,
+    )
+    engine, _calls = _engine(setup, crossref=None, openalex=work)
+
+    result = asyncio.run(engine.verify_and_resolve(DOI))
+
+    assert result.title_sha256 == canonical_digest(TITLE)
+    assert result.abstract_sha256 == canonical_digest(ABSTRACT)
 
 
 def test_the_returned_facts_carry_digests_and_no_provider_text(

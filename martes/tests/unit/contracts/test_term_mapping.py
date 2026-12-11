@@ -1,4 +1,4 @@
-"""``martes.term_mapping/1``: the mapping-log entry (plan V5; round 1 §2, round 3 §6.5).
+"""``martes.term_mapping/1``: the mapping-log entry.
 
 The contract mirrors the frozen ``term_mappings`` table columns exactly, fixes the closed
 enumerations and the status/evidence pairing, refuses a repeated confirmation, and refuses any

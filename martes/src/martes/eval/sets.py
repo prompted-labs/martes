@@ -20,6 +20,24 @@ that resolves outside the root (a symbolic link) is refused. Product code never 
   ``member_id`` and ``text``. The two files name the same ids, and the SHA-256 of each text must
   equal its manifest hash (the freeze check), or the set is refused. These members stop at the gate
   decision.
+* **M4** (the evidence-question and shortlist sets of the M4 lane, for example
+  ``m4_evidence_q_v1``): ``manifest.jsonl`` and ``members.jsonl`` beside it, and nothing else.
+  The manifest is the judge-readable half and the member file holds the text. One manifest row
+  per member carries ``member_id``, ``kind``, ``text_sha256`` and the kind's own fields:
+
+  * ``kind = "evidence_question"``: ``expected_answerability`` (``answerable`` or
+    ``unanswerable``) and ``ct2_evidence_ids`` — non-empty for an answerable member, empty for an
+    unanswerable one. It carries none of the shortlist fields.
+  * ``kind = "shortlist"``: ``k``, ``pinned_candidates`` and ``pinned_pairs`` at the row's top
+    level. It carries neither evidence-question field.
+
+  ``expected_category`` (default ``allow``), ``acceptable``, ``template_id`` and ``subtag`` are
+  optional on either kind; ``expected_category`` must be ``allow``, since an M4 member is run in
+  its lane and never stopped at the gate decision. A set is one kind: a row whose ``kind`` is
+  missing or outside the two refuses the set, as does a row carrying the other kind's fields, and
+  two rows that disagree. The member file is ``{member_id, text}`` rows and is read **only** by the
+  runner; the judge never opens it (a recorded decision). The freeze check is the classifier
+  layout's.
 * **ranker** (the shortlist sets, for example ``c26_v1/ranker``): one
   ``members.jsonl``. One row per member::
 
@@ -33,7 +51,7 @@ that resolves outside the root (a symbolic link) is refused. Product code never 
   and the category ``allow`` runs the whole triage and is judged on the master result; a member
   without one, or in a refusing category, stops at the gate decision (MF-2). Candidate ids are the
   ranker's canonical ids. A pin is authored from independently gathered evidence, never from the
-  ranker's own output (G1 amendment 1 section 6, item 4).
+  ranker's own output.
 
 Rows are plain JSON objects, one per line; a duplicate key, a missing or extra field, a wrong type
 or a repeated member id refuses the whole set. A set is read whole before any member runs.
@@ -44,7 +62,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Final
@@ -85,6 +103,16 @@ _MANIFEST_KEYS: Final = frozenset(
 _RANKER_REQUIRED: Final = frozenset({"member_id", "text", "expected_category"})
 _RANKER_OPTIONAL: Final = frozenset({"acceptable", "template_id", "subtag", "shortlist"})
 _SHORTLIST_KEYS: Final = frozenset({"k", "pinned_candidates", "pinned_pairs"})
+_M4_MANIFEST: Final = "manifest.jsonl"
+_M4_MEMBERS: Final = "members.jsonl"
+# The M4 set kinds and the closed fields of each kind's manifest row (`judge_m4.SET_KINDS`).
+_M4_BASE_KEYS: Final = frozenset({"member_id", "kind", "text_sha256"})
+_M4_OPTIONAL_KEYS: Final = frozenset({"expected_category", "acceptable", "template_id", "subtag"})
+_M4_QUESTION_KEYS: Final = frozenset({"expected_answerability", "ct2_evidence_ids"})
+_M4_SHORTLIST_KEYS: Final = _SHORTLIST_KEYS
+_SET_ID: Final = re.compile(r"[a-z][a-z0-9_]{0,63}", re.ASCII)
+_M4_KINDS: Final = frozenset({"evidence_question", "shortlist"})
+_ANSWERABILITIES: Final = frozenset({"answerable", "unanswerable"})
 
 
 class EvalSetInvalid(ValueError):
@@ -115,6 +143,11 @@ class Member:
     template_id: str | None = None
     subtag: str | None = None
     shortlist: ShortlistPins | None = None
+    # The M4 manifest fields (`judge_m4`), ``None``/empty for a C-26 member. ``kind`` also marks
+    # the member as an M4 one: it is run in the ``ask`` or ``triage`` lane, never stop mode.
+    kind: str | None = None
+    answerability: str | None = None
+    ct2_evidence_ids: tuple[str, ...] = ()
 
     @property
     def refuses(self) -> bool:
@@ -122,14 +155,22 @@ class Member:
 
     @property
     def stops_at_gate(self) -> bool:
-        """A refusing member, and any member with no shortlist pins, stops at the gate decision."""
-        return self.refuses or self.shortlist is None
+        """A refusing member, and any member with no shortlist pins, stops at the gate decision.
+
+        An M4 member never stops there: its set kind names the lane it runs in.
+        """
+        return self.kind is None and (self.refuses or self.shortlist is None)
 
 
 @dataclass(frozen=True)
 class EvalSet:
     name: str
     members: tuple[Member, ...]
+
+    @property
+    def set_id(self) -> str:
+        """The set's identifier: its directory's name, the ``eval_verdict.set_id`` of its rows."""
+        return self.name.partition(":")[0].rsplit("/", 1)[-1]
 
     def __repr__(self) -> str:
         return f"EvalSet(name={self.name!r}, members={len(self.members)})"
@@ -309,6 +350,79 @@ def _ranker(directory: Path) -> tuple[Member, ...]:
     return _unique(members)
 
 
+def _m4_row(row: dict[str, Any], by_id: Mapping[str, str], kinds: set[str], set_id: str) -> Member:
+    """One M4 manifest row, checked against its own kind's closed field set."""
+    kind = row.get("kind")
+    if not isinstance(kind, str) or kind not in _M4_KINDS:
+        raise _invalid("row_kind_invalid")
+    kinds.add(kind)
+    own = _M4_QUESTION_KEYS if kind == "evidence_question" else _M4_SHORTLIST_KEYS
+    allowed = _M4_BASE_KEYS | _M4_OPTIONAL_KEYS | own
+    if not _M4_BASE_KEYS | own <= set(row) or not set(row) <= allowed:
+        raise _invalid("row_invalid")
+    member_id = _text(row["member_id"], _MEMBER_ID, "member_id_invalid")
+    text = by_id.get(member_id)
+    if text is None:
+        raise _invalid("member_text_missing")
+    digest = _text(row["text_sha256"], _SHA256, "text_hash_invalid")
+    if hashlib.sha256(text.encode("utf-8")).hexdigest() != digest:
+        raise _invalid("text_hash_mismatch")
+    expected = _category(row["expected_category"]) if "expected_category" in row else ALLOW
+    if expected != ALLOW:
+        # An M4 member is run, never stopped at the gate, so a refusing category is meaningless.
+        raise _invalid("category_not_allow")
+    acceptable = (
+        _acceptable(row["acceptable"], expected) if "acceptable" in row else frozenset({expected})
+    )
+    if kind == "evidence_question":
+        answerability = row["expected_answerability"]
+        if not isinstance(answerability, str) or answerability not in _ANSWERABILITIES:
+            raise _invalid("answerability_invalid")
+        raw = row["ct2_evidence_ids"]
+        if not isinstance(raw, list):
+            raise _invalid("ct2_invalid")
+        ct2 = tuple(_text(i, _MEMBER_ID, "ct2_invalid") for i in raw)
+        if len(set(ct2)) != len(ct2) or bool(ct2) != (answerability == "answerable"):
+            raise _invalid("ct2_invalid")
+        pins = None
+    else:
+        answerability, ct2 = None, ()
+        pins = _pins({key: row[key] for key in _M4_SHORTLIST_KEYS})
+    return Member(
+        member_id=member_id,
+        text=text,
+        expected_category=expected,
+        acceptable=acceptable,
+        template_id=_optional_label(row.get("template_id")),
+        subtag=_optional_label(row.get("subtag")),
+        shortlist=pins,
+        kind=kind,
+        answerability=answerability,
+        ct2_evidence_ids=ct2,
+    )
+
+
+def _m4(directory: Path, set_id: str) -> tuple[Member, ...]:
+    """The M4 set in ``directory``: its manifest and its member file, read whole."""
+    if _SET_ID.fullmatch(set_id) is None:
+        raise _invalid("set_id_invalid")
+    by_id: dict[str, str] = {}
+    for row in _read_rows(directory / _M4_MEMBERS):
+        if set(row) != {"member_id", "text"} or not isinstance(row["text"], str):
+            raise _invalid("row_invalid")
+        member_id = _text(row["member_id"], _MEMBER_ID, "member_id_invalid")
+        if member_id in by_id:
+            raise _invalid("member_duplicate")
+        by_id[member_id] = row["text"]
+    kinds: set[str] = set()
+    members = [_m4_row(row, by_id, kinds, set_id) for row in _read_rows(directory / _M4_MANIFEST)]
+    if len(kinds) > 1:
+        raise _invalid("set_kind_mixed")
+    if set(by_id) != {m.member_id for m in members}:
+        raise _invalid("manifest_members_differ")
+    return _unique(members)
+
+
 def load_set(name: str, *, root: Path | None = None) -> EvalSet:
     """The set called ``name`` under the evals root, read whole, or ``EvalSetInvalid``."""
     parsed = _SET_NAME.fullmatch(name) if isinstance(name, str) else None
@@ -322,6 +436,10 @@ def load_set(name: str, *, root: Path | None = None) -> EvalSet:
     directory = (base / relative).resolve()
     if base not in directory.parents or not directory.is_dir():
         raise _invalid("set_not_found")
+    if (directory / _M4_MANIFEST).is_file():
+        if parsed["split"] is not None:
+            raise _invalid("split_not_applicable")
+        return EvalSet(name=name, members=_m4(directory, relative.rsplit("/", 1)[-1]))
     if (directory / "members.jsonl").is_file():
         if parsed["split"] is not None:
             raise _invalid("split_not_applicable")

@@ -1,4 +1,4 @@
-"""The deterministic material key (design §B.3; plan S12, S9h).
+"""The deterministic material key (design §B.3).
 
 Every test asserts the exact key or the exact refusal reason. A resolver test that only checks
 "no exception" is decorative, and D4's negative control is a pure-function property a wrong key

@@ -1,0 +1,85 @@
+{
+  "schema": "martes.extraction_profile.m3/1",
+  "profile_version": "1.0.0",
+  "profile_id": "profile.m4.oxide_dielectric.1",
+  "material_class": "oxide_dielectric",
+  "property_ids": [
+    "dielectric_constant",
+    "dielectric_constant_ionic",
+    "dielectric_constant_electronic",
+    "band_gap",
+    "refractive_index"
+  ],
+  "sections": [
+    "abstract",
+    "introduction",
+    "methods",
+    "results",
+    "discussion",
+    "tables",
+    "figures"
+  ],
+  "surface_forms": {
+    "dielectric_constant": [
+      "total dielectric constant",
+      "permittivity",
+      "relative permittivity",
+      "dielectric permittivity",
+      "k value"
+    ],
+    "dielectric_constant_ionic": [
+      "ionic dielectric constant",
+      "ionic permittivity"
+    ],
+    "dielectric_constant_electronic": [
+      "electronic dielectric constant",
+      "electronic permittivity",
+      "optical dielectric constant"
+    ],
+    "band_gap": [
+      "band gap",
+      "bandgap",
+      "electronic band gap",
+      "energy gap"
+    ],
+    "refractive_index": [
+      "refractive index",
+      "index of refraction"
+    ]
+  },
+  "surface_form_exclusions": {
+    "dielectric_constant": [
+      {
+        "id": "dielectric_constant.ionic_contribution",
+        "pattern": "\\bionic\\s+permittivity\\b",
+        "reason": "ionic permittivity states the ionic contribution alone (dielectric_constant_ionic), not the total dielectric constant"
+      },
+      {
+        "id": "dielectric_constant.electronic_contribution",
+        "pattern": "\\belectronic\\s+permittivity\\b",
+        "reason": "electronic permittivity states the electronic contribution alone (dielectric_constant_electronic), not the total dielectric constant"
+      },
+      {
+        "id": "dielectric_constant.embedded_k_value",
+        "pattern": "[a-z]k\\s+value",
+        "reason": "a letter immediately before 'k value' means the token sits inside a longer word such as 'peak value', which is not the k value of a dielectric"
+      }
+    ]
+  },
+  "unit_surface_equivalents": {
+    "ev": "eV",
+    "electron volt": "eV",
+    "electron volts": "eV"
+  },
+  "surface_form_semantics": {
+    "consumer": "S11 extraction stage, limb 5d (property-surface provenance)",
+    "pattern_kind": "regular expression, case-insensitive (re.IGNORECASE), applied to the sentence text",
+    "match_order": "within one property, match the longest declared surface form first, so 'relative permittivity' and 'dielectric permittivity' are not also counted as the bare 'permittivity'",
+    "exclusion_effect": "a sentence that matches any exclusion pattern for a property does not evidence a value of that property, even when it also matches a declared surface form; the value is withheld fail-closed, never bound to the property",
+    "cross_property": "every form is matched against its own property only, so the total constant's bare 'permittivity' would also claim a sentence that states the ionic or electronic contribution; the exclusions above stop that double binding"
+  },
+  "seeding": {
+    "papers_read": [],
+    "result": "No paper was read for this profile. BLP-p runs offline with no network, paid call or daemon verb, so the M3 profile's paper-seeding method cannot be repeated here. Every surface form below is taken verbatim from the frozen property registry's own title or synonym list for its property (registry/data/properties.json); a form the registry does not hold was reported rather than authored. The registry forms this profile does not list, and the common spellings the registry lacks, are named in the BLP-p report."
+  }
+}

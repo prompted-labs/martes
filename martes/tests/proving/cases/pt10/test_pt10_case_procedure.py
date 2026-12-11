@@ -343,7 +343,7 @@ def test_each_rerun_limb_failure_is_named() -> None:
         smoke={"ok": False, "model_tag": PRIMARY_TAG},
     )
     outcome = judge_rerun_report("PT-10.rerun", report, expected=(PRIMARY_TAG,))
-    # The wrong canary members/fixture counts and the bad limbs are named too (F-53v-03).
+    # The wrong canary members/fixture counts and the bad limbs are named too.
     assert set(outcome.failures) == {
         "g_id_fail_autotrust-jev-35b",
         "g_id_unchanged_fail_autotrust-jev-35b",
@@ -367,7 +367,7 @@ def test_an_information_only_model_does_not_fail_the_case() -> None:
 
 
 def test_a_one_model_report_fails_the_rerun_case() -> None:
-    """F-53v-03, on the single leg (the post-freeze change record): the limbs name the expected
+    """On the single leg: the limbs name the expected
     model; a report missing that model's limbs held pre-fix because the judge iterated only the
     models the report carried. The missing-model limb keeps its strength -- the expected model
     is named whatever the report carries."""

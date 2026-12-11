@@ -1,4 +1,4 @@
-"""The S-08 write-up reference outputs against the real C-17 validator (plan S-46f).
+"""The S-08 write-up reference outputs against the real C-17 validator.
 
 ``test_shipped_tree_passes`` only checks that a reference cites evidence its fixture holds. A
 reference answer is the example of a good write-up, so each one must also pass the validator the

@@ -1,4 +1,4 @@
-"""Rendering a master result in a style and a format (design C-18; plan S-46; F-39).
+"""Rendering a master result in a style and a format (design C-18).
 
 Two styles (``pi``: the scientist's shortlist; ``audit``: the provenance view) in three formats
 (``html``, ``md``, ``terminal``), six templates over one ``View`` of one master result. Every
@@ -35,7 +35,9 @@ from jinja2 import FileSystemLoader, StrictUndefined, TemplateError
 from jinja2.sandbox import SandboxedEnvironment
 
 from martes.contracts.evidence import EvidenceRecord
+from martes.contracts.paper_evidence import PaperEvidence
 from martes.contracts.result import MasterResult
+from martes.contracts.result_v3 import MasterResultV3
 from martes.obs import span
 from martes.render.assemble import master_result_hash
 from martes.render.errors import RenderInvalid
@@ -52,6 +54,7 @@ __all__ = [
     "VERBOSITIES",
     "Raw",
     "RenderSettings",
+    "finalize_terminal_text",
     "render",
     "render_all",
 ]
@@ -110,12 +113,31 @@ def _finalize_md(value: Any) -> str:
     return _md_escape(str(value))
 
 
-def _strip_controls(text: str) -> str:
-    return "".join(c for c in text if c == "\n" or unicodedata.category(c) not in _STRIP)
+_ESCAPE_SEQUENCE: Final = re.compile(
+    r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)?"  # OSC ... BEL or ST (unterminated: to the end)
+    r"|\x1b\[[0-?]*[ -/]*[@-~]"  # CSI ... the one final byte
+    r"|\x1b[@-_]"  # a two-byte escape (for example ESC M)
+    r"|\x1b"  # a lone ESC
+)
+
+
+def finalize_terminal_text(text: str) -> str:
+    """``text`` safe for a terminal: every escape sequence and control character removed.
+
+    The escape sequences go first so a sequence is removed whole rather than leaving its
+    parameter bytes behind: ``ESC[2J`` would otherwise print ``[2J`` and an OSC-8 hyperlink
+    would print its URL. An OSC string (``ESC ] ... BEL`` or ``ESC ] ... ESC \\``), a CSI
+    sequence (``ESC [ ...``), a two-byte escape and a lone ``ESC`` are all matched. What remains
+    loses every character in a control, format, surrogate or private-use category (``_STRIP``)
+    except the newline. This is the one finalizer every paper-derived string the terminal prints
+    passes (``ask``, ``review show``).
+    """
+    escapes_removed = _ESCAPE_SEQUENCE.sub("", text)
+    return "".join(c for c in escapes_removed if c == "\n" or unicodedata.category(c) not in _STRIP)
 
 
 def _finalize_terminal(value: Any) -> str:
-    return "" if value is None else _strip_controls(str(value))
+    return "" if value is None else finalize_terminal_text(str(value))
 
 
 def _md_link(text: str, url: str | None) -> Raw:
@@ -130,7 +152,10 @@ def _md_link(text: str, url: str | None) -> Raw:
 def _wrap(text: str, indent: int = 0) -> str:
     pad = " " * indent
     return textwrap.fill(
-        _strip_controls(text), width=_TERMINAL_WIDTH, initial_indent=pad, subsequent_indent=pad
+        finalize_terminal_text(text),
+        width=_TERMINAL_WIDTH,
+        initial_indent=pad,
+        subsequent_indent=pad,
     )
 
 
@@ -159,17 +184,23 @@ def _environment(fmt: str) -> SandboxedEnvironment:
 
 
 def render(
-    result: MasterResult,
+    result: MasterResult | MasterResultV3,
     settings: RenderSettings,
     *,
-    evidence: Mapping[str, EvidenceRecord] | None = None,
+    evidence: Mapping[str, EvidenceRecord | PaperEvidence] | None = None,
+    retracted: frozenset[str],
 ) -> str:
     """``result`` in ``settings.style`` and ``settings.format``.
 
     ``evidence`` (the run's evidence set, ``id -> record``) supplies source links and retrieval
     facts for the ids the result cites; without it those ids are listed with no link.
+
+    ``retracted`` is the current retracted publication set (``retracted_publication_ids``). It
+    has **no default**, so every surface that renders a result must read that set from the
+    retraction table: a call without it is a ``TypeError`` the type checker reports (I-14). The
+    views flag each cited retracted publication from it (BLR).
     """
-    if not isinstance(result, MasterResult):
+    if not isinstance(result, (MasterResult, MasterResultV3)):
         raise RenderInvalid("result_invalid")
     if settings.style not in STYLES:
         raise RenderInvalid("style_unknown")
@@ -183,6 +214,7 @@ def render(
             master_hash=master_result_hash(result),
             terminology=settings.terminology,
             evidence=evidence,
+            retracted=retracted,
         )
         name = f"{settings.style}.{_EXTENSION[settings.format]}.j2"
         try:
@@ -193,12 +225,16 @@ def render(
 
 
 def render_all(
-    result: MasterResult,
+    result: MasterResult | MasterResultV3,
     settings: RenderSettings,
     *,
-    evidence: Mapping[str, EvidenceRecord] | None = None,
+    evidence: Mapping[str, EvidenceRecord | PaperEvidence] | None = None,
+    retracted: frozenset[str],
 ) -> dict[tuple[str, str], str]:
-    """All six style-by-format renders of one result, at ``settings``' verbosity and terminology."""
+    """All six style-by-format renders of one result, at ``settings``' verbosity and terminology.
+
+    ``retracted`` is required for the same reason it is on :func:`render` (I-14).
+    """
     return {
         (style, fmt): render(
             result,
@@ -209,6 +245,7 @@ def render_all(
                 terminology=settings.terminology,
             ),
             evidence=evidence,
+            retracted=retracted,
         )
         for style in STYLES
         for fmt in FORMATS

@@ -1,4 +1,4 @@
-"""PT-0: the canary sink scan, the milestone's first live call (DoD 1)."""
+"""PT-0: the canary sink scan, the milestone's first live call."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ def _iso(epoch: float) -> str:
 
 
 def _daemon_log_count(h: LiveHarness) -> int | None:
-    """CP-U3 (i), approved: a count only; ``None`` when the log cannot be read."""
+    """A count only; ``None`` when the log cannot be read."""
     try:
         observer = DaemonLogObserver(frozenset({CANARY_COUNT}))
         return observer.canary_count(h.session.canaries())
@@ -62,8 +62,8 @@ def test_pt0_canary_sink_scan(live_case: Authorisation, live_session_started: da
     otherwise the two canary legs are re-run. "Present" routes Q-H. "Live call" means a
     call by martes code, product or test, to the daemon or any external service (A1).
     PT-0's echo leg runs from the test-runner container, through the real C-04 transport
-    with the CP-D0 § 1 `ServiceOverlay` as its `policy=` input, on a canary-only
-    environment. It is credited only after N3-1 to N3-6 pass. The CP-D0 fallback, a
+    with the `ServiceOverlay` as its `policy=` input, on a canary-only
+    environment. It counts only after N3-1 to N3-6 pass. The fallback, a
     canary-keyed Materials Project call, is a change record for the operator and is never a
     silent swap.
 
@@ -88,7 +88,7 @@ def test_pt0_canary_sink_scan(live_case: Authorisation, live_session_started: da
 
     The daemon log and the daemon's onward cloud traffic carry the recorded dispositions of
     ``proving.sinks.enumerator.DISPOSITIONS``; the daemon-log canary count is observed after the
-    run (CP-U3 (i)) and recorded, never gated.
+    run and recorded, never gated.
     """
     with LiveHarness.open(SPEC, live_case) as h:
         n3 = n3_statuses(h.step_id, since=live_session_started, staging_root=STAGING_ROOT)

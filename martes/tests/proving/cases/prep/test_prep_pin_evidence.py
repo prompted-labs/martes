@@ -449,7 +449,7 @@ def test_a_row_whose_provider_the_map_never_names_fails_closed(tmp_path: Path) -
     assert "value_without_source_time_or_version" in outcome.failures
 
 
-# ------------------------------------------ provider availability (the change record § 1, F-6)
+# ------------------------------------------ provider availability (F-6)
 
 
 def _optional_source(
@@ -470,15 +470,15 @@ def _optional_source(
 
 
 def test_the_required_provider_is_the_products_own_constant() -> None:
-    """Amendment 4 § 1: the required provider is the product's ``MP_PROVIDER``, imported --
+    """The required provider is the product's ``MP_PROVIDER``, imported --
     never a case-layer copy a provider rename could desynchronise."""
     assert REQUIRED_PROVIDER == MP_PROVIDER == "materials_project"
 
 
 def test_the_required_provider_down_still_fails(tmp_path: Path) -> None:
     """(a) ``materials_project`` stays required: an entry of it that is not ok fails
-    ``source_unavailable_materials_project`` exactly as before the change record, whatever the
-    optional providers do."""
+    ``source_unavailable_materials_project`` exactly as before optional providers were
+    disclosed, whatever the optional providers do."""
     report = _report(tmp_path, RowFetcher(status="unavailable", version=None))
     for body in report["requests"].values():
         body["sources"].append(_optional_source("cod", "unavailable", "egress_timeout"))
@@ -488,7 +488,7 @@ def test_the_required_provider_down_still_fails(tmp_path: Path) -> None:
 
 
 def test_an_optional_provider_down_is_recorded_not_failed(tmp_path: Path) -> None:
-    """(b) the change record's disclosure shape: an optional provider (cod) not ok in both
+    """(b) the disclosure shape: an optional provider (cod) not ok in both
     requests fails nothing, and is named in the outcome's ``providers_unavailable`` measure
     with the per-request count -- the disclosure replaces the failure, and nothing is dropped
     (each request keeps its own ``sources`` entry for it)."""
@@ -537,7 +537,7 @@ def test_an_optional_provider_up_with_a_bad_row_still_fails(tmp_path: Path) -> N
     assert "value_without_source_time_or_version" in outcome.failures
 
 
-# --------------------------------------------- the one-off budget (the change record § 2, FU-M1-53)
+# --------------------------------------------- the one-off budget (FU-M1-53)
 
 
 def test_the_s56_budget_is_sized_from_the_measured_cadence() -> None:
@@ -554,7 +554,7 @@ def test_the_s56_budget_is_sized_from_the_measured_cadence() -> None:
     assert budget.seconds == len(specs) * S56_BUDGET_PER_REQUEST_S + S56_BUDGET_MARGIN_S
     assert budget.seconds > len(specs) * S56_MEASURED_MEAN_PER_REQUEST_S
     assert budget.seconds > 600.0
-    # the run record prints this string: the arithmetic and the measurement, legible on its
+    # the run's report prints this string: the arithmetic and the measurement, legible on its
     # own -- never ``launcher_default``
     assert budget.basis == "s56.1x7x180.0s+120.0s.from.measured.mean=121.0s"
 
@@ -588,8 +588,8 @@ def test_the_flow_budgets_the_engine_one_off_from_the_pinned_work() -> None:
 
 def test_the_harness_threads_the_budget_into_the_one_off() -> None:
     """The budget reaches ``_one_off`` -- and from there the launcher -- through both engine
-    flow functions (``run_engine``, ``run_program``), a parameter they did not expose before
-    the change record. A call without one passes ``None``: the compose default is unchanged."""
+    flow functions (``run_engine``, ``run_program``), a parameter they did not expose before.
+    A call without one passes ``None``: the compose default is unchanged."""
     budget = pin_evidence_budget(7)
     captured: dict[str, Any] = {}
 
@@ -645,7 +645,7 @@ def test_a_run_without_a_budget_still_reports_the_launcher_default() -> None:
     assert defaults["budget_basis"] == "launcher_default"
 
 
-# ------------------------------------------------- the plan-fetch census (S-56u, B4)
+# ------------------------------------------------- the plan-fetch census (S-56u)
 
 
 def test_every_pinned_request_plans_as_a_real_triage_query() -> None:
@@ -798,10 +798,10 @@ def test_no_other_name_is_shared_between_the_two_copies() -> None:
 
 
 def test_the_duplicated_constants_are_one_value_in_both_copies() -> None:
-    """AC-9 F-2: the counter set the two ``daemon_zone_total`` copies read must be one tuple.
+    """F-2: the counter set the two ``daemon_zone_total`` copies read must be one tuple.
     A divergence here would let the engine report 0 daemon contact while the product recorded
-    it -- the consult's R-1 failure mode. The full shared-constant set is asserted (the AC-9
-    re-check's F-2 tail): the run-start constants and the daemon port are one value in both
+    it -- the R-1 failure mode. The full shared-constant set is asserted:
+    the run-start constants and the daemon port are one value in both
     copies too, as are the pinned-fetch anchor table and the not-published version state
     (S-56u) -- the live fetch must record and judge by exactly the case's own values."""
     assert prog_pin_evidence.DAEMON_COUNTERS == pin_evidence_module.DAEMON_COUNTERS

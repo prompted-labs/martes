@@ -1,4 +1,4 @@
-"""The host side of the PT-3 / doctor real-key byte count (S28-02; S-13 handoff H-b).
+"""The host side of the PT-3 / doctor real-key byte count.
 
 The runner never holds the real key. It sends candidate bytes to the one place that does, an
 ``engine`` one-off launched with ``secrets_file`` (S-20, S-26), and gets back counts only.

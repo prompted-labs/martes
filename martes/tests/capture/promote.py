@@ -1,4 +1,4 @@
-"""Promotion: staged recording -> ``recordings/<step_id>/`` through the scrub check (C5; T-5).
+"""Promotion: staged recording -> ``recordings/<step_id>/`` through the scrub check (T-5).
 
 ``promote(staged)`` reads the staged file's bytes once, into memory, and refuses promotion
 (``PromotionRefused``, naming a variable or fixture id, never a value) unless all hold:
@@ -6,7 +6,7 @@
 * the bytes parse as ``martes.recording/1`` (``capture.recording.parse_recording``);
 * no credential value present in the environment occurs in them, in raw, JSON-escaped or
   percent-encoded form (``capture.scrub.credential_hits``): "the staged bytes are checked in
-  memory for every real credential value in the environment" (plan S-12b);
+  memory for every real credential value in the environment";
 * no ``persist_text: never`` fixture text or canary token occurs in them
   (``capture.scrub.never_fixture_hits``);
 * no request header outside the kept set survived, and no contact parameter is in a query;

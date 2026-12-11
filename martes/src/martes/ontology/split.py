@@ -5,11 +5,10 @@ A grounding-repair document can exceed the 240 s per-call observation budget: th
 repair), so the call is wall-bounded by its own output proxy ``T``. When ``T`` projects over budget
 the stage splits **one repair call** into ``N`` sequential sub-calls, each carrying the whole
 ``spine`` and the whole ``passages`` and only a contiguous slice of the previous list, then merges
-the sub-call replies deterministically in code (frozen plan §1.2-§1.4, §3).
+the sub-call replies deterministically in code.
 
-Everything here is pure. The wall model is pinned by the frozen plan (§3) and was confirmed by
-``interop`` before this module landed (``evidence/v14q/wall_model.md``, verdict CONFIRMED: measured
-prefill allowance 21 s, conservative decode anchor 302.7 tok/s, per-slice fit). The merge is a
+Everything here is pure. The wall model is pinned from measured evidence: prefill allowance 21 s,
+conservative decode anchor 302.7 tok/s, per-slice fit. The merge is a
 function of ``(slice index, sub-call reply)`` only, so reply delivery order cannot influence it.
 """
 
@@ -30,7 +29,7 @@ __all__ = [
     "subcall_count",
 ]
 
-# The frozen plan §3 pins every sizing input from measured evidence; none is chosen here.
+# Every sizing input is pinned from measured evidence; none is chosen here.
 _PREFILL_S: Final = 21.0
 _RATE: Final = 302.7
 _BUDGET_S: Final = 240.0
@@ -47,7 +46,7 @@ Cause = tuple[str, str, int | None]
 class MergeContractError(Exception):
     """A terms sub-call returned a short id outside its slice -- a contract-class refusal.
 
-    The merge never accepts an added or renumbered term (frozen plan §1.4). The stage turns this
+    The merge never accepts an added or renumbered term. The stage turns this
     into the existing ``vocabulary_contract_invalid`` refusal, which no cause list can repair.
     """
 
@@ -62,7 +61,7 @@ def subcall_count(
     margin: float = _MARGIN,
     cap: int = _CAP,
 ) -> int:
-    """The number of sequential sub-calls a repair document needs (frozen plan §3).
+    """The number of sequential sub-calls a repair document needs.
 
     ``previous_chars`` is the serialised length of the half's ``previous_reply`` list -- the list
     the model re-emits, so it is the output-token proxy ``T``
@@ -71,7 +70,7 @@ def subcall_count(
     ``(budget_s / margin - prefill_s) * rate`` and ``N = ceil(T / denominator)``.
 
     The exact (un-truncated) need is returned, never clamped: the caller stops before dispatch when
-    it exceeds ``cap`` (frozen plan §1.6), so hiding an over-cap need behind a clamp would defeat
+    it exceeds ``cap``, so hiding an over-cap need behind a clamp would defeat
     the stop. ``cap`` is the caller's dispatch ceiling, not a bound on the returned value.
     """
     tokens = previous_chars / chars_per_token
@@ -83,7 +82,7 @@ def subcall_count(
 def partition_by_chars(
     units_with_chars: Sequence[tuple[object, int]], count: int
 ) -> list[tuple[int, int]]:
-    """Cut contiguous reply-order ranges balanced by cumulative serialised chars (plan §1.4).
+    """Cut contiguous reply-order ranges balanced by cumulative serialised chars.
 
     The units are never reordered; the cut points are chosen so each slice is as close as possible
     to ``total / count`` serialised chars (unit sizes vary, so balancing by chars beats balancing
@@ -157,7 +156,7 @@ def merge_terms(
     slice_replies: Mapping[int, Sequence[ReplyTerm]],
     slice_previous_ids: Mapping[int, Sequence[str]],
 ) -> list[ReplyTerm]:
-    """Merge the terms sub-call replies in ascending slice order (frozen plan §1.4).
+    """Merge the terms sub-call replies in ascending slice order.
 
     Each slice's returned terms are ordered by the original position of their ``id`` in that slice's
     previous list, then concatenated in ascending slice order. A returned id outside the slice is a
@@ -180,7 +179,7 @@ def merge_terms(
 def merge_assertions(
     slice_replies: Mapping[int, Sequence[ReplyAssertion]],
 ) -> list[ReplyAssertion]:
-    """Merge the assertions sub-call replies in ascending slice order (frozen plan §1.4).
+    """Merge the assertions sub-call replies in ascending slice order.
 
     Concatenate the slices' returned assertions in their own order and keep the first occurrence of
     each ``(subject, term, object)`` tuple. The dedupe is needed only because a ``coverage`` cause

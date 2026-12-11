@@ -17,7 +17,7 @@ from martes.obs import secret_registry
 
 # Synthetic values: 32+ characters, not on the placeholder list. SYNTHETIC_AUDIT_KEY is audit key
 # material for tests (``AuditKey(SYNTHETIC_AUDIT_KEY)``, key-file contents); the engine no longer
-# reads it from the environment (``MARTES_AUDIT_KEY`` is retired, plan S-41).
+# reads it from the environment (``MARTES_AUDIT_KEY`` is retired).
 SYNTHETIC_AUDIT_KEY = "synthetic-audit-key-0123456789abcdef0123456789"
 SYNTHETIC_QDRANT_KEY = "synthetic-qdrant-key-0123456789abcdef012345678"
 SYNTHETIC_MP_KEY = "synthetic-mp-key-0123456789abcdef"

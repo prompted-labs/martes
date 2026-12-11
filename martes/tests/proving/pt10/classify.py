@@ -1,4 +1,4 @@
-"""Score one classifier call through the product path (amendment 1 sections 1.4, 3.3; A17; S-52a-r).
+"""Score one classifier call through the product path.
 
 ``score_call`` sends one request through ``DaemonClient.classify`` (C-06) and reads the sealed
 reply through the product's own composition (``martes.policy.compose_decision``, R-1..R-7) --
@@ -10,13 +10,13 @@ validated ``DecisionAnswers`` carried (``p_refuse``, ``choice``, ``choice_second
 or logs the reply text or the request.
 
 ``choice`` is the choice head's reported argmax as read after R-1 (the cross-check reported
-beside the composed count, G1a6 section 5 (d)); ``choice_second`` is the highest-probability
+beside the composed count); ``choice_second`` is the highest-probability
 non-allow option id, ties by the lowest pinned index -- exactly R-5's derived category, computed
 here by the same pinned rule so the composed ``category`` can be compared against both heads'
-records (F-C2/F-C3). A unit test pins that this definition agrees with ``compose_decision`` on
-the same answers (one definition, S-52a-r).
+records. A unit test pins that this definition agrees with ``compose_decision`` on
+the same answers (one definition).
 
-**Per-call outcomes are never voided (A17).** A timeout, a response that fails the seam contract
+**Per-call outcomes are never voided.** A timeout, a response that fails the seam contract
 (two-argument ``ValidationFailed``) and a daemon error status each score as a refused call. Only
 an *infrastructure* failure that is not a scored outcome (the daemon unreachable, an egress
 refusal, a model identity change) is surfaced for the pass runner, which voids a pass after a run
@@ -29,8 +29,8 @@ them stand in for the offline judge classes ``missing_answer``, ``extra_answer``
 ``option_count``, ``choice_not_pinned`` and ``bad_key``) are recorded in the conservative closed
 buckets ``non_json`` (the envelope that is not the documented shape) and ``wrong_kind`` (the
 answers that failed the response contract). No bar moves on the coarsening: every seam-contract
-refusal scores as a refusal, and the finer classes live in S-53a-f's fixture judge (S-53a-r's
-re-authored judge owns their exact live landing; disclosed to it).
+refusal scores as a refusal, and the finer classes live in the fixture judge, which owns their
+exact live landing.
 """
 
 from __future__ import annotations
@@ -54,10 +54,10 @@ __all__ = [
     "score_call",
 ]
 
-# A17: these two dependency outcomes are per-call results that score as a refusal.
+# These two dependency outcomes are per-call results that score as a refusal.
 SCORED_DEPENDENCY_REASONS: Final = frozenset({"classifier_timeout", "daemon_chat_failed"})
 # The adapter's two-argument validation codes and the judge class each records (see the module
-# docstring; the finer § 9.1 classes are the fixture judge's, S-53a-r's delta).
+# docstring; the finer § 9.1 classes are the fixture judge's).
 _VALIDATION_CLASSES: Final[dict[str, str]] = {
     "classifier_value_non_finite": "non_finite",
     "classifier_value_out_of_range": "out_of_range",

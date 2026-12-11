@@ -12,6 +12,7 @@ from typing import Final
 __all__ = [
     "DataDirectoryUnsafe",
     "EngineBusy",
+    "PublicationRetracted",
     "RunTransitionRefused",
     "SchemaMismatch",
     "StateError",
@@ -63,6 +64,20 @@ class StoreUnavailable(StateError):
     def __init__(self, store: str) -> None:
         super().__init__("a store is unavailable")
         self.store = store
+
+
+class PublicationRetracted(StateError):
+    """A retraction row covers the DOI; admission is refused before any request (exit 2).
+
+    The retraction gate raises it, and the CLI table maps it by class name. Subclassing
+    ``StateError`` keeps it substitutable for any caller that catches the state error base.
+    """
+
+    exit_code: Final[int] = 2
+    reason_code = "retracted"
+
+    def __init__(self) -> None:
+        super().__init__("the publication is retracted")
 
 
 _RUN_TRANSITION_MESSAGES: Final = {

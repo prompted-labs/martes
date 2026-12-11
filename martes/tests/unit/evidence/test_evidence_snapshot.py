@@ -1,4 +1,4 @@
-"""The evidence snapshot (plan S-43): hash of sorted pairs plus the registry version."""
+"""The evidence snapshot: hash of sorted pairs plus the registry version."""
 
 from __future__ import annotations
 

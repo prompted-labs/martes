@@ -1,4 +1,4 @@
-"""Fixtures for the C-09 acquire tests (plan S-95)."""
+"""Fixtures for the C-09 acquire tests."""
 
 from __future__ import annotations
 

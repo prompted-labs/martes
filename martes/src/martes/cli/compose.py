@@ -1,4 +1,4 @@
-"""The CLI's one composition point for the C-04 egress policy (plan S-14m integration).
+"""The CLI's one composition point for the C-04 egress policy.
 
 Every product egress transport the CLI builds takes its ``policy=`` from
 ``effective_egress_policy``: the package policy files (``egress.load_package_policy``) plus the
@@ -9,9 +9,9 @@ Which site additions C-04 applies:
 
 * ``egress.refused_addresses`` -- added to the refused address set (``egress.extend_policy``);
 * ``egress.blocklist`` -- added to the blocklist host set (``egress.extend_policy``); since
-  M2's ``web`` and ``acquire`` zones land (S-91, plan; ``zones.json`` flags ``blocklist`` for
+  M2's ``web`` and ``acquire`` zones land (S-91; ``zones.json`` flags ``blocklist`` for
   exactly those two), C-04 applies it, so the site's right to add blocklist hosts is finally
-  enforced, not only accepted (the M0 gap V14-07 named is closed);
+  enforced, not only accepted (the earlier M0 gap is closed);
 * ``role_class.remote_name_suffixes`` -- read by C-06 from the snapshot itself, not by C-04.
 
 Nothing is unapplied any more, so ``UNAPPLIED_AT_M0`` is empty; the ``site_unapplied_*`` fields

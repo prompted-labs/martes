@@ -1,7 +1,7 @@
-"""``martes.vocabulary_reply/1``: the ontology stage's typed generation reply (plan V6).
+"""``martes.vocabulary_reply/1``: the ontology stage's typed generation reply.
 
-The paper is untrusted input to the generation call; this closed typed reply is the boundary
-(round 1 §2, §11.2). The model names the paper's terms — classes, predicates, relations, units
+The paper is untrusted input to the generation call; this closed typed reply is the boundary.
+The model names the paper's terms — classes, predicates, relations, units
 and conditions — and the assertion triples that instantiate them, each grounded on a cited
 sentence. It never names a ``term_id``: code computes the global id from the kind, canonical
 label and surface forms, so a term is referenced inside the reply by a stage-local short id

@@ -10,7 +10,7 @@ Every model request an agent (or a harness child) makes through it:
    the run in progress, a ``RenderPass`` that C-02's render issuer minted for that run, or a
    ``DocumentPass`` that C-02's document issuer minted for that run under the ``ingestion`` model
    role (``martes.llm.gate``; no subclass) is bound in the call context (design T-4 check 6;
-   F-33's in-code limb). A pass presented in another run is refused here too, and only a
+   the in-code limb). A pass presented in another run is refused here too, and only a
    ``GatePass`` admits request-derived content;
 1b. is refused **in code**, before the provider is invoked, unless every element of it is bound
    to that pass's content, the bound prompt, this model's own earlier responses or pydantic-ai's
@@ -87,7 +87,7 @@ from martes.llm.gate import (
 from martes.llm.ledger import CallLedger, CallTimer, require_run
 from martes.llm.passes import StructuredInputPass
 from martes.llm.prompts import PromptTemplate, package_template
-from martes.llm.roles import RoleBinding
+from martes.llm.roles import PROMPT_PINNED_SETTINGS, RoleBinding
 from martes.obs import counter, get_logger
 from martes.obs.schema import OUTPUT_ATTEMPT_EVENT, output_attempt_level
 
@@ -247,11 +247,16 @@ class LedgeredModel(WrapperModel):
         self._pending_call: _AttemptMetrics | None = None
         # The reply-model rule binds to the configured tag (S-19 option B), whatever the inner
         # model.
+        # The prompt-scoped pins: a prompt whose document can be an entire
+        # long paper fixes its reasoning effort here, and nowhere a caller can reach.
+        self._prompt_pins = PROMPT_PINNED_SETTINGS.get(
+            (binding.role, shipped.prompt_id), MappingProxyType({})
+        )
         self._content = ContentBinding(
             prompt_text=shipped.text,
             contract=shipped.contract,
             tag=binding.tag,
-            pins=binding.pinned_settings,
+            pins={**binding.pinned_settings, **self._prompt_pins},
         )
 
     @property
@@ -341,7 +346,7 @@ class LedgeredModel(WrapperModel):
         return sent_messages, sent_settings, sent_params
 
     def _output_attempts(self, messages: list[ModelMessage], *, admitted: bool) -> None:
-        """One ``llm_output_attempt_failed`` line per rejected output (amendment 6 item 2(b)).
+        """One ``llm_output_attempt_failed`` line per rejected output.
 
         On the first check of a request only (never for a transient re-send), after the gate's
         decision: ``warning`` when the retry is admitted and sent, ``info`` when it is refused.
@@ -396,6 +401,20 @@ class LedgeredModel(WrapperModel):
         )
         raise refusal
 
+    def merged_settings(self, model_settings: ModelSettings | None) -> dict[str, Any]:
+        """The settings one request sends: role pins, the prompt's pins, then the caller's.
+
+        The role's pinned settings ride every request (FU-M0-24) and a prompt may pin more;
+        a caller's value for a pinned key wins the merge here so that the content
+        check sees it and refuses it, rather than being silently overridden.
+        """
+        return {
+            **self._binding.pinned_settings,
+            **self._prompt_pins,
+            **(model_settings or {}),
+            "max_retries": 0,
+        }
+
     async def request(
         self,
         messages: list[ModelMessage],
@@ -403,14 +422,7 @@ class LedgeredModel(WrapperModel):
         model_request_parameters: ModelRequestParameters,
     ) -> ModelResponse:
         run_id = require_run()
-        # The role's pinned settings ride every request (FU-M0-24); a caller's value for a pinned
-        # key wins the merge here so that the content check sees it and refuses it.
-        merged: dict[str, Any] = {
-            **self._binding.pinned_settings,
-            **(model_settings or {}),
-            "max_retries": 0,
-        }
-        settings = cast(ModelSettings, merged)
+        settings = cast(ModelSettings, self.merged_settings(model_settings))
         attempt = 0
         while True:
             # Checked at the start of every attempt, on exactly what this attempt sends (S28-15).

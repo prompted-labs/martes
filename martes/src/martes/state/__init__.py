@@ -1,10 +1,10 @@
-"""C-22/C-06 shared state (plan S-06a): the data directory, the SQLite database, the engine lock.
+"""C-22/C-06 shared state: the data directory, the SQLite database, the engine lock.
 
 * ``prepare_data_directory`` -- the data directory, mode 0700 (``martes.state.datadir``);
 * ``Database`` -- the SQLite metadata database in WAL mode (``martes.state.database``);
 * ``acquire_engine_lock`` -- the exclusive data-directory lock (``martes.state.lock``);
 * ``record_llm_call`` and friends -- the LLM-call ledger table (``martes.state.ledger``);
-* ``start_run`` and friends -- the run row (``martes.state.runs``; A16; v2 admits ``ingest``);
+* ``start_run`` and friends -- the run row (``martes.state.runs``; v2 admits ``ingest``);
 * ``ensure_evidence_schema`` and friends -- the evidence and snapshot tables
   (``martes.state.evidence_schema``; written only by ``martes.evidence``);
 * ``ensure_brief_schema`` and friends -- the brief rows (``martes.state.brief_schema``; S-96,
@@ -14,17 +14,17 @@
 * ``ensure_inbox_schema`` and friends -- the inbox-job rows (``martes.state.inbox_schema``;
   S-96, manifest C1, written by the acquisition arm);
 * ``ensure_publication_schema`` and friends -- the publication row, the cross-store commit point
-  (``martes.state.publication_schema``; plan S27, written by the wire pass);
+  (``martes.state.publication_schema``; written by the wire pass);
 * ``ensure_stage_schema`` and friends -- one terminal-state row per publication stage
-  (``martes.state.stage_schema``; plan S27, written by the wire pass);
+  (``martes.state.stage_schema``; written by the wire pass);
 * ``ensure_crop_schema`` and friends -- the captioned-figure crop rows
-  (``martes.state.crop_schema``; plan S09, written by the markdown stage);
+  (``martes.state.crop_schema``; written by the markdown stage);
 * ``ensure_review_schema`` and friends -- the review queue rows (``martes.state.review_schema``;
-  plan S11/S16, written by the extraction and claim stages);
+  written by the extraction and claim stages);
 * ``ensure_entity_merge_schema`` and friends -- the material identities and merge provenance
-  (``martes.state.entity_merge_schema``; plan S12, written by the resolve stage);
+  (``martes.state.entity_merge_schema``; written by the resolve stage);
 * ``ensure_stage_spend_schema`` and friends -- the per-call metered split
-  (``martes.state.stage_spend_schema``; plan S19, written by the wire pass).
+  (``martes.state.stage_spend_schema``; written by the wire pass).
 
 The callers pass the data directory in: reading configuration is C-01's job, not this package's.
 """
@@ -147,6 +147,7 @@ from martes.state.stage_schema import (
     STAGE_COLUMNS,
     STAGES_COMPONENT,
     STAGES_SCHEMA_VERSION,
+    clear_stages_for_publication,
     ensure_stage_schema,
     read_stage,
     read_stages_for_publication,
@@ -240,6 +241,7 @@ __all__ = [
     "VocabularyStats",
     "acquire_engine_lock",
     "append_term_mapping",
+    "clear_stages_for_publication",
     "ensure_brief_outcome_schema",
     "ensure_brief_schema",
     "ensure_crop_schema",

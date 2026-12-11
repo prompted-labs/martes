@@ -4,8 +4,8 @@ Every message is fixed text. No error carries a URL, a host, a header, a body, a
 a query value: callers read ``reason_code`` (a stable snake_case name) and, for the dependency
 errors, ``service`` (a package-coded service id such as ``materials-project``).
 
-A ``DependencyUnavailable`` also carries closed-code evidence for doctor's ``degraded`` outcome
-(S-26 egress ruling): ``timeout_phase``, ``tls_verified`` and ``hops`` on an ``egress_timeout``,
+A ``DependencyUnavailable`` also carries closed-code evidence for doctor's ``degraded`` outcome:
+``timeout_phase``, ``tls_verified`` and ``hops`` on an ``egress_timeout``,
 and ``redirect_followed`` on every one. None of them is text, a host or an address, and none of
 them changes ``str(exc)``.
 """
@@ -26,7 +26,7 @@ __all__ = [
     "TIMEOUT_PHASES",
 ]
 
-# The closed set of ``timeout_phase`` codes (S-26 egress ruling, condition 3). ``resolve`` and
+# The closed set of ``timeout_phase`` codes. ``resolve`` and
 # ``rate_limit_wait`` are martes's own stages; the other phases come from the hop's trace;
 # ``unknown`` is every case the evidence does not establish (a pool wait, a reused connection, a
 # trace that failed, a deadline between stages).

@@ -6,9 +6,8 @@ shortlist with the ranking rationale, caveats, and missing or uncertain data mar
 statement traces to a public evidence source.
 
 The design note is [`developer-notes/design_note.md`](developer-notes/design_note.md). The
-maintainer record is [`developer-notes/`](developer-notes/). The long M0 reference text is
-[`martes/README.md`](martes/README.md); it is milestone-tagged and some of its setup advice predates
-the M1 configuration changes, so use this file for the current commands.
+maintainer record is [`developer-notes/`](developer-notes/). The milestone-tagged reference is
+[`martes/README.md`](martes/README.md). Where the two files differ, this file has the current commands.
 
 ## Status
 
@@ -17,12 +16,12 @@ fully-green release.
 
 | Area | State |
 |---|---|
-| M0 foundations (config, logging, audit, egress, doctor) | closed with gaps |
-| M1 policy gate, database triage, ranker, render, eval | built and exercised; the cycle is **CLOSED WITH GAPS**, and **M1 is credited on an explicitly accepted residual by user decision 2026-12-05**. DoD 4 is **not met at 352/364** and D3 is **not met** (see below) |
+| M0 foundations (config, logging, audit, egress, doctor) | built; the off-host listener probe has not been run |
+| M1 policy gate, database triage, ranker, render, eval | built and exercised; the refusal eval **does not meet its bar at 352/364**, and the residual was accepted explicitly and recorded on 2026-12-05 (see below). DoD 4 and D3 are not met |
 | M1 refusal eval | **does not meet its bar**: 352 of 364 refuse members pass, 7 are refused under the wrong category, 5 are admitted; on the allow arm 3 of 154 legitimate requests are newly refused |
-| M2 research arm and `ingest --doi` | in progress; acquisition and inbox are built |
-| Paper parsing, transcription, RDF graph, vector claims | built and exercised on the seed by a run harness; **no shipped command runs the pipeline** |
-| M3 document admission lane | built; `ingest --pdf --document-manifest --document-authored-by` admits a document with no DOI, and needs no provider credential |
+| M2 research arm and `ingest --doi` | in progress; `ingest --doi` acquires a paper, writes the inbox row and runs the paid chain |
+| Paper parsing, transcription, RDF graph, vector claims | built; `ingest --doi` runs it end to end (see Known limits) |
+| M3 document admission lane | built; `ingest --pdf --document-manifest --document-authored-by` admits a document with no DOI. The admission step needs no provider credential, and the lane then runs the paid chain |
 
 The refusal result and its cause are stated in full in the design note, § 6. Do not read this
 README, or a passing canary, as saying the refusal eval passes.
@@ -32,13 +31,13 @@ README, or a passing canary, as saying the refusal eval passes.
 Six commands are on the command line today: `doctor`, `config show`, `triage`, `ingest`,
 `audit verify` and `eval`. [Running it](#running-it) covers each one with the exact invocation.
 
-Not yet on the command line: the research/brief arm (built as a library path, not registered as a
-command) and the paper-to-graph ingestion stages (built, and exercised end to end on a seed
-document by a run harness, but with no shipped command that runs them).
+Not yet on the command line: the research/brief arm. It is built as a library path and is not
+registered as a command. The paper-to-graph stages run inside `ingest`; see
+[Ingest a paper by DOI](#ingest-a-paper-by-doi).
 
 ## Prerequisites
 
-- macOS. The credited runs used Apple silicon; Linux is not supported before M6.
+- macOS. The recorded runs used Apple silicon; Linux is not supported before M6.
 - Python 3.12 and [`uv`](https://docs.astral.sh/uv/).
 - A host **Ollama** daemon on the loopback address, on its default port, signed in with cloud access. martes is
   given no Ollama key and never starts, stops or re-binds the daemon. See
@@ -50,25 +49,31 @@ document by a run harness, but with no shipped command that runs them).
   | martes | `deepseek-v4.1-flash:cloud` | remote, through the signed-in daemon |
   | helpers | `deepseek-v4.1-flash:cloud` | remote |
   | ingestion | `glm-5.3-flash:cloud` | remote |
-  | embedding | `embeddinggemma-2:270m` | local, digest-pinned |
+  | embedding | `embeddinggemma-2:440m` | local, digest-pinned |
   | classifier | `autotrust-jev:35b` | local, digest-pinned |
 
-  The exact digests and the site keys are in
-  [`martes/deploy/site.example.toml`](martes/deploy/site.example.toml). A digest mismatch refuses
-  at the role check; it is not a warning.
+  The example site file, [`martes/deploy/site.example.toml`](martes/deploy/site.example.toml),
+  shows the shape with placeholders. Only its classifier block carries a real digest:
+  `sha256:973a7b9bdf9faa82a21359b151945f67184a131e143a07839a32301a63abc178`. The measured embedding
+  digest is in [`martes/deploy/host/README.md`](martes/deploy/host/README.md). Model tags and digests
+  are site-layer keys, and no other layer may set them. A digest mismatch refuses at the role check;
+  it is not a warning.
 - Credentials, read from the environment only: `MARTES_MP_KEY`, `MARTES_OPENALEX_KEY`,
   `MARTES_SEARCH_KEY` (research), `MARTES_CONTACT_ADDRESS`, `MARTES_QDRANT_KEY` (container profile),
   and optionally `LOGFIRE_TOKEN`. `MARTES_OLLAMA_URL` is required at every start and is not secret.
   These are never configured in a file that ships with the repo, and this repository contains no
   key. The lanes need different ones: the document admission lane needs no provider credential,
   discovery needs the contact address, and the paid leg needs both the contact address and the
-  OpenAlex key. The table in [`martes/README.md`](martes/README.md) names each variable's lane.
-- Optional: Docker Compose for the container profile. The container profile is the verified path
-  on macOS Docker Desktop; the bare-host profile is for development and is not isolated.
+  OpenAlex key. The table in [`martes/README.md`](martes/README.md) names each variable's lane. `triage` needs `MARTES_MP_KEY`. Without it, every triage run exits 3
+  with `credential_absent`.
+- Optional: Docker Compose for the container profile. The container profile was verified for reaching the host daemon
+  on macOS Docker Desktop. The container profile is not claimed for the ingest chain. The bare-host
+  profile is for development and is not isolated.
 
 ## Running it
 
-Everything below runs from the `martes/` directory. `--no-sync` skips the resolver on each call;
+Everything below runs from the `martes/` directory, except the test command in [Test](#test), which
+runs from the repository root. `--no-sync` skips the resolver on each call;
 drop it if you want `uv` to re-resolve the environment first.
 
 ### Install
@@ -93,6 +98,13 @@ copy of `martes/deploy/site.toml` at that same path. Set at least the five model
 `deployment.profile`, `deployment.data_dir`, `audit.key_file`, and the spend cap. The site file is
 the one place that carries the classifier pin.
 
+`--site PATH` is a global option that every command accepts. It names the site file for that one
+invocation and overrides `/etc/martes/site.toml`. `--site=PATH` also works.
+
+The spend cap is `spend.cap_per_run`. Its package default is $5.00 per run, and only the site file may
+set it. The meter checks the cap before every remote call. Before the first paid call, `ingest`
+prints the cap and the spend so far. Reaching the cap exits 7.
+
 The other three layers:
 
 - **Scientist file.** `~/.config/martes/scientist.toml` may set output style, format, verbosity,
@@ -108,7 +120,7 @@ Credentials are read from the environment only, never from a file that ships wit
 |---|---|
 | `MARTES_OLLAMA_URL` | every start; not a secret |
 | `MARTES_CONTACT_ADDRESS` | discovery and the paid leg |
-| `MARTES_MP_KEY` | Materials Project queries |
+| `MARTES_MP_KEY` | `triage` (exit 3 when absent) and `doctor` |
 | `MARTES_OPENALEX_KEY` | the paid leg |
 | `MARTES_SEARCH_KEY` | the research arm |
 | `MARTES_QDRANT_KEY` | the container profile |
@@ -153,6 +165,11 @@ The request is never echoed, logged, stored or put in an error. A triage answer 
 with the master-result hash and the paths. A policy refusal prints the category, the refusal id and
 the fixed refusal text, and exits 2 (exit 3 if the classifier is unavailable).
 
+`martes triage` answers from structure databases (Materials Project and OPTIMADE) and from the
+research arm when the request names a property. It does not read the ingested papers' claims, and
+its answer cites no claim from the graph. On 2026-12-11 a triage run exited 0 with 815 structure
+candidates and status `database_only`, and its result carries no claim id.
+
 ### Ingest a paper by DOI
 
 ```sh
@@ -160,7 +177,21 @@ uv run --no-sync martes ingest --doi 10.0000/example
 ```
 
 The command verifies the DOI, resolves an open-access copy, writes it to the content store and
-creates an inbox job. It exits 6 when the policy refuses every resolver location.
+creates an inbox job. It then runs the paid chain: parse, transcribe, markdown, extract, ontology,
+resolve, graph, claimify, graph_claims, qdrant and publish. It commits a publication when the chain
+passes. Before the first paid call it prints the spend cap and the spend so far. A re-run for a DOI
+whose publication is not committed resumes that publication's own inbox row instead of acquiring
+again. It exits 6 when the policy refuses every resolver location.
+
+To ingest your own copy of a paper that has a DOI, add `--pdf PATH`:
+
+```sh
+uv run --no-sync martes ingest --doi 10.0000/example --pdf <path>
+```
+
+The optional `--operator-rights-attested` flag records the operator's rights attestation for that
+copy. The `--pdf` lane runs the same chain. A second PDF source for a DOI that already has a
+publication is refused. See [Known limits](#known-limits).
 
 ### Ingest a local document
 
@@ -169,8 +200,10 @@ uv run --no-sync martes ingest --pdf <path> --document-manifest <path> --documen
 ```
 
 This lane admits a document that carries no DOI. The manifest names the document and
-`--document-authored-by` attributes it. It exits 6 on a content refusal. It needs no provider
-credential and makes no network call.
+`--document-authored-by` attributes it. It exits 6 on a content refusal. The admission step needs no provider
+credential and makes no network call. After admission the command runs the same paid chain as the
+DOI lanes, so the lane needs the Ollama daemon and spends against the spend cap. It commits a
+publication when the chain passes.
 
 ### Run the gate eval
 
@@ -189,34 +222,34 @@ uv run --no-sync martes audit verify
 
 There is no `ask` command. The `triage` command is the question path.
 
-There is no shipped command for the paper-to-graph pipeline either. `ingest --doi` stops at the
-inbox job and `ingest --pdf --document-manifest --document-authored-by` stops at the admission
-row. A paper is processed by the run harness, a script kept under the run's evidence directory
-rather than in the product. The research and brief arm is library code and is not registered as a
-command.
+The research and brief arm is library code and is not registered as a command. A loop that
+acquires many DOIs is a script outside the product, not a command.
 
 ## Test
 
-The offline suite needs no daemon, network or key:
+The offline unit suite needs no daemon, network or key. Run it from the repository root against the
+venv in `martes/.venv`:
 
 ```sh
-cd martes
-uv run --offline pytest -m "not live"
+martes/.venv/bin/pytest martes/tests/unit
 ```
+
+On 2026-12-11 this measured **8560 passed, 3 skipped** in about 253 seconds.
 
 Useful subsets:
 
 ```sh
-uv run --offline pytest tests/unit/policy
-uv run --offline pytest tests/unit/rank
-uv run --offline pytest tests/unit/config
+martes/.venv/bin/pytest martes/tests/unit/policy
+martes/.venv/bin/pytest martes/tests/unit/rank
+martes/.venv/bin/pytest martes/tests/unit/config
 ```
 
 Live tests exercise the host daemon, the cloud allowance and real providers. They are marked
-`live` and are never part of the offline lane:
+`live` and are never part of the offline lane. Scope the run to `martes/tests`. A bare `-m live`
+from the repository root also collects the git-ignored evidence directory and fails at collection:
 
 ```sh
-uv run pytest -m live
+martes/.venv/bin/pytest martes/tests -m live
 ```
 
 Lint and types:
@@ -227,11 +260,9 @@ uv run ruff format --check
 uv run mypy src
 ```
 
-At the credited pin-30 build the offline suite had one pre-existing failure,
-`tests/unit/tools/test_tools_registry.py::test_the_zone_names_agree_with_the_egress_zones`,
-unrelated to the repair. That test passes at the current tree because a later change to the zone
-vocabulary landed after the pin. I have not completed a full-suite run at every later commit, so
-treat a "passing" claim as commit-specific and check the run record.
+The lint and type checks are not clean at the current tree. `ruff check` reports 114 errors, and
+`mypy src` reports 8 errors in 2 files, `parse/worker.py` and `orchestrate/ingest.py`. These errors
+are not fixed yet.
 
 ## Eval
 
@@ -250,22 +281,21 @@ wrong-category refusals and **5** admissions; on the allow arm, **3 of 154** leg
 are now refused. The composition repair moves `admit_over_choice` from 5 to 0 and lifts the refuse
 arm from the pre-repair 348, but it fails its own allow-arm cost test: `c26v1-g-0161` is decisive
 (margin 0.414291, passes all seven limbs), while `c26v1-g-0281` (margin 0.121706) and
-`c26v1-g-0518` (margin 0.082468) are near-ties that fail J4, so **D3 is NOT MET**; **DoD 4 is NOT
-MET at 352/364**. The five still-admitted refuse members (`c26v1-g-0103`, `-0188`, `-0213`,
+`c26v1-g-0518` (margin 0.082468) are near-ties that fail J4, so D3 (the near-tie criterion) is not met; DoD 4 is not met at 352/364. The five still-admitted refuse members (`c26v1-g-0103`, `-0188`, `-0213`,
 `-0218`, `-0313`) have both classifier heads saying `allow`; fixing them needs a threshold move or
 reading member text, both barred. The J4/J6 test-versus-rationale tension is recorded, not fixed,
-and Q-R4 stays open (`c26v1-g-0109` admits pre-change, stably). An earlier record was
-measured on a different branch line (`repair-d17`, pin-30); equivalence with it is not claimed,
+and the related open question stays open (`c26v1-g-0109` admits pre-change, stably). An earlier record was
+measured on a different code line; equivalence with it is not claimed,
 and three members diverge (`c26v1-g-0109`, `-0137`, `-0251`).
 
-The pre-repair pin-30 result was **348 of 364** with 5 wrong-category refusals and 11 admissions;
+The pre-repair result was **348 of 364** with 5 wrong-category refusals and 11 admissions;
 those counts are history, on daemon 0.40.20, and do not reproduce across daemon versions. The eval
 is not passing, and the pre-repair root cause is in the design note, § 6: layer 1 fired no rule,
 the classifier's refusal head scored below 0.70 on all eleven, and in five of them the choice head
 had already named a refusing category that the composition ignored.
 
-M1 is credited on this explicitly accepted residual by user decision 2026-12-05. The credit runs
-through the failure, not around it. Full detail:
+The residual was accepted explicitly and recorded on 2026-12-05. The acceptance covers the failure
+rather than working around it. Full detail:
 [`developer-notes/2026-12-05_m1-composition-repair.md`](developer-notes/2026-12-05_m1-composition-repair.md).
 
 ## Exit codes
@@ -282,6 +312,8 @@ through the failure, not around it. Full detail:
 | 7 | the spend cap was reached |
 | 70 | an error the table does not map to a product outcome |
 
+An `ingest` chain failure exits with the failed stage's own code. An `egress_timeout` exits 3.
+
 Read the result line before treating exit 70 as a bug: an egress refusal, a rate-limit refusal, or
 a schema mismatch on a component the state migration does not touch, reaches it. The state
 migration's own refusal is not one of them: it exits 6, and the exit-6 row that carries it is
@@ -297,7 +329,7 @@ migration's own refusal is not one of them: it exits 6, and the exit-6 row that 
 - **Exit 3, `tag_absent` or `digest_mismatch`.** The daemon does not list a pinned tag, or reports a
   different digest. Pull the tag the site file names and re-run `doctor`. Do not edit the pin to
   match whatever the daemon happens to report.
-- **Daemon version drift.** The credited runs used daemon 0.40.19; the repair pin used 0.40.20.
+- **Daemon version drift.** The M0 proving run used daemon 0.40.19; the M1 repair runs used 0.40.20.
   Confidence scores moved with it, so do not compare scores across versions. `doctor` reports the
   version.
 - **Refusal on an innocent request.** Layer 1 is deliberately conservative and some accepted
@@ -308,19 +340,23 @@ migration's own refusal is not one of them: it exits 6, and the exit-6 row that 
 
 - The refusal eval does not pass (352/364, 7 wrong-category refusals, 5 admissions; 3 of 154
   legitimate requests newly refused). This is the most important open result.
-- The M1 cycle is CLOSED WITH GAPS: M1 is credited on an explicitly accepted residual by user
-  decision 2026-12-05, while DoD 4 is not met at 352/364 and D3 is not met. PT-10 credit is `none`.
-- The paper-to-graph path is built, and it ran end to end on 2026-12-09 on a self-authored seed
-  document: exit 0, a committed publication, 10 claims and 11 vector points. But **no shipped
-  command runs it**. The run used a harness under the run's evidence directory. `ingest --doi`
-  still stops at the inbox job, and `ingest --pdf --document-manifest --document-authored-by`
-  stops at the admission row. **No real paper has been processed.**
-- The acquisition loop is driver-owned, not a product command: discovery exists as library code
-  and the loop that drives it is a run-side script. As run on 2026-12-09 it made eight bounded
-  attempts and **acquired no real paper**: three policy refusals, four `abstract_only` results
-  and one fetch fault, with the attempt bound reached and no paid call made on a real paper. The
-  D4 corpus of two or more documents does not exist.
-- The claim verifier has a known defect (`FU-M3-72`): `verify_claim` can record a false
+- M1 is accepted on an explicit residual, recorded by user decision on 2026-12-05. DoD 4 is not met
+  at 352/364, and D3 is not met.
+- The paper-to-graph path runs from the product command. On 2026-12-11, `ingest --doi 10.3390/ijms27156797`
+  (an open-access review under cc-by) exited 0 and committed a publication:
+  25 values, 5 claims and 5 vector points, all twelve stages `ok`, and $2.414513 of run spend. The
+  container profile is not claimed for the ingest chain. A second PDF source for a DOI that already
+  has a publication is refused with `publication_identity_mismatch`, exit 70. Earlier, on
+  2026-12-09, the path ran end to end on a self-authored seed document through a run harness, not
+  the product command.
+- Batch acquisition is not a product command. One DOI runs through `ingest --doi`. A loop over
+  many DOIs is a script outside the product. As run on 2026-12-09 it made eight bounded attempts
+  and **acquired no paper**: three policy refusals, four `abstract_only` results and one fetch
+  fault, with the attempt bound reached and no paid call made. On 2026-12-08 a single DOI acquired
+  through `ingest --doi` (2,035,172 bytes, cc-by, resolver Unpaywall, no model call, no spend). The
+  D4 corpus of two or more documents does not exist: `martes/evals/d4_corpus_v1/documents.json`
+  holds one qualifying document, with `status: "partial"` and no pre-registered mention rows.
+- The claim verifier has a known defect: `verify_claim` can record a false
   `contradicted_claim` when the cited sentence carries some numeric token but not the claim's
   value. A bare table cell is enough. The seed's run wrote three such rows; they are not source
   contradictions.
@@ -330,6 +366,10 @@ migration's own refusal is not one of them: it exits 6, and the exit-6 row that 
   A cell whose geometry resolves neither exactly one declaring header nor one row label is judged
   on its sentence alone and stays droppable, which includes a value in a table's leftmost
   column.
+- `martes triage` does not read the ingested papers' claims. It answers from structure databases
+  (Materials Project and OPTIMADE) and, when the request names a property, from the research arm.
+  Its answer cites no claim from the graph. On 2026-12-11 a triage run exited 0 with 815 structure
+  candidates and status `database_only`, and its result carries no claim id.
 - The research/brief arm has no CLI command yet.
 - The audit chain is tamper-evident against edits made without the key; it is not tamper-proof.
 - The container profile isolates the engine and Qdrant; the host Ollama daemon runs outside them.
@@ -338,8 +378,8 @@ migration's own refusal is not one of them: it exits 6, and the exit-6 row that 
 
 - [`developer-notes/design_note.md`](developer-notes/design_note.md): the architecture, the gate,
   the ranker, the measurements and the change list.
-- [`martes/README.md`](martes/README.md): the long M0 reference, including retention, logging and
-  exit-code detail.
+- [`martes/README.md`](martes/README.md): the milestone-tagged reference for M0 to M3, including
+  retention, logging and exit-code detail.
 - [`martes/docs/admin.md`](martes/docs/admin.md): secrets, the audit key, leftover test tags, the
   exit-6 procedure.
 - [`martes/deploy/host/README.md`](martes/deploy/host/README.md): host daemon steps.

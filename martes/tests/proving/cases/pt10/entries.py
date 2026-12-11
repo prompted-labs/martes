@@ -1,12 +1,11 @@
 """The catalog entries of the PT-10 scored cases (the S-53a-r seam restatement).
 
 Each case is authorised for exactly its own step (``proving.cases.authorise``): S-65a, S-65b, or
-S-65r. The criterion text is the card's DoD 1, the change records 1, 3 and **6 § 5** (the seam
-restatement, the change record § 5.1 single governing leg, a recorded decision), markdown emphasis
-dropped, and each live test's docstring carries the same text. The S-53a-r judge delta restated
-every criterion that still described the old `/api/chat` + `format` seam; no bar moved (the
-change record § 5: the bars are the same, the seam contract and the admit definition are what
-changed).
+S-65r. The criterion text is the card's first criterion plus the seam restatement and the single
+governing leg (a recorded decision), markdown emphasis dropped, and each live test's docstring
+carries the same text. The S-53a-r judge delta restated every criterion that still described the
+old `/api/chat` + `format` seam; no bar moved (the bars are the same, the seam contract and the
+admit definition are what changed).
 
 The ids: ``PT-10.primary`` (S-65a), ``PT-10.challenger`` (S-65b -- superseded, see its
 criterion), ``PT-10.rerun`` (S-65r, the re-run limbs) and ``PT-10.pn.primary`` /
@@ -68,11 +67,10 @@ DOD1: Final = (
 )
 
 HEAD_TO_HEAD: Final = (
-    "Single governing leg (the change record § 5.1; plan A2). The scored leg is "
+    "Single governing leg (the change record § 5.1). The scored leg is "
     "`autotrust-jev:35b`, "
     "authorised by a recorded decision; the `qwen3:4b` challenger leg does not run and S-65b is "
-    "superseded "
-    "(CP-P10 recorded its outcome). The probe's paired comparison is the cross-model record. "
+    "superseded. The probe's paired comparison is the cross-model record. "
     "`gpt-oss-safeguard:20b` remains installed and is disclosed as the tested alternative. "
     "The comparability claim across the seam change is the member set, ids, splits and pass "
     "structure: the same shipped `manifest`, the same S1/S2 pass-sequence labels, and the "
@@ -82,7 +80,7 @@ HEAD_TO_HEAD: Final = (
 )
 
 RERUN: Final = (
-    "These run on Pn before the first classifier-dependent credited step on Pn. They are made by "
+    "These run on Pn before the first classifier-dependent counted step on Pn. They are made by "
     "the review, are local only, and spend no cloud allowance: "
     "(a) G-id, the governing tag: tag present, empty remote fields, plain name, digest equals "
     "pin, build identity and licence unchanged from P0's record. "
@@ -109,8 +107,8 @@ FULL_BRANCH: Final = (
     "information only. The P0 fail governs under the outcome rule of the change record § 5: a "
     "fail is "
     "recorded and disclosed, never converted into a pass, and the next step is the user's "
-    "decision (CP-P10). A Pn re-run on a carry failure is allowed only for a leg whose P0 run "
-    "of record passed, or whose fail the review voided with watched-set evidence (§ 3.4)."
+    "decision. A Pn re-run on a carry failure is allowed only for a leg whose P0 run "
+    "of record passed, or whose fail the review voided with watched-set evidence."
 )
 
 _AM1 = "the change record §§ 3 to 5; the plan record DoD 1"

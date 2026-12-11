@@ -1,5 +1,5 @@
 """``martes.inbox/2``: the one inbox job row per **admitted** DOI — the C-09↔C-10 contract
-(manifest C1; D-13 §10; plan S-88; plan amendment 12 §3). Martes builds and writes it; no model
+(manifest C1). Martes builds and writes it; no model
 ever returns one.
 
 The whitelist is closed (``extra="forbid"`` on every model here): never a query string or
@@ -7,7 +7,7 @@ fragment, a request/response header, a file path, provider result text, or the d
 Unpaywall ``evidence``/``updated`` members — the location URL carries no query or fragment
 by shape, and a dropped query is recorded as ``location_query_stripped: true``. The
 ``licence`` is a string or an explicit null; a null is a captured fact, never a missing
-record (D1).
+record.
 
 ``digest_source`` scopes the row's whole block of acquisition fields: ``'oa_location'`` means
 ``sha256``/``byte_length`` are the bytes fetched from ``oa_location_url``; ``'operator_local'``

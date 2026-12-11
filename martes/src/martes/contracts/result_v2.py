@@ -7,8 +7,8 @@ disposition record — exactly one ``{doi, state}`` entry per nominated (or, for
 run, requested) DOI, ``state`` one of the five-member terminal set — and ``gaps[]`` carries
 the two gap kinds with counts and no DOI identifiers, so every DOI is counted exactly once,
 here and nowhere else. ``status`` states whether every nomination reached a state
-(``complete``) or not (``incomplete``). ``spend_used`` breaks spend into the billed units
-(D5): cloud helper tokens, search requests, OpenAlex credits and the total — no free
+(``complete``) or not (``incomplete``). ``spend_used`` breaks spend into the billed units:
+cloud helper tokens, search requests, OpenAlex credits and the total — no free
 credit is ever netted.
 
 Not an LLM contract: it is in ``RECORD_CONTRACTS``, and no model ever returns it.
@@ -30,7 +30,7 @@ from .result import ResultCandidate, SourceRef, Versions
 
 CONTRACT_ID: Final = "martes.result/2"
 
-# D2's five-member terminal set; the two gap kinds inside it (manifest C5).
+# The five-member terminal set; the two gap kinds inside it (manifest C5).
 GAP_KINDS: Final = ("search_provider_unavailable", "acquire_refused_by_policy")
 
 TerminalState = Literal[
@@ -81,7 +81,7 @@ class GapCount(ContractModel):
 
 
 class SpendUsed(ContractModel):
-    """Spend by billed unit (D5): cloud helper model calls, search requests, OpenAlex
+    """Spend by billed unit: cloud helper model calls, search requests, OpenAlex
     credits, and the run total."""
 
     cloud_helpers_usd: _Usd
@@ -117,7 +117,7 @@ class Coverage(ContractModel):
 
 
 class AcquisitionRow(ContractModel):
-    """One requested DOI's acquisition result for an ``ingest`` run; D1's verification
+    """One requested DOI's acquisition result for an ``ingest`` run; the verification
     (a), resolution (b), CAS record (c) and inbox job (d) are reported here."""
 
     doi: Doi

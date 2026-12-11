@@ -1,4 +1,4 @@
-"""F-48 limbs (a)-(i): the offline/loopback robots and fetch-pacing suite (plan S-98v).
+"""F-48 limbs (a)-(i): the offline/loopback robots and fetch-pacing suite (S-98v).
 
 Every limb drives **real product code** against ``FixtureSite`` and reads the outcome from the
 fixture's own request log (and, for the refusal limbs, the product's own ``egress_denied``
@@ -96,7 +96,7 @@ HOSTS: Final = {
 """One fixture host per limb (and per limb-(i) scenario), so a limb's request count is its own."""
 
 REDIRECTOR_HOST: Final = "redirector.f07.martes-test"
-"""The security ruling 1(a) redirector's name (the same constant the F-07 leg uses)."""
+"""The controlled-redirector limb's redirector name (the same constant the F-07 leg uses)."""
 
 CERT_HOSTS: Final = tuple(HOSTS.values()) + ("arxiv.org", REDIRECTOR_HOST)
 
@@ -476,6 +476,8 @@ class _Crossref:
 
 
 class _OpenAlex:
+    openalex_usd = 0.0
+
     def __init__(self, location: OaLocation) -> None:
         self._location = location
 
@@ -611,7 +613,7 @@ async def f07_limbs(env: Env) -> dict[str, Any]:
     """The two F-07 M2 limbs the zones make testable (blocklisted redirect; non-resolver URL).
 
     This is the evidence the re-armed ``judge_f07`` requires. It lives here because the F-07
-    leg/driver files are outside S-98v's declared outputs; the record states the wiring gap.
+    leg/driver files are outside this suite's scope.
     """
     origin, blocked = HOSTS["f07_origin"], HOSTS["f07_blocked"]
     policy = dataclasses.replace(load_package_policy(), blocked_hosts=(blocked,))
@@ -683,7 +685,7 @@ async def f07_limbs(env: Env) -> dict[str, Any]:
 
 
 async def f07_controlled_redirect(env: Env) -> dict[str, Any]:
-    """Security ruling 1(a)'s controlled-redirector limb, admissible over the loopback seam.
+    """The controlled-redirector limb, admissible over the loopback seam.
 
     The container leg pins the redirector to ``127.0.0.1``, which the product's own rule
     refuses (``pinned_address_refused``), so that limb is ``not_run`` there. Here the redirector

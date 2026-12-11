@@ -1,6 +1,6 @@
-"""``GatePass``: type, issuer, run binding and C-06's admission of it (S-40; DoD 2, DoD 4).
+"""``GatePass``: type, issuer, run binding and C-06's admission of it (S-40).
 
-* **Type level (DoD 2).** A ``GatePass`` cannot be constructed outside the issuer: direct
+* **Type level.** A ``GatePass`` cannot be constructed outside the issuer: direct
   construction, a wrong mint, a subclass, a copy, a pickle and an instance built around
   ``__init__`` are each refused, and C-06 admits only a pass the issuer minted for the run in
   progress. A ``RequestDerived`` payload reaches a remote role under no other pass.

@@ -1,4 +1,4 @@
-"""The mapping log's effective view and its activation rule (round 1 §2/§4; round 2 §4.1).
+"""The mapping log's effective view and its activation rule.
 
 The log is append-only, so several entries may name one ``source_term_id``. The **effective view**
 is computed per term: a later ``refused`` entry revokes the term (design §6.5), while an inert

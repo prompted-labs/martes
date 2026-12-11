@@ -14,6 +14,7 @@ from importlib.resources import files
 from pathlib import Path
 
 import pytest
+from pyoxigraph import Literal, Variable
 
 from martes.graph.errors import TemplateRefused
 from martes.graph.store import GraphStore, load_template
@@ -30,8 +31,18 @@ TEMPLATE_IDS = (
     "publication_graphs",
     "paper_vocabulary_of_publication",
     "paper_term_triples",
+    "m4.values_by_property",
+    "m4.claims_by_property",
+    "m4.claim_by_id",
 )
-SINGLE_GRAPH_IDS = tuple(name for name in TEMPLATE_IDS if name != "publication_graphs")
+# The cross-graph templates read every publication graph and take no publication id.
+CROSS_GRAPH_IDS = (
+    "publication_graphs",
+    "m4.values_by_property",
+    "m4.claims_by_property",
+    "m4.claim_by_id",
+)
+SINGLE_GRAPH_IDS = tuple(name for name in TEMPLATE_IDS if name not in CROSS_GRAPH_IDS)
 
 
 def _manifest() -> dict[str, object]:
@@ -62,7 +73,8 @@ def test_every_shipped_template_matches_its_pinned_digest() -> None:
 def test_every_shipped_template_loads_with_its_derived_class() -> None:
     for template_id in SINGLE_GRAPH_IDS:
         assert load_template(template_id).single_graph is True, template_id
-    assert load_template("publication_graphs").single_graph is False
+    for template_id in CROSS_GRAPH_IDS:
+        assert load_template(template_id).single_graph is False, template_id
 
 
 def test_every_shipped_template_parses_and_runs_against_an_empty_store(tmp_path: Path) -> None:
@@ -72,6 +84,12 @@ def test_every_shipped_template_parses_and_runs_against_an_empty_store(tmp_path:
         # ``triple_count`` is an aggregate: an empty graph still yields its one row, ``0``.
         assert len(rows) == (1 if template_id == "triple_count" else 0), template_id
     assert store.query_template("publication_graphs") == []
+    for template_id, variable, text in (
+        ("m4.values_by_property", "property_id", "band_gap"),
+        ("m4.claims_by_property", "property_id", "band_gap"),
+        ("m4.claim_by_id", "claim_id", "clm_" + "0" * 32),
+    ):
+        assert store.query_template(template_id, {Variable(variable): Literal(text)}) == []
 
 
 def test_a_single_graph_template_projects_the_variables_a_caller_may_bind() -> None:
@@ -90,6 +108,19 @@ def test_a_single_graph_template_projects_the_variables_a_caller_may_bind() -> N
     ):
         projection = load_template(template_id).text.split("WHERE", 1)[0]
         assert variable in projection, (template_id, variable)
+
+
+def test_a_cross_graph_m4_template_projects_its_graph_and_the_variable_a_caller_binds() -> None:
+    for template_id, variable in (
+        ("m4.values_by_property", "?property_id"),
+        ("m4.claims_by_property", "?property_id"),
+        ("m4.claim_by_id", "?claim_id"),
+    ):
+        text = load_template(template_id).text
+        projection = text.split("WHERE", 1)[0]
+        assert "?g" in projection and variable in projection, (template_id, variable)
+        # A caller's value is a substitution, never text: the query holds no literal id.
+        assert "clm_" not in text and "band_gap" not in text, template_id
 
 
 def test_no_shipped_update_template_names_a_publication_iri() -> None:

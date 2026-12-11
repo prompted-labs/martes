@@ -1,4 +1,4 @@
-"""The fd-level filter: ``python -m martes.obs.fdfilter -- <command> [args...]`` (SEC-R4-04 (a)).
+"""The fd-level filter: ``python -m martes.obs.fdfilter -- <command> [args...]``.
 
 A container entrypoint runs its command under this filter. The command's fd 1 and fd 2 are
 pipes the filter reads; a line survives, on the same stream, only if the schema package's

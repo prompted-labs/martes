@@ -3,14 +3,17 @@
 One row per ``triage``, ``ask`` or ``ingest`` run. It holds **at most** these fields and nothing
 else: ``run_id``, ``started_at`` and ``finished_at``, ``mode``, the request's **byte length**, the
 request's **keyed hash with its key id**, the validated ``QuerySpec``, the ``status`` and the
-``exit_code``, plus the ``daemon_bind_check`` result (NQ-5: a closed enum that
+``exit_code``, plus the ``daemon_bind_check`` result (a closed enum that
 never holds an address). It has **no column that can hold request text**: the only text column,
-``query_spec``, is the canonical JSON of a ``QuerySpec``, which has no free-text field, and the
-write path validates it as one before it is stored.
+``query_spec``, is the canonical JSON of a ``QuerySpec`` (``/1``) or of its ``/2`` superset,
+neither of which has a free-text field, and the write path validates it as one before it is
+stored. The reader parses ``QuerySpecV2`` because a ``/2`` document is what ``set_query_spec``
+now receives and ``/1`` documents must keep reading: the base class forbids the two extra
+fields, so parsing with it would refuse a document this module itself wrote (FU-M4-14).
 
 **Version 2 (manifest C6).** ``mode`` gains ``ingest``; every column, trigger and check is
 otherwise unchanged. There is **no migration path**: ``apply_schema`` refuses a data directory
-recorded at version 1 with ``SchemaMismatch`` (exit 6 upstream) — the refusal is the disclosure,
+recorded at version 1 with ``SchemaMismatch`` (exit 70) — the refusal is the disclosure,
 not an inconvenience, and M2's live units use fresh M2 data dirs. No other component's version
 moves.
 
@@ -39,7 +42,7 @@ from typing import Final, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from martes.contracts.query_spec import QuerySpec
+from martes.contracts.query_spec import QuerySpec, QuerySpecV2
 from martes.obs.records import format_ts
 from martes.state.database import Database
 from martes.state.errors import RunTransitionRefused
@@ -94,7 +97,7 @@ _FINAL_EXIT_CODES: Final = {
     "refused": (2,),
     "failed": (3, 4, 5, 6, 7, 8),
 }
-# NQ-5 and NQ-6: the container profile cannot see host listeners, so the engine records that it
+# The container profile cannot see host listeners, so the engine records that it
 # did not observe the bind; the label is attestation-grade, operator-run and point-in-time.
 BIND_CHECK_VALUES: Final = (
     "loopback_only",
@@ -184,7 +187,7 @@ class RunRow(BaseModel):
     request_byte_length: int = Field(ge=0)
     request_keyed_hash: str = Field(pattern=_SHA256)
     key_id: str = Field(pattern=_KEY_ID)
-    query_spec: QuerySpec | None = None
+    query_spec: QuerySpecV2 | None = None
     daemon_bind_check: BindCheck | None = None
     status: RunStatus
     exit_code: int | None = Field(default=None, ge=0, le=8)
@@ -256,7 +259,10 @@ def _set_once(database: Database, run_id: str, column: str, value: str) -> None:
 
 
 def set_query_spec(database: Database, run_id: str, spec: QuerySpec) -> None:
-    """Record the interpreted ``QuerySpec`` (once) as canonical JSON of the validated model."""
+    """Record the interpreted spec (once) as canonical JSON of the validated model.
+
+    The annotation stays ``QuerySpec`` so a ``/1`` writer still passes; ``QuerySpecV2`` is a
+    subclass and is stored as itself, which is why the reader must parse the superset."""
     if not isinstance(spec, QuerySpec):
         raise TypeError("the run row keeps a QuerySpec only")
     _set_once(database, run_id, "query_spec", spec.model_dump_json())
@@ -300,7 +306,7 @@ def finish_run(
 
 
 def read_run(database: Database, run_id: str) -> RunRow | None:
-    """The run row, validated on the way out (including its ``QuerySpec``), or ``None``."""
+    """The run row, validated on the way out (including its ``QuerySpecV2``), or ``None``."""
     _check_run_id(run_id)
     rows = database.query(_SELECT, (run_id,))
     if not rows:
@@ -326,7 +332,7 @@ def read_run(database: Database, run_id: str) -> RunRow | None:
         request_byte_length=length,
         request_keyed_hash=keyed_hash,
         key_id=key_id,
-        query_spec=None if spec_json is None else QuerySpec.from_untrusted_json(spec_json),
+        query_spec=None if spec_json is None else QuerySpecV2.from_untrusted_json(spec_json),
         daemon_bind_check=bind,
         status=status,
         exit_code=exit_code,

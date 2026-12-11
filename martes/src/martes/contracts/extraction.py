@@ -1,6 +1,6 @@
 """``martes.extraction/2``: the values one paper yields under a profile (design §B.4.1).
 
-Promoted from the ``/0`` draft; ``/2`` adds the typed measurement conditions Ruling 2 fixes. Each
+Promoted from the ``/0`` draft; ``/2`` adds the typed measurement conditions. Each
 value locates its source the way the Qdrant payload does (page, section, sentence hash, origin)
 **and** names the span that resolves the sentence, so the provenance chain runs claim -> sentence
 -> span -> page -> markdown -> PDF -> DOI. A value also carries its material mention,

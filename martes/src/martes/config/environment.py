@@ -8,8 +8,7 @@ static half of check 2:
   ``MARTES_OLLAMA_LOCAL_URL``, and every ``LOGFIRE_*`` except ``LOGFIRE_TOKEN`` and
   ``LOGFIRE_API_KEY``. The ``LOGFIRE_*`` rule is the C-23 telemetry policy's
   ``environment.refused_at_startup`` row, referenced by key. ``OTEL_*`` is refused too: the
-  telemetry SDK reads it and C-23 refuses it at configure (a conservative reading,
-  recorded in the run record).
+  telemetry SDK reads it and C-23 refuses it at configure (a conservative reading).
 * **Cleared before telemetry configuration, never read:** ``LOGFIRE_API_KEY``.
 * **The endpoint** ``MARTES_OLLAMA_URL`` is required and not secret. Its static shape is checked
   here (``http``; a literal loopback host or ``localhost`` on the bare host;

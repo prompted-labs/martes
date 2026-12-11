@@ -323,7 +323,7 @@ def test_the_occurrences_and_stats_and_audit_row_are_written(world: World) -> No
         "publication_id": PUBLICATION_ID,
         "term_count": 4,
     }
-    # The design's export (round 3 §6.4): the audit row's HMAC row hash is the vocabulary digest.
+    # The design's export: the audit row's HMAC row hash is the vocabulary digest.
     assert outcome.vocabulary_digest == audit_row.row_hash
 
 

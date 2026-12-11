@@ -1,4 +1,4 @@
-"""The M2 research-loop repair harness: the real S-97 path, offline (R3; ruling §3).
+"""The M2 research-loop repair harness: the real S-97 path, offline.
 
 Every function here runs code, never a live service. The run path is ``run_research`` itself;
 the S-94 tools, the brief acceptance check and the state schema are the shipped ones. Only the
@@ -9,8 +9,7 @@ there is one fake daemon rather than two that drift.
 
 **What a green result does not prove.** It proves the code path. It cannot prove that a live
 provider follows the angle rule, that the five historical children died for the attributed
-reasons, or that an acquired paper came from this loop's nomination. Those stay attestation-grade
-(ruling §3 "Stays attestation-grade").
+reasons, or that an acquired paper came from this loop's nomination. Those stay attestation-grade.
 """
 
 from __future__ import annotations
@@ -182,6 +181,8 @@ class _FakeScholarly:
 
 
 class _FakeAcquisition:
+    openalex_usd = 0.0
+
     def __init__(self) -> None:
         self.calls: list[str] = []
 

@@ -1,6 +1,6 @@
-"""The live proving and control cases (plan S-13): collection rules and the authorisation gate.
+"""The live proving and control cases: collection rules and the authorisation gate.
 
-Every test module here is a case the verifier runs in S-15 to S-26. Two layers keep them from
+Every test module here is a case run live, in steps S-15 to S-26. Two layers keep them from
 running anywhere else:
 
 1. **Markers.** Every case carries ``live``; the temporary-tag cases also carry

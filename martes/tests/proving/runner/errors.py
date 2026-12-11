@@ -1,4 +1,4 @@
-"""The proving runner's refusal type (plan S-12b)."""
+"""The proving runner's refusal type."""
 
 from __future__ import annotations
 

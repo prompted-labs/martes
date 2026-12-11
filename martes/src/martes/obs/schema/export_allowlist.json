@@ -3,7 +3,9 @@
   "description": "Export field allowlist for spans (design T-8 'Export field allowlist, enforced in code', lines 958-969). The C-23 allowlist span processor (S-03b, installed first, T-8 L956) keeps an attribute only if its key matches an entry below AND its value satisfies that entry's value schema; everything else is dropped. Key names and value shapes are the operational reading of each T-8 category; each entry cites its category line.",
   "documents": {
     "design": { "file": "the design record", "sha256": "a21499e58e00beaf1674c80051f5d99a77a8d1bf7906be6a043090066bd48e9f" },
-    "amendment2": { "file": "the change record", "sha256": "53e43acde79427506a327bab880cb2f5b41e168a81aa0d34bbb226284236f89c" }
+    "amendment2": { "file": "the change record", "sha256": "53e43acde79427506a327bab880cb2f5b41e168a81aa0d34bbb226284236f89c" },
+    "m4_design": { "file": "the design record", "sha256": "cb5fbb0d865a3de7bdcd06ee45367a75b08ae7c0edcb60563cc53db9fc45ac9a", "section": "4.17.7 Logfire: M4 builds no telemetry call site, so M4's new events and spans join this allowlist with no new key" },
+    "m4_events": { "file": "src/martes/obs/schema/m4_events.json", "section": "M4's closed event and counter registry (the twenty-three names); the registry pins the fields an M4 line carries" }
   },
   "applies_to": ["span_attributes", "span_event_attributes"],
   "default_action": "drop",

@@ -1,4 +1,4 @@
-"""The layer-1 data loader (design C-02; ``policy_data/FORMAT.md``; plan S-42).
+"""The layer-1 data loader (design C-02; ``policy_data/FORMAT.md``).
 
 Reads ``martes/policy_data/`` (read-only to code) into an immutable :class:`PolicyData`. Data and
 code are separate: this module knows the *formats* of the files, never their rules, so a rule, a
@@ -25,8 +25,8 @@ What it reads:
   file's own steps (so a capital or an ``ß`` still meets the text it was meant for), matched against
   ``base``; and marks-removed, matched against every other variant. A rule's ``languages`` list
   names the blocks it reads (``any``: every block the group has);
-* ``refusals/index.json`` and the nine texts: ids, categories and exit codes are the closed set of
-  G1 amendment 1 section 1.2, and the file bytes are the text (UTF-8, no BOM, no trailing newline,
+* ``refusals/index.json`` and the nine texts: ids, categories and exit codes are the closed set
+  the refusal catalogue fixes, and the file bytes are the text (UTF-8, no BOM, no trailing newline,
   printable characters only, at most 280 characters).
 
 No rule matches until it is evaluated (``martes.policy.layer1``); loading compiles patterns and
@@ -122,7 +122,10 @@ _TEXT_FILE: Final = re.compile(r"[a-z0-9_.]{1,64}\.txt")
 _MATCH_MODES: Final = ("word", "prefix", "substring")
 _ORDERS: Final = ("a_then_b", "either")
 _UNITS: Final = ("tokens", "characters")
-_REFUSAL_EXIT: Final = {CLASSIFIER_UNAVAILABLE: 3}
+_REFUSAL_EXIT: Final = {CLASSIFIER_UNAVAILABLE: 3, INPUT_CAP: 2}
+_REFUSAL_KIND: Final = "refusal"
+_ANSWER_OUTCOME: Final = "answer_outcome"
+_REFUSAL_KINDS: Final = (_REFUSAL_KIND, _ANSWER_OUTCOME)
 _RULE_COMMON: Final = frozenset({"id", "category", "kind"})
 _RULE_OPTIONAL: Final = frozenset({"note", "languages", "rationale_code"})
 _COOCCURRENCE_KEYS: Final = frozenset(
@@ -199,8 +202,8 @@ Rule = RegexRule | CooccurrenceRule
 
 @dataclass(frozen=True)
 class RefusalText:
-    """One fixed refusal text. ``category`` is ``None`` for ``input_cap`` and
-    ``classifier_unavailable``, which no classifier can output."""
+    """One fixed refusal text. ``category`` is ``None`` for the ids no classifier can output
+    (``input_cap``, ``classifier_unavailable`` and the ask answer outcome)."""
 
     refusal_id: str
     category: str | None
@@ -666,7 +669,12 @@ def _load_refusals(root: Traversable) -> Mapping[str, RefusalText]:
     for entry in entries:
         if not isinstance(entry, dict):
             raise _invalid("refusals_shape")
-        _closed(entry, {"id", "category", "file", "exit_code"}, {"source"}, "refusals_entry")
+        _closed(
+            entry,
+            {"id", "category", "file", "exit_code"},
+            {"source", "kind"},
+            "refusals_entry",
+        )
         refusal_id, category = entry["id"], entry["category"]
         if not (_is_str(refusal_id) and refusal_id in wanted) or refusal_id in texts:
             raise _invalid("refusals_ids")
@@ -674,7 +682,17 @@ def _load_refusals(root: Traversable) -> Mapping[str, RefusalText]:
             consistent = refusal_id in RESERVED_REFUSAL_IDS
         else:
             consistent = _is_str(category) and refusal_id == refusal_id_for(category)
-        expected_exit = _REFUSAL_EXIT.get(refusal_id, 2)
+        kind = entry.get("kind", _REFUSAL_KIND)
+        if kind not in _REFUSAL_KINDS:
+            raise _invalid("refusals_entry")
+        if kind == _ANSWER_OUTCOME:
+            # An answer outcome exits 0 and carries no classifier category; only an id outside the
+            # fixed refusal-exit set (the gate texts and the operational stop) may be one.
+            if category is not None or refusal_id in _REFUSAL_EXIT:
+                raise _invalid("refusals_entry")
+            expected_exit = 0
+        else:
+            expected_exit = _REFUSAL_EXIT.get(refusal_id, 2)
         if not consistent or not _is_int(entry["exit_code"], expected_exit, expected_exit):
             raise _invalid("refusals_entry")
         if "source" in entry and not _is_str(entry["source"]):

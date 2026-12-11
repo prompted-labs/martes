@@ -12,7 +12,7 @@ persisted ``martes.parse/1`` ``title_sha256``/``abstract_sha256`` keep their own
 markdown the parser already emits, so no persisted parse field changes meaning.
 
 ``normalise_doi`` (``orchestrate/ingest.py``) is a different canonicaliser -- a DOI's shape --
-and is deliberately not folded into this module; that duplicate is FU-M4-02 (plan S30).
+and is deliberately not folded into this module; that duplicate is FU-M4-02.
 """
 
 from __future__ import annotations

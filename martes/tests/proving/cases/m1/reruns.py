@@ -1,9 +1,9 @@
-"""The S-67 and S-68 re-run cases (plan S-53b; DoD 0 (b), (c)).
+"""The S-67 and S-68 re-run cases.
 
 ``S-67.pt3`` is the M1 PT-3 re-run: the M0 leg set is reused unchanged and the judge reads the
 provider statuses alone (ok, optional-unavailable, failed; OQMD re-observed; Unpaywall never
 called). ``S-68.pt1b`` is the PT-1 (b) predicate: for each of ``QuerySpec`` and ``WriteUp``,
-compare the prompt-registry sha256 and the contract schema hash with the M0-credited versions,
+compare the prompt-registry sha256 and the contract schema hash with the M0 versions,
 read from the committed prior source (``cases/m1/pins.py``, provenance in its docstring); no leg
 differing means "stands as credited at M0" and no rerun, and **either** leg differing means the
 20-call bar runs here (the M0 ``run_pt1_b`` machinery, unchanged). Fail-closed **per leg**: a
@@ -78,7 +78,7 @@ def _prior_leg(source: Any, short: str, leg: str) -> str:
 
 
 def prior_hashes() -> dict[str, dict[str, str]]:
-    """The M0-credited prior per contract, read from the committed source (``cases/m1/pins.py``).
+    """The M0 prior per contract, read from the committed source (``cases/m1/pins.py``).
 
     Each leg is read from its named field (``prompt_sha256`` / ``contract_sha256``, both under
     the shipped instrument's convention, labelled in the pins module). A missing or malformed
@@ -99,9 +99,9 @@ def m1_predicate(priors: Mapping[str, Any] | None = None) -> dict[str, dict[str,
     """The predicate table: both hash pairs per contract, with ``changed`` set.
 
     Per contract the output carries ``prompt_sha256_m0`` / ``prompt_sha256_head`` and
-    ``contract_sha256_m0`` / ``contract_sha256_head`` (the M0-credited prior and the current
+    ``contract_sha256_m0`` / ``contract_sha256_head`` (the M0 prior and the current
     value, both under the shipped convention) and ``changed``: true when **either** leg differs
-    from its M0-credited prior. A missing, unreadable or malformed prior source -- or a
+    from its M0 prior. A missing, unreadable or malformed prior source -- or a
     missing/malformed prior for either leg of a contract -- makes that leg count as changed,
     hence that contract changed (fail-closed; a malformed prior can never yield
     ``changed = False``). ``priors`` overrides the committed source (a test seam); the
@@ -132,7 +132,7 @@ def judge_pt1b_m1(
     predicate: Mapping[str, Mapping[str, Any]],
     rerun: CaseOutcome | None,
 ) -> CaseOutcome:
-    """S-68: unchanged contracts stand as credited at M0 (both hash pairs recorded); a changed
+    """S-68: unchanged contracts stand unchanged from M0 (both hash pairs recorded); a changed
     contract runs the M0 bar (>= 19/20 valid within the retry limit, mean retries <= 1.0) and
     that outcome must pass."""
     failures: list[str] = []

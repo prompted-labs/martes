@@ -63,6 +63,9 @@ from martes.ontology.stage import (
     collect_ontology_causes,
     ontology_repair_document,
 )
+from martes.ontology.stage import (
+    ONTOLOGY_LITERAL_SUBCODES as SUBCODE_CODES,
+)
 from martes.orchestrate.failure import exit_for_reason, status_for_exit
 from martes.orchestrate.spend import SpendMeter, package_price_table
 from martes.parse.worker import sentence_hash, span_id
@@ -420,7 +423,7 @@ def test_generation_is_the_two_assets_and_the_document_is_stored_once(world: Wor
     assert (row.stage, row.state) == ("ontology", "ok")
     assert chat.prompt_ids == [ONTOLOGY_TERMS_PROMPT_ID, ONTOLOGY_ASSERTIONS_PROMPT_ID]
     assert chat.calls[0][0] == "ingestion" and chat.calls[1][0] == "ingestion"
-    # Provenance names the terms asset (the hashed content's producer), per the ruling's condition.
+    # Provenance names the terms asset (the hashed content's producer).
     provenance = sink.latest.vocabulary.provenance
     assert (provenance.prompt_id, provenance.prompt_version) == (
         ONTOLOGY_TERMS_PROMPT_ID,
@@ -884,11 +887,15 @@ def test_assertions_repair_document_carries_the_terms_and_the_cited_sentence(wor
 
 
 def test_every_assertion_literal_detail_selects_passages(world: World) -> None:
-    """The literal-mismatch class is handed ``passages`` on both of its closed details (V14p)."""
-    literals = [
+    """The literal-mismatch class is handed ``passages`` on every code it can record (V14p/V14v)."""
+    literals = sorted(
         detail for detail in ONTOLOGY_REFUSAL_DETAILS if detail.startswith("assertion_literal_")
-    ]
-    assert sorted(literals) == ["assertion_literal_unmatched", "assertion_literal_whitespace_only"]
+    )
+    # The family is widened, never bypassed: the two original codes plus every relation sub-code.
+    assert set(literals) == SUBCODE_CODES | {
+        "assertion_literal_unmatched",
+        "assertion_literal_whitespace_only",
+    }
     for detail in literals:
         document = json.loads(
             ontology_repair_document(
@@ -907,6 +914,48 @@ def test_every_assertion_literal_detail_selects_passages(world: World) -> None:
             for sentence in passage["sentences"]
         }
         assert texts == {CAPACITY, VOLTAGE}
+
+
+def test_every_literal_sub_code_normalises_to_the_document_code(world: World) -> None:
+    """A relation sub-code is a trace value only: the document carries the original code (V14v)."""
+    previous = _merged(assertions=_assertions_literal_failure())
+    for sub_code in sorted(SUBCODE_CODES):
+        document = json.loads(
+            ontology_repair_document(
+                half="assertions",
+                publication_id=PUBLICATION_ID,
+                values=_asserted(world),
+                crops=_crops(world),
+                sentences=_sentences(world),
+                previous_reply=previous,
+                causes=(("assertions", sub_code, 4),),
+            )
+        )
+        assert document["repair"]["failing"][0]["detail"] == "assertion_literal_unmatched"
+        assert "passages" in document["repair"]
+
+
+def test_a_literal_rejection_document_is_byte_identical(world: World) -> None:
+    """A sub-code cause yields the exact earlier document bytes, by assertion."""
+    previous = _merged(assertions=_assertions_literal_failure())
+
+    def document(detail: str) -> str:
+        return ontology_repair_document(
+            half="assertions",
+            publication_id=PUBLICATION_ID,
+            values=_asserted(world),
+            crops=_crops(world),
+            sentences=_sentences(world),
+            previous_reply=previous,
+            causes=(("assertions", detail, 4),),
+        )
+
+    baseline = document("assertion_literal_unmatched")
+    for sub_code in sorted(SUBCODE_CODES):
+        assert document(sub_code) == baseline
+    # The whitespace-only code is not a sub-code; it passes through unchanged.
+    whitespace = json.loads(document("assertion_literal_whitespace_only"))
+    assert whitespace["repair"]["failing"][0]["detail"] == "assertion_literal_whitespace_only"
 
 
 def test_an_assertions_evidence_repair_document_has_no_passages(world: World) -> None:
@@ -1110,7 +1159,7 @@ def test_failure_list_is_sorted_and_deterministic(world: World) -> None:
 
     first = causes()
     second = causes()
-    assert first == second == (("assertions", "assertion_literal_unmatched", 4),)
+    assert first == second == (("assertions", "assertion_literal_no_overlap", 4),)
     assert list(first) == sorted(first)
 
 

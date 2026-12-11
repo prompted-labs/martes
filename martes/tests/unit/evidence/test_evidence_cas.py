@@ -1,4 +1,4 @@
-"""The content store (DoD 3): content-addressed, private, and it refuses request-derived content."""
+"""The content store: content-addressed, private, and it refuses request-derived content."""
 
 from __future__ import annotations
 

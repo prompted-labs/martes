@@ -442,7 +442,7 @@ def test_a_different_value_is_not_this_claims_source(world: Any) -> None:
     assert not source_value_disputed(claim, disputed)
 
 
-# ---- conditions (Ruling 2) ------------------------------------------------------------------
+# ---- conditions ------------------------------------------------------------------
 
 
 SOURCE_TEXT = "The specific capacity of LiFePO4 is 150 mAh/g."

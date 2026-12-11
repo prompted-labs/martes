@@ -5,7 +5,7 @@ defect, so a fix turned the row red. Every row below now asserts the **fixed** b
 harness's own judge must catch the report the finding named -- from the review's own planted
 fixtures and the review's own reading of the criterion. The implementation's tests are **not** the
 evidence here: every probe is planted in this package, and the failure names are the harness's,
-so the audit trail from round 1 still lines up.
+so the audit trail from the first review still lines up.
 
 The findings are for S-62f. This step has change authority only over
 ``martes/tests/verification/pt10/``, so the harness is not edited here.
@@ -316,7 +316,7 @@ def test_finding_F_53v_01_the_challenger_flow_judges_head_to_head_when_the_input
 def _shipped_bundle_document(manifest_sha256: str) -> dict[str, Any]:
     """A freeze bundle built from the **shipped** assets, with the values the run is about to use.
 
-    **Re-pointed at the seam bundle shape (the change record).** The bundle carries
+    **Re-pointed at the seam bundle shape.** The bundle carries
     the assets that still exist on this seam: the manifest sha256, the single governing leg's
     ``model_tag``/``full_digest`` under ``designation.single_governing_leg``, and the shipped
     prompt text and per-model wrapper sha256s. There is **no** ``seeds`` node: that limb retired
@@ -582,7 +582,7 @@ def test_finding_F_53v_03_a_one_model_report_now_fails() -> None:
 
     Before the fix the judge iterated the models the report carried, so a one-model report held.
 
-    **Re-pointed at the single governing leg** (the change record). The
+    **Re-pointed at the single governing leg.** The
     challenger leg is retired, so the limbs owe evidence for the one pinned model: a report that
     carries some other tag's limbs is not evidence for it, and the case fails.
     """
@@ -880,7 +880,7 @@ def _inputs_document(void_evidence: str | None) -> dict[str, Any]:
 def test_finding_F_53v_06_a_void_evidence_naming_no_watched_path_is_now_refused(
     tmp_path: Path,
 ) -> None:
-    """F-53v-06: "the driver voided with watched-set evidence"."""
+    """F-53v-06: "the review voided with watched-set evidence"."""
     path = tmp_path / "pt10_inputs.json"
     path.write_text(json.dumps(_inputs_document("because")), encoding="utf-8")
     with pytest.raises(RunnerRefused) as excinfo:

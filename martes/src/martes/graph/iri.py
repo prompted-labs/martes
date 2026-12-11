@@ -85,7 +85,7 @@ def validate_graph_iri(value: object) -> str:
     """Return ``value`` if it is a publication graph IRI; raise otherwise.
 
     The pattern has no optional tail: a suffix is exactly what let a caller reach the ``DROP
-    GRAPH`` interpolation in round 3 (O-SEC3-3). A sub-graph, if a later milestone needs one,
+    GRAPH`` interpolation. A sub-graph, if a later milestone needs one,
     gets a second constructor rather than a widened regex.
     """
     if type(value) is not str or GRAPH_IRI_PATTERN.fullmatch(value) is None:

@@ -1,4 +1,4 @@
-"""The hazard list loader (plan S-44, DoD 8; CP-S0 section 4 rules 1 to 3 and 7).
+"""The hazard list loader.
 
 Every refusal is ``ConfigInvalid``, exit 6, with a fixed reason code and a message that holds
 neither the file's path nor any of its content.

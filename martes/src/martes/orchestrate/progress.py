@@ -1,4 +1,4 @@
-"""Progress while a run waits (design T-6 "Wait semantics"; B-4; plan S-47).
+"""Progress while a run waits (design T-6 "Wait semantics"; B-4).
 
 Every ``progress.interval_seconds`` a run reports its stage, the pending DOIs (always 0 at M1: the
 database-only run has no research), the spend so far and its last event. The report is a handful

@@ -39,13 +39,18 @@ from martes.claims.verification import (
     claim_table_scope,
     verify_claim_detail,
 )
+from martes.contracts import ExtractionReply
+from martes.contracts._types import Condition
 from martes.contracts.claim_selection import ClaimSelectionReply, SentenceReply
 from martes.contracts.claim_set import Claim, ClaimifyTrace, ClaimSet, ClaimSource
 from martes.contracts.extraction import Extraction
+from martes.contracts.extraction_reply import ReplyItem
 from martes.egress import pass_scope
 from martes.entity.key import ResolvedMaterial, resolve_mention
+from martes.extraction.debug import EXTRACTION_DEBUG_ENV
 from martes.extraction.passages import Sentence
 from martes.extraction.provenance import sentences_index
+from martes.extraction.stage import ExtractionStage, InMemoryExtractionSink
 from martes.extraction.table import TableScope, derive_table_geometry
 from martes.llm import ChatResult, gate
 from martes.obs import run_scope
@@ -124,6 +129,45 @@ def _table_world(
 def _prose_world(world_factory: Any, root: Any, text: str) -> Any:
     extraction = Extraction(profile_id="profile.m3.1", publication_id=PUBLICATION_ID, items=[])
     return world_factory(root, {1: [text]}, extraction=extraction)
+
+
+# A headerless two-row grid: a left label and its cell per row, and nothing above the first row.
+# The label supplies each cell's same-baseline, different-column sibling; the second row supplies
+# the column sibling each cell needs to participate. No column header resolves.
+_HEADERLESS_BBOXES: tuple[tuple[float, float, float, float], ...] = (
+    (10.0, 130.0, 45.0, 140.0),
+    (60.0, 130.0, 90.0, 140.0),
+    (10.0, 160.0, 45.0, 170.0),
+    (60.0, 160.0, 90.0, 170.0),
+)
+_HEADERLESS_ROLES = ("row_a", "cell_a", "row_b", "cell_b")
+
+# A headerless, label-free grid: each cell's right-hand annotation is its baseline sibling and the
+# other row is its column sibling, so both cells participate but neither has a left label.
+_UNLABELLED_BBOXES: tuple[tuple[float, float, float, float], ...] = (
+    (60.0, 130.0, 90.0, 140.0),
+    (100.0, 130.0, 130.0, 140.0),
+    (60.0, 160.0, 90.0, 170.0),
+    (100.0, 160.0, 130.0, 170.0),
+)
+
+
+def _headerless_world(world_factory: Any, root: Any, *, cell_text: str, row_text: str) -> Any:
+    lines = {1: [row_text, cell_text, TABLE_ROW_B, TABLE_CELL_B]}
+    extraction = Extraction(profile_id="profile.m3.1", publication_id=PUBLICATION_ID, items=[])
+    return world_factory(root, lines, extraction=extraction, bboxes=_HEADERLESS_BBOXES)
+
+
+def _unlabelled_world(world_factory: Any, root: Any, *, cell_text: str) -> Any:
+    lines = {1: [cell_text, "note a", TABLE_CELL_B, "note b"]}
+    extraction = Extraction(profile_id="profile.m3.1", publication_id=PUBLICATION_ID, items=[])
+    return world_factory(root, lines, extraction=extraction, bboxes=_UNLABELLED_BBOXES)
+
+
+def _roles(world: Any, order: tuple[str, ...]) -> dict[str, Sentence]:
+    return {
+        role: candidate.sentence for role, candidate in zip(order, _candidates(world), strict=True)
+    }
 
 
 def _body(world: Any) -> bytes:
@@ -303,6 +347,85 @@ def test_an_empty_or_blank_mention_supplies_no_sentence_route() -> None:
     assert stated is not None and stated() is True
 
 
+# ---- header-unresolved parity (V14t F-1/F-5; the lens's E16/E17 and P13 shapes) ---------------
+
+
+def test_a_headerless_cell_reads_its_own_row_label(world_factory: Any, tmp_path: Any) -> None:
+    """E16/P7: no header above; the cell states the property and its own row label the material.
+
+    The claim gate must admit on the row side alone, exactly as the extraction lane's
+    ``row_scope_text`` does — the header side is not an admission gate.
+    """
+    world = _headerless_world(
+        world_factory, tmp_path, cell_text="Specific capacity 42 mAh/g", row_text=TABLE_ROW_A
+    )
+    roles = _roles(world, _HEADERLESS_ROLES)
+    claim = _claim(roles["cell_a"], value=42.0, material_mention=TABLE_ROW_A)
+    context = _context(world, with_geometry=True)
+
+    scope = claim_table_scope(claim, context)
+    assert isinstance(scope, TableScope)
+    assert scope.header_code == "no_header_above" and scope.column_header is None
+    assert scope.row_code is None and scope.row_label is not None
+    assert verify_claim_detail(claim, context) == ("verified", "verified")
+
+
+def test_a_non_declaring_header_does_not_gate_the_row_label(
+    world_factory: Any, tmp_path: Any
+) -> None:
+    """E17/P8: a header resolves as a band but declares no property; the row label still admits."""
+    world = _table_world(
+        world_factory,
+        tmp_path,
+        header_text=TABLE_HEADER_SIBLING,
+        cell_a_text="Specific capacity 42 mAh/g",
+    )
+    claim = _claim(_by_role(world)["cell_a"], value=42.0, material_mention=TABLE_ROW_A)
+    context = _context(world, with_geometry=True)
+
+    scope = claim_table_scope(claim, context)
+    assert isinstance(scope, TableScope)
+    assert scope.header_code == "no_header_above" and scope.column_header is None
+    assert verify_claim_detail(claim, context) == ("verified", "verified")
+
+
+def test_a_condition_in_the_own_row_label_passes_without_a_header(
+    world_factory: Any, tmp_path: Any
+) -> None:
+    """P13: headerless, the condition lives only in the cell's own row label; the gate admits it."""
+    world = _headerless_world(
+        world_factory,
+        tmp_path,
+        cell_text="Specific capacity 42 mAh/g",
+        row_text="Fe2O3 at 0.2 C",
+    )
+    claim = _claim(
+        _roles(world, _HEADERLESS_ROLES)["cell_a"],
+        value=42.0,
+        material_mention=TABLE_ROW_A,
+        conditions=[Condition(kind="rate", amount=0.2, unit="C")],
+    )
+    assert verify_claim_detail(claim, _context(world, with_geometry=True)) == (
+        "verified",
+        "verified",
+    )
+
+
+def test_a_headerless_cell_with_no_row_label_still_withholds(
+    world_factory: Any, tmp_path: Any
+) -> None:
+    """The negative: row-side admission does not fire without the cell's own resolved label."""
+    world = _unlabelled_world(world_factory, tmp_path, cell_text="Specific capacity 42 mAh/g")
+    claim = _claim(
+        _roles(world, ("cell_a", "note_a", "cell_b", "note_b"))["cell_a"],
+        value=42.0,
+        material_mention=TABLE_ROW_A,
+    )
+    context = _context(world, with_geometry=True)
+    assert claim_table_scope(claim, context) is None
+    assert verify_claim_detail(claim, context) == ("unverifiable", "material_not_stated")
+
+
 # ---- the evidence carrier -------------------------------------------------------------------
 
 
@@ -425,6 +548,89 @@ def test_the_stage_derives_the_scope_once_and_records_its_hashes(
     assert line["column_header_sentence_hash"] == sentence_hash(TABLE_HEADER)
     assert line["row_label_sentence_hash"] == sentence_hash(TABLE_ROW_A)
     assert line["outcome"] == "verified"
+
+
+# ---- cross-lane behavioural parity (V14t F-5) ------------------------------------------------
+
+
+class _ExtractionChat:
+    """One scripted ``martes.extraction_reply/1`` for the extraction seam."""
+
+    def __init__(self, reply: ExtractionReply) -> None:
+        self._reply = reply
+
+    async def chat(self, role: str, prompt_id: str, granted: Any) -> ChatResult:
+        return ChatResult(
+            output=self._reply,
+            role=role,
+            model_tag="glm-5.3-flash:cloud",
+            prompt_id=prompt_id,
+            prompt_version="0.3.0",
+            prompt_sha256="e" * 64,
+            output_mode="tool",
+            requests=1,
+            input_tokens=100,
+            output_tokens=20,
+            call_ids=(7,),
+            persist_text="never",
+        )
+
+
+def test_a_row_label_condition_passes_extraction_and_the_claim_gate(
+    world_factory: Any, tmp_path: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F-5: the same row-label-supplied condition is asserted at extraction and verified here.
+
+    The cited cell states the value and unit but neither the material nor the condition; both are
+    supplied by the cell's own resolved row label. The extraction lane and the claim gate must
+    agree — reverting either operand independently reddens this test (see the step evidence).
+    """
+    world = _table_world(world_factory, tmp_path, row_a_text="Fe2O3 at 0.2 C")
+    roles = _by_role(world)
+    condition = Condition(kind="rate", amount=0.2, unit="C")
+    dump_path = tmp_path / "extract_scope.jsonl"
+    monkeypatch.setenv(EXTRACTION_DEBUG_ENV, str(dump_path))
+
+    reply = ExtractionReply(
+        input="martes.prompt_input.extraction/1",
+        profile_id="profile.m3.1",
+        publication_id=PUBLICATION_ID,
+        items=[
+            ReplyItem(
+                sentence_id="s3",
+                property_id="specific_capacity",
+                value=42.0,
+                unit="mAh/g",
+                conditions=[condition],
+                confidence="high",
+                material_mention=TABLE_ROW_A,
+            )
+        ],
+    )
+    sink = InMemoryExtractionSink()
+    stage = ExtractionStage(
+        chat=_ExtractionChat(reply),
+        database=world.database,
+        store=world.store,
+        sink=sink,
+    )
+    with run_scope(RUN_ID):
+        with pass_scope(gate.GatePass(run_id=RUN_ID, _mint=gate._MINT)):
+            row = asyncio.run(stage.run(world.publication))
+    assert (row.stage, row.state, row.reason_code) == ("extract", "ok", None)
+    assert [item.disposition for item in sink.latest.extraction.items] == ["asserted"]
+
+    claim = _claim(roles["cell_a"], value=42.0, conditions=[condition])
+    assert verify_claim_detail(claim, _context(world, with_geometry=True)) == (
+        "verified",
+        "verified",
+    )
+
+    # F-3: the supplying sentence is the already-persisted row-label hash, with a null row code.
+    (line,) = [item for item in _records(dump_path) if "disposition" in item]
+    assert line["disposition"] == "asserted"
+    assert line["row_code"] is None
+    assert line["row_label_sentence_hash"] == sentence_hash("Fe2O3 at 0.2 C")
 
 
 # ---- scripted-reply helpers -----------------------------------------------------------------

@@ -1,4 +1,4 @@
-"""Shared fixtures for the C-08 helper tests (plan S-94). Offline throughout: the templates
+"""Shared fixtures for the C-08 helper tests. Offline throughout: the templates
 come from the package's own prompt registry, the vocabulary from the package registry's
 shipped data, and every brief row goes to a temporary data directory."""
 

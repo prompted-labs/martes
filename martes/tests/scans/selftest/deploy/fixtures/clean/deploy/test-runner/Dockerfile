@@ -1,4 +1,4 @@
-# martes test-runner image (plan S-10, A7; closes SEC-R4-01): the ENGINE image plus the dev
+# martes test-runner image: the ENGINE image plus the dev
 # dependency group and martes/tests/. It exists only in the `proving` compose profile; the
 # engine image itself never holds martes/tests/ (the image scan checks that).
 #

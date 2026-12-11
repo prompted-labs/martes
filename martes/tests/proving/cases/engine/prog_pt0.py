@@ -104,7 +104,7 @@ def _store(config: LoadedConfig) -> tuple[Database, AuditWriter, AuditKey]:
     """The database, the writer and the key the chain is read under: all from ``audit.key_file``.
 
     The engine service bind-mounts the launch's key file there; martes generates the key into it
-    at first use and later invocations of the same launch load it (S-41, NQ-7).
+    at first use and later invocations of the same launch load it.
     """
     database = Database.open(prepare_data_directory(config.data_dir))
     key_file = Path(config.snapshot.text("audit.key_file"))

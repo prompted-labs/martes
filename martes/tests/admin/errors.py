@@ -14,9 +14,9 @@ class AdminRefused(Exception):
     daemon's status code and ``error_class`` a closed code for its error body
     (``admin.daemon_errors``). Both are ``None`` for every refusal the client made itself.
 
-    ``leftover_tag`` is set when the refusal came at or after a copy was sent (plan S-52b: "on a
-    failure after a copy, report the leftover test name"): the temporary name that may now exist
-    on the daemon and must be cleaned up or reported to the driver. It is a test name, a plain
+    ``leftover_tag`` is set when the refusal came at or after a copy was sent (so a failure after a
+    copy reports the leftover test name): the temporary name that may now exist on the daemon and
+    must be cleaned up or reported to the operator. It is a test name, a plain
     attribute, never part of the message.
     """
 

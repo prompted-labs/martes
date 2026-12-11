@@ -25,7 +25,7 @@ makes a **live** claim rather than a historical one -- F-53v-07, the agreement c
 current verdict for every finding, which lives in ``verification.pt10.vpt10_closure`` and is
 re-established there against the re-pointed probes of this package.
 
-**Re-pointed again at the plan record (S-56w, commit ``14e9d9b``).** The S-56
+**Re-pointed again (S-56w, commit ``14e9d9b``).** The S-56
 criterion's availability semantics changed: ``materials_project`` is the one required source and
 still fails the case; every other listed provider is optional and its absence is **disclosed**
 (``providers_unavailable``, provider -> per-request count) instead of failed. The S-56 line's
@@ -207,7 +207,7 @@ FINDINGS: Final[tuple[Finding, ...]] = (
         "martes/tests/proving/cases/pt10/inputs.py::_p0; "
         "martes/tests/proving/cases/pt10/judge.py::full_branch_refusal",
         "The change record section 3.4 allows a Pn full re-run for a model "
-        "whose P0 fail 'the driver voided with watched-set evidence'. The inputs loader requires "
+        "whose P0 fail 'the review voided with watched-set evidence'. The inputs loader requires "
         "only that void_evidence be a non-empty string, and full_branch_refusal only reads the "
         "status. Nothing checks that the evidence names a file of the watched set (the change "
         "record section 3.2 invariant 5) or that the void was recorded in the ledger.",
@@ -281,7 +281,7 @@ AUDIT_LINES: Final[tuple[AuditLine, ...]] = (
     AuditLine(
         case_id="PT-11.a.reach",
         criterion="PT-11 (a): the reads succeed from the test-runner container while L3 shows a "
-        "loopback-only host listener; a failure stops the lane and routes to the driver as a "
+        "loopback-only host listener; a failure stops the lane and routes to the operator as a"
         "design re-entry (NQ-6b); the bind is never widened.",
         source="NQ-6b",
         probe=_PREP_TESTS + "test_pt11_a_reach_from_the_container",
@@ -436,9 +436,9 @@ AUDIT_LINES: Final[tuple[AuditLine, ...]] = (
         case_id="PT-10.pn.primary",
         criterion="The change record sections 3.2 and 3.4: any invariant "
         "that fails means no carry and PT-10 re-runs in full on Pn; while a model's P0 run of "
-        "record has failed and the driver has not recorded it void, no full-PT-10 branch runs for "
+        "record has failed and the review has not recorded it void, no full-PT-10 branch runs for "
         "that model; a Pn re-run on a carry failure is allowed only for a model whose P0 run of "
-        "record passed, or whose fail the driver voided with watched-set evidence.",
+        "record passed, or whose fail the review voided with watched-set evidence.",
         source="the change record sections 3.2 and 3.4",
         probe=_PT10_TESTS + "test_pt10_full_branch_primary_on_pn",
         can_fail="yes",
@@ -457,7 +457,7 @@ AUDIT_LINES: Final[tuple[AuditLine, ...]] = (
     AuditLine(
         case_id="PT-10.pn.challenger",
         criterion="The change record sections 3.2 and 3.4, for the "
-        "challenger: no carry means a full PT-10 re-run on Pn; a P0 fail the driver has not voided "
+        "challenger: no carry means a full PT-10 re-run on Pn; a P0 fail the review has not voided"
         "forbids the full branch; a Pn re-run on a carry failure is allowed only for a model whose "
         "P0 run of record passed, or whose fail was voided with watched-set evidence.",
         source="the change record sections 3.2 and 3.4",

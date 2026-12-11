@@ -1,8 +1,8 @@
-"""The tracked seed fixture: its construction facts (F77, F90) and DoD 6 as a regression.
+"""The tracked seed fixture: its construction facts (F77, F90) and the merge regression.
 
 The fixture is shipped under ``tests/fixtures/seed`` — the generator, the byte-identical PDF
 and the provenance record — so these tests run wherever PyMuPDF is installed instead of
-skipping on an absent ``artifacts/`` path. DoD 6 says a merge of two authored seed sentences
+skipping on an absent ``artifacts/`` path. A merge of two authored seed sentences
 is a false join and a fused table row is a failure; both are asserted directly against the
 authored source, with the frozen 597-span / ``markdown_sha256`` identity as the stronger
 control.
@@ -55,7 +55,7 @@ SEED_GENERATOR = SEED_DIR / "make_seed_paper.py"
 SEED_PROVENANCE = SEED_DIR / "seed_provenance.json"
 DOCUMENTS = TESTS_DIR.parent / "evals" / "d4_corpus_v1" / "documents.json"
 
-# DoD 6's frozen identity: the seed parses to 597 spans and the same body bytes.
+# The seed's frozen identity: it parses to 597 spans and the same body bytes.
 SEED_SHA256 = "27874433e8272b1a4f9abbb5647f762f17bb53b785970797e80420e86a836dfd"
 SEED_BYTES = 160_375
 SEED_SPANS = 597
@@ -232,7 +232,7 @@ def test_the_seed_cannot_manufacture_a_caption() -> None:
 
 
 def test_seed_fixture_is_byte_identical_and_provenance_resolves() -> None:
-    """DoD 6: the tracked fixture is the recorded PDF, and its provenance resolves.
+    """The tracked fixture is the recorded PDF, and its provenance resolves.
 
     Byte identity is the control the design record calls stronger than a span count: the
     generator, the PDF and the provenance record must agree on the same sha256, byte size,
@@ -259,11 +259,10 @@ def test_seed_fixture_is_byte_identical_and_provenance_resolves() -> None:
 
 
 def test_seed_corpus_record_resolves_claim_and_point_counts() -> None:
-    """DoD 6: the tracked corpus record resolves the seed to claims and points.
+    """The tracked corpus record resolves the seed to claims and points.
 
     The landed figures are asserted as exact values, not only as positive: a movement must be
-    attributed span by span and disclosed (G1 amendment 7, DoD 6), never absorbed by loosening
-    an assertion.
+    attributed span by span and disclosed, never absorbed by loosening an assertion.
     """
     _seed_pdf()
     documents = json.loads(DOCUMENTS.read_text(encoding="utf-8"))
@@ -280,7 +279,7 @@ def test_seed_corpus_record_resolves_claim_and_point_counts() -> None:
 
 
 def test_seed_parse_matches_the_frozen_body_and_no_two_authored_sentences_share_a_span() -> None:
-    """DoD 6: the seed parses to the frozen 597 lines; no span merges two authored sentences.
+    """The seed parses to the frozen 597 lines; no span merges two authored sentences.
 
     The seed authors one sentence per visual line, so a span holding two authored sentences is
     a false join. Three independent checks: the body bytes and span count match the frozen
@@ -314,7 +313,7 @@ def test_seed_parse_matches_the_frozen_body_and_no_two_authored_sentences_share_
 
 
 def test_seed_table_rows_are_not_fused() -> None:
-    """DoD 6: every authored table row keeps one cell per span, in authored order.
+    """Every authored table row keeps one cell per span, in authored order.
 
     The 8.0 pt cell spacing is the trap a paper-tuned join falls into: a row fused into one
     span has no contiguous run of single-cell lines. The frozen body identity above is the

@@ -1,4 +1,4 @@
-"""DOCTOR (S-26): ``martes doctor`` live in the container profile, with negative cases (plan S-13).
+"""DOCTOR (S-26): ``martes doctor`` live in the container profile, with negative cases.
 
 Daemon lane, last. Read-only against the daemon (its version, its model list, and one minimal call
 per cloud role over a shipped fixture); never stopped, restarted or bound on 11434 (C6). Five
@@ -18,8 +18,8 @@ and after the last real-key run, ``h.observe_receiver`` looks for a running ``ot
 container (names and states only); ``receiver_ran`` comes from those looks, and a receiver
 running, or a look that cannot be made, leaves DOCTOR not passed with the reason.
 
-The credit floor (G2 plan amendment 4 item 6) reads the earlier S-26 run records
-(``MARTES_PROVING_RECORDS``, default the staging root) for credited ``DOCTOR`` results on this
+The provider floor reads the earlier S-26 run records
+(``MARTES_PROVING_RECORDS``, default the staging root) for recorded ``DOCTOR`` results on this
 session's pins, before this run concludes; no call is made for it.
 """
 
@@ -56,9 +56,9 @@ def test_doctor_live(live_case: Authorisation) -> None:
     Negative runs each give their named error and exit 3 (``DependencyAuthFailed`` for a wrong
     key and for a removed key, ``DependencyUnavailable`` on ``daemon`` for the alternate unused
     port, ``ModelUnavailable`` ``tag_absent`` for the nonexistent test tag) and nothing else fails
-    in them. G2 plan amendment 4 item 6: nothing else fails; a ``degraded`` OPTIMADE line is not a
+    in them. Nothing else fails; a ``degraded`` OPTIMADE line is not a
     failure. Every OPTIMADE timeout records its phase as a code, and a connect-phase timeout is a
-    hard failure routed to the driver; ``policy_hash`` equals the package-only hash; and each
+    hard failure; ``policy_hash`` equals the package-only hash; and each
     listed OPTIMADE provider returns ``ok`` in at least one S-26 run (limb
     ``optimade_ok_floor_<provider>``), or that limb is not run, unmet for provider reasons and
     routed. Both host listen checks must be loopback-only. The limb ``real_key_byte_count`` holds
@@ -83,7 +83,7 @@ def test_doctor_live(live_case: Authorisation) -> None:
                 h.run_cli(launcher, ["doctor"], label=label, credentials=credentials), canaries
             )
 
-        no_credentials: tuple[str, ...] = ()  # the audit key is not a credential (S-41, NQ-7)
+        no_credentials: tuple[str, ...] = ()  # the audit key is not a credential (S-41)
         with h.launcher(site=base, secrets_file=True) as launcher:
             receiver_before = h.observe_receiver(launcher)
             h.record_images(launcher)

@@ -235,7 +235,7 @@ def test_the_commit_refuses_a_zero_claim_row(tmp_path: Path) -> None:
 
 
 def test_a_values_only_row_with_no_claims_is_refused(tmp_path: Path) -> None:
-    """The predicate is ``claim_count``, not the content sum (amendment 18 §2.1).
+    """The predicate is ``claim_count``, not the content sum.
 
     Mutation: widen to ``value_count + claim_count == 0`` → the values-only row commits.
     """

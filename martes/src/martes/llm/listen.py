@@ -1,4 +1,4 @@
-"""The bare-host listen check (SEC-R4-05 (a); design T-4 check 11, engine side).
+"""The bare-host listen check (design T-4 check 11, engine side).
 
 On the bare-host profile the engine refuses to start if the daemon's port is listening on any
 address other than loopback. Inside a container the engine cannot see the host's sockets, so

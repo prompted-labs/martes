@@ -1,4 +1,4 @@
-"""Prompt assembly (design C-19: from RankResult, dossier and evidence only; plan S-47).
+"""Prompt assembly (design C-19: from RankResult, dossier and evidence only).
 
 The two documents a remote role receives, built as JSON text in the shapes the prompts declare:
 

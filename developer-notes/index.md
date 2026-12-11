@@ -16,8 +16,9 @@
 - [martes M2 research acquisition](martes-m2.md): the M2 decisions and residual limits: the
   `ingest --doi` path, the Brave Search terms and the `summary_text` paraphrase residual, the
   arXiv redistribution note and the across-machine ToU limit, the Unpaywall/OpenAlex same-data
-  disclosure, the fresh-data-dir break and the `SchemaMismatch` exit-code discrepancy. Status:
-  evidence synthesis 2026-12-05; every live row is uncredited and no closure is claimed.
+  disclosure, the fresh-data-dir break, and the `SchemaMismatch` exit code (resolved at 70 in the
+  2026-12-11 gap-closure lane). Status: evidence synthesis 2026-12-05; every live row is
+  uncredited and no closure is claimed.
 - [martes design note](design_note.md): the architecture, the two-layer policy gate, the knowledge
   graph and ingestion design (twelve stages; the condition model, per-paper open vocabulary and
   mapping log; built and exercised end to end on a self-authored seed, with **no shipped command

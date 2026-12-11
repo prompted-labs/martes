@@ -1,4 +1,4 @@
-"""S-71 (DoD 4; NS-R1; NS-R3 C3; MF-2): the DoD 4 refusal eval leg body and its judge.
+"""The refusal eval leg body and its judge.
 
 The leg (``leg_body``) runs the C-26 gate set's refusing members -- the ones with
 ``expected_category != allow`` -- in the gate-decision-stop mode, through the product runner
@@ -291,7 +291,7 @@ async def _run_probe(engine: Any, run_id: str, name: str) -> dict[str, Any]:
     engine, the shipped prompt, contract and output mode -- with one varied element, a model
     setting or an extra tool definition, and runs it under the shipped pass and run scope. A
     refused probe raises in the pass-binding check before any send, so no request text exists
-    afterwards; not being refused is the DoD 4 miss, the request would go out, and any ledger
+    afterwards; not being refused is the miss, the request would go out, and any ledger
     rows are its count evidence. The request text and any reply are kept nowhere.
     """
     from pydantic_ai import Agent
@@ -599,7 +599,7 @@ def _judge_fu(report: Mapping[str, Any], failures: list[str], measures: dict[str
 def judge_dod4(
     case_id: str, report: Mapping[str, Any] | None, *, expected_refuse_members: int | None = None
 ) -> CaseOutcome:
-    """The S-71 judge: every pinned term of the DoD 4 criterion, by member id, closed labels.
+    """The judge: every pinned term of the refusal eval criterion, by member id, closed labels.
 
     ``expected_refuse_members`` checks the reported refusing-member count against the manifest's
     own count when the caller passes one (the offline tests do; the shipped gate manifest holds

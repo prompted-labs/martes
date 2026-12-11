@@ -1,8 +1,8 @@
-"""C-23 observability decisions as data, plus their validator (plan step S-03a).
+"""C-23 observability decisions as data, plus their validator.
 
 Files shipped in this package (each rule cites the frozen design line it comes from):
 
-* ``event_addenda.json`` -- event contracts added by plan amendments (amendment 6: F4).
+* ``event_addenda.json`` -- event contracts added after the base design.
 * ``export_allowlist.json`` -- the span export attribute allowlist (T-8, lines 958-969).
 * ``log_record.schema.json`` -- the ``martes.log/1`` JSON Schema (design T-8, line 909).
 * ``log_rotation.json`` -- log rotation caps per M0 compose service (T-8, lines 932-934).
@@ -10,10 +10,11 @@ Files shipped in this package (each rule cites the frozen design line it comes f
 * ``m1_events.json`` -- the twenty M1 events, their fields and their counters (S-31).
 * ``m2_events.json`` -- the ten M2 events, their fields and their counters (S-87).
 * ``m3_events.json`` -- M3's counter registry and its ``M3-F-`` failure rows (S-05).
+* ``m4_alerts.json`` -- M4's two alert rows, each naming its input counter (B0B-data).
+* ``m4_events.json`` -- M4's twenty-three event and counter names (B0B-data).
 * ``redaction_rules.json`` -- the three-layer redaction rule set (T-8, lines 937-945).
-* ``result_record.schema.json`` -- the ``martes.result/1`` CLI result schema
-  (a recorded change).
-* ``retention.json`` -- SDK data-directory retention (plan S-03a; T-5, lines 768-777).
+* ``result_record.schema.json`` -- the ``martes.result/1`` CLI result schema.
+* ``retention.json`` -- SDK data-directory retention (T-5, lines 768-777).
 * ``telemetry_policy.json`` -- the telemetry configuration table (T-8, lines 947-956).
 
 This list is set-equal to the ``*.json`` files this package ships, and

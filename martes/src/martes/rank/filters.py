@@ -1,4 +1,4 @@
-"""Hard filters (design C-16; plan S-45): step 1 of the ranking order.
+"""Hard filters (design C-16): step 1 of the ranking order.
 
 **The ranker applies every hard filter itself.** The source clients push only the required
 elements down to a source (``plan_fetch``), so property ranges, excluded elements and formula

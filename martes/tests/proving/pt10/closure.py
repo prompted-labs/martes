@@ -1,6 +1,6 @@
-"""The static import closure script (amendment 3 section 3.2 item 5 (c); plan A18, S-52a).
+"""The static import closure script.
 
-Credit for PT-10 carries from the run-of-record pin ``P0`` to a later pin ``Pn`` only if nothing
+PT-10 results carry from the run-of-record pin ``P0`` to a later pin ``Pn`` only if nothing
 the measurement ran has changed. Part (c) of the watched set is mechanical, not a hand list:
 **every repo module in the static import closure of the PT-10 harness entry point and of the
 C-02 classifier call path**. This script computes it, at a git sha or in the working tree, as a
@@ -22,7 +22,7 @@ third-party, covered by the build inputs (``uv.lock``, ``pyproject.toml``) in wa
 P0 and Pn are compared without touching the working tree.
 
 **The repo root.** Every tool resolves the root before it reads anything, and fails closed when
-it does not resolve (S-62a F-02: a wrong root used to measure an empty tree and report success).
+it does not resolve (a wrong root used to measure an empty tree and report success).
 ``FsTree`` accepts two layouts: the repository top -- a working tree, or a ``git archive`` export
 of one -- where repo paths sit as they are, and the ``<sha>:martes`` subtree itself (an export
 made of that tree), where ``martes/...`` repo paths sit one level down. Anything else is refused
@@ -95,7 +95,7 @@ class FsTree:
     ``root`` is the repository top -- repo paths resolve as they are -- or the ``<sha>:martes``
     subtree itself, where every ``martes/...`` repo path sits one level down. Anything else does
     not resolve and is refused (``closure_root_unresolved``): the closure never measures an
-    empty, mis-rooted tree. Paths resolve **case-exactly** (S-61c F-01): every component must be
+    empty, mis-rooted tree. Paths resolve **case-exactly**: every component must be
     a byte-exact entry of its directory listing, so a probe agrees with ``git``'s own casings on
     any filesystem, and a candidate that matches a real file only case-insensitively is refused,
     never silently admitted.
@@ -157,7 +157,7 @@ def git_output(root: Path, *args: str) -> bytes:
 
 
 def git_toplevel(root: Path) -> Path:
-    """The repository top ``root`` lies in, or ``closure_root_not_a_repository`` (S-62a F-02).
+    """The repository top ``root`` lies in, or ``closure_root_not_a_repository``.
 
     Git resolves paths and pathspecs relative to the directory named in ``-C``, so every
     tree-read runs at the toplevel the given root resolves to; a root outside any repository --
@@ -274,7 +274,7 @@ def closure_document(
     """The recorded closure: the union over both entry sets, sorted, with its hash.
 
     Every declared entry point must resolve to a repo module (``closure_entry_unresolved``
-    otherwise): a root or a pathspec that silently matches nothing is refusal data (S-62a F-02),
+    otherwise): a root or a pathspec that silently matches nothing is refusal data,
     not an empty closure reported as success. Transitive imports may be third-party and stay
     outside the closure, per the module docstring.
     """
@@ -306,7 +306,7 @@ def paths_of(document: dict[str, Any]) -> frozenset[str]:
 def main(argv: Sequence[str] | None = None) -> int:
     """``python -m proving.pt10.closure --repo ROOT [--sha SHA] [--out FILE]``.
 
-    Non-zero with the reason named on stderr when anything refuses (S-62a F-02): an unresolved
+    Non-zero with the reason named on stderr when anything refuses: an unresolved
     root, an unreadable source, an unresolvable entry point or a sha the tree does not carry is
     never reported as a well-formed empty closure.
     """

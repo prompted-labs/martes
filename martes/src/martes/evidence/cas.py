@@ -1,11 +1,11 @@
-"""The content-addressed store (design C-07, T-5; plan S-43).
+"""The content-addressed store (design C-07, T-5).
 
 Objects are kept by the SHA-256 of their bytes under ``<data dir>/cas/<first two hex>/<hex>``:
 directories mode 0700, files mode 0600, written through a private temporary file and renamed into
 place, never overwritten. The store is for PDFs, renders, crops, canonical markdown and
 **untainted** LLM texts (design C-07).
 
-**The store refuses request-derived content** (DoD 3: "CAS refuses ``RequestDerived`` content"):
+**The store refuses request-derived content**:
 
 * a ``RequestDerived`` value, or anything declaring ``payload_class == "request_derived"`` or
   ``persist_text == "never"`` (a ``FetchBody``, a ``FetchPlan``, a pass), is refused by name before

@@ -1,14 +1,14 @@
 """``martes.ontology/1`` as a document: the versioned term inventory the graph is written under.
 
-Design §2.1 fixes the namespace and the term families; round 2 added the ``Crop`` term set when
-the crop record landed, and the document-origin surface (round 2 §4.5) adds ``publicationOrigin``,
+Design §2.1 fixes the namespace and the term families; the ``Crop`` term set was added when
+the crop record landed, and the document-origin surface adds ``publicationOrigin``,
 ``documentId`` and ``documentStatement``, with the version label moving ``1`` → ``1.1`` while the
 namespace IRI stays ``/1#``. This module is the one home of the term constants, and
 :data:`M3_ONTOLOGY` is the record a reviewer can diff and a test can pin. The ontology's version is
 the ``ontologyVersion`` the publish row carries and the graph's publication node asserts.
 
 **Two terms beyond design §2.1's printed list, and why each is not a placeholder.** ``Crop`` and
-its property set are round 2's addition (§B.2). ``Sentence`` is added here because §2.1 prints
+its property set are an addition (§B.2). ``Sentence`` is added here because §2.1 prints
 ``sourceSentence`` among the **object** properties but names no class for its range; an object
 property with no range is not a shape, it is a hole. A sentence node holds the hash and its
 publication, so the D5 provenance path is walkable structurally instead of by a string join.
@@ -53,7 +53,7 @@ CLASSES: Final = (
     "Crop",
     "Sentence",
     # The two core anchors the open-vocabulary layer types: one generated term node, and the
-    # condition a generated `condition` term may name (round 3 §9).
+    # condition a generated `condition` term may name.
     "VocabularyTerm",
     "Condition",
 )
@@ -69,9 +69,9 @@ OBJECT_PROPERTIES: Final = (
 )
 
 # The flattened provenance fields D5 requires on every asserted value and verified claim, plus
-# the publication identity the D5 provenance query walks, the crop set round 2 fixes, the
+# the publication identity the D5 provenance query walks, the crop set, the
 # ``Sentence`` node's hash, the ``unitText`` a digest-keyed unit node carries, and the
-# document-origin surface (round 2 §4.5): the origin discriminator every publication node now
+# document-origin surface: the origin discriminator every publication node now
 # carries, and the two identifiers a document-origin publication carries in place of a DOI.
 DATATYPE_PROPERTIES: Final = (
     "publicationDoi",

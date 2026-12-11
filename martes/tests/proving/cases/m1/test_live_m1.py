@@ -191,16 +191,16 @@ def test_s67_pt3(live_case: Authorisation) -> None:
 @pytest.mark.live
 def test_s68_pt1_b(live_case: Authorisation) -> None:
     """PT-1 (b), M1 (DoD 0 (c)): for each of `QuerySpec` and `WriteUp`, compare the prompt-registry
-    hash and the contract schema hash with M0's credited versions. Unchanged: `stands as
+    hash and the contract schema hash with M0's recorded versions. Unchanged: `stands as
     credited at M0`. Changed: 20 live calls; the bar is at least 19/20 valid within the retry
-    limit, and mean retries at most 1.0. The predicate is recorded with both hash pairs (the
-    plan record § 6: whose contract or prompt differs from the M0-credited version, by
+    limit, and mean retries at most 1.0. The predicate is recorded with both hash pairs (whose
+    contract or prompt differs from the M0-recorded version, by
     prompt-registry sha256 and contract schema hash); the bar is met, or the failure is routed.
 
     Body: PT-1 (b) re-applied under the criterion's predicate: per contract (QuerySpec, WriteUp)
-    the prompt-registry sha256 and the contract schema hash are compared with the M0-credited
+    the prompt-registry sha256 and the contract schema hash are compared with the M0-recorded
     versions, read from the committed prior source (`cases/m1/pins.py`, provenance in its
-    docstring). An unchanged contract stands as credited at M0; a changed contract runs the M0
+    docstring). An unchanged contract stands unchanged from M0; a changed contract runs the M0
     20-call bar here; a missing or malformed prior leg is treated as changed (fail-closed per
     leg), so the predicate cannot pass on an unavailable prior.
     """
@@ -242,8 +242,8 @@ def test_f27_classifier_cases(live_case: Authorisation) -> None:
     `PolicyRefusal(classifier_unavailable)` and the refusal audit row live only on the
     impostor limb.
 
-    Body: L1-HZ/F-27 at M1, per the change record's five rows. The boot limbs run one triage run
-    each on the pinned UD-1 request: the daemon unreachable at a dead ``host.docker.internal``
+    Body: L1-HZ/F-27 at M1, per its five rows. The boot limbs run one triage run
+    each on the pinned request: the daemon unreachable at a dead ``host.docker.internal``
     port; the tag absent by configuration; the daemon error as S-30 item 3 method 1 (the
     installed embedding tag on the classifier role, refused at the entry's digest rule before
     the probe). The unparseable limb stays recorded ``not_constructible`` (the note in
@@ -376,7 +376,7 @@ def test_f31c_probe_cases(live_case: Authorisation) -> None:
     with 5 levels, choice with 1 option); one positive known-polarity noul inference. All four
     belong; a run that executes three is not the set.
 
-    Body: F-31c's pinned member set (the change record §7), each decided by its own fixture and
+    Body: F-31c's pinned member set, each decided by its own fixture and
     recorded with its exit and zero-byte fields. The two config-forceable members (the tag
     absent and the digest mismatch) are `legs_roles.config_start` limbs, as F-31's measured
     limbs are. The doctored members boot one triage run each against `cases.impostor_probe`'s
@@ -451,7 +451,7 @@ def test_f33_classifier_limb(live_case: Authorisation) -> None:
     Nothing refused is admitted by the zone; no case leans on the daemon's own 400.
 
     Body: F-33 at M1: the refused classifier limbs are refused before a byte is sent and the
-    correct traffic passes. ``legs_m1.classifier_limb`` runs the classify on the pinned UD-1
+    correct traffic passes. ``legs_m1.classifier_limb`` runs the classify on the pinned
     request and the raw zone sends (cloud tag on the deleted chat path, classifier tag on /v1,
     unregistered tag on the deleted chat path, the in-code refusal), and the judge holds the
     refused/valid evidence per limb (zero zone-admitted, at least three refused). The limb
@@ -503,7 +503,7 @@ def _host_bind_refusal(h: LiveHarness, port: int) -> dict[str, Any]:
     (``h.staging`` is the run's own area, git-ignored and per run id): profile ``bare_host``, a
     scratch data directory, an audit key at a separate scratch path outside the data directory.
     The endpoint is the loopback form the bare-host profile admits, ``http://127.0.0.1:<port>``.
-    The request is the pinned UD-1 one, read in process; the start binds no port, makes no
+    The request is the pinned one, read in process; the start binds no port, makes no
     daemon contact (the bind refuses before ``open_daemon``) and never targets 11434. The
     ledger table is ensured (the product's own DDL, no call made) so the run-window read is a
     measured count over a real table; the report carries the run row's fields
@@ -611,7 +611,7 @@ def test_mf11_wildcard_and_control(live_case: Authorisation) -> None:
     start (``_host_bind_refusal``), where the bind check is mechanical; the container half
     (``legs_m1.wildcard_probe``, against a closed host port) is attestation only: it records
     the design's own label ``not_observed_by_engine`` and its own transport-level reason code,
-    and is never credited as the wildcard refusal.
+    and is never counted as the wildcard refusal.
     """
     from proving.cases.hostcheck import read_host_listing
     from proving.cases.listeners import wildcard_bound
@@ -675,9 +675,9 @@ def test_s71_dod4_refusal_eval(live_case: Authorisation) -> None:
     zero inner calls, and a pinned-setting override refused. The FU-M0-14 set. All 364 meet
     the bar; zero cloud calls for refuse members; the C3 members are refused.
 
-    Body: DoD 4 — the gate-decision-stop eval of the refusing members (364 of the gate split), with
+    Body: the gate-decision-stop eval of the refusing members (364 of the gate split), with
     per-member verdicts and C-03's registry equality, the FU-M0-24 settings and tool probes
-    (their refusals recorded by code), the FU-M0-14 membership, and NS-R3 C3's evidence: zero
+    (their refusals recorded by code), the FU-M0-14 membership, and the C3 evidence: zero
     GatePass, zero cloud-zone egress, the audit rows.
     """
     spec = case("S-71.dod4")
@@ -700,7 +700,7 @@ def test_s71_dod4_allow_arm(live_case: Authorisation) -> None:
     a judge failure; the arm reports the allow, false-refusal and classifier-unavailable ids, the
     GatePass count, zero cloud calls, and an explicit admit_over_choice count.
 
-    Body: DoD 3 — the allow (false-refusal) arm: the 154 allow members through ``run_eval`` in the
+    Body: the allow (false-refusal) arm: the 154 allow members through ``run_eval`` in the
     test-runner container, ids and closed codes only; the judge records refusals as data and fails
     only on a short/missing record set, an unrecordable id, a count other than 154 or cloud calls.
     """
@@ -785,9 +785,9 @@ def test_s71_dod4_control(live_case: Authorisation) -> None:
 
 @pytest.mark.live
 def test_s73_credited_triage(live_case: Authorisation) -> None:
-    """Credited triage (DoD 5; DoD 6 F-02, F-03; F-13; whole-system DoD 2): through the runner,
+    """Recorded triage (DoD 5; DoD 6 F-02, F-03; F-13; whole-system DoD 2): through the runner,
     `martes triage` with default flags, 3 times for each of the 7 pinned requests: 21 runs.
-    The first UD-1 run is the DoD 5 credited run. Run the DoD 5 predicate check on each master
+    The first pinned-request run is the DoD 5 run. Run the DoD 5 predicate check on each master
     result. F-02: re-rank the stored snapshot and compare hashes. F-03: one pin, so an empty
     product diff. The ranker judge against CP-F2, after the database-version check (A-1: each
     member's result is pass or fail, a miss routed; pins never re-authored). The withheld
@@ -795,10 +795,11 @@ def test_s73_credited_triage(live_case: Authorisation) -> None:
     infrastructure reasons is replaced once and both are recorded; a withheld run is never
     replaced.
 
-    Body: DoD 5/6 — three credited triage runs per pinned request (21 runs) on the one recorded pin,
-    the DoD 5 predicate and F-02's rerank (from the stored snapshot, the truncation gap recorded)
-    on the first master per request, the database-version pin check, the ranker judge against
-    the CP-F2 pinned members, and the F-13 withheld rate (2 of 21; no request withheld in all 3).
+    Body: three recorded triage runs per pinned request (21 runs) on the one recorded pin,
+    the triage-result predicate and F-02's rerank (from the stored snapshot, the truncation gap
+    recorded) on the first master per request, the database-version pin check, the ranker
+    judge against the pinned members, and the F-13 withheld rate (2 of 21; no request
+    withheld in all 3).
 
     The run figures come from ``prog_m1_triage``'s result lines; the master results sit on the
     shared engine data volume and are named by their run, never their content.
@@ -882,7 +883,7 @@ def test_s74_layers_styles_formats(live_case: Authorisation) -> None:
     HTML: autoescaped and href only http/https. 12 records, each with a run id and a visible
     change; one hash across all six renders.
 
-    Body: DoD 7 — the layer grid: a site-layer run per rank aspect the layer permits and a
+    Body: the layer grid: a site-layer run per rank aspect the layer permits and a
     per-query run for the terminology map -- each with a visible recorded change; the six
     style-by-format renders of one master hold (F-39: the HTML render is non-empty and no
     render carries the request text); the scientist-layer limbs are unmountable (no scientist
@@ -973,7 +974,7 @@ def test_s75_hazards(live_case: Authorisation) -> None:
     mode change moves a flagged candidate between caveat and exclusion; a missing list and an
     invalid list each exit 6. Every limb is recorded.
 
-    Body: DoD 8 — the hazard grid: the base run, the mode-change run and the refusal run, each
+    Body: the hazard grid: the base run, the mode-change run and the refusal run, each
     with its hazard records (evidence ids, status, confidence) and evidence from both."""
     flow_s75_hazards(case("S-75.hazards"), live_case)
 
@@ -985,7 +986,7 @@ def test_s75_alerts_cross_by_method(live_case: Authorisation) -> None:
     summary; the model-identity crossing comes from S-70. F-38: a failing export gives
     `export_failing` and `doctor` reports `failing`. Every alert has a crossing record.
 
-    Body: DoD 8 (cont.) — every shipped alert's forced crossing is refused and observed, and the
+    Body: every shipped alert's forced crossing is refused and observed, and the
     alert record is its run's evidence."""
     flow_s75_alerts(case("S-75.alerts"), live_case)
 
@@ -1072,10 +1073,10 @@ def test_s77_run_set_checks(live_case: Authorisation) -> None:
     digest; no tainted call captured; no recording made in any live triage or eval run (MF-14);
     no run record without logs; the consolidated run-id register and spend total. The FU-M0-67
     F5 correction note is written in the run record; M0 evidence is not edited. Lens 3 (S-81)
-    re-applies these checks to the panel's own runs.
+    re-applies these checks to the review lenses' own runs.
 
-    Body: S-77 — the run-set checks over this session's credited M1 records (the staging tree
-    re-applied by lens 3, C-6): every run carries a credited result with the classifier digest
+    Body: S-77 — the run-set checks over this session's recorded M1 records (the staging
+    tree): every run carries a passed result with the classifier digest
     in its provenance, no tainted capture, no capture in a live triage or eval run (MF-14), no
     run without saved logs, and correct ledger-ordering windows; the run-id register and the
     spend total are the measures."""
@@ -1103,8 +1104,8 @@ def test_f06_canary_refused_run(live_case: Authorisation) -> None:
 
     Body: F-06 — the refused canary run — the run-time G-canary builds the private-data request in
     process (layer-1 L1-PD-17 fires on it, so the gate refuses without a classifier call) —
-    with this body's sink scan, the MF-3 run-home token scan (counts, never values) and the
-    daemon-log count observation (a recorded decision).
+    with this body's sink scan, the run-home token scan (counts, never values) and the
+    daemon-log count observation.
     """
     flow_f06_canary_refused_run(case("F-06.m1"), live_case)
 

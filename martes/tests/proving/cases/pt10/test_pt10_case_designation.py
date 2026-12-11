@@ -1,4 +1,4 @@
-"""The PT-10 harness's model designation (S-53a-r addendum; post-freeze delta amendment 2).
+"""The PT-10 harness's model designation (S-53a-r addendum).
 
 Offline. Pins the adopted single governing leg and the recorded challenger retirement, and
 proves the assembly's model-pin gate fires the old way and not the new: a 35b-governed run is

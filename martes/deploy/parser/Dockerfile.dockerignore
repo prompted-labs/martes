@@ -1,4 +1,4 @@
-# Build-context exclusions for the parser image (S06; plan S-10's context rules; C5).
+# Build-context exclusions for the parser image.
 # BuildKit uses this file instead of ../../.dockerignore for deploy/parser/Dockerfile, so it
 # repeats the secret rules.
 

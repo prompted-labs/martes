@@ -35,7 +35,7 @@ class StageSpend(ContractModel):
 
 
 class IngestVocabulary(ContractModel):
-    """The four persisted vocabulary numbers of one publication (A3; V11's in-process carrier).
+    """The four persisted vocabulary numbers of one publication (the in-process carrier).
 
     ``None`` on the signals when the run did not reach the ontology/mapping work. The same four
     numbers also persist on the ``publications`` row, which is what ``doctor`` reads.

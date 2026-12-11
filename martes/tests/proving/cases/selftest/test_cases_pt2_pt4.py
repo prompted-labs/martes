@@ -1,4 +1,4 @@
-"""Offline self-tests for PT-2, PT-4 and PT-1 (c) on glm (plan S-13), and the PT-4 scorer.
+"""Offline self-tests for PT-2, PT-4 and PT-1 (c) on glm, and the PT-4 scorer.
 
 The scorer is run against the *shipped* normalisation spec and ground truth (the S-09 fixtures), so
 the rule under test is the pinned one. Legs are scripted; no daemon.

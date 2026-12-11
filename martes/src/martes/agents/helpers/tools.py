@@ -1,5 +1,5 @@
-"""The helper tools: the registry's helper set, bound to the per-child runtime (plan S-94;
-design C-08; manifest C3).
+"""The helper tools: the registry's helper set, bound to the per-child runtime (design C-08;
+manifest C3).
 
 Agents receive tools only from C-03: ``REGISTRY.tools("helpers")`` holds exactly
 ``web_search`` (``web``), ``fetch_page`` (``web``) and ``scholarly_search`` (``service``), and
@@ -26,8 +26,8 @@ refusal (a cap, an empty filtered query, a non-provider URL) writes no row and n
 failure on the line.
 
 The **eval guard** is consulted at minting: ``mint_children`` refuses the helper tools in an
-eval run before anything is minted (``martes.tools.registry.refuse_eval_run_tools``; Brave
-ruling §3.3), so an eval run can neither mint nor bind them.
+eval run before anything is minted (``martes.tools.registry.refuse_eval_run_tools``), so an
+eval run can neither mint nor bind them.
 
 The tool **definitions** the model sees are the shipped canonical ones
 (``martes/fixtures/contracts/research/``): the binding rule admits a remote-role call's

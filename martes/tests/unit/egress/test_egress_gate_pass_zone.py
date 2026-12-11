@@ -1,4 +1,4 @@
-"""The ``daemon`` zone and the run's ``GatePass`` (S-40; DoD 2 F-33 classifier limb; plan C-04).
+"""The ``daemon`` zone and the run's ``GatePass`` (S-40; F-33 classifier limb; C-04).
 
 The zone admits a request on a pass-required path while a pass of a designed kind is bound, and
 the real ``GatePass`` (``martes.llm.gate``) is one. It widens nothing else: the path-and-model

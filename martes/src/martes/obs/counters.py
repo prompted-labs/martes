@@ -5,7 +5,7 @@ read them through ``snapshot``. They are deliberately not OpenTelemetry instrume
 export allowlist covers span attributes only, so a metric export would be an export channel
 the allowlist does not fence (telemetry configure passes ``metrics=False``).
 
-M1 additions (plan step S-49), all built on S-31's closed registry ``obs/schema/m1_events.json``:
+M1 additions, all built on the closed M1 registry ``obs/schema/m1_events.json``:
 
 * ``m1_counter(name)`` -- one of the registry's counters. Its label names are exactly the
   registry's, and a label value outside a closed vocabulary is refused, so no counter can
@@ -15,7 +15,7 @@ M1 additions (plan step S-49), all built on S-31's closed registry ``obs/schema/
 * ``series_total`` / ``series_by`` / ``counters_delta`` -- how run records and alert
   evaluation read a snapshot (one run's deltas, never a live total).
 
-M3 additions (plan step S-05), built on the closed M3 registry ``obs/schema/m3_events.json``:
+M3 additions, built on the closed M3 registry ``obs/schema/m3_events.json``:
 
 * ``m3_counter(name)`` -- one of the M3 registry's counters. Its label names are exactly the
   row's, and a label outside the row's closed shape is refused;
@@ -28,6 +28,16 @@ M3 additions (plan step S-05), built on the closed M3 registry ``obs/schema/m3_e
   failure rows (``M3-F-1``..``M3-F-17``), the rows the admin guide tabulates;
 * ``report_only_signals`` and its three signal readers -- the report-only signals of
   ``martes.ingest_result/2``, computed from the run's counter delta.
+
+M4 additions, built on the closed M4 registry ``obs/schema/m4_events.json``:
+
+* ``m4_counter(name)`` -- one of the six M4 counters, keyed by its counter name
+  (``<name>_count``). A label value outside its closed set, or a missing label, is counted
+  under ``other``; a label name outside the row's set raises ``LookupError``;
+* ``m4_events()`` / ``m4_event_issues(record)`` -- the M4 log-event rows, and the sink-side
+  check of a record of one (its own forbidden-name list and its own context fields);
+* ``m4_counters()`` / ``m4_error_type_for_reason(reason_code)`` -- the M4 counter registry and
+  the exception class each failure reason carries.
 
 The registry readers (``m1_events``, ``M1Event``, ``FieldRule``) live here because both the
 counters and ``martes.obs.records`` (the sink-side check) need them.
@@ -56,6 +66,8 @@ __all__ = [
     "LabelValue",
     "M1Event",
     "M3Counter",
+    "M4Counter",
+    "M4CounterSpec",
     "ReportOnlySignals",
     "alert_input_counter",
     "counter",
@@ -72,6 +84,11 @@ __all__ = [
     "m3_event_issues",
     "m3_events",
     "m3_failure_rows",
+    "m4_counter",
+    "m4_counters",
+    "m4_error_type_for_reason",
+    "m4_event_issues",
+    "m4_events",
     "provenance_drop_fraction",
     "publish_abandoned_count",
     "publish_uncommitted_age_seconds",
@@ -544,16 +561,16 @@ def m3_failure_rows() -> Mapping[str, Mapping[str, Any]]:
     return rows
 
 
-@lru_cache(maxsize=1)
-def m3_events() -> Mapping[str, M3Event]:
-    """The M3 registry's events, by ``log_event`` (the name that appears on a log line).
+def _log_event_rows(document: Mapping[str, Any]) -> dict[str, M3Event]:
+    """The log-event rows of one registry document, by ``log_event``.
 
-    Empty at S-05: no M3 event is emitted yet. The M3 emitter's step adds its rows, and the
-    admission set (``martes.obs.records``) grows with them.
+    A row whose ``log_event`` is null is a counter row: it counts a value and writes no line,
+    so it is not an event and is left out.
     """
-    document = _m3_document()
     events: dict[str, M3Event] = {}
     for row in document["events"]:
+        if row.get("log_event") is None:
+            continue
         fields = {n: _field_rule(document, n, spec) for n, spec in row.get("fields", {}).items()}
         counter_spec = row.get("counter")
         events[str(row["log_event"])] = M3Event(
@@ -568,6 +585,16 @@ def m3_events() -> Mapping[str, M3Event]:
     return events
 
 
+@lru_cache(maxsize=1)
+def m3_events() -> Mapping[str, M3Event]:
+    """The M3 registry's events, by ``log_event`` (the name that appears on a log line).
+
+    The admission set (``martes.obs.records``) admits these names, so a row added here is
+    admitted without a change to the sink.
+    """
+    return _log_event_rows(_m3_document())
+
+
 def m3_counter(name: str) -> ClosedCounter:
     """A registered M3 counter; its labels are exactly the registry row's."""
     spec = m3_counters().get(name)
@@ -576,27 +603,28 @@ def m3_counter(name: str) -> ClosedCounter:
     return ClosedCounter(spec.name, spec.label_rules)
 
 
-def _m3_forbidden_field_names() -> frozenset[str]:
-    return frozenset(str(n) for n in _m3_document()["forbidden_field_names"])
-
-
-def m3_event_issues(record: Mapping[str, Any]) -> list[str]:
-    """Why a record of an M3 registry event may not be written, or ``[]`` (not an M3 event).
+def _event_issues(
+    record: Mapping[str, Any],
+    events: Mapping[str, M3Event],
+    document: Mapping[str, Any],
+    context_fields: frozenset[str],
+) -> list[str]:
+    """The field and vocabulary issues of one record of a registry event, or ``[]`` (not one).
 
     Field *names* and vocabulary violations only; the names are static, never record values.
-    A registry field that is not in the event's ``log_fields`` is refused on the line,
-    whatever its value, and so is a forbidden (request-derived or free-text) name.
+    A registry field that is not in the event's ``log_fields`` is refused on the line, whatever
+    its value, and so is a forbidden (request-derived or free-text) name.
     """
-    event = m3_events().get(str(record.get("event")))
+    event = events.get(str(record.get("event")))
     if event is None:
         return []
     issues: list[str] = []
     level = record.get("level")
     if level not in event.levels:
         issues.append("level: not a level of this event")
-    forbidden = _m3_forbidden_field_names()
+    forbidden = frozenset(str(n) for n in document["forbidden_field_names"])
     for key, value in record.items():
-        if key in _M3_CONTEXT_FIELDS:
+        if key in context_fields:
             continue
         if key in forbidden:
             issues.append(f"{key}: forbidden field name")
@@ -611,12 +639,212 @@ def m3_event_issues(record: Mapping[str, Any]) -> list[str]:
         if rule is not None and rule.always and key not in record:
             issues.append(f"{key}: required on this line")
     if "error_type" in record:
-        mapping = _m3_document()["error_type_for_reason"]["map"]
+        mapping = document["error_type_for_reason"]["map"]
         if level != "error":
             issues.append("error_type: only on an error-level line")
         elif mapping.get(str(record.get("reason_code"))) != record["error_type"]:
             issues.append("error_type: not the class of this reason_code")
     return issues
+
+
+def m3_event_issues(record: Mapping[str, Any]) -> list[str]:
+    """Why a record of an M3 registry event may not be written, or ``[]`` (not an M3 event)."""
+    return _event_issues(record, m3_events(), _m3_document(), _M3_CONTEXT_FIELDS)
+
+
+# --- the closed M4 registry (obs/schema/m4_events.json) ---------------------------------------
+
+# The label names an M4 counter row may carry: the registry's own closed list. A row naming any
+# other label is a defect in the registry, and it is refused when the registry is read.
+_M4_LABEL_NAMES: Final = frozenset(
+    {"mode", "stage", "state", "reason_code", "source", "store", "reason"}
+)
+
+# What a counter records for a label value outside its closed set, or for a missing label.
+_OTHER_LABEL: Final = "other"
+
+# The fields every M4 line may carry beside its own: the schema's required base fields and the
+# run context. ``origin_run_id`` is in this set and not in M3's, because a nested ingest line
+# carries it.
+_M4_REQUIRED_BASE: Final = frozenset(str(name) for name in log_record_schema()["required"])
+_M4_CONTEXT_FIELDS: Final = _M4_REQUIRED_BASE | {"run_id", "stage", "job_id", "origin_run_id"}
+
+
+@dataclass(frozen=True)
+class _OpenArm:
+    """The open arm of a closed reason label: under one gate value, any value its rule admits."""
+
+    gate_label: str
+    gate_value: str
+    reason_label: str
+    rule: FieldRule
+
+
+@dataclass(frozen=True)
+class M4CounterSpec:
+    """One registered M4 counter: its name, the row that registers it and its labels' rules."""
+
+    name: str
+    row: str
+    labels: tuple[str, ...]
+    label_rules: Mapping[str, FieldRule]
+    open_arm: _OpenArm | None
+
+
+@lru_cache(maxsize=1)
+def _m4_document() -> Mapping[str, Any]:
+    return _registry_document("m4_events.json")
+
+
+def _referenced_rule(label: str, document: Mapping[str, Any], reference: str) -> FieldRule:
+    """The rule a label takes from a vocabulary another registry owns, resolved in that registry."""
+    pointer = document["references"][reference]
+    source = _registry_document(str(pointer["file"]).rsplit("/", 1)[-1])
+    entry = source["vocabularies"][str(pointer["vocabulary"])]
+    return FieldRule(
+        name=label,
+        kind="pattern",
+        values=None,
+        always=True,
+        minimum=None,
+        pattern=re.compile(str(entry["pattern"])),
+        max_length=int(entry["maxLength"]),
+    )
+
+
+def _m4_label_rule(label: str, vocabulary: str) -> FieldRule:
+    document = _m4_document()
+    entry = document["vocabularies"][vocabulary]
+    if "reference" in entry:
+        return _referenced_rule(label, document, str(entry["reference"]))
+    return FieldRule(
+        name=label,
+        kind="enum",
+        values=frozenset(_vocabulary(document, vocabulary)),
+        always=True,
+        minimum=None,
+        pattern=None,
+        max_length=None,
+    )
+
+
+def _m4_open_arm(
+    document: Mapping[str, Any], labels: tuple[str, ...], vocabularies: Mapping[str, str]
+) -> _OpenArm | None:
+    for label in labels:
+        arm = document["vocabularies"][vocabularies[label]].get("open_arm")
+        if arm is None:
+            continue
+        gates = [other for other in labels if other != label]
+        if len(gates) != 1:
+            raise ValueError(f"an M4 open arm needs exactly one gate label beside {label!r}")
+        return _OpenArm(
+            gate_label=gates[0],
+            gate_value=str(arm["state"]),
+            reason_label=label,
+            rule=_referenced_rule(label, document, str(arm["reference"])),
+        )
+    return None
+
+
+@lru_cache(maxsize=1)
+def m4_counters() -> Mapping[str, M4CounterSpec]:
+    """The M4 registry's counters, by counter name (``<name>_count``)."""
+    document = _m4_document()
+    counters: dict[str, M4CounterSpec] = {}
+    for row in document["counters"]:
+        spec = row["counter"]
+        labels = tuple(str(n) for n in spec["labels"])
+        unknown = sorted(set(labels) - _M4_LABEL_NAMES)
+        if unknown:
+            raise ValueError(
+                f"the M4 registry row {row['name']!r} has labels outside the set: {unknown}"
+            )
+        vocabularies = {n: str(row["label_vocabularies"][n]) for n in labels}
+        counters[str(spec["name"])] = M4CounterSpec(
+            name=str(spec["name"]),
+            row=str(row["name"]),
+            labels=labels,
+            label_rules={n: _m4_label_rule(n, vocabularies[n]) for n in labels},
+            open_arm=_m4_open_arm(document, labels, vocabularies),
+        )
+    return counters
+
+
+class M4Counter:
+    """A registered M4 counter, bound to the process-wide counter of the same name.
+
+    A label name outside the row's set raises ``LookupError``. A label value outside its closed
+    set, or a missing label, is recorded as ``other`` and the add still counts, so the counter
+    never raises for label content and an unexpected value shows up in the counter.
+    """
+
+    def __init__(self, spec: M4CounterSpec) -> None:
+        self._spec = spec
+        self._counter = counter(spec.name)
+
+    @property
+    def name(self) -> str:
+        return self._spec.name
+
+    @property
+    def label_names(self) -> tuple[str, ...]:
+        return self._spec.labels
+
+    def _closed(self, labels: Mapping[str, LabelValue]) -> dict[str, LabelValue]:
+        unknown = sorted(set(labels) - set(self._spec.labels))
+        if unknown:
+            raise LookupError(
+                f"{self.name}: label {unknown[0]!r} is not one of {list(self._spec.labels)}"
+            )
+        closed: dict[str, LabelValue] = {}
+        for key, rule in self._spec.label_rules.items():
+            value = labels.get(key)
+            closed[key] = _OTHER_LABEL if value is None or rule.issue(value) is not None else value
+        arm = self._spec.open_arm
+        if arm is not None and closed.get(arm.gate_label) == arm.gate_value:
+            reason = labels.get(arm.reason_label)
+            if reason is not None and arm.rule.issue(reason) is None:
+                closed[arm.reason_label] = reason
+        return closed
+
+    def add(self, amount: int = 1, **labels: LabelValue) -> None:
+        self._counter.add(amount, **self._closed(labels))
+
+    def value(self, **labels: LabelValue) -> int:
+        return self._counter.value(**self._closed(labels))
+
+    def total(self) -> int:
+        return self._counter.total()
+
+
+def m4_counter(name: str) -> M4Counter:
+    """A registered M4 counter, by its counter name (``<name>_count``)."""
+    spec = m4_counters().get(name)
+    if spec is None:
+        raise LookupError(f"{name!r} is not a counter of the M4 event registry")
+    return M4Counter(spec)
+
+
+@lru_cache(maxsize=1)
+def m4_events() -> Mapping[str, M3Event]:
+    """The M4 registry's log events, by ``log_event``; the six counter rows write no line.
+
+    The rows take the same shape M3's do, and the admission set in ``martes.obs.records``
+    admits their names.
+    """
+    return _log_event_rows(_m4_document())
+
+
+def m4_error_type_for_reason(reason_code: str) -> str | None:
+    """The one exception class an M4 failure reason carries, or ``None`` if it has none."""
+    mapping: Mapping[str, str] = _m4_document()["error_type_for_reason"]["map"]
+    return mapping.get(reason_code)
+
+
+def m4_event_issues(record: Mapping[str, Any]) -> list[str]:
+    """Why a record of an M4 registry event may not be written, or ``[]`` (not an M4 event)."""
+    return _event_issues(record, m4_events(), _m4_document(), _M4_CONTEXT_FIELDS)
 
 
 @lru_cache(maxsize=1)

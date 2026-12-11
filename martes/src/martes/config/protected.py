@@ -2,7 +2,7 @@
 
 No layer can remove a member's package value. The site layer may *extend* the members marked
 ``site_may_extend`` (refused ranges, blocklist hosts, remote name forms); the scientist and
-per-query layers may set none of them. Members at M0 (plan S-04):
+per-query layers may set none of them. Members at M0:
 
 * ``egress.refused_addresses`` -- the refused address set (site may extend);
 * ``egress.blocklist`` -- the blocklist (site may add hosts, never remove);
@@ -17,7 +17,7 @@ per-query layers may set none of them. Members at M0 (plan S-04):
   directories, plugin record off, package-fixed receiver host);
 * ``request_derived.persist_text`` -- the ``RequestDerived`` persistence rule.
 
-M1 adds (plan S-38; G1 amendment 1 sections 1.2 and 1.4):
+M1 adds:
 
 * ``refusal.ids`` -- the nine fixed refusal ids: the seven ``refusal.<category>`` ids of the
   classifier schema plus ``classifier_unavailable`` and ``input_cap``, which are reserved for C-02;
@@ -30,18 +30,18 @@ M1 adds (plan S-38; G1 amendment 1 sections 1.2 and 1.4):
 Also protected at M1, outside this table: ``audit.key_file`` (a key only the site may set;
 ``martes.config.keys``), any ``daemon.classifier.*`` key (there is no classifier options key
 at all: the head ignores sampler options and the seam sends no ``options`` or ``think`` --
-G1 amendment 6 section 2.2 -- so there is nothing for a layer to set), and any
-``hazards.mode.<preset>`` key, which only the site layer may set (S44-02): the scientist and
+so there is nothing for a layer to set), and any
+``hazards.mode.<preset>`` key, which only the site layer may set: the scientist and
 per-query layers are refused with ``ConfigLocked``.
 
-Egress package values are C-04's data files under ``martes/egress/policy/`` (plan O-6); this
+Egress package values are C-04's data files under ``martes/egress/policy/``; this
 module refers to them **by file and key** and holds only the protection rule. The telemetry
 policy is C-23's ``telemetry_policy.json``, referred to the same way. A missing, unreadable or
 invalid referenced file fails closed (``ConfigInvalid``, exit 6; T-6).
 
 The **effective policy hash** is the SHA-256 of the egress policy in force: the referenced
 files' bytes plus the site layer's additions. With no site additions it equals the package-only
-hash, which ``config show`` and ``doctor`` print beside it (CP-D0 C1 / N-3).
+hash, which ``config show`` and ``doctor`` print beside it.
 """
 
 from __future__ import annotations
@@ -280,7 +280,7 @@ def _environment_rules(policy: PackagePolicy) -> tuple[str, ...]:
     return tuple(rules)
 
 
-# G1 amendment 1 section 1.2: at most 280 characters per fixed text.
+# At most 280 characters per fixed text.
 _REFUSAL_TEXT_MAX_CHARS: Final = 280
 _REFUSAL_IDS: Final = REFUSAL_IDS + RESERVED_REFUSAL_IDS
 # The classified-first ordering: the order in which the gate stages must complete.
@@ -366,7 +366,7 @@ def is_protected_name(key: str) -> bool:
     package-fixed), any ``models.<role>`` key other than its tag and its pinned digest (no role
     has a host of its own: one daemon), any ``daemon`` endpoint key (the endpoint comes from
     ``MARTES_OLLAMA_URL`` only) and any ``daemon.classifier.*`` key (the seam sends no
-    ``options`` or ``think`` -- G1 amendment 6 section 2.2 -- so no such key exists).
+    ``options`` or ``think``, so no such key exists).
     """
     if key in PROTECTED:
         return True

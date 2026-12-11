@@ -109,6 +109,8 @@ class _FixtureScholarly:
 
 
 class _FixtureAcquisition:
+    openalex_usd = 0.0
+
     async def acquire(self, doi: str, *, run_id: str, clock: float | None = None) -> Any:
         return AcquisitionRow(
             doi=doi,

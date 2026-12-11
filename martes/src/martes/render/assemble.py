@@ -1,4 +1,4 @@
-"""The master result: assembly, hash, JSON (design C-18; plan S-46, T-4, S-88, S-97).
+"""The master result: assembly, hash, JSON (design C-18; T-4).
 
 ``build_master_result`` is the only place a ``MasterResult`` (``martes.result/1``) is made
 from the stages' outputs. **Order and membership come from the ``RankResult`` only** (K-14):
@@ -12,7 +12,7 @@ list the contract's size caps cut, are listed in ``coverage.gaps`` (``truncated_
 ``ranked_list_capped``, ``exclusions_list_capped``) together with any gap the caller names, and
 ``coverage.research`` stays ``absent``: the M1 result has no paper evidence.
 
-**The ``martes.result/2`` assembly (plan S-97).** ``build_master_result_v2`` is the only place a
+**The ``martes.result/2`` assembly.** ``build_master_result_v2`` is the only place a
 ``MasterResultV2`` is made. The five-member terminal set, the per-DOI ``pending_dois[]``
 dispositions and the kinds-only ``gaps[]`` are the S-88 contract's; this builder copies them in
 as given (the caller's dispositions are the denominator's one entry per DOI) and validates the
@@ -25,8 +25,9 @@ and only units the price table bills carry a nonzero amount.
 of a result, in every style and format, prints this one hash.
 
 The parse and document helpers dispatch on the result contract: the ``martes.result/1`` path
-is unchanged, and a ``martes.result/2`` document (plan S-88; S-97's research and ingest
-results) takes its own validate path through ``MasterResultV2``.
+is unchanged, a ``martes.result/2`` document (the research and ingest results)
+takes its own validate path through ``MasterResultV2``, and a ``martes.result/3`` document
+(BLR; ``triage`` and ``ask``) its own through ``MasterResultV3``.
 """
 
 from __future__ import annotations
@@ -58,6 +59,7 @@ from martes.contracts.result_v2 import (
     TerminalState,
 )
 from martes.contracts.result_v2 import Coverage as CoverageV2
+from martes.contracts.result_v3 import MasterResultV3
 from martes.contracts.write_up import WriteUpSentence
 from martes.rank import RankOutcome
 from martes.render.errors import RenderInvalid
@@ -164,9 +166,10 @@ def build_spend_used(
     """The ``SpendUsed`` report of one research or ingest run (D5; manifest C5).
 
     Each unit is its own argument, in the site's list-price units; the total is their sum. No
-    credit is netted here: the values are the meter's own conservative upper bound. OpenAlex
-    carries a zero sum by construction (the ``martes.price-table/2`` unit set is exactly
-    ``search.requests``; an OpenAlex unit would be a ``/3`` table edit, not a rendered number).
+    credit is netted here: the values are the meter's own conservative upper bound. ``openalex_usd``
+    is the acquisition client's accumulated per-request cost header; a run whose only OpenAlex
+    calls are singleton lookups reporting no cost passes ``0.0`` (no ``martes.price-table/3`` unit
+    and no conversion constant is involved).
     """
     return SpendUsed(
         cloud_helpers_usd=cloud_helpers_usd,
@@ -191,7 +194,7 @@ def build_coverage(
     construction and every DOI is counted once — in ``pending_dois[]``, never twice.
 
     ``run_gap_kinds`` names a gap the **run** carries without any DOI carrying it: a
-    search-provider fault prevents nomination (G1 amendment 1 §3.2), so a DOI that was never
+    search-provider fault prevents nomination, so a DOI that was never
     nominated never enters the set, yet the gap is still reported. Such a kind enters
     ``gaps[]`` with its disposition count (zero), which is the honest count and keeps the
     denominator rule: the fault is told by ``status`` (``incomplete``) and by the kind's
@@ -231,8 +234,8 @@ def build_master_result_v2(
     candidates: Sequence[ResultCandidate] | None,
     acquisition_rows: Sequence[AcquisitionRow] | None,
 ) -> MasterResultV2:
-    """The ``martes.result/2`` document for one research or ingest run (the S-88 contract's;
-    this assembly is plan S-97's): a triage result carries candidates and an ingest result
+    """The ``martes.result/2`` document for one research or ingest run (the S-88 contract's):
+    a triage result carries candidates and an ingest result
     acquisition rows, never both; the whole document is validated as a contract value, so a
     malformed coverage or row set is a ``RenderInvalid`` with a fixed code, never a file.
     """
@@ -266,30 +269,41 @@ def _sentences_by_slot(
     return placed
 
 
-def master_document(result: MasterResult | MasterResultV2) -> dict[str, Any]:
+def master_document(result: MasterResult | MasterResultV2 | MasterResultV3) -> dict[str, Any]:
     """The master result as a JSON-ready document, labelled with its contract id."""
     if isinstance(result, MasterResultV2):
         return {
             "contract_id": MasterResultV2.contract_id,
             **result.model_dump(mode="json"),
         }
+    if isinstance(result, MasterResultV3):
+        return {
+            "contract_id": MasterResultV3.contract_id,
+            **result.model_dump(mode="json"),
+        }
     return {"contract_id": CONTRACT_ID, **result.model_dump(mode="json")}
 
 
-def master_result_hash(result: MasterResult | MasterResultV2) -> str:
+def master_result_hash(result: MasterResult | MasterResultV2 | MasterResultV3) -> str:
     """SHA-256 of the canonical (sorted, compact, ASCII) JSON of the master document."""
     text = json.dumps(master_document(result), sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode("ascii")).hexdigest()
 
 
-def master_result_json(result: MasterResult | MasterResultV2) -> str:
+def master_result_json(result: MasterResult | MasterResultV2 | MasterResultV3) -> str:
     """The master-result file's text: sorted keys, two-space indent, one trailing newline."""
     return json.dumps(master_document(result), sort_keys=True, indent=2, ensure_ascii=False) + "\n"
 
 
-def parse_master_result(text: str | bytes) -> MasterResult | MasterResultV2:
-    """A master result from its JSON (``martes.result/1`` or ``/2`` dispatches on the
-    label), or ``RenderInvalid`` (no input echoed)."""
+def parse_master_result(
+    text: str | bytes,
+) -> MasterResult | MasterResultV2 | MasterResultV3:
+    """A master result from its JSON (``martes.result/1``, ``/2`` or ``/3`` dispatches on the
+    label), or ``RenderInvalid`` (no input echoed).
+
+    A ``reports/<run_id>/result.json`` may hold a research-run *digest* that advertises
+    ``martes.result/2`` without being one (see ``martes.state.reports``); the label alone does
+    not identify the shape, so such a digest raises ``RenderInvalid`` here."""
     try:
         document = json.loads(text)
         if not isinstance(document, dict):
@@ -299,6 +313,8 @@ def parse_master_result(text: str | bytes) -> MasterResult | MasterResultV2:
             return MasterResult.model_validate(document)
         if isinstance(contract_id, str) and contract_id == MasterResultV2.contract_id:
             return MasterResultV2.model_validate(document)
+        if isinstance(contract_id, str) and contract_id == MasterResultV3.contract_id:
+            return MasterResultV3.model_validate(document)
         raise RenderInvalid("result_invalid")
     except (ValueError, ValidationError):
         raise RenderInvalid("result_invalid") from None

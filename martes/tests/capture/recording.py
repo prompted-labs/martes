@@ -1,4 +1,4 @@
-"""The recording format ``martes.recording/1`` (design T-5 "Test recordings"; plan S-12b).
+"""The recording format ``martes.recording/1`` (design T-5 "Test recordings").
 
 A recording is one JSON file: a provenance block and the hops of the captured calls, each hop as
 it went on the wire through C-04 (after C-04's own rules) and as it came back.

@@ -1,6 +1,6 @@
 """Glue the live tests share: bind a harness, launcher and layer into a ``LegCall``.
 
-**Leg budgets (fixL5, fixL6; S-19 PT-2).** Every leg ``bind_legs`` runs gets a ``LegBudget``.
+**Leg budgets (S-19 PT-2).** Every leg ``bind_legs`` runs gets a ``LegBudget``.
 The budget is sized from the calls the leg makes (``proving.runner.budget``), so a series is
 never killed by a fixed constant. A typed-output call counts the product's output retries, its
 transient retries and their backoff; a raw embedding request counts once. A leg listed in
@@ -21,7 +21,7 @@ A listed leg missing its argument is refused (``leg_budget_arg_missing``). Every
 at most a few daemon requests and gets ``UNLISTED_LEG_CALLS`` typed calls, recorded with basis
 ``unlisted_leg``.
 
-**Reply names (S-19 security ruling section 2).** The reply-name payload of
+**Reply names.** The reply-name payload of
 ``replynames.REPLY_NAME_LEGS`` is taken out of the leg report here, staged only after the host's
 own canary scan scores 0 (``replynames.stage``), and replaced by counts and flags.
 """
@@ -143,7 +143,7 @@ def leg_budget(leg: str, args: Mapping[str, str]) -> LegBudget:
 def bind_legs(h: LiveHarness, launcher: ComposeLauncher, layer: Path) -> LegCall:
     """``(leg, label, args) -> report`` over ``LiveHarness.run_leg`` (test-runner). Every leg
     whose window the case reads in the daemon log is bracketed by two read-only host
-    ``GET /api/version`` requests (``counts.bracketed_leg_call``; S-17 security ruling 3)."""
+    ``GET /api/version`` requests (``counts.bracketed_leg_call``)."""
 
     def call(leg: str, label: str, args: Mapping[str, str]) -> Mapping[str, Any] | None:
         budget = leg_budget(leg, args)

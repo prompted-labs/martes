@@ -1,6 +1,6 @@
-"""S-70-h4: the orphan-delete negative-control matrix (security (b) cases 1-8; G1-a9 A.1).
+"""S-70-h4: the orphan-delete negative-control matrix (security (b) cases 1-8).
 
-SEC-R4-02b (G1-a9 A.1) lets a zero-row name be deleted only when **all five** conditions hold:
+The orphan authorizer lets a zero-row name be deleted only when **all five** conditions hold:
 
 1. the name fullmatches ``^martes-test-<run_id>-[0-9a-f]+$`` and embeds the manifest's run id;
 2. exactly one harness manifest lists it (necessary, never sufficient);
@@ -372,7 +372,8 @@ def test_case_4_a_digest_matching_no_source_violates_condition_5_the_anchor(
     database: Database,
     manifest_dir: Path,
 ) -> None:
-    """The single case that tells SEC-R4-02b from the shipped rule: no source, no delete."""
+    """The single case that tells the orphan authorizer from the shipped rule: no source, no
+    delete."""
     write_manifest(manifest_dir, RUN, [ORPHAN])
     drill_daemon.add(ORPHAN, NO_SOURCE_DIGEST)
     assert_both_points(
@@ -532,7 +533,7 @@ def test_f_the_name_scoped_read_permits_zero_rows_and_refuses_rows_when_the_chai
 ) -> None:
     """Test F: the whole chain is unverifiable under K2, yet the orphan decision is possible.
 
-    A K1-signed row for ``EARLIER`` makes ``read_rows`` refuse under K2 (the pin-29 shape). The
+    A K1-signed row for ``EARLIER`` makes ``read_rows`` refuse under K2 (the real-world shape). The
     name-scoped, unverified read still answers the only question this rule asks -- does *any* row
     name this tag? -- so the zero-row orphan is permitted and the row-bearing name is refused.
     """

@@ -1,4 +1,4 @@
-"""PT-11 (a): the engine reaches the daemon's ``/api/version`` through the gateway (plan S-13).
+"""PT-11 (a): the engine reaches the daemon's ``/api/version`` through the gateway.
 
 Reads ``MARTES_OLLAMA_URL`` from the environment (``http://host.docker.internal:11434`` in the
 container profile), resolves its host, and sends one read-only ``GET /api/version`` to the

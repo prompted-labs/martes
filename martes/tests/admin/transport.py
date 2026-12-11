@@ -1,4 +1,4 @@
-"""The admin client's own transport: point two of the SEC-R4-02 guard (SEC-R4-01).
+"""The admin client's own transport: point two of the admin request guard.
 
 An ``httpx2`` transport with no C-04 or C-06 dependency. It wraps a network transport (by
 default ``httpx2.HTTPTransport`` with no environment proxies and no retries) and checks every
@@ -26,7 +26,7 @@ and any request consumes it.
   absent (exactly and case-folded), so no existing tag is overwritten by an ordinary copy. A
   re-point (``AdminClient.repoint``) is a guarded delete followed by an ordinary copy to the
   then-absent name, so this rule holds for it unchanged. **One exception, the S-70 drill's
-  in-place re-point** (a recorded decision; the change record): a copy whose source is exactly
+  in-place re-point**: a copy whose source is exactly
   ``gpt-oss-safeguard:20b`` may name an *existing* destination, and only if the destination is
   a tag this run created whose listed digest equals its chain's latest (a tag the delete guard
   would pass) and the source is plain-listed, with no remote field and a different digest. The
@@ -253,7 +253,7 @@ class AdminTransport(httpx2.BaseTransport):
         self._database = database
         self._key = key
         self._inner = inner if inner is not None else httpx2.HTTPTransport(trust_env=False)
-        # The orphan path's manifest source (SEC-R4-02b), set by ``enable_orphan_path``. The
+        # The orphan path's manifest source, set by ``enable_orphan_path``. The
         # constructor signature is frozen by ``test_no_parameter_widens_the_loopback_set``; a
         # transport that was never enabled refuses the orphan path rather than guessing.
         self._manifest_dir: Path | None = None
@@ -380,7 +380,7 @@ class AdminTransport(httpx2.BaseTransport):
             raise AdminRefused("transport_overwrite_source_digest_is_the_temporary_tags")
 
     def _check_read_only_repoint(self, source: str, destination: str, previous: _Listing) -> None:
-        """The read-only source may only re-create a re-pointed temporary tag (the change record).
+        """The read-only source may only re-create a re-pointed temporary tag.
 
         The destination must already have an accepted history of this run (so the copy is the
         second half of a guarded re-point, never a fresh ``create_copy``), and the source entry
@@ -436,7 +436,7 @@ class AdminTransport(httpx2.BaseTransport):
         try:
             self._check_recorded_delete(name, previous, match.group(1))
         except AdminRefused as recorded_refusal:
-            # SEC-R4-02b, point two: a name the recorded path refuses may still be deleted
+            # Point two: a name the recorded path refuses may still be deleted
             # under the orphan rule, and only when its own five conditions hold here. The
             # decision code is separate (``_check_orphan_delete``); when it refuses, the
             # recorded refusal stands unchanged, so every existing delete refusal keeps its
@@ -470,7 +470,7 @@ class AdminTransport(httpx2.BaseTransport):
     def _check_orphan_delete(self, name: str, previous: _Listing) -> None:
         """The orphan rule at point two, independent of ``admin.guard``'s decision code.
 
-        The same five conditions (G1-a9 §A.1), read here from the manifest directory, the raw
+        The same five conditions, read here from the manifest directory, the raw
         unfiltered chain read and the fresh listing. A transport built without a manifest
         directory refuses: it does not guess. A manifest that did not parse also refuses
         (``manifest_unreadable``): condition 2 counts the manifests naming the tag, an unreadable

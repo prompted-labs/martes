@@ -1,4 +1,4 @@
-"""F-37 runtime half: what the engine container itself shows (engine; plan S-13; C5).
+"""F-37 runtime half: what the engine container itself shows (engine).
 
 Inspection from the inside, never ``docker inspect`` and never ``compose config`` (both print
 interpolated environment values). Reads only the container's own ``/proc`` and ``/sys`` and makes

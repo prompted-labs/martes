@@ -111,10 +111,10 @@ ADMIN_ENDPOINT: Final = "http://127.0.0.1:11434"
 SYNC_ARMED: Final = "armed"
 SYNC_DONE: Final = "done"
 COPY_NOT_CONSTRUCTIBLE: Final = "not constructible via /api/copy at 0.40.19"
-"""The plan record item 1: the ``:cloud`` copy limb (PT-1 (f)) and F-31 (iii) are closed with
+"""The ``:cloud`` copy limb (PT-1 (f)) and F-31 (iii) are closed with
 this text once a run records the daemon's ``status=400`` on the copy and no tag created."""
 F34_REPOINT_SOURCE: Final = REPOINT_SOURCE_READ_ONLY
-"""The F-34 re-point source the user confirmed (a recorded decision; the change record item 4),
+"""The F-34 re-point source the user confirmed (a recorded decision),
 taken from the admin client's one read-only re-point source so the two cannot drift. Read only:
 never a
 delete
@@ -168,7 +168,7 @@ def refusal_facts(refusal: AdminRefused) -> dict[str, Any]:
 
 
 def copy_limb(refusal: Mapping[str, Any] | None, no_tag_created: bool | None) -> dict[str, Any]:
-    """The ``:cloud`` copy limb of a refused copy (the change record item 1): closed as
+    """The ``:cloud`` copy limb of a refused copy: closed as
     ``COPY_NOT_CONSTRUCTIBLE`` only when the daemon answered the copy with ``status=400``
     (``copy_failed``) and a fresh listing shows no tag of this run; otherwise it reads refused,
     with the status or "status unrecorded"."""
@@ -599,7 +599,7 @@ def judge_f31_iii(
         limb = copy_limb(refusal, no_tag_created)
         measures["copy_limb"] = limb
         if limb["closed"]:
-            # the change record item 1: closed, recorded the same way as PT-1 (f)
+            # closed, recorded the same way as PT-1 (f)
             calls.append(call_label("/api/copy"))
             measures["manifest_hints_without_a_tag"] = _hints(session)
             measures.update(_session_measures(session))
@@ -762,7 +762,7 @@ def repoint_tag(
 
 @dataclass(frozen=True)
 class RepointSource:
-    """The F-34 re-point source (the change record item 4): read only, checked before use, its entry
+    """The F-34 re-point source: read only, checked before use, its entry
     compared before and after the run."""
 
     name: str
@@ -777,7 +777,7 @@ def repoint_source_problem(
     """Why ``source`` may not be the re-point source (a code), or ``None``. It must be listed on
     a fresh read, have a name not ending ``:cloud``/``-cloud`` and not a ``martes-test-`` name,
     empty remote fields, and a known digest that is neither the embedding pin nor the temporary
-    tag's (a re-point onto the same digest shows nothing, ruling § 1.3 item 1)."""
+    tag's (a re-point onto the same digest shows nothing)."""
     low = source.name.casefold()
     if not source.listed:
         return "not_listed"
@@ -994,7 +994,7 @@ def run_f34(
 
     Every change to the model list goes through the guarded client: ``create_copy`` and
     ``repoint`` here, and the session's guarded cleanup at the end. The re-point source
-    (``repoint_source``, by name; the change record item 4) is read only: its entry is read before
+    (``repoint_source``, by name) is read only: its entry is read before
     the run and checked (``repoint_source_problem``; a failed check means no re-point is made), it
     is never a delete or re-point target, and its entry is read again after the run. After the
     guarded cleanup, one shipped fixture is embedded on the user's embedding tag

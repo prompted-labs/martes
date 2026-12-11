@@ -171,7 +171,7 @@ def test_record_holds_the_recorded_fields(canary: CanaryEnvironment) -> None:
 
 
 def test_result_on_superseded_digest_does_not_count(canary: CanaryEnvironment) -> None:
-    """CP-D1 item 10."""
+    """A result recorded against a superseded image digest is refused and does not count."""
     record = _record(canary)
     with pytest.raises(RunnerRefused) as caught:
         record.add_result("pt0", image="engine", data={"matches": 0})

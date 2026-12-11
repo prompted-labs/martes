@@ -6,7 +6,7 @@ needing it — a page whose text layer is missing or below the parser's text thr
 parser recorded ``scanned_page``. A page with no image to read is not a transcription target: the
 parser records ``sparse_text`` there and the stage is *skipped*, not run on nothing.
 
-**Numeric reconciliation (G1 D2).** The transcription's text is compared to the page's text layer
+**Numeric reconciliation.** The transcription's text is compared to the page's text layer
 under one normalisation, applied to both sides: :func:`martes.validate.numbers.normalise_text`
 (NFKC, minus folded) and :func:`martes.validate.numbers.numbers_in`. The metric is a multiset
 intersection — a token the transcription invents and a token it drops are different failures, and
@@ -17,7 +17,7 @@ page that had nothing to fail.
 
 A rate below :data:`DISPUTE_THRESHOLD` is a **dispute**. The stage returns it; the publish path
 (S28) is what keeps a disputed page's transcription out of the graph and the vector store (the
-criterion moved there in roster amendment 2, A-7). This module only decides *that* it is disputed
+criterion lives there). This module only decides *that* it is disputed
 and records why, so the decision has one home.
 
 **The vision call is a seam, not a fake.** :class:`Transcriber` is the one method the stage needs.

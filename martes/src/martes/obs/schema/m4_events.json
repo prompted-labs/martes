@@ -1,0 +1,518 @@
+{
+  "policy": "martes.m4-events/1",
+  "description": "M4's closed observability registry: the twenty-three names the design record fixes (section 4.17.1), split into seventeen log events and six counters. Seventeen rows carry a log_event (a martes.log/1 line); six carry log_event null and a counter (a name that martes.log/1 has no field for: a DOI's terminal state, a coverage gap, a dropped item, a long wait). Data only, like m1_events.json, m2_events.json and m3_events.json: the emitting code implements it and tests/unit/obs/schema/test_m4_schema_data.py checks the registry itself. Nothing in this file is emitted yet; a row added here is admitted the day the joining step wires it into obs/records.py and obs/counters.py.",
+  "documents": {
+    "design": { "file": "the design record", "sha256": "cb5fbb0d865a3de7bdcd06ee45367a75b08ae7c0edcb60563cc53db9fc45ac9a", "section": "4.17.1 the twenty-three event names (line 381); 4.17.2 the closed counter labels (line 383); 4.17.3 the forbidden field list (line 385); 4.17.5 the two alert rows (line 393); 4.17.6 the interrupted reason (line 395); 4.17.8 the retention table (lines 399-405)" },
+    "plan": { "file": "the plan record", "sha256": "606b1790118c8239ff058f37b0d30cbb9985bc58b92c062c3b1d6a3be94b8bd4", "section": "the registry-data step: data only -- the 23 events, the closed label vocabularies, the forbidden list, two alert rows each naming its input counter, the retention block, the export-allowlist entries" },
+    "dissent": { "file": "the change record", "sha256": "baace3f329675068d3d17142539938163ac97b172ab0b79ee57ec521abc9af9c", "section": "the label vocabularies are data and the quarantine set is referenced from M3's registry; each alert row declares its input counter" },
+    "pd2": { "file": "the change record", "section": "the twenty-three names as seventeen lines and six counters; the counter label semantics; the closed field set; the levels; the correlation convention; the forbidden list and the redaction posture; the export-allowlist edit is data only" },
+    "m3_registry": { "file": "src/martes/obs/schema/m3_events.json", "section": "vocabularies.counter_reason_label -- M3's counter reason-code vocabulary, referenced here and never copied" },
+    "log_record": { "file": "src/martes/obs/schema/log_record.schema.json", "section": "the closed property list (lines 10-98) and the required five" }
+  },
+  "base": "A row is one of the twenty-three names the design fixes. name is the row's id and is the design's name unchanged. A row whose log_event is a string is a log event: it is one martes.log/1 line, and its log_fields are the fields that line carries beyond the base and the context fields. A row whose log_event is null is a counter: it counts a closed label that martes.log/1 has no field for, and its counter spec names the counter and the exact label names that counter accepts. No other label is accepted, and no counter name is admitted as a log event.",
+  "base_fields": {
+    "ts": "always",
+    "level": "the row's level rule",
+    "component": "always",
+    "event": "the row's log_event",
+    "schema": "martes.log/1",
+    "run_id": "always",
+    "stage": "the stage the line belongs to; the ambient stage context binds it"
+  },
+  "context_fields": {
+    "note": "The fields the run context binds and that a row never declares: run_id, stage, and for a nested ingest job_id and origin_run_id. origin_run_id is in M4's context set because M3's context set omits it (obs/counters.py _M3_CONTEXT_FIELDS), so a nested-ingest M4 line carrying it would otherwise be refused at the sink.",
+    "fields": ["run_id", "stage", "job_id", "origin_run_id"]
+  },
+  "naming": {
+    "rule": "Every row's name is the design's name, unchanged (des:381). The six counter rows carry the design's name and register a counter named <name>_count; the seventeen log-event rows carry no counter. M4 does not use M3's M3-F-<n> row-id form: the design fixed these twenty-three names, and renaming them would put the registry out of step with the design's own list.",
+    "why": "The design's list is the contract an operator and a verifier both read. A row id that differs from it would make a grep for 'wait_long' miss the row that registers wait_long_count."
+  },
+  "kind_rule": "Every row carries a required kind field with one of two values, 'failure' or 'observability'. 'M4 failure counter' means kind == 'failure'. The field is required and a row without it fails the registry reader at load rather than defaulting to either value (the M3 rule, for the same reason). The classification is a human judgement: the field removes drift between the registry and the operator's table, it does not verify a counter. M4's judgement: the three item-drop counters (provenance_unresolved, claim_unresolved, paper_evidence_dropped) are failure counters, because an item they count was dropped and never cited -- the same shape as M3's provenance_drop_count (M3-F-5). doi_terminal and coverage_gap count the run's shape rather than a failure, and wait_long counts a wait that reached its bound, which the alert rows read.",
+  "row_rule": "Every row carries name, kind, failure, log_event, channels, counter and note. counter is null on a log-event row and an object on a counter row. log_event is null on a counter row and a string on a log-event row. The two never both hold a value, so a reader can never mistake a counter name for an admitted log event. The counters array repeats the six counter rows -- a row's name, kind, failure and counter spec -- and is where a counter's label_vocabularies live: the map from each of the counter's label names to the key of the closed vocabulary that label accepts (M2's values_from, for a counter label). The two arrays are checked against each other, so the repetition cannot drift.",
+  "forbidden_field_names": ["text", "query", "query_spec", "request", "brief", "prompt", "reply", "payload", "message", "input", "snippet", "rationale", "content", "evidence_text", "member_id", "tool_name", "query_value", "terms", "term", "summary_text", "extra_snippets", "title", "url", "path", "query_string", "fragment", "header", "body", "file_path", "provider_text", "result", "results", "source_url", "location_url", "question", "answer", "statement", "claim_text", "sentence", "quote", "doi", "citation", "formula", "value", "candidate", "target", "property_text", "binding"],
+  "forbidden_field_names_note": "M1's 30 names, M2's 34 names and M3's 22 names, unioned with the design's thirteen M4 additions (des:385: question, answer, statement, claim_text, sentence, quote, doi, citation, formula, value, candidate, target, property_text, binding). Forty-eight names in all. The union is deliberate: a forbidden name can only refuse a field, never leak one. The names are field-name bans, not value bans. The progress fields (stage, pending_dois, spend_used, last_event, elapsed_seconds) are disjoint from all forty-eight.",
+  "error_type_for_reason": {
+    "note": "martes.log/1 requires error_type on every error-level line, so this registry admits it there as a closed class name. Each failure reason_code maps to exactly one class; a code that also occurs in M1, M2 or M3 keeps that registry's class, so the registries never disagree. The class vocabulary is M2's closed list (martes.m2-events/1 vocabularies.error_type), the same fourteen class names M1 and M2 write. UnclassifiedError is M1's sentinel for an exception outside the named classes. A reason code that is not in this map is refused on an error-level line.",
+    "map": {
+      "retracted": "PolicyRefusal",
+      "paper_ceiling": "PolicyRefusal",
+      "nomination_rejected": "PolicyRefusal",
+      "acquire_refused_by_policy": "EgressRefused",
+      "acquire_service_unavailable": "DependencyUnavailable",
+      "spend_cap": "SpendCapReached",
+      "spend_cap_reached": "SpendCapReached",
+      "time_budget": "UnclassifiedError",
+      "interrupted": "UnclassifiedError",
+      "internal_error": "UnclassifiedError",
+      "no_value": "UnclassifiedError",
+      "source_unavailable": "DependencyUnavailable",
+      "profile_property_absent": "PolicyRefusal",
+      "no_extraction_profile": "ConfigInvalid",
+      "polymorph_unresolved": "UnclassifiedError",
+      "provenance_unresolved": "UnclassifiedError",
+      "published_under_other_profile": "PolicyRefusal",
+      "values_disagree": "UnclassifiedError",
+      "research_disabled": "PolicyRefusal",
+      "wait_timeout": "UnclassifiedError"
+    }
+  },
+  "label_names": {
+    "note": "The closed set of counter label names M4 admits (des:383): mode, stage, state, reason_code, source, store, plus M3's shipped reason. A label name outside this set is a code defect and raises LookupError. In particular doi, job_id and publication_id are never label names, and no label carries free property text.",
+    "allowed": ["mode", "stage", "state", "reason_code", "source", "store", "reason"],
+    "never": ["doi", "job_id", "publication_id", "candidate", "property_text", "binding"]
+  },
+  "vocabularies": {
+    "failure_reason_code": {
+      "note": "M4's closed reason-code vocabulary: the reason codes M4's own rows carry, unioned from the counters below and the design's failure reasons. A line's reason_code is a named cause, so this list has no catch-all; the catch-all 'other' belongs to a counter label, where a value outside the row's set is recorded rather than dropped. The quarantined arm of doi_terminal_count is open by reference and is not enumerated here.",
+      "values": ["retracted", "paper_ceiling", "nomination_rejected", "acquire_refused_by_policy", "acquire_service_unavailable", "spend_cap", "spend_cap_reached", "time_budget", "interrupted", "internal_error", "no_value", "source_unavailable", "profile_property_absent", "no_extraction_profile", "polymorph_unresolved", "provenance_unresolved", "published_under_other_profile", "values_disagree", "research_disabled", "wait_timeout"]
+    },
+    "error_type": {
+      "note": "The closed exception-class vocabulary M4 writes on an error-level line: M2's fourteen class names (martes.m2-events/1 vocabularies.error_type), the same set M1 and M2 write. A class name is a fixed identifier, never a message.",
+      "values": ["DependencyUnavailable", "DependencyAuthFailed", "DependencyRateLimited", "DependencyQuotaExhausted", "SpendCapReached", "PolicyRefusal", "EgressRefused", "ValidationFailed", "TypedOutputFailed", "ConfigInvalid", "StoreUnavailable", "UnclassifiedError", "MintingRefused", "HelperRefused"]
+    },
+    "doi_terminal_state": {
+      "note": "The closed state of a DOI's terminal outcome. The five members are the design's closed DOI lifecycle (des:190; martes.coverage/1 DoiState on disk), plus interrupted (des:395: a run the operator interrupted ends with that reason) and the reserved other. The quarantined member's own reason is open by reference -- see references.quarantine_reason.",
+      "values": ["published", "abstract_only", "quarantined", "refused", "pending", "interrupted", "other"]
+    },
+    "doi_terminal_reason_code": {
+      "note": "The closed reason codes of doi_terminal_count. The refused arm carries the contract's refusal reasons (martes.coverage/1 RefusalReason), the pending arm the contract's pending reasons (PendingReason), plus interrupted and the reserved other. The quarantined arm is open by reference to M3's registry vocabulary (references.quarantine_reason): a quarantined DOI's reason is M3's vocabulary, referenced rather than re-enumerated (martes.coverage/1 module docstring).",
+      "values": ["retracted", "paper_ceiling", "nomination_rejected", "acquire_refused_by_policy", "acquire_service_unavailable", "spend_cap", "time_budget", "interrupted", "other"],
+      "open_arm": { "state": "quarantined", "reference": "quarantine_reason" }
+    },
+    "coverage_gap_source": {
+      "note": "The closed source kinds a coverage cell may come from (des:204; martes.coverage/1 CoverageSource on disk), plus the reserved other (a value outside a closed label vocabulary is recorded as other and the add still counts). mp is the Materials Project; the M3 provider spelling is materials_project, and the mapping is stated in martes.coverage/1's module docstring. `other` is the counter's catch-all for an unattributable source; it is not a source kind, and the coverage_cell table's source column remains the four contract kinds.",
+      "values": ["mp", "optimade", "graph", "claims", "other"]
+    },
+    "coverage_gap_reason_code": {
+      "note": "The closed reasons a cell may be a gap or a conflict for (des:204; martes.coverage/1 CoverageReason on disk), plus the reserved other.",
+      "values": ["no_value", "source_unavailable", "profile_property_absent", "no_extraction_profile", "polymorph_unresolved", "provenance_unresolved", "published_under_other_profile", "values_disagree", "research_disabled", "other"]
+    },
+    "wait_long_reason_code": {
+      "note": "The closed reasons a wait reached its bound. Both alert rows read this one counter, filtered by this label: wait_long is reason_code=wait_timeout, spend_cap_in_wait is reason_code=spend_cap_reached. One counter, two inputs -- no twenty-fourth name.",
+      "values": ["wait_timeout", "spend_cap_reached", "other"]
+    },
+    "paper_evidence_reason_code": {
+      "note": "The reasons a paper-evidence item was dropped. The design names the counter (des:381) and fixes no closed set of its reasons, so the vocabulary is M3's counter reason-code vocabulary, referenced rather than re-enumerated -- M3's own precedent for a counter whose reasons the design never fixed (martes.m3-events/1 vocabularies.counter_reason_label). M4 holds no copy of it; see references.quarantine_reason.",
+      "reference": "quarantine_reason"
+    }
+  },
+  "references": {
+    "quarantine_reason": {
+      "note": "M3's counter reason-code vocabulary, referenced by pointer and never copied. A quarantined DOI's reason is M3's registry vocabulary and a dropped paper-evidence item's reason is a counter reason code; in both cases M4 resolves the vocabulary in M3's registry instead of enumerating it here, so a copy of M3's set cannot drift from M3's set. The reference names M3's policy id, M3's file and the key of the vocabulary inside it; the reader resolves that key in M3's file. This block deliberately carries no pattern, no values and no member list: a copy of M3's vocabulary in this file is the defect this reference exists to prevent.",
+      "registry": "martes.m3-events/1",
+      "file": "src/martes/obs/schema/m3_events.json",
+      "vocabulary": "counter_reason_label"
+    }
+  },
+  "events": [
+    {
+      "name": "triage_coverage",
+      "kind": "observability",
+      "failure": null,
+      "log_event": "triage_coverage",
+      "channels": ["log"],
+      "stage": "triage_coverage",
+      "profile": "S",
+      "level": { "rule": "info when the coverage pass completed; warning when a candidate, a source or a cell was dropped; error on a named failure, which then carries reason_code and error_type", "value_by_outcome": { "ok": "info", "degraded": "warning", "failed": "error" } },
+      "fields": {
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "only on an error-level line" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "only on an error-level line" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": null,
+      "note": "Triage's coverage pass over the candidate set (des:381). The line carries the stage's duration and nothing about a candidate: a candidate's identity is a candidate_key, and the cell rows carry the per-cell state."
+    },
+    {
+      "name": "triage_nominate",
+      "kind": "observability",
+      "failure": null,
+      "log_event": "triage_nominate",
+      "channels": ["log"],
+      "stage": "triage_nominate",
+      "profile": "S",
+      "level": { "rule": "info when the nomination pass completed; warning when a nomination was refused; error on a named failure", "value_by_outcome": { "ok": "info", "degraded": "warning", "failed": "error" } },
+      "fields": {
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "only on an error-level line" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "only on an error-level line" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": null,
+      "note": "Triage's nomination pass (des:381). A DOI is never on the line: a nomination's outcome rides the doi_terminal counter and the doi_outcome row (des:383)."
+    },
+    {
+      "name": "triage_wait",
+      "kind": "observability",
+      "failure": null,
+      "log_event": "triage_wait",
+      "channels": ["log"],
+      "stage": "triage_wait",
+      "profile": "S",
+      "level": { "rule": "info when the wait completed; warning when the wait reached alerts.wait_minutes; error when the wait was cut short", "value_by_outcome": { "ok": "info", "degraded": "warning", "failed": "error" } },
+      "fields": {
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "only on an error-level line" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "only on an error-level line" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": null,
+      "note": "Triage's wait for a nested ingest (des:381). The wait's own bound is counted by wait_long_count, which the two alert rows read."
+    },
+    {
+      "name": "triage_store_query",
+      "kind": "observability",
+      "failure": null,
+      "log_event": "triage_store_query",
+      "channels": ["log"],
+      "stage": "triage_store_query",
+      "profile": "S",
+      "level": { "rule": "info when the store read completed; warning when the store was unavailable; error on a named failure", "value_by_outcome": { "ok": "info", "degraded": "warning", "failed": "error" } },
+      "fields": {
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "only on an error-level line" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "only on an error-level line" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": null,
+      "note": "Triage's read of the store (des:381). The store's identity, the template id and the row count are the store_query row's columns (des:198), never the line's fields; the bindings are hashed there."
+    },
+    {
+      "name": "triage_fuse",
+      "kind": "observability",
+      "failure": null,
+      "log_event": "triage_fuse",
+      "channels": ["log"],
+      "stage": "triage_fuse",
+      "profile": "S",
+      "level": { "rule": "info when the fusion completed; warning when a source was unavailable; error on a named failure", "value_by_outcome": { "ok": "info", "degraded": "warning", "failed": "error" } },
+      "fields": {
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "only on an error-level line" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "only on an error-level line" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": null,
+      "note": "Triage's fusion of the sources into the dossier (des:381)."
+    },
+    {
+      "name": "ask_interpret",
+      "kind": "observability",
+      "failure": null,
+      "log_event": "ask_interpret",
+      "channels": ["log"],
+      "stage": "ask_interpret",
+      "profile": "D",
+      "level": { "rule": "info when the interpretation completed; warning when a target was dropped; error on a named failure", "value_by_outcome": { "ok": "info", "degraded": "warning", "failed": "error" } },
+      "fields": {
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always" },
+        "endpoint_id": { "type": "string", "required": "always" },
+        "model_tag": { "type": "string", "required": "always" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "only on an error-level line" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "only on an error-level line" }
+      },
+      "log_fields": ["duration_ms", "endpoint_id", "model_tag", "reason_code", "error_type"],
+      "counter": null,
+      "note": "The ask's interpretation of the request into typed targets (des:381). A daemon-zone line: it carries endpoint_id and model_tag, never a path. The free question is never on the line."
+    },
+    {
+      "name": "ask_fetch",
+      "kind": "observability",
+      "failure": null,
+      "log_event": "ask_fetch",
+      "channels": ["log"],
+      "stage": "ask_fetch",
+      "profile": "S",
+      "level": { "rule": "info when the fetch completed; warning when the source was unavailable; error on a named failure", "value_by_outcome": { "ok": "info", "degraded": "warning", "failed": "error" } },
+      "fields": {
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "only on an error-level line" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "only on an error-level line" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": null,
+      "note": "The ask's read of a source for a target (des:381)."
+    },
+    {
+      "name": "ask_coverage",
+      "kind": "observability",
+      "failure": null,
+      "log_event": "ask_coverage",
+      "channels": ["log"],
+      "stage": "ask_coverage",
+      "profile": "S",
+      "level": { "rule": "info when the coverage pass completed; warning when a target or a source was dropped; error on a named failure", "value_by_outcome": { "ok": "info", "degraded": "warning", "failed": "error" } },
+      "fields": {
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "only on an error-level line" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "only on an error-level line" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": null,
+      "note": "The ask's coverage pass over its targets (des:381)."
+    },
+    {
+      "name": "ask_nominate",
+      "kind": "observability",
+      "failure": null,
+      "log_event": "ask_nominate",
+      "channels": ["log"],
+      "stage": "ask_nominate",
+      "profile": "S",
+      "level": { "rule": "info when the nomination pass completed; warning when a nomination was refused; error on a named failure", "value_by_outcome": { "ok": "info", "degraded": "warning", "failed": "error" } },
+      "fields": {
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "only on an error-level line" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "only on an error-level line" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": null,
+      "note": "The ask's nomination pass (des:381). A DOI never rides the line (des:383)."
+    },
+    {
+      "name": "ask_wait",
+      "kind": "observability",
+      "failure": null,
+      "log_event": "ask_wait",
+      "channels": ["log"],
+      "stage": "ask_wait",
+      "profile": "S",
+      "level": { "rule": "info when the wait completed; warning when the wait reached alerts.wait_minutes; error when the wait was cut short", "value_by_outcome": { "ok": "info", "degraded": "warning", "failed": "error" } },
+      "fields": {
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "only on an error-level line" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "only on an error-level line" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": null,
+      "note": "The ask's wait for a nested ingest (des:381)."
+    },
+    {
+      "name": "ask_store_query",
+      "kind": "observability",
+      "failure": null,
+      "log_event": "ask_store_query",
+      "channels": ["log"],
+      "stage": "ask_store_query",
+      "profile": "S",
+      "level": { "rule": "info when the store read completed; warning when the store was unavailable; error on a named failure", "value_by_outcome": { "ok": "info", "degraded": "warning", "failed": "error" } },
+      "fields": {
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "only on an error-level line" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "only on an error-level line" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": null,
+      "note": "The ask's read of the store (des:381). The store_query row carries the store's identity (des:198), never the line."
+    },
+    {
+      "name": "ask_answer",
+      "kind": "observability",
+      "failure": null,
+      "log_event": "ask_answer",
+      "channels": ["log"],
+      "stage": "ask_answer",
+      "profile": "D",
+      "level": { "rule": "info when the answer was produced; warning when the answer was degraded; error on a named failure", "value_by_outcome": { "ok": "info", "degraded": "warning", "failed": "error" } },
+      "fields": {
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always" },
+        "endpoint_id": { "type": "string", "required": "always" },
+        "model_tag": { "type": "string", "required": "always" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "only on an error-level line" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "only on an error-level line" }
+      },
+      "log_fields": ["duration_ms", "endpoint_id", "model_tag", "reason_code", "error_type"],
+      "counter": null,
+      "note": "The ask's answer (des:381). A daemon-zone line. The answer text is never on the line: 'answer' is a forbidden field name (des:385) and the answer prompt carries no free question text."
+    },
+    {
+      "name": "ask_validate",
+      "kind": "observability",
+      "failure": null,
+      "log_event": "ask_validate",
+      "channels": ["log"],
+      "stage": "ask_validate",
+      "profile": "S",
+      "level": { "rule": "info when the validation passed; warning when a claim was withheld; error when the validation failed", "value_by_outcome": { "ok": "info", "degraded": "warning", "failed": "error" } },
+      "fields": {
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "only on an error-level line" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "only on an error-level line" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": null,
+      "note": "The ask's validation of its answer against the evidence (des:381)."
+    },
+    {
+      "name": "ask_render",
+      "kind": "observability",
+      "failure": null,
+      "log_event": "ask_render",
+      "channels": ["log"],
+      "stage": "ask_render",
+      "profile": "S",
+      "level": { "rule": "info when the answer was rendered; warning when a section was omitted; error on a named failure", "value_by_outcome": { "ok": "info", "degraded": "warning", "failed": "error" } },
+      "fields": {
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "only on an error-level line" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "only on an error-level line" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": null,
+      "note": "The ask's rendering of the answer into the human report (des:381)."
+    },
+    {
+      "name": "retract_step",
+      "kind": "observability",
+      "failure": null,
+      "log_event": "retract_step",
+      "channels": ["log"],
+      "stage": "retract_step",
+      "profile": "S",
+      "level": { "rule": "info when the step completed; warning when the retraction reached the graph_dropped state; error on a named failure", "value_by_outcome": { "ok": "info", "degraded": "warning", "failed": "error" } },
+      "fields": {
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "only on an error-level line" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "only on an error-level line" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": null,
+      "note": "One step of the retraction state machine (des:343: requested -> graph_dropped -> points_deleted -> complete; the order only ever rises). The retraction's identity is the retraction row, not the line."
+    },
+    {
+      "name": "review_resolve",
+      "kind": "observability",
+      "failure": null,
+      "log_event": "review_resolve",
+      "channels": ["log"],
+      "stage": "review_resolve",
+      "profile": "S",
+      "level": { "rule": "info when the review was resolved; warning when the review was partial; error on a named failure", "value_by_outcome": { "ok": "info", "degraded": "warning", "failed": "error" } },
+      "fields": {
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "only on an error-level line" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "only on an error-level line" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": null,
+      "note": "The resolution of one review (des:381). A review row is never pruned (des:399); the line says the review was resolved, the row says what it decided."
+    },
+    {
+      "name": "retraction_completed_at_startup",
+      "kind": "observability",
+      "failure": null,
+      "log_event": "retraction_completed_at_startup",
+      "channels": ["log"],
+      "stage": "startup",
+      "profile": "S",
+      "level": { "rule": "info when the startup sweep found no pending retraction or completed one; error when the sweep failed", "value_by_outcome": { "ok": "info", "degraded": "warning", "failed": "error" } },
+      "fields": {
+        "duration_ms": { "type": "number", "minimum": 0, "required": "always" },
+        "reason_code": { "type": "enum", "values_from": "failure_reason_code", "required": "only on an error-level line" },
+        "error_type": { "type": "enum", "values_from": "error_type", "required": "only on an error-level line" }
+      },
+      "log_fields": ["duration_ms", "reason_code", "error_type"],
+      "counter": null,
+      "note": "The startup sweep that completes a retraction left pending by an earlier run (des:381). The run's own run_id binds the line: the sweep runs inside the starting run's scope."
+    },
+    {
+      "name": "doi_terminal",
+      "kind": "observability",
+      "failure": null,
+      "log_event": null,
+      "channels": [],
+      "counter": { "name": "doi_terminal_count", "labels": ["state", "reason_code"] },
+      "note": "The terminal outcome of one DOI. A counter and not a line: a line would either carry the DOI or lose which DOI it was, and a DOI never rides a line (des:383). The join is the doi_outcome row (run_id, round, doi, publication_id, job_id, state, reason_code, decided_at)."
+    },
+    {
+      "name": "coverage_gap",
+      "kind": "observability",
+      "failure": null,
+      "log_event": null,
+      "channels": [],
+      "counter": { "name": "coverage_gap_count", "labels": ["source", "reason_code"] },
+      "note": "One requested property that no source covered, or that two sources disagreed about (des:204). The source and the reason are closed labels; the cell itself is the coverage_cell row."
+    },
+    {
+      "name": "provenance_unresolved",
+      "kind": "failure",
+      "failure": "a paper item's provenance chain does not resolve, so the item is dropped and never cited (des:190)",
+      "log_event": null,
+      "channels": [],
+      "counter": { "name": "provenance_unresolved_count", "labels": [] },
+      "note": "A dropped paper item whose chain does not resolve (des:190; the same shape as M3's provenance_drop_count, M3-F-5). The counter carries no label: the item's identity is its evidence id, and an evidence id is not a closed label."
+    },
+    {
+      "name": "claim_unresolved",
+      "kind": "failure",
+      "failure": "a claim search hit's graph node does not resolve in a published graph, so the claim is dropped (des:192)",
+      "log_event": null,
+      "channels": [],
+      "counter": { "name": "claim_unresolved_count", "labels": [] },
+      "note": "A dropped claim whose graph node does not resolve (des:192). The counter carries no label: a claim id is not a closed label."
+    },
+    {
+      "name": "paper_evidence_dropped",
+      "kind": "failure",
+      "failure": "a paper-evidence item was dropped and is never cited (des:381 names the counter; the design fixes no closed set of its reasons)",
+      "log_event": null,
+      "channels": [],
+      "counter": { "name": "paper_evidence_dropped_count", "labels": ["reason_code"] },
+      "note": "A dropped paper-evidence item. Its reason vocabulary is M3's, referenced rather than copied (vocabularies.paper_evidence_reason_code; references.quarantine_reason), because the design fixes no closed set of reasons for this counter -- M3's own precedent for the same case."
+    },
+    {
+      "name": "wait_long",
+      "kind": "observability",
+      "failure": null,
+      "log_event": null,
+      "channels": [],
+      "counter": { "name": "wait_long_count", "labels": ["reason_code"] },
+      "note": "A wait that reached its bound. This one counter carries BOTH alert inputs: the alert row wait_long reads reason_code=wait_timeout, the alert row spend_cap_in_wait reads reason_code=spend_cap_reached. One counter, two inputs -- there is no twenty-fourth name."
+    }
+  ],
+  "counters": [
+    {
+      "name": "doi_terminal",
+      "kind": "observability",
+      "failure": null,
+      "counter": { "name": "doi_terminal_count", "labels": ["state", "reason_code"] },
+      "label_vocabularies": { "state": "doi_terminal_state", "reason_code": "doi_terminal_reason_code" }
+    },
+    {
+      "name": "coverage_gap",
+      "kind": "observability",
+      "failure": null,
+      "counter": { "name": "coverage_gap_count", "labels": ["source", "reason_code"] },
+      "label_vocabularies": { "source": "coverage_gap_source", "reason_code": "coverage_gap_reason_code" }
+    },
+    {
+      "name": "provenance_unresolved",
+      "kind": "failure",
+      "failure": "a paper item's provenance chain does not resolve, so the item is dropped and never cited (des:190)",
+      "counter": { "name": "provenance_unresolved_count", "labels": [] },
+      "label_vocabularies": {}
+    },
+    {
+      "name": "claim_unresolved",
+      "kind": "failure",
+      "failure": "a claim search hit's graph node does not resolve in a published graph, so the claim is dropped (des:192)",
+      "counter": { "name": "claim_unresolved_count", "labels": [] },
+      "label_vocabularies": {}
+    },
+    {
+      "name": "paper_evidence_dropped",
+      "kind": "failure",
+      "failure": "a paper-evidence item was dropped and is never cited (des:381 names the counter; the design fixes no closed set of its reasons)",
+      "counter": { "name": "paper_evidence_dropped_count", "labels": ["reason_code"] },
+      "label_vocabularies": { "reason_code": "paper_evidence_reason_code" }
+    },
+    {
+      "name": "wait_long",
+      "kind": "observability",
+      "failure": null,
+      "counter": { "name": "wait_long_count", "labels": ["reason_code"] },
+      "label_vocabularies": { "reason_code": "wait_long_reason_code" }
+    }
+  ],
+  "counter_rule": "Every M4 counter routes through m4_counter() (obs/counters.py), which B0B-join adds: a counter name that is not registered here raises LookupError, and so does a label name outside the row's closed set. A label VALUE outside the row's closed set, or a missing required label, is recorded as 'other' and the add still counts -- m4_counter never raises for label content, unlike M3's ClosedCounter._check, the class that read zero while looking healthy. The counters are in-process only (the doctor and the alert rows read them). No counter carries a DOI, a publication_id, a job_id, a query, a term, provider text, a URL, a path or a header; a DOI's terminal outcome is joined through the doi_outcome row instead."
+}

@@ -2,12 +2,12 @@
 #
 # The shapes document's version is `martes.shapes/2` (`SHAPES_VERSION` in shapes.py); the
 # ``shapes:`` namespace IRI stays ``/1#`` and only the version label moved, the same recorded
-# judgement the ontology applies to `ONTOLOGY_VERSION` ``1`` → ``1.1`` (round 2 §4.5).
+# judgement the ontology applies to `ONTOLOGY_VERSION` ``1`` → ``1.1``.
 #
 # Every shape targets one class and constrains only the focus node's own property values. No
 # shape asserts a cardinality across two nodes, because a per-stage validation pass validates
 # one stage's expansion in memory: a cross-publication shape could pass a per-stage check and
-# still be wrong (round 2 §C residual 8). The only node-to-node constraint is a panel child's
+# still be wrong (design §B.6.1 residual 8). The only node-to-node constraint is a panel child's
 # reference to its parent, which the child itself carries.
 #
 # The shapes are deliberately closed to what the expander emits. A shape that rejected nothing

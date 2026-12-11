@@ -1,6 +1,6 @@
 """S-12b offline tests: the sink-set enumerator and the exact-value canary scanner.
 
-Coverage is checked against the G1 sink-set predicate and CP-D1 item 6: the data directory
+Coverage is checked against the sink-set predicate: the data directory
 (SQLite and WAL included), the SDK ``data_dir``, staging, recordings, captured stdout and
 stderr, container logs and receiver payloads; CAS and spool listed as absent; the daemon log and
 the onward cloud traffic disposed. Reports carry paths and counts only.

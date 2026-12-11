@@ -4,8 +4,8 @@
 # martes/deploy/site.toml (git-ignored: compose reads ${MARTES_SITE_CONFIG:-./site.toml} from
 # the deploy directory and mounts it read-only at /etc/martes/site.toml in the container
 # profile; the bare host reads /etc/martes/site.toml). It is the one site-layer file that carries
-# the classifier pin (models.classifier.tag and .digest below): credited runs load it, and the
-# driver records its path, those two values and its sha256 at the pin record (C-8).
+# the classifier pin (models.classifier.tag and .digest below): recorded runs load it, and the
+# operator records its path, those two values and its sha256 at the pin record.
 # This file holds the keys M0 through M2 read. Layers merge package -> site -> scientist
 # (~/.config/martes/scientist.toml) -> per-query flags; a later layer wins only for keys it may
 # set. Each key below is site-only unless its comment says the scientist or per-query layer may
@@ -52,8 +52,8 @@ interval_seconds = 30
 
 [spend]
 # In the units of the site price table. Chosen package values; the cap is the default stop (exit 7).
-# M2's consented run cap is US$2.00 per run (the M2 plan's section 3e: worst-case run $1.52 at
-# list price); set cap_per_run to 2.0 at the site layer for credited runs.
+# M2's consented run cap is US$2.00 per run (worst-case run $1.52 at
+# list price); set cap_per_run to 2.0 at the site layer for recorded runs.
 cap_per_run = 5.0
 cap_per_batch = 50.0
 
@@ -106,22 +106,21 @@ keep_alive = "5m"
 classifier_timeout_seconds = 60
 
 [search]
-# The M2 web-search surface (D15 ruling). Provider and API version are pinned to the
-# ruling's values: a web-search provider or API version is a seam decision, not a config choice,
+# The M2 web-search surface. Provider and API version are pinned to the
+# recorded values: a web-search provider or API version is a seam decision, not a config choice,
 # so these two keys accept no other value. The credential is never configured here -- the Brave
 # subscription token comes from MARTES_SEARCH_KEY only, and a missing or invalid key fails
 # loudly (exit 3) rather than degrading to a gap.
 provider = "brave"
 api_version = "v1"
 # Requests per second to api.search.brave.com. The Search plan's documented capacity is 50
-# requests/second (D15 § 3); the package default of 1 sits well under it and the key cannot be
+# requests/second; the package default of 1 sits well under it and the key cannot be
 # set past the ceiling.
 rate_limit_rps = 1
 # Results requested per query (the API's count parameter, documented up to 20). The package
 # default is 5.
 max_results = 5
-# Pins, not preferences: extra snippets and text decorations are never requested (D15 § 6.3 --
-# the request shape must not widen, and more provider text is more to drop whole). Both keys
+# Pins, not preferences: extra snippets and text decorations are never requested (the request shape must not widen, and more provider text is more to drop whole). Both keys
 # are site layer only and accept only false.
 extra_snippets = false
 text_decorations = false
@@ -129,6 +128,14 @@ text_decorations = false
 # queries a child may issue, and how many result pages it may page through.
 max_queries_per_child = 8
 max_pages_per_child = 5
+
+[research]
+# Whether `triage` and `ask` may use the research arm: helper nomination, web search and paper
+# acquisition for properties that neither the stores nor the graph answer. Default true. With
+# false, such a property stays a gap with reason `research_disabled` and the coverage status
+# is `incomplete`. Site layer only. `martes ask` currently refuses at startup (exit 6) while
+# this is true, because the research arm for `ask` is not built yet; set it to false to run `ask`.
+enabled = true
 
 # The boot probe's two keys (the design record). Both are
 # site layer only, and both are left commented because the package ships neither value.
@@ -139,8 +146,8 @@ max_pages_per_child = 5
 # it is a recorded operator decision.
 # timeout_seconds = 90.0
 # The site's measured cold load of the pinned classifier build, in milliseconds:
-# startup_probe.cold_load_reference_ms (G1 amendment 6 Q-13) is the config key that carries
-# the measured cold load, taken from the recorded measurement of a cold boot of the credited
+# startup_probe.cold_load_reference_ms is the config key that carries
+# the measured cold load, taken from the recorded measurement of a cold boot of the recorded
 # pin. An integer, 0 or more; absent until measured -- with it absent the probe artifact
 # records cold_load_comparison as "not_measured" and `martes doctor` prints it that way.
 # Setting it turns the comparison on at the next boot.
@@ -151,9 +158,9 @@ max_pages_per_child = 5
 # tags and the embedding digest below are "set this" placeholders: replace each before the
 # first start. The all-zero embedding digest is a placeholder pin that no real tag matches, so
 # a start with it refuses at the role check. The classifier block is the exception: it carries
-# the pinned 35b designation (G1 amendment 6 section 2.1), not a placeholder. The real site
+# the pinned 35b designation, not a placeholder. The real site
 # file (martes/deploy/site.toml) carries the same pin, and the operator records its path, the
-# two values and the file's sha256 at the pin record (C-8).
+# two values and the file's sha256 at the pin record.
 [models.martes]
 tag = "set-this-remote-tag"
 
@@ -170,7 +177,7 @@ tag = "set-this-remote-tag"
 # that metadata field is NOT the output length, and no pin here may be 512. The values below
 # stay placeholders in this example so a start with it refuses; the real site file
 # (martes/deploy/site.toml) carries the measured tag and digest, and the operator records that
-# file's sha256 at the pin record (C-8). A text-only tag passes the digest and the 768 limb but
+# file's sha256 at the pin record. A text-only tag passes the digest and the 768 limb but
 # fails the boot assertion's media limb with `embedding_identity_mismatch` (exit 6).
 [models.embedding]
 tag = "set-this-embedding-tag"

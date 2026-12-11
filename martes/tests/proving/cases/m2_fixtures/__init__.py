@@ -1,4 +1,4 @@
-"""M2 verifier fixtures (plan S-98v/S-98w): loopback servers and scripted collaborators.
+"""M2 proving fixtures (S-98v/S-98w): loopback servers and scripted collaborators.
 
 Nothing here contacts a network, a daemon or a provider. The one server is a loopback
 ``https`` fixture; its TLS trust is injected below the transport through the same test seam

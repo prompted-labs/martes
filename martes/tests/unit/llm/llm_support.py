@@ -425,7 +425,7 @@ def audit_fields(database: Database, kind: str) -> list[dict[str, object]]:
     return [dict(row.fields) for row in read_rows(database, key, kind=kind)]
 
 
-# The registry entry added to ``prompts/index.json`` (the change record, section 3; the
+# The registry entry added to ``prompts/index.json`` (the
 # shipped index carries it since S-35m). Only the digest differs from the record, and is computed
 # from the shipped policy text so a tuned policy does not break the tests. The loader tests
 # add it to a copy of the index that has had it removed (``copy_package_prompts``).

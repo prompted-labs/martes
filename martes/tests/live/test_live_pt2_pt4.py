@@ -64,7 +64,7 @@ def test_pt1_c_glm_count_equality(live_case: Authorisation) -> None:
     Measured over this case's own window: one leg process makes 3 live calls on each of the six
     ingestion prompts (vision prompts paired with S-09 images) and nothing else on `/v1`; the zone
     counter and ledger rows are read in that process, the access lines from the daemon log on the
-    host (`MARTES_DAEMON_LOG` or the default path; CP-U3 (ii), a recorded decision).
+    host (`MARTES_DAEMON_LOG` or the default path).
     """  # noqa: E501
     spec = case("PT-1.c.glm")
     with LiveHarness.open(spec, live_case) as h:

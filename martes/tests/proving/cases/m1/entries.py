@@ -1,12 +1,13 @@
 """The catalog entries of the S-53b cases, each criterion verbatim.
 
-The criterion text is the plan's S-66 to S-77 step text (with the S-69 limb list, the S-53b
+The criterion text is the S-66 to S-77 step text (with the S-69 limb list, the S-53b
 bullet list and the pinned predicates, markdown emphasis dropped); each live test's docstring
 carries the same text (the collection check in ``cases.prep.m1live`` holds it against
-``m1_catalog()``). The ``S-81-l1/l2/l3`` steps (FU-M0-57) name the panel's re-run authorisations,
-on the lens whose cases it re-runs; every panel re-run goes through its case's own runner entry
-(MF-3). No entry here mutates the daemon: cases are checked non-mutating by the collection rule,
-and the one M1 mutation runs only as the S-70 drill on the M0 ``CATALOG`` (a recorded decision; A7).
+``m1_catalog()``). The ``S-81-l1/l2/l3`` steps (FU-M0-57) name the re-run authorisations of
+the review lenses, on the lens whose cases it re-runs; every lens re-run goes through its
+case's own runner entry (MF-3). No entry here mutates the daemon: cases are checked
+non-mutating by the collection rule, and the one M1 mutation runs only as the S-70 drill on
+the M0 ``CATALOG`` (A7).
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ __all__ = ["M1_SPECS"]
 
 _LIVE: Final = "tests/proving/cases/m1/test_live_m1.py::"
 
-# -- criteria (verbatim; the S-69 limbs are DoD 2's gate case set) ---------------------------
+# -- criteria (verbatim) ---------------------------------------------------------------------
 
 S66_PT9_LOGS: Final = (
     "Make a keyed run to the `proving` receiver with the logs pipeline active. Record the count "
@@ -36,10 +37,10 @@ S67_PT3: Final = (
 
 S68_PT1B: Final = (
     "PT-1 (b), M1 (DoD 0 (c)): for each of `QuerySpec` and `WriteUp`, compare the prompt-registry "
-    "hash and the contract schema hash with M0's credited versions. Unchanged: `stands as "
+    "hash and the contract schema hash with M0's recorded versions. Unchanged: `stands as "
     "credited at M0`. Changed: 20 live calls; the bar is at least 19/20 valid within the retry "
-    "limit, and mean retries at most 1.0. The predicate is recorded with both hash pairs (the "
-    "plan record § 6: whose contract or prompt differs from the M0-credited version, by "
+    "limit, and mean retries at most 1.0. The predicate is recorded with both hash pairs ("
+    "whose contract or prompt differs from the M0-recorded version, by "
     "prompt-registry "
     "sha256 and contract schema hash); the bar is met, or the failure is routed."
 )
@@ -166,9 +167,9 @@ F41_M1: Final = (
 )
 
 S73_TRIAGE: Final = (
-    "Credited triage (DoD 5; DoD 6 F-02, F-03; F-13; whole-system DoD 2): through the runner, "
+    "Recorded triage (DoD 5; DoD 6 F-02, F-03; F-13; whole-system DoD 2): through the runner, "
     "`martes triage` with default flags, 3 times for each of the 7 pinned requests: 21 runs. "
-    "The first UD-1 run is the DoD 5 credited run. Run the DoD 5 predicate check on each master "
+    "The first pinned-request run is the DoD 5 run. Run the DoD 5 predicate check on each master "
     "result. F-02: re-rank the stored snapshot and compare hashes. F-03: one pin, so an empty "
     "product diff. The ranker judge against CP-F2, after the database-version check (A-1: each "
     "member's result is pass or fail, a miss routed; pins never re-authored). The withheld "
@@ -224,14 +225,14 @@ S77_RUNSET: Final = (
     "no run record without logs; the consolidated run-id register and spend total. The FU-M0-67 "
     "F5 correction note is written in the run record; M0 evidence is not edited. Lens 3 (S-81) "
     "re-applies "
-    "these checks to the panel's own runs."
+    "these checks to the review lenses' own runs."
 )
 
 _SOURCES: Final[dict[str, str]] = {
     "S-66.pt9logs": "DoD 9; FU-M0-15 (b); S-53b",
     "S-67.pt3": "DoD 0 (b); S-53b",
-    "S-68.pt1b": "DoD 0 (c); the plan record § 6 PT-0-first set; S-53b",
-    "F-27.m1": "DoD 2; the plan record § 6 gate set; the change record; S-30 items 3-4; S-53b",
+    "S-68.pt1b": "DoD 0 (c); the PT-0-first set; S-53b",
+    "F-27.m1": "DoD 2; the gate set; the change record; S-30 items 3-4; S-53b",
     "F-31c.m1": "DoD 2; the change record F-31c, § 7 item 8; the change record §7-§8; S-53b",
     "F-31.m1": "DoD 2; the change record DoD 2; S-30 item 3; S-53b",
     "F-33.m1": "DoD 2; FU-M0-66; S-40; the change record F-33 restated (S-85, S-52a-r); S-53b",
@@ -241,7 +242,7 @@ _SOURCES: Final[dict[str, str]] = {
     "S-71.dod4": "DoD 4; NS-R1; NS-R3 C3; MF-2; S-53b",
     "S-71.dod4a": "DoD 3; S-126-P1; the change record D-R2; S-53b",
     "S-71.dod4c": "D5; S-126-P1; the change record §1.2; S-53b",
-    "F-06.m1": "DoD 3; MF-3; the plan record § 6 M1 sink set; S-53b",
+    "F-06.m1": "DoD 3; MF-3; the M1 sink set; S-53b",
     "F-41.m1": "DoD 3; MF-3; a recorded decision; S-53b",
     "S-73.triage": "DoD 5; DoD 6; F-13; whole-system DoD 2; S-53b",
     "S-74.layers": "DoD 7; F-39; S-53b",
@@ -278,7 +279,7 @@ _TESTS: Final[dict[str, str]] = {
 }
 
 # -- steps --------------------------------------------------------------------
-# The panel authorisations (FU-M0-57): S-81 lens 1 re-runs the boundary and refusal cases, lens
+# The lens authorisations (FU-M0-57): S-81 lens 1 re-runs the boundary and refusal cases, lens
 # 2 the leak/fail-closed cases, lens 3 the evidence-integrity checks (records only). A step id
 # here is what authorise() admits; nothing else runs a case.
 

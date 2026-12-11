@@ -1,4 +1,4 @@
-"""The M3 graph foundation: ontology, IRIs, expander, store and templates (plan S14; D5).
+"""The M3 graph foundation: ontology, IRIs, expander, store and templates (D5).
 
 ``ontology`` is the versioned term inventory the graph is written under; ``iri`` builds every
 derived IRI and validates the publication graph; ``jsonld`` expands an inline-context document

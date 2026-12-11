@@ -1,4 +1,4 @@
-"""Named acquire errors (plan S-95).
+"""Named acquire errors.
 
 Every message is fixed text; no error carries a URL, a path, provider text or a location. The
 DOI identifier itself is a payload the result contract carries by name, so the typed refusals
@@ -14,8 +14,8 @@ one class:
   ``kind="pdf"`` object and no inbox row may exist; the disposition is the same gap and reason
   family (``ACQUIRE_REASON_CODES``).
 
-Both leave the exit code to their caller: an ``ingest --doi`` run maps the refusal to exit 6
-(plan S-97; G1 amendment 1 § 4), while the research lane records the gap and exits 0. The exit
+Both leave the exit code to their caller: an ``ingest --doi`` run maps the refusal to exit 6,
+while the research lane records the gap and exits 0. The exit
 code lives there, not here -- a self-carried code would leak to the research lane.
 """
 
@@ -67,7 +67,7 @@ class AcquirePolicyRefused(AcquireRefused):
     """Every resolver-returned location of the DOI was refused by the ``acquire`` zone.
 
     The caller records ``gap(acquire_refused_by_policy)`` and -- for ``ingest --doi`` -- maps
-    this to exit 6 (plan S-97); no CAS object is written and no inbox row exists.
+    this to exit 6; no CAS object is written and no inbox row exists.
     """
 
     _MESSAGE = "every resolver-returned location was refused by policy"

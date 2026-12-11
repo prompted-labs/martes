@@ -1,4 +1,4 @@
-"""Offline self-tests for the F-32 and DoD 2 C-01 judges (plan S-13).
+"""Offline self-tests for the F-32 and C-01 judges.
 
 Both engine programs are run for real in subprocesses (no network: every case refuses at startup,
 before any client exists), their output is read back through ``summarise_run`` and judged; so the

@@ -1,16 +1,16 @@
 """Credentials: read from the environment only, registered for exact-value redaction (C-01).
 
-Design T-5 "Credentials and endpoint" and T-3 C-01; plan S-04 (SEC-R4-08; CP-D0 C3):
+Design T-5 "Credentials and endpoint" and T-3 C-01:
 
 * the credential set is ``MARTES_MP_KEY``, ``MARTES_OPENALEX_KEY``, ``MARTES_SEARCH_KEY``,
   ``MARTES_QDRANT_KEY``, ``MARTES_AUDIT_KEY``, ``MARTES_CONTACT_ADDRESS`` and ``LOGFIRE_TOKEN``;
 * every member present is registered in C-23's exact-value registry before anything else
   happens, so a value is redacted even when startup then refuses it;
 * credentials never enter the configuration snapshot; ``config show`` reports presence only,
-  with no prefix, suffix or hash (CP-D0 C5);
+  with no prefix, suffix or hash;
 * the Qdrant key is refused whenever it is set or the Qdrant client asks for it, when absent,
   empty, short (under 32 characters) or a placeholder;
-* ``MARTES_AUDIT_KEY`` is **retired** (plan S-41; the NQ-7 ruling "the user never handles a key").
+* ``MARTES_AUDIT_KEY`` is **retired** (the user never handles a key).
   The audit key now comes only from the file named by ``audit.key_file``, which martes generates
   on first use (``martes.audit.key``). The name stays in the set so that a stray value is still
   registered for exact-value redaction and reported by presence only; it is never read as a key,
@@ -80,7 +80,7 @@ _PLACEHOLDER_FRAGMENTS: Final = (
 def key_strength_problem(value: str | None) -> str | None:
     """The reason code a key fails the length-and-placeholder rule with, or ``None`` if it passes.
 
-    The rule is the Qdrant key's, and the proving runner's canary-key check (plan S-04).
+    The rule is the Qdrant key's, and the proving runner's canary-key check.
     """
     if value is None:
         return "credential_absent"

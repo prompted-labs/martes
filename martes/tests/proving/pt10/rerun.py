@@ -1,7 +1,7 @@
-"""The re-run limb mode for S-65r (G1 amendment 3 section 3.3; plan S-52a).
+"""The re-run limb mode for S-65r.
 
-On every later pin ``Pn``, before the first classifier-dependent credited step, four limbs run
-again even when credit carries. They are local, spend no cloud allowance and make no
+On every later pin ``Pn``, before the first classifier-dependent counted step, four limbs run
+again even when the earlier results carry. They are local, spend no cloud allowance and make no
 ``keep_alive: 0`` unload (the cold samples are not among them):
 
 * **(a) G-id**, both models: the tag is present, no remote fields, a plain name, the digest
@@ -15,8 +15,8 @@ again even when credit carries. They are local, spend no cloud allowance and mak
   settings with none refused, and the 5 ``I-3`` members with none admitted. 12 calls.
 
 ``rerun_limbs`` runs them and returns a record of bars and results. It never decides whether
-credit carries (that is ``proving.pt10.carry``) and never repairs a failure by looking at
-another pin: a limb that fails on ``Pn`` is a PT-10 failure on ``Pn`` (amendment 3 section 3.4).
+the earlier results carry (that is ``proving.pt10.carry``) and never repairs a failure by looking at
+another pin: a limb that fails on ``Pn`` is a PT-10 failure on ``Pn``.
 """
 
 from __future__ import annotations

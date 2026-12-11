@@ -1,8 +1,8 @@
-"""Offline drivers for the F-48 suite and the F-07 re-arm (plan S-98v).
+"""Offline drivers for the F-48 suite and the F-07 re-arm.
 
 **This is the F-48 verdict's offline lane.** ``test_f48_nine_limbs`` runs the nine limbs against
 the loopback fixture, judges the report and settles it: a limb that did not run fails, and the
-judge's own failures fail the test. The other tests are the failure inductions the plan requires
+judge's own failures fail the test. The other tests are the failure inductions
 (at least (a), (b) and (f) must be shown failing under an induced violation) and the two
 structural pins: a limb not run is a fail, and the M2 case set is pinned by **case id and test
 name only** — never by a judge outcome.
@@ -213,7 +213,7 @@ def test_a_missing_limb_is_a_fail() -> None:
 
 
 def test_the_legs_do_not_import_a_judge() -> None:
-    """The F-48 legs never import or stub the judge (plan S-98v)."""
+    """The F-48 legs never import or stub the judge."""
     sources = (
         CASES / "f48_legs.py",
         CASES / "runner" / "legs_f48.py",

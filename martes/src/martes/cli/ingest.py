@@ -2,9 +2,9 @@
 
 Three lanes share one command.
 
-* The ``--doi`` lane (design C-25; plan S-97; D1, F-42) verifies and acquires a DOI.
-* The ``--pdf`` lane (plan S08; design C-09, §B.6.4) admits an operator's local copy under C-09's
-  descriptor order, refusing with **exit 6** and F-40's zero content bytes.
+* The ``--doi`` lane (design C-25) verifies and acquires a DOI.
+* The ``--pdf`` lane (design C-09, §B.6.4) admits an operator's local copy under C-09's
+  descriptor order, refusing with **exit 6** and zero content bytes.
 * The **document lane** (``--pdf`` + ``--document-manifest`` + ``--document-authored-by``)
   admits a pre-registered synthetic document through S64's ten-step lane. It carries **no DOI**
   at all: the manifest names the document and ``--document-authored-by`` attributes it.
@@ -12,7 +12,7 @@ Three lanes share one command.
 The command line is parsed **before** the configuration is loaded, and nothing it carries is a
 configuration layer.
 
-**F-42 — the DOI boundary (the DOI lanes, unchanged).** Every non-flag argv token must match the
+**The DOI boundary (the DOI lanes, unchanged).** Every non-flag argv token must match the
 DOI shape (``^10\\.\\d{4,9}/\\S+$`` after normalisation), and the ``--doi`` flag's value must too.
 Every other byte string is refused with **exit 6 before any request**; the refusal names the
 setting and a closed reason code, never the argument. A bare DOI token is accepted as the DOI
@@ -27,7 +27,7 @@ and ``--document-manifest`` are present together with a non-empty ``--document-a
 manifest beside a DOI (flagged or positional) is ``document_manifest_with_doi``; an author
 without the manifest is ``document_authored_by_not_applicable``; the operator-rights attestation
 is refused on this lane as ``operator_attestation_not_applicable``. The document lane's closed
-set is ``DOCUMENT_REASON_CODES`` — ten codes, pinned here and asserted by one test (F70).
+set is ``DOCUMENT_REASON_CODES`` — ten codes, pinned here and asserted by one test.
 
 ``--operator-rights-attested <declared-id>`` is the one operator assertion the ``--pdf`` **DOI**
 lane accepts: the operator **attests** rights to the supplied copy — attested, not verified. It
@@ -52,6 +52,7 @@ import secrets
 import stat
 from collections.abc import Mapping, Sequence
 from pathlib import Path
+from sqlite3 import OperationalError
 from typing import Final
 
 from martes.cli.exit_codes import monitoring_class
@@ -60,12 +61,23 @@ from martes.contracts.inbox_job import document_id_for_sha256
 from martes.obs import emit_result, new_event_loop
 from martes.obs.results import ResultValue
 from martes.orchestrate import IngestOutcome, ingest_from_config
+from martes.orchestrate.chain import run_ingest_chain
+from martes.orchestrate.failure import exit_for_reason
 from martes.orchestrate.ingest import (
     AdmissionOutcome,
     AdmissionRefused,
+    PipelineOutcome,
     admit_document_from_config,
     admit_from_config,
+    inbox_job_for_doi,
     normalise_doi,
+)
+from martes.render.assemble import master_result_hash, master_result_json
+from martes.state import (
+    Database,
+    prepare_data_directory,
+    read_inbox_jobs_for_run,
+    read_publication,
 )
 
 __all__ = [
@@ -94,10 +106,10 @@ _REPORTS: Final = "reports"
 _ADMISSION_STAGE: Final = "admission"
 # The document lane's summary names its origin as a plain word; a document carries no DOI.
 _DOCUMENT_ORIGIN: Final = "document"
-# The document lane's closed refusal set (plan S65; round 6b §3). Four are the CLI's own
+# The document lane's closed refusal set. Four are the CLI's own
 # argument refusals, two are the manifest read's codes the CLI maps from the lane, and four are
 # S64's content refusals surfaced through the same dispatch. The set reads ten, and one test
-# pins that cardinality (F70) — adding an eleventh or dropping one fails there.
+# pins that cardinality — adding an eleventh or dropping one fails there.
 DOCUMENT_REASON_CODES: Final = (
     "argument_missing",
     "document_manifest_with_doi",
@@ -138,7 +150,8 @@ def _scan(
 ) -> tuple[str | None, str | None, str | None, tuple[str, str] | None]:
     """The line's DOI (``None`` on the document lane), ``--pdf``, attester and document request.
 
-    The DOI lanes obey F-42 unchanged: a token that is not DOI-shaped is ``argument_not_doi`` —
+    The DOI lanes obey the DOI boundary unchanged: a token that is not DOI-shaped is
+    ``argument_not_doi`` —
     the reason code names the rule, never the value — and the ``--doi`` value is checked against
     the same shape. ``--pdf`` takes one operator path, never echoed; an empty or flag-shaped
     value is ``argument_not_path``. ``--operator-rights-attested`` takes one 1-128 character
@@ -278,7 +291,7 @@ def document_request(arguments: Sequence[str]) -> tuple[str, str] | None:
 
 
 def prepare(arguments: Sequence[str]) -> Mapping[str, object]:
-    """The command's prepare hook: F-42 is checked **before** the configuration is loaded.
+    """The command's prepare hook: the DOI boundary is checked **before** the configuration loads.
 
     The DOI is not a configuration layer, so the hook adds nothing to ``per_query``; it exists
     so that a refused argument is a usage refusal (exit 6) raised before the engine lock, the
@@ -329,8 +342,102 @@ def _summary(outcome: IngestOutcome, path: Path) -> dict[str, ResultValue]:
     }
 
 
+def write_chain_result(data_dir: Path, outcome: PipelineOutcome) -> Path:
+    """Write the pipeline run's ``result.json``; return its path (directory 0700, file 0600)."""
+    folder = _private_directory(_private_directory(data_dir, _REPORTS), outcome.run_id)
+    path = folder / "result.json"
+    _write_private(path, master_result_json(outcome.document))
+    return path
+
+
+def _chain_exit(outcome: PipelineOutcome) -> int:
+    """0 when the publication committed; else the failed stage's own exit code (never a guess)."""
+    if outcome.committed:
+        return 0
+    failed = outcome.failed_stage
+    return exit_for_reason(failed.reason_code if failed is not None else None) or 70
+
+
+def _emit_chain(outcome: PipelineOutcome, path: Path, *, doi: str | None) -> int:
+    code = _chain_exit(outcome)
+    summary: dict[str, ResultValue] = {
+        "record": "summary",
+        "status": "complete" if code == 0 else "failed",
+        "exit_code": code,
+        "monitoring_class": monitoring_class(code),
+        "master_result_hash": master_result_hash(outcome.document),
+        "result_path": str(path),
+        "report_written": True,
+        "value_count": outcome.publication.value_count,
+        "claim_count": outcome.publication.claim_count,
+        "point_count": outcome.publication.point_count,
+    }
+    if doi is not None:
+        summary["doi"] = doi
+    emit_result(COMMAND, summary, run_id=outcome.run_id)
+    return code
+
+
+async def _chain(config: LoadedConfig, inbox_job_id: str, *, doi: str | None) -> int:
+    """Run the admitted row through the paid pipeline and report its outcome (spend by default)."""
+    outcome = await run_ingest_chain(config, inbox_job_id=inbox_job_id)
+    path = write_chain_result(config.data_dir, outcome)
+    return _emit_chain(outcome, path, doi=doi)
+
+
+def _admitted_job_id(config: LoadedConfig, run_id: str) -> str | None:
+    """The one admitted inbox row the acquisition lane wrote for this run, if any.
+
+    A DOI acquisition that resolves only an abstract writes no admitted row; the chain then has
+    nothing to parse, and the run keeps its acquisition result rather than failing.
+    """
+    directory = prepare_data_directory(config.data_dir)
+    database = Database.open(directory)
+    try:
+        jobs = read_inbox_jobs_for_run(database, run_id)
+    finally:
+        database.close()
+    return jobs[0].job_id if jobs else None
+
+
+def _resume_job_id(config: LoadedConfig, doi: str) -> str | None:
+    """The inbox row a re-run resumes, or ``None`` to acquire a new source.
+
+    A publication's identity is its **first** inbox row: the store's triggers refuse to move it,
+    so a DOI whose publication already exists can only be re-run on that row. An uncommitted
+    publication therefore resumes its own row instead of acquiring again (which would write a
+    new row and be refused `publication_identity_mismatch`). No publication: the newest row for
+    the DOI is resumed if one exists; none: ``None``, and the lane acquires.
+    """
+    from martes.graph.iri import publication_id_for_doi
+
+    directory = prepare_data_directory(config.data_dir)
+    database = Database.open(directory)
+    try:
+        try:
+            publication = read_publication(database, publication_id_for_doi(doi))
+            if publication is not None:
+                return None if publication.state == "committed" else publication.inbox_job_id
+            job = inbox_job_for_doi(database, doi)
+        except OperationalError as error:
+            # A data directory that has never run a pipeline has no publication or inbox tables
+            # yet; there is nothing to resume, and the lane acquires normally.
+            if "no such table" not in str(error):
+                raise
+            return None
+        return None if job is None else job.job_id
+    finally:
+        database.close()
+
+
 async def _ingest(doi: str, config: LoadedConfig) -> int:
+    resume = _resume_job_id(config, doi)
+    if resume is not None:
+        return await _chain(config, resume, doi=doi)
     outcome = await ingest_from_config(doi, config, run_id=secrets.token_hex(8))
+    job_id = _admitted_job_id(config, outcome.run_id) if outcome.exit_code == 0 else None
+    if job_id is not None:
+        return await _chain(config, job_id, doi=doi)
     path = write_result(config.data_dir, outcome)
     emit_result(COMMAND, _summary(outcome, path), run_id=outcome.run_id)
     return outcome.exit_code
@@ -346,21 +453,9 @@ async def _admit(doi: str, path: str, config: LoadedConfig, attested_by: str | N
         raise AdmissionRefused(
             outcome.reason_code or "admission_refused", byte_length=outcome.byte_length
         )
-    emit_result(
-        COMMAND,
-        {
-            "record": "summary",
-            "status": "complete",
-            "exit_code": 0,
-            "monitoring_class": monitoring_class(0),
-            "doi": doi,
-            "stage": _ADMISSION_STAGE,
-            "pdf_sha256": outcome.pdf_sha256,
-            "byte_length": outcome.byte_length,
-        },
-        run_id=run_id,
-    )
-    return 0
+    if outcome.inbox_job_id is None:
+        raise AdmissionRefused("inbox_job_absent", byte_length=outcome.byte_length)
+    return await _chain(config, outcome.inbox_job_id, doi=doi)
 
 
 def _document_summary(outcome: AdmissionOutcome, digest: str) -> dict[str, ResultValue]:
@@ -394,10 +489,9 @@ async def _document(path: str, manifest_path: str, authored_by: str, config: Loa
             outcome.reason_code or "document_origin_manifest_invalid",
             byte_length=outcome.byte_length,
         )
-    digest = outcome.pdf_sha256
-    assert digest is not None  # noqa: S101 - narrowing: an admitted lane pass stores its digest
-    emit_result(COMMAND, _document_summary(outcome, digest), run_id=run_id)
-    return 0
+    if outcome.inbox_job_id is None:
+        raise AdmissionRefused("inbox_job_absent", byte_length=outcome.byte_length)
+    return await _chain(config, outcome.inbox_job_id, doi=None)
 
 
 def run(arguments: Sequence[str], config: LoadedConfig) -> int:

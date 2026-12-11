@@ -1,5 +1,5 @@
 """The strict-output parser fixtures, run against the seam's response path
-(amendment 1 s1.4; G-strict; S-52a-r re-point).
+(G-strict).
 
 No model call. Each fixture's ``raw`` text is the decision response's body, judged the way the
 daemon client judges a live body: ``martes.llm.classifier.parse_envelope`` and then

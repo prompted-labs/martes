@@ -100,18 +100,18 @@ VALID: dict[str, dict[str, Any]] = {
         "keyed_hash": "a1" * 32,
     },
     "config_snapshot": {"config_hash": "b2" * 32},
-    # The M2 helper-query kind (plan S-94; manifest C3): the closed three-key set, one row per
+    # The M2 helper-query kind (manifest C3): the closed three-key set, one row per
     # outbound helper call. ``provider`` is a closed enum, ``query_id`` martes-minted hex,
     # ``counts`` one integer.
     "helper_query": {"provider": "crossref", "query_id": "a" * 32, "counts": 3},
-    # The M3 local-admission refusal (S08; design C-09 step 7; F-40): the closed pair only, no
+    # The M3 local-admission refusal (S08; design C-09 step 7): the closed pair only, no
     # path, no content, no title/abstract text. ``byte_length`` is the one fact about the
     # refused file the row may hold.
     "admission_refused": {"reason_code": "path_symlink", "byte_length": 0},
-    # The M3 vocabulary-generation row (V7; round 3 §6.4): the publication and its term count.
+    # The M3 vocabulary-generation row: the publication and its term count.
     # Its ``row_hash`` is the run's ``vocabulary_digest``; no label or definition is expressible.
     "paper_vocabulary": {"publication_id": "pub_" + "a" * 32, "term_count": 4},
-    # The M3 mapping-log row (V10; round 2 §4.2): one per appended ``term_mapping/1`` entry. Its
+    # The M3 mapping-log row: one per appended ``term_mapping/1`` entry. Its
     # ``row_hash`` is ``mapping_digest``; ``target_ref`` is the audit-safe ``<kind>:<local>``
     # token (a unit's local is its graph-node digest), so no label or unit spelling is expressible.
     "term_mapping": {
@@ -150,7 +150,7 @@ def test_the_product_registry_is_exactly_the_m0_m1_and_m2_kinds() -> None:
 
 
 def test_the_helper_query_row_is_exactly_the_three_closed_keys() -> None:
-    # D6 / G1 amendment 2 §3: exactly one row per outbound call, and the query-specific key
+    # D6: exactly one row per outbound call, and the query-specific key
     # set is exactly {provider, query_id, counts} — a fourth key (a term, a URL, anything)
     # is refused by the closed shape, and the query_id is the audit spec's own hex pin, so
     # the writer's value is checked, never trusted.

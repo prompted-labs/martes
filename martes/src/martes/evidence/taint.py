@@ -1,4 +1,4 @@
-"""The taint mark on fetch bodies built from a ``QuerySpec`` (A21, MF-14; plan S-43).
+"""The taint mark on fetch bodies built from a ``QuerySpec`` (A21, MF-14).
 
 A ``QuerySpec`` is interpret output, so it is request-derived by taint (card § 7). The elements,
 fields and ranges a fetch sends to a source are built from it, so **any outbound body built from

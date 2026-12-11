@@ -2,7 +2,7 @@
 
 A verdict that names a probe which does not exist -- or a probe that has been renamed -- is a
 false record, so the probes are resolved against the modules of this package here. The verdicts
-themselves are the verifier's own; this file checks that they are **backed**, not that they are
+themselves are this package's own; this file checks that they are **backed**, not that they are
 right.
 """
 

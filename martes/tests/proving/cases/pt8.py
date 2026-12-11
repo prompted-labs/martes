@@ -1,8 +1,8 @@
 """PT-8 (S-25): figures recorded from the earlier proving runs' records. No call is made here.
 
 PT-8 is a record, not a measurement of its own: it reads the run records of S-18 (deepseek), S-19
-(glm-5.3-flash) and S-22 (harness), keeps only **credited** results that ran on the **given pins
-file** (CP-D1 item 10: a result on a superseded image digest does not count), and assembles the
+(glm-5.3-flash) and S-22 (harness), keeps only **counted** results that ran on the **given pins
+file** (a result on a superseded image digest does not count), and assembles the
 figures the criterion names.
 
 **Which records count.** A record's own ``credited`` flag says only that the result matched the
@@ -22,11 +22,11 @@ silently dropped. A re-pin gives an image whose content did not change its previ
 (``proving.runner.pins``), so results on unchanged content still match. Every
 figure carries the run ids it came from, or is marked ``documented``, ``observed`` or ``unknown``:
 
-* ``observed`` -- derived from credited results, with the run ids (and source cases);
+* ``observed`` -- derived from counted results, with the run ids (and source cases);
 * ``documented`` -- a statement from a named document the record cites (none is assembled here: a
   record observation named ``documented_<figure>`` carrying ``source`` and ``value``, in a
   counting source record, supplies one);
-* ``unknown`` -- no credited result supports it, with the reason.
+* ``unknown`` -- no counted result supports it, with the reason.
 
 **Conservative readings.**
 
@@ -36,7 +36,7 @@ figure carries the run ids it came from, or is marked ``documented``, ``observed
   contract in the recorded PT-1 (b) and PT-2 series, in the mode the case recorded for it;
 * *Claimify calls per paper* is ``unknown`` unless a documented figure is supplied: at M0 there is
   no extraction pipeline to count calls in, and PT-2's extraction contract is measured per call;
-* *the usage-limit signal* is ``observed`` only if a credited result stopped on the daemon's
+* *the usage-limit signal* is ``observed`` only if a counted result stopped on the daemon's
   ``DependencyRateLimited`` (a series that stopped on it, or a failure label naming it); it is
   never provoked. Otherwise ``unknown`` ("not observed: never provoked");
 * *account usage figures* are ``unknown`` unless a record observation ``account_usage`` supplies

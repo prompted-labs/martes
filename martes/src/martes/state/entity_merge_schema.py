@@ -1,9 +1,9 @@
-"""The entity identity and merge provenance table (``entity_merges``; design §B.3; plan S12).
+"""The entity identity and merge provenance table (``entity_merges``; design §B.3).
 
 A deterministic identity needs no row: its key is recomputable and its id is the key's hash. This
 component records **merges** — the ``martes.entity_identity/1`` rows a model-assisted alias
 produces — with their provenance and their review status, so the publish gate can ask whether an
-entity whose key is not recomputable has been confirmed (design round 1 §2.5; H-2). The table also
+entity whose key is not recomputable has been confirmed (design §2.5). The table also
 accepts a deterministic row (the contract permits one) so the component round-trips the whole
 contract, but writing one is optional and the load-bearing rows are merges. It was a new component
 at version 1; S9h widens the ``material_key`` CHECK to admit the composite separator ``/`` (a

@@ -1,4 +1,4 @@
-"""C-18 ``render``: the master result and its renders (design C-18; plan S-46; F-39).
+"""C-18 ``render``: the master result and its renders (design C-18).
 
 * ``build_master_result`` -- the ``martes.result/1`` for one triage run: candidates in the
   ``RankResult``'s order and membership only, validated write-up sentences placed by rank slot,
@@ -9,6 +9,8 @@
   ``html``, ``md`` and ``terminal``, at a verbosity (``martes.render.engine``). HTML is
   autoescaped and its only ``href`` is an ``http`` or ``https`` URL; Markdown and terminal output
   escape every printed value;
+* ``finalize_terminal_text`` -- the terminal finalizer: every escape sequence and control
+  character removed from a paper-derived string (``martes.render.engine``);
 * ``Terminology`` / ``load_terminology`` -- the named or path-given terminology map
   (``martes.render.terminology``);
 * ``RenderInvalid`` -- the renderer's one named error, fixed code and fixed message.
@@ -28,6 +30,7 @@ from martes.render.engine import (
     STYLES,
     VERBOSITIES,
     RenderSettings,
+    finalize_terminal_text,
     render,
     render_all,
 )
@@ -48,6 +51,7 @@ __all__ = [
     "RenderSettings",
     "Terminology",
     "build_master_result",
+    "finalize_terminal_text",
     "load_terminology",
     "master_document",
     "master_result_hash",

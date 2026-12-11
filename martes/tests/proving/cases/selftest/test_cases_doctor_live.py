@@ -1,4 +1,4 @@
-"""Offline self-tests for the DOCTOR judge (plan S-13).
+"""Offline self-tests for the DOCTOR judge.
 
 The doctor lines are produced by the product's own report writer (``martes.cli.doctor._Report``,
 which writes through ``emit_result`` and builds the failure fields with the product's real error

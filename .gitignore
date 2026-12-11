@@ -1,7 +1,7 @@
-# Hidden framework folder (run-config, logs, agent memory)
+# Local tool state
 .claude/
 
-# Evidence artifacts (evidence cites commit shas)
+# Local run output
 artifacts/
 
 # Env and key material

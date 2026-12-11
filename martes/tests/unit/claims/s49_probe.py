@@ -1,4 +1,4 @@
-"""S49 independent probe (verifier-authored). Not collected by pytest (no ``test_`` prefix).
+"""S49 independent probe. Not collected by pytest (no ``test_`` prefix).
 
 Re-derives criteria B, C, D, G of the S49 dispatch from the code itself, printing the actual
 error text and counter deltas. Run: ``python tests/unit/claims/s49_probe.py`` from ``martes/``.

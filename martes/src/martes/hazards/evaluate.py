@@ -1,15 +1,15 @@
-"""Hazard evaluation: one record for every candidate (design C-21, C-15; plan S-44).
+"""Hazard evaluation: one record for every candidate (design C-21, C-15).
 
 ``evaluate_candidate`` matches a candidate's elements against the verified list and returns a
 ``HazardEvaluation`` (``martes.hazard_evaluation/1``). It flags per element: a compound is never
 matched as a compound (design residual 4), only through the elements it contains.
 
 **The mode.** The effective mode of a candidate is the configured ``hazards.mode.<preset>`` when
-the effective configuration sets one; only the site layer may set it (S44-02), so a scientist or
+the effective configuration sets one; only the site layer may set it, so a scientist or
 per-query layer cannot downgrade an exclude-class candidate. Otherwise the stricter of the
 preset's ``hazard_mode_default`` (registry, C-20) and the ``default_mode`` of each matched list
 entry applies, so an unconfigured run still excludes a candidate that holds an ``exclude``-class
-element (CP-S0 section 4 rule 5). A candidate that matches nothing records the mode in force:
+element. A candidate that matches nothing records the mode in force:
 the configured mode, else the preset default, else ``caveat``. Mode and match decide the outcome
 (``none``, ``caveat`` or ``excluded``); the contract validates that they agree.
 

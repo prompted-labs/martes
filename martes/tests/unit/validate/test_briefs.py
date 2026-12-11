@@ -1,10 +1,10 @@
-"""Brief ids are never citable (C-17 extension; plan S-94; design C-17, design:397).
+"""Brief ids are never citable (C-17 extension; design C-17).
 
-The module's predicate is scanned for brief-id refusals; its agreement with the write-up
-validator's own inline check is pinned, so the two C-17 consumers cannot drift apart. The
-planted negatives (each brief-id form the write-up validator refuses, and a scan across
-positions) each refuse, every refusal is the one fixed code, and no input value is echoed.
-Offline throughout: nothing is built, fetched or written.
+The module's predicate is the **only** spelling of the check: M4 removed the write-up
+validator's duplicate, and both C-17 consumers reach it through ``PaperIndex.citation_code``.
+The tests pin the consolidation (the write-up no longer carries a pattern of its own) and the
+behaviour (each brief-id form is refused, every refusal is the one fixed code, and no input
+value is echoed). Offline throughout: nothing is built, fetched or written.
 """
 
 from __future__ import annotations
@@ -12,8 +12,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from martes.validate import BRIEF_ID_CODE, brief_id_refused, first_brief_id_index
+from martes.validate import writeup as writeup_module
 from martes.validate.briefs import _BRIEF_ID
-from martes.validate.writeup import _BRIEF_ID as _WRITEUP_BRIEF_ID
+from martes.validate.paper_index import PaperIndex
 
 TOOLS_DIR = Path(__file__).resolve().parents[3] / "src" / "martes" / "validate" / "briefs.py"
 
@@ -33,10 +34,16 @@ def test_the_predicate_refuses_a_non_string() -> None:
     assert brief_id_refused(7) is False  # type: ignore[arg-type]
 
 
-def test_the_pattern_agrees_with_the_writeup_validators_inline_check() -> None:
-    # One check, one code: the S-94 module and the S-46 validator carry the same refusable form.
-    assert _BRIEF_ID.pattern == _WRITEUP_BRIEF_ID.pattern
-    assert _BRIEF_ID.flags == _WRITEUP_BRIEF_ID.flags
+def test_the_writeup_validator_no_longer_carries_a_second_pattern() -> None:
+    # One check, one code, one spelling: M4 consolidated the duplicate (des:295).
+    assert not hasattr(writeup_module, "_BRIEF_ID")
+    assert _BRIEF_ID.pattern == r"brief[:_.\-]"
+
+
+def test_both_validators_refuse_a_brief_id_through_the_one_index_check() -> None:
+    index = PaperIndex.build({})
+    assert index.citation_code("brief:0123") == BRIEF_ID_CODE
+    assert index.citation_code("db:not:here") == "evidence_id_foreign"
 
 
 def test_the_code_is_the_writeup_validators_code() -> None:

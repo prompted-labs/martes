@@ -1,13 +1,13 @@
-"""The helper run state and the web fetch (plan S-94; design C-08).
+"""The helper run state and the web fetch (design C-08).
 
 ``HelperRunState`` is the in-run container the helper tools share: the run's admitted web
 results (every ``web_search`` URL, in-run state only — never persisted), the fetched pages,
 the scholarly records and per-angle vocabularies. Nothing here is a sink: provider results
-live in process memory for the run (Brave ruling §3(b)(i)) and leave it only through the tools'
+live in process memory for the run and leave it only through the tools'
 own returns to the model and through the brief's DOI list.
 
-**The web fetch.** ``fetch_page`` runs over **one durable transport for the run** (the
-driver's rule (a) adjudication of the S-91 seam): the S-91 once-per-run host pinning and the
+**The web fetch.** ``fetch_page`` runs over **one durable transport for the run**: the
+S-91 once-per-run host pinning and the
 per-host rate budget stay meaningful across every fetch, while the zone's admitted set is
 held **live** — it grows only through ``admit_provider_results``, the one narrow path fed
 by the search client's own returned results, and the transport consults it per request, so
@@ -50,7 +50,7 @@ __all__ = ["HelperRunState"]
 class HelperRunState:
     """One research run's helper-side in-run state and the clients the tools call.
 
-    Wired by the caller (plan S-97; no configuration is read here): the egress policy, the
+    Wired by the caller (no configuration is read here): the egress policy, the
     run's audit writer and run id, the robots decision for the ``web`` zone, the search and
     scholarly clients, the shared query vocabulary pieces, and the pinned request shape
     (``search_count`` is the configured ``search.max_results`` value).
@@ -76,11 +76,11 @@ class HelperRunState:
     @property
     def provider_results(self) -> frozenset[str]:
         """The run's admitted web URLs, raw, read-only: grew only through
-        ``admit_provider_results`` (in-run state, never persisted — Brave ruling §3(b))."""
+        ``admit_provider_results`` (in-run state, never persisted)."""
         return self._admitted.urls
 
     def admit_provider_results(self, urls: Iterable[str]) -> None:
-        """The admitted set's one growth path (the driver's rule (a) adjudication): only the
+        """The admitted set's one growth path: only the
         search client's own returned results pass here — nothing else in the run can add a
         URL, so growth cannot become an open-web fetcher. A value that fails the zone's
         fail-closed URL shape refuses here too."""

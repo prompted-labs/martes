@@ -414,7 +414,7 @@ def event_contract(name: str) -> dict[str, Any]:
 
 
 def retry_cause_code(cause: object) -> str:
-    """The ``reason_code`` for a typed ``RetryInfo.cause`` value (amendment 6 item 2(b)).
+    """The ``reason_code`` for a typed ``RetryInfo.cause`` value.
 
     Exact membership only: anything outside the mapped set, including a non-``str``, is
     ``other``. Never call this on message content.

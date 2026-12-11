@@ -21,6 +21,15 @@ Three properties of the shape are load-bearing:
 
 The row belongs to a publication, so ``ensure_review_schema`` creates ``publications`` first (as
 ``stage_schema`` does) and a row is refused for an unknown publication.
+
+**The M4 decision table (design §4.15; D9).** ``review_decision`` is a second,
+independent component in this module — adding it to the existing ``review`` component would move
+that component's version and refuse every M3 data directory (the state layer has no migration),
+so it keeps its own ``review_decision`` version at 1. One row per conflict group: the resolve is
+one-shot, so the table refuses ``DELETE`` and **every** ``UPDATE`` (F-R1), and the ``BEFORE
+INSERT`` trigger refuses a ``INSERT OR REPLACE`` (SEC-NB — ``OR REPLACE`` deletes first, which a
+``BEFORE DELETE`` trigger never sees). ``decision_id``/``conflict_group_id``/``accepted_value_id``
+are ids only; no column can hold paper text.
 """
 
 from __future__ import annotations
@@ -36,8 +45,12 @@ from martes.state.publication_schema import ensure_publication_schema
 __all__ = [
     "REVIEW_COLUMNS",
     "REVIEW_COMPONENT",
+    "REVIEW_DECISION_COLUMNS",
+    "REVIEW_DECISION_COMPONENT",
+    "REVIEW_DECISION_SCHEMA_VERSION",
     "REVIEW_SCHEMA_VERSION",
     "ReviewRow",
+    "ensure_review_decision_schema",
     "ensure_review_schema",
     "make_review_row",
     "read_reviews_for_publication",
@@ -171,7 +184,7 @@ def write_review(database: Database, row: ReviewRow) -> bool:
 
 
 def review_columns_of_row(row: ReviewRow) -> tuple[object, ...]:
-    """The row as the documented column order (the schema test pins it against ``REVIEW_COLUMNS``)."""
+    """The row in the documented column order (a schema test pins it to ``REVIEW_COLUMNS``)."""
     return (
         row.conflict_group_id,
         row.publication_id,
@@ -198,3 +211,80 @@ def read_reviews_for_publication(database: Database, publication_id: str) -> lis
         )
         for values in rows
     ]
+
+
+# ---- The M4 review decision (design §4.15; D9, F-R1, SEC-NB) --------------------------------
+
+REVIEW_DECISION_COMPONENT: Final = "review_decision"
+# New component, version 1 (B0A-2). A different recorded version raises SchemaMismatch; the
+# state layer has no migration path.
+REVIEW_DECISION_SCHEMA_VERSION: Final = 1
+
+# Every column the decision row has, in the design's order (``des:366``). A schema test pins it.
+REVIEW_DECISION_COLUMNS: Final = (
+    "decision_id",
+    "conflict_group_id",
+    "publication_id",
+    "decision",
+    "accepted_value_id",
+    "decided_at",
+)
+
+_DECISION_DDL: Final = (
+    """
+    CREATE TABLE review_decision (
+        decision_id TEXT PRIMARY KEY
+            CHECK (length(decision_id) BETWEEN 1 AND 128
+                   AND decision_id GLOB '[A-Za-z0-9]*'
+                   AND decision_id NOT GLOB '*[^A-Za-z0-9_.:-]*'),
+        conflict_group_id TEXT NOT NULL UNIQUE
+            CHECK (length(conflict_group_id) = 36 AND substr(conflict_group_id, 1, 4) = 'cfg_'
+                   AND substr(conflict_group_id, 5) NOT GLOB '*[^0-9a-f]*'),
+        publication_id TEXT NOT NULL REFERENCES publications (publication_id)
+            CHECK (length(publication_id) = 36 AND substr(publication_id, 1, 4) = 'pub_'
+                   AND substr(publication_id, 5) NOT GLOB '*[^0-9a-f]*'),
+        decision TEXT NOT NULL CHECK (decision IN ('accept', 'reject')),
+        accepted_value_id TEXT
+            CHECK (accepted_value_id IS NULL OR
+                   (length(accepted_value_id) = 36 AND substr(accepted_value_id, 1, 4) = 'val_'
+                    AND substr(accepted_value_id, 5) NOT GLOB '*[^0-9a-f]*')),
+        decided_at TEXT NOT NULL CHECK (length(decided_at) = 20),
+        CHECK ((decision = 'accept') = (accepted_value_id IS NOT NULL))
+    ) STRICT
+    """,
+    """
+    CREATE TRIGGER review_decision_rows_are_kept
+    BEFORE DELETE ON review_decision
+    BEGIN
+        SELECT RAISE(ABORT, 'a review decision cannot be deleted');
+    END
+    """,
+    """
+    CREATE TRIGGER review_decision_is_final
+    BEFORE UPDATE ON review_decision
+    BEGIN
+        SELECT RAISE(ABORT, 'a review decision cannot change');
+    END
+    """,
+    """
+    CREATE TRIGGER review_decision_refuses_reinsert
+    BEFORE INSERT ON review_decision
+    WHEN EXISTS (
+        SELECT 1 FROM review_decision
+        WHERE decision_id = NEW.decision_id OR conflict_group_id = NEW.conflict_group_id
+    )
+    BEGIN
+        SELECT RAISE(ABORT, 'a review decision cannot be replaced');
+    END
+    """,
+)
+
+
+def ensure_review_decision_schema(database: Database) -> None:
+    """Create the review-decision table if this database has none (idempotent).
+
+    The publication table is created first: a decision belongs to the publication whose
+    conflict it resolves (a foreign key), so the M3 ``publications`` component must exist.
+    """
+    ensure_publication_schema(database)
+    database.apply_schema(REVIEW_DECISION_COMPONENT, REVIEW_DECISION_SCHEMA_VERSION, _DECISION_DDL)

@@ -1,6 +1,6 @@
 """F2: ``PassContentRefused`` as a typed outcome on the remote-call leg set.
 
-the plan record item 2 (c), ``pin9_ruling.md`` section 2. The **remote-call leg set** is every
+The **remote-call leg set** is every
 file under ``martes/tests/proving/cases/`` that invokes a remote-role model call, through
 ``DaemonClient.chat`` or a ``LedgeredModel``-backed agent. The members, and the search command
 that found them, are recorded in the run record.

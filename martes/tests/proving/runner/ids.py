@@ -1,4 +1,4 @@
-"""Run and step identifiers for proving runs (plan A8; C-23 run ids)."""
+"""Run and step identifiers for proving runs (C-23 run ids)."""
 
 from __future__ import annotations
 

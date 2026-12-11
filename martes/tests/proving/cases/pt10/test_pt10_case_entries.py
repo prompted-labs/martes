@@ -4,7 +4,7 @@ The S-53a-r judge delta restated every PT-10 case criterion that still described
 `/api/chat` + `format` seam (the plan pre-registered the restatement; S-52a-r's row left the
 criteria text deliberately unedited). This test pins the restatement in both directions: no
 criterion still names an old-seam artifact, and the single governing leg is the criterion the
-primary case carries (the change record § 5.1, a recorded decision).
+primary case carries (a recorded decision).
 """
 
 from __future__ import annotations

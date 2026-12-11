@@ -61,7 +61,7 @@ DISAMBIGUATE = CLAIMIFY_DISAMBIGUATE_PROMPT_ID
 DECOMPOSE = CLAIMIFY_DECOMPOSE_PROMPT_ID
 VERSIONS = {SELECT: "0.1.0", DISAMBIGUATE: "0.1.0", DECOMPOSE: "0.2.0"}
 
-# The stated S20d candidate count the ruling's failure shape is written against.
+# The stated S20d candidate count the failure shape is written against.
 WHOLE_PAPER_SENTENCES = 2_412
 
 # The worst per-request rate S38c measured, in seconds per sentence: 525.7 s for a 150-sentence

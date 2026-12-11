@@ -1,12 +1,12 @@
-"""The latency-window heartbeat and the host load records (plan L14, V3-6; S-52a).
+"""The latency-window heartbeat and the host load records.
 
-**Heartbeat.** While PT-10 measures latency the driver must start no image build and no full offline
-suite (L14). The heartbeat is the one file the driver reads to know that: a small JSON document that
-names the current window, one of ``P1``, ``P4``, ``cold`` or ``other``. It is replaced atomically
-(write a sibling, ``rename``), so a reader never sees half a file. It holds the window, a monotonic
-sequence number, the model tag, the pass id, a count of calls done in the pass and a UTC timestamp.
-It is refreshed on every window change and every ``REFRESH_EVERY`` calls, never per call as a
-measurement field.
+**Heartbeat.** While PT-10 measures latency the operator must start no image build and no full
+offline suite. The heartbeat is the one file the operator reads to know that: a small JSON
+document that names the current window, one of ``P1``, ``P4``, ``cold`` or ``other``. It is
+replaced atomically (write a sibling, ``rename``), so a reader never sees half a file. It holds
+the window, a monotonic sequence number, the model tag, the pass id, a count of calls done in the
+pass and a UTC timestamp. It is refreshed on every window change and every
+``REFRESH_EVERY`` calls, never per call as a measurement field.
 
 **Load average.** ``os.getloadavg`` once per cold sample and once per P1, written as a run-level
 ``load_average`` event (never a per-call field), so the reader of the verdict can see whether

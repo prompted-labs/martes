@@ -1,9 +1,9 @@
 """PT-1 legs (S-18) and the shared in-container helpers the other daemon-lane legs use.
 
 Everything here runs in the test-runner container (``proving.cases.legs``): product code in
-process, on a test layer derived from the verifier's base site layer. Reports are JSON data only:
-counts, status codes, codes, booleans, manifest ids, durations. **Never model output text, never
-fixture text, never a credential or canary** (the dispatcher refuses such a report).
+process, on a test layer derived from the proving harness's base site layer. Reports are JSON
+data only: counts, status codes, codes, booleans, manifest ids, durations. **Never model output
+text, never fixture text, never a credential or canary** (the dispatcher refuses such a report).
 
 Shared helpers (used by ``legs_pt2_pt4``, ``legs_pt5``, ``legs_roles`` and ``legs_tags``):
 
@@ -186,7 +186,7 @@ def refusal_facts(exc: BaseException) -> dict[str, Any]:
     the two record fields a judge reads - ``layer`` and ``startup_step`` - each ``None`` when
     the exception carries none.
 
-    The one sanctioned capture for a leg refusal (R4-1, delta 15 §3.1; the D-12 ruling): a
+    The one sanctioned capture for a leg refusal: a
     strict superset of ``error_facts`` (called here, never modified) that hard-codes nothing -
     it propagates only what the exception itself carries, so a ``ConfigLocked`` refusal is
     reported ``ConfigLocked``, never the closed event vocabulary's ``ConfigInvalid``."""
@@ -201,7 +201,7 @@ def refusal_facts(exc: BaseException) -> dict[str, Any]:
 
 def refused_before_open(exc: BaseException) -> bool:
     """``True`` iff ``exc`` is the daemon-open transport refusal - its class is
-    ``DependencyUnavailable`` (R4-1-F2, delta 15 §3.2); the only sanctioned discriminator for
+    ``DependencyUnavailable``; the only sanctioned discriminator for
     the ``open_error`` slot. It keys on that class - the class the judge names - never on a
     broader category ("any dependency error", any exception without a reason code), which
     would misreport a non-transport refusal."""

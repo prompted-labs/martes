@@ -75,7 +75,7 @@ def test_counter_is_thread_safe() -> None:
     assert c.value(zone="daemon") == 8000
 
 
-# --- M1 (plan step S-49): the closed registry counters and snapshot reading -------------------
+# --- M1 (S-49): the closed registry counters and snapshot reading -------------------
 
 
 _REGISTRY = json.loads(

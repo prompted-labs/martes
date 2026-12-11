@@ -1,6 +1,6 @@
 """Where the zone's time cap ran out: ``timeout_phase``, ``tls_verified`` and ``hops`` (S-05 delta).
 
-S-26 egress ruling, condition 1-3 and the mandatory tests. Every stall below is real: a loopback
+Every stall below is real: a loopback
 server (TLS with a throwaway certificate, or plain) that stops at a chosen point, reached through
 the real ``EgressTransport``, the real httpcore2 connection and the real tracer. The seam
 (``egress_tls.route_wire``) only maps the pinned address to 127.0.0.1 and trusts the test

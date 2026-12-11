@@ -1,10 +1,10 @@
-"""F2 (G2 plan amendment 6 item 2 (c); ``pin9_ruling.md`` section 2): one selftest per member.
+"""F2: one selftest per member of the remote-call leg set.
 
 The **remote-call leg set** is every file under ``tests/proving/cases/`` (outside ``selftest``)
 that invokes a remote-role model call through ``DaemonClient.chat`` or a ``LedgeredModel``-backed
 agent. ``test_the_leg_set_is_the_predicate`` recomputes it from the source (an AST search: calls
 of ``.chat(`` and ``.remote_model(``, and any reference to ``LedgeredModel``) and requires it to
-equal ``LEG_SET`` below, the list recorded in ``proving/F2_leg_set.md``.
+equal ``LEG_SET`` below.
 
 Each member records ``PassContentRefused`` as a typed outcome (``proving.cases.passcontent``)
 carrying its ``pass_content_*`` code and never raises it out of the leg (exit 1). Where the
@@ -81,7 +81,7 @@ LEG_SET = (
     "runner/legs_roles.py",
     "runner/legs_tags.py",
 )
-"""The members, as recorded in ``proving/F2_leg_set.md``."""
+"""The members of the remote-call leg set."""
 REPLY_MODEL = "pass_content_history_reply_model"
 FOREIGN = "zz-provider-reported-f2"
 

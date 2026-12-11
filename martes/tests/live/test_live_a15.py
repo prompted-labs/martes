@@ -1,4 +1,4 @@
-"""A15: the host listen pre-check every daemon-lane step runs first (plan A15; CP-D0 C4)."""
+"""A15: the host listen pre-check every daemon-lane step runs first (A15)."""
 
 from __future__ import annotations
 

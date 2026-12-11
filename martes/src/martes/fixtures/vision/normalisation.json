@@ -2,7 +2,7 @@
   "schema": "martes.pt4-normalisation/1",
   "id": "pt4.normalisation",
   "version": "1.1.0",
-  "purpose": "Fixed normalisation rule for PT-4 (glm-5.3-flash numeric transcription), version 1.1.0. Supersedes 1.0.0 (kept unchanged as normalisation.1.0.0.json; it is the rule under which run p192de5zyle6s0c FAILED, recall 265/278). Pinned by G2 plan amendment 3 before the first run scored under it. The same rule is applied to the ground-truth page text and to the model's transcription text. Changing any step after a PT-4 run has started voids that run; 1.1.0 is frozen for M0.",
+  "purpose": "Fixed normalisation rule for PT-4 (glm-5.3-flash numeric transcription), version 1.1.0. Supersedes 1.0.0 (kept unchanged as normalisation.1.0.0.json; it is the rule under which run p192de5zyle6s0c FAILED, recall 265/278). Fixed in writing before the first run scored under it. The same rule is applied to the ground-truth page text and to the model's transcription text. Changing any step after a PT-4 run has started voids that run; 1.1.0 is frozen for M0.",
   "scoring": {
     "unit": "token (a numeric token produced by the steps below)",
     "per_page": "Multiset of ground-truth tokens G and multiset of model tokens M for the page; matched = size of the multiset intersection of G and M (token strings compared for exact equality, order ignored).",
@@ -280,7 +280,7 @@
     "version": "1.0.0",
     "file": "normalisation.1.0.0.json",
     "sha256": "142ebae2779b5544e91164b70e104621df3af7cf7abcd814775ec2c78da50e2a",
-    "status": "superseded; retained, not deleted; its credited FAIL on run p192de5zyle6s0c stands"
+    "status": "superseded; retained, not deleted; its recorded FAIL on run p192de5zyle6s0c stands"
   },
   "changes_from_1_0_0": [
     {
@@ -306,7 +306,7 @@
     {
       "id": "c4",
       "what": "unit-numerator rule (a bare 1 before '/' and a letter)",
-      "ruling": "S-19_PT-4_pin_ruling.md section 2: no definition written before the run supports it"
+      "ruling": "no definition written before the run supports it"
     }
   ]
 }

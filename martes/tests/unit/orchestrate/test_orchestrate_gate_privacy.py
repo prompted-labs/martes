@@ -1,4 +1,4 @@
-"""The gate comes first, and no request text is kept (plan S-47; DoD 2, 3, 4; MF-4, MF-10).
+"""The gate comes first, and no request text is kept.
 
 A refused run makes zero remote-role calls and leaves exactly one audit row (the refusal); a
 passing run makes the classifier call before any remote-role call. In both, a canary planted in the

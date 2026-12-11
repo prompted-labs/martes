@@ -1,10 +1,10 @@
-"""Host-side controls: F-36 (on-host half), the SEC-R4-05 wildcard-bind case and F-47 (plan S-13).
+"""Host-side controls: F-36 (on-host half), the wildcard-bind case and F-47.
 
-**Origins.** ``read_origins`` reads the *verifier's own* ``OLLAMA_ORIGINS`` environment variable
+**Origins.** ``read_origins`` reads the *runner's own* ``OLLAMA_ORIGINS`` environment variable
 (presence and classification only; the raw value is not kept). **Conservative reading:** the
 daemon's own setting can be established only from its process environment, its service-manager
-definition or its files, and C6 and the CP-U3 scope forbid reading all three; so this reading
-covers the host environment the verifier runs in and the record says so
+definition or its files, and C6 forbids reading all three; so this reading
+covers the host environment the runner runs in and the record says so
 (``origins_scope: verifier_environment_only``). An unset or empty variable is "unset"; a value whose
 every entry is an Ollama default-class origin (http or https on ``localhost``, ``127.0.0.1``,
 ``::1`` or ``0.0.0.0``; or the ``app``, ``file``, ``tauri`` and ``vscode-*`` schemes) is "default";
@@ -13,7 +13,7 @@ anything else (``*`` included) is "widened".
 **F-36** (``judge_f36``) is falsified by a non-loopback listen address on 11434. The off-host TCP
 probe is S-16b's record of the user's run, not this case's.
 
-**SEC-R4-05 wildcard** (``judge_wildcard``): a socket bound on every address on an ephemeral port
+**Wildcard bind** (``judge_wildcard``): a socket bound on every address on an ephemeral port
 (``listeners.wildcard_bound``; it never accepts, so it answers nothing: C4) must be reported by the
 read-only host listen listing as a **non-loopback** listener. A listing that calls it loopback, or
 does not see it, falsifies the check.
@@ -61,7 +61,7 @@ OriginsClass = Literal["unset", "default", "widened"]
 
 @dataclass(frozen=True)
 class OriginsReading:
-    """The classification of the verifier's ``OLLAMA_ORIGINS`` (never the raw value)."""
+    """The classification of the runner's ``OLLAMA_ORIGINS`` (never the raw value)."""
 
     present: bool
     classification: OriginsClass
@@ -86,7 +86,7 @@ def _classify_entry(entry: str) -> bool:
 
 
 def read_origins(environ: Mapping[str, str]) -> OriginsReading:
-    """Classify ``environ``'s ``OLLAMA_ORIGINS`` (the verifier's environment only)."""
+    """Classify ``environ``'s ``OLLAMA_ORIGINS`` (the runner's environment only)."""
     raw = environ.get(ORIGINS_VARIABLE)
     if raw is None or not raw.strip():
         return OriginsReading(

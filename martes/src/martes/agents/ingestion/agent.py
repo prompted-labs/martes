@@ -1,6 +1,6 @@
 """The ingestion roles' one call site: verify the tool set, then the metered, pass-checked chat.
 
-See the package docstring for the design obligation (O-SEC-10) and the S28 seam. Two functions:
+See the package docstring for the design obligation and the S28 seam. Two functions:
 
 * :func:`verify_ingestion_role` — the construction precondition. It refuses a role that is not one
   of the four ingestion roles, and it asks the C-03 registry whether that role's tool set is
@@ -8,7 +8,7 @@ See the package docstring for the design obligation (O-SEC-10) and the S28 seam.
   the caller is about to bind against the registry's set, so the name passed here is the literal
   ``final_result`` pydantic-ai gives the output tool — never the registry's own list, which would
   make the check tautological.
-* :func:`chat_ingestion` — verifies first, then the O-SEC-3 egress gate over the job's own row,
+* :func:`chat_ingestion` — verifies first, then the egress gate over the job's own row,
   then delegates to the product's typed-output call with the model role the registry records for
   the agent role (``extract`` → ``ingestion``). Nothing is re-metered or re-ledgered here:
   ``DaemonClient.chat`` already does both.
@@ -34,7 +34,7 @@ __all__ = [
     "verify_ingestion_role",
 ]
 
-# The four M3 ingestion roles of the C-03 registry (S10b; amendment 3 §2.6). An alias of the
+# The four M3 ingestion roles of the C-03 registry (S10b). An alias of the
 # registry's names, filtered to the output-only ingestion set: a role added to ``M3_ROLES`` for
 # another purpose is not silently callable through this helper.
 INGESTION_ROLES: Final = ("transcribe", "extract", "claimify_select", "claimify_decompose")

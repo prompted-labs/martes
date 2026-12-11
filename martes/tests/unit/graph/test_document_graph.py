@@ -1,4 +1,4 @@
-"""The document-origin graph surface (S66; round 2 §4.5; F31, N-4, SEC-O3).
+"""The document-origin graph surface (S66).
 
 Three properties, proved in both directions:
 
@@ -13,7 +13,7 @@ Three properties, proved in both directions:
   absent) — the zero-row silence stated here, not left implied.
 
 The document id has exactly one derivation. This file **consumes** ``document_id_for_sha256`` and
-never re-derives a ``doc_`` id or a domain-separated IRI (amendment 24 §6.5, K1).
+never re-derives a ``doc_`` id or a domain-separated IRI (K1).
 """
 
 from __future__ import annotations
@@ -161,7 +161,7 @@ def store(tmp_path: Path) -> GraphStore:
     return GraphStore(prepare_data_directory(tmp_path / "data"))
 
 
-# ---- the derivation (amendment 24, K1) ---------------------------------------------------------
+# ---- the derivation (K1) ---------------------------------------------------------
 
 
 def test_the_document_publication_id_consumes_the_one_document_id_derivation() -> None:

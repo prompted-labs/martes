@@ -1,4 +1,4 @@
-"""The deterministic material key: one normalized composition per material (design §B.3; plan S12).
+"""The deterministic material key: one normalized composition per material (design §B.3).
 
 D4 fixes the deterministic path: a material mention is resolved by a **normalized composition
 key**, exact match only — no fuzzy string matching, no model call, no embedding similarity. This

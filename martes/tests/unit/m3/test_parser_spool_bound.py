@@ -1,15 +1,15 @@
 """The parse stage's spool bound: the pinned caps, the closed reasons and the id shapes (S27).
 
 The parser lane (S06) carries the product-constant bounds in ``DEFAULT_CAPS``. This file pins
-their **values** against the G2 constants — "sane and positive" (S06's own check) would pass a
-relaxed cap, so a bound that no longer equals the frozen one must turn this red. A cap breach is
-a clean refusal: the out directory holds the closed reason code and no output bytes, so the
-spool cannot be filled by a refused parse (G1 C3; design §B.7.1). The parser reports before the
-engine's deadline, the reason enum is closed, and the two spool ids have fixed shapes
+their **values** against the designed constants — "sane and positive" (S06's own check) would
+pass a relaxed cap, so a bound that no longer equals the fixed one must turn this red. A cap
+breach is a clean refusal: the out directory holds the closed reason code and no output bytes,
+so the spool cannot be filled by a refused parse (design §B.7.1). The parser reports before
+the engine's deadline, the reason enum is closed, and the two spool ids have fixed shapes
 (``job_<32hex>`` for the parse job, ``pub_<32hex>`` for the publication).
 
-The engine-side "cap breach yields a non-zero exit" assertion (amendment 6 §2) is **not** here:
-it is the engine stage loop's, which S07 builds after CP-SEAM. This file evidences the closed
+The engine-side "cap breach yields a non-zero exit" assertion is **not** here:
+it is the engine stage loop's, which a later step builds. This file evidences the closed
 reason and the spool bound, which the landed parser already carries.
 """
 

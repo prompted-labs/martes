@@ -1,4 +1,4 @@
-"""Programs run in the engine container as ``python -c <source>`` (plan S-13; harness).
+"""Programs run in the engine container as ``python -c <source>`` (harness).
 
 The engine image holds no test code (S-10 image scan), so a case that needs product code to run
 **in the engine container** passes one of these files' source on the command line. Each program:

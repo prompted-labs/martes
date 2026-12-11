@@ -1,4 +1,4 @@
-"""``martes triage`` (plan S-48; DoD 4, 7, 9): the command line, the answer and the alerts.
+"""``martes triage``: the command line, the answer and the alerts.
 
 Two kinds of test. The **parsing** tests are pure. The **run** tests execute the real command
 (``martes.cli.triage.run``) over the offline ``world`` of the C-19 tests: a real store, audit chain,

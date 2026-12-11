@@ -1,4 +1,4 @@
-"""``web``/``acquire`` provenance admission and the robots hook seam (plan S-91).
+"""``web``/``acquire`` provenance admission and the robots hook seam.
 
 The two open zones' ``url_source`` is an admission rule: a ``web`` URL must come from this
 run's provider-result set and an ``acquire`` URL from a resolver answer for the requested DOI,
@@ -67,7 +67,7 @@ def _recording(seen: list[str]) -> RobotsHook:
 
 
 def _raising(reason: str, zone: str) -> RobotsHook:
-    """A decision that refuses every hop with the ruling-shaped refusal."""
+    """A decision that refuses every hop with a robots-shaped refusal."""
 
     async def hook(_fetch: RobotsFetch, _url: httpx2.URL) -> None:
         raise EgressRefused(reason, zone=zone)
@@ -79,7 +79,7 @@ def _probing_robots(probe: str, seen: list[str]) -> RobotsHook:
     """A decision that first issues the derived ``robots.txt`` fetch, then allows.
 
     Any failure the probe raises -- a zone refusal or a network failure, both unrecorded by
-    contract -- the decision maps to the ruling's ``robots_unreachable`` and raises; this is
+    contract -- the decision maps to ``robots_unreachable`` and raises; this is
     exactly S-92's branch-table shape, exercised here to pin the seam.
     """
 

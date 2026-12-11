@@ -1,7 +1,7 @@
-"""The carry-check tool: invariants 1, 4 and 5 between two pins (amendment 3 section 3.2; A18).
+"""The carry-check tool: invariants 1, 4 and 5 between two pins.
 
-PT-10 credit carries from the run-of-record pin ``P0`` to a later pin ``Pn`` only if every
-invariant of amendment 3 section 3.2 holds. This tool computes three of them from two pin
+PT-10 results carry from the run-of-record pin ``P0`` to a later pin ``Pn`` only if every
+invariant holds. This tool computes three of them from two pin
 records (or two shas):
 
 1. **Freeze bundle.** Every hash in the bundle is unchanged between P0 and Pn: the same names,
@@ -18,7 +18,7 @@ Invariants 2 (model identity), 3 (daemon version) and 6 (host) are not computed 
 re-reads the first two and the host fields record the third, and S-65c assembles the carry
 record from all of it. Any invariant that fails, or **cannot be evaluated** (an unreadable sha,
 a missing bundle, a ``--repo`` that resolves to no git repository -- everything is read at the
-toplevel ``git rev-parse --show-toplevel`` resolves, never at the directory named, S-62a F-02),
+toplevel ``git rev-parse --show-toplevel`` resolves, never at the directory named),
 is ``None`` or ``False`` and means no carry; ``carry_possible`` is true only
 when all three are true.
 
@@ -227,7 +227,7 @@ def _inv4(p0: PinRecord, pn: PinRecord) -> dict[str, Any]:
 
 def _inv5(repo: Path, p0: PinRecord, pn: PinRecord, *, trivial: bool) -> dict[str, Any]:
     try:
-        # The root is resolved and verified before anything is compared (S-62a F-02): git reads
+        # The root is resolved and verified before anything is compared: git reads
         # run at the repository toplevel the given root resolves to, so a root outside a
         # repository -- or any other unreadable root -- is refusal data, never an empty compare.
         repo = git_toplevel(repo)

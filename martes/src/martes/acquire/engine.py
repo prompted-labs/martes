@@ -1,4 +1,4 @@
-"""The C-09 DOI/OA acquisition engine (design C-09; plan S-95).
+"""The C-09 DOI/OA acquisition engine (design C-09).
 
 One DOI's path through the frozen five-member terminal set: **verify** (Crossref with the
 registration agency checked, and/or OpenAlex -- a DOI found in neither is
@@ -10,7 +10,7 @@ object + ``martes.inbox/2`` row for a DOI that reached the inbox. The engine ret
 - no resolver returned a fetchable location → ``abstract_only`` -- "no OA copy exists";
 - every returned location was refused by the zone → :class:`AcquirePolicyRefused` (the
   caller records ``gap(acquire_refused_by_policy)`` and maps ``ingest --doi`` to exit 6) --
-  "copies existed and policy forbade them" (G1 amendment 1 § 3.2). The two are never
+  "copies existed and policy forbade them". The two are never
   collapsed: a refusal that surfaced as ``abstract_only`` would hide it;
 - no returned location yielded PDF bytes → :class:`AcquireContentRefused`, reason
   ``acquire_pdf_signature_invalid`` (the same gap disposition and exit 6): the ``kind="pdf"``
@@ -25,7 +25,7 @@ URL last, only when its best carried no file. A non-best entry with no PDF URL i
 candidate; an entry with explicit ``is_oa: false`` is skipped, the best included; duplicate
 URLs appear once. The order is a pure function of the resolver payload -- no set orders it. A
 location refused by the zone is skipped and the **next** resolver-returned location for the
-same DOI is tried (amendment 1 § 3.2), so the full list is built before the first fetch.
+same DOI is tried, so the full list is built before the first fetch.
 arXiv is asked only where it can answer: a DOI of the arXiv form
 ``10.48550/arXiv.<id>`` (its ``<id>`` validated against the documented arXiv id shapes), whose
 ``title="pdf"`` Atom links are the resolver-returned locations for that DOI. No client is
@@ -34,7 +34,7 @@ reused for resolution.
 
 **Only refusals fall through.** A location that answers a non-2xx status is an acquisition
 fault (:class:`DependencyUnavailable` for ``acquire`` -- the caller's exit 3), never a
-skipped candidate: the amendment's fallback is for the policy refusing a location, not for
+skipped candidate: the fallback is for the policy refusing a location, not for
 dead links. A resolver fault (5xx, timeout, 429, auth) propagates as its typed
 ``Dependency*`` error. A resolution whose records carry a location but no open-access status
 at all cannot make a valid ``martes.inbox/2`` row (the contract requires the status); that
@@ -56,7 +56,7 @@ store refuses request-derived content at the door); the row carries the content 
 ``evidence_id`` and ``job_id``, and the timestamp. The bytes reach CAS only after the
 ``%PDF-`` signature check (``martes.evidence.signature``), so ``kind="pdf"`` is never written
 for a web page. Any disposition recording beyond the contracts (the coverage report, the gap
-row) is the result assembly's (plan S-97), not this package's.
+row) is the result assembly's, not this package's.
 """
 
 from __future__ import annotations
@@ -159,6 +159,9 @@ class CrossrefClient_(Protocol):
 class OpenAlexClient_(Protocol):
     """The verify-and-resolve-side OpenAlex surface (``OpenAlexClient`` satisfies it)."""
 
+    @property
+    def openalex_usd(self) -> float: ...
+
     async def work(self, doi: str) -> OpenAlexWork | None: ...
 
     async def aclose(self) -> None: ...
@@ -260,9 +263,9 @@ class AcquireFetch:
 
 
 class AcquisitionEngine:
-    """The acquisition of one run's DOIs (plan S-95).
+    """The acquisition of one run's DOIs.
 
-    Inputs are wired by the caller (plan S-97; no configuration is read here): the four
+    Inputs are wired by the caller (no configuration is read here): the four
     service clients each owning their own ``service``-zone transport, the run's robots
     decision for the ``acquire`` zone, the content store and the run's database (the run row
     must already exist -- inbox rows reference it by ``fetch_run_id``).
@@ -293,6 +296,11 @@ class AcquisitionEngine:
         self._arxiv = arxiv
         self._cas = cas
         self._database = database
+
+    @property
+    def openalex_usd(self) -> float:
+        """The OpenAlex USD spent so far: the client's accumulated per-request cost."""
+        return self._openalex.openalex_usd
 
     async def acquire(self, doi: str, *, run_id: str, clock: float | None = None) -> AcquisitionRow:
         """Acquire ``doi`` for the run, returning its one terminal ``AcquisitionRow``.
@@ -350,14 +358,21 @@ class AcquisitionEngine:
             verified.append("openalex")
         return verified, crossref_record, openalex_work
 
+    @staticmethod
+    def _digest_preference(crossref: str | None, openalex: str | None) -> str | None:
+        """Crossref's digest when it exists, else OpenAlex's, else ``None``."""
+        return crossref if crossref is not None else openalex
+
     async def verify_and_resolve(self, doi: str) -> DoiVerification:
         """Verify ``doi`` and resolve its OA location **without fetching any content**.
 
         The DOI record and the resolvers are read; no ``acquire``-zone exchange is built and
         no location is downloaded, so an operator-supplied file can be admitted against the
-        DOI's own facts (C-09 step 1) before any file access. The Crossref record's title and
-        abstract are reduced to canonical digests by the client; no provider text crosses
-        this method. ``acquire()`` is unchanged.
+        DOI's own facts (C-09 step 1) before any file access. Each client reduces its own title
+        and abstract to canonical digests before the body is dropped, so no provider text
+        crosses this method. The Crossref digest is preferred; the OpenAlex digest is the
+        fallback when Crossref is absent, and ``None`` stands only when neither carries it.
+        ``acquire()`` is unchanged.
         """
         verified, crossref_record, openalex_work = await self._verify(doi)
         if not verified:
@@ -371,9 +386,16 @@ class AcquisitionEngine:
             oa_status=oa_status,
             resolver=first.resolver if first is not None else None,
             location=first.location if first is not None else None,
-            title_sha256=crossref_record.title_sha256 if crossref_record is not None else None,
-            abstract_sha256=(
-                crossref_record.abstract_sha256 if crossref_record is not None else None
+            # Crossref first; the OpenAlex record's own canonical digest when Crossref is
+            # absent. Both clients hash through the same
+            # ``canonical_digest``, so the value is provider-independent.
+            title_sha256=self._digest_preference(
+                crossref_record.title_sha256 if crossref_record is not None else None,
+                openalex_work.record.title_sha256 if openalex_work is not None else None,
+            ),
+            abstract_sha256=self._digest_preference(
+                crossref_record.abstract_sha256 if crossref_record is not None else None,
+                openalex_work.record.abstract_sha256 if openalex_work is not None else None,
             ),
         )
 
@@ -425,7 +447,7 @@ class AcquisitionEngine:
         location refused is the :class:`AcquirePolicyRefused` exit, and every returned
         location non-PDF (with at least one such refusal) is the
         :class:`AcquireContentRefused` exit; a location whose exchange fails any other way
-        raises, and the run fails loudly (amendment 1 § 3.2 covers refusals only). No CAS
+        raises, and the run fails loudly (the fallback covers refusals only). No CAS
         object and no inbox row exist behind either refusal.
         """
         refusals: list[str] = []
@@ -485,7 +507,7 @@ class AcquisitionEngine:
                 doi=doi,
                 doi_verified_by=verified_by[0],  # the inbox contract names one: the primary
                 resolver=candidate.resolver,
-                license=candidate.location.license,  # a string, or an explicit null (D1)
+                license=candidate.location.license,  # a string, or an explicit null
                 oa_status=oa_status,
                 oa_location=location,
                 location_query_stripped=query_stripped,

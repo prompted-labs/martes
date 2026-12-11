@@ -1,4 +1,4 @@
-"""C-01 ``config``: the only module that reads configuration sources (design T-3 C-01; plan S-04).
+"""C-01 ``config``: the only module that reads configuration sources (design T-3 C-01).
 
 * ``load_config`` -- the engine-start sequence: credentials, environment refusal, layer merge
   and validation, the protected set, the endpoint and role-class checks (``martes.config.loader``);

@@ -1,4 +1,4 @@
-"""The open-vocabulary contract surface (plan V5; round 3 §2, §9; design §6.1).
+"""The open-vocabulary contract surface (design §6.1).
 
 One contract, two immutable documents: a ``vocabulary`` document written by ``ontology`` and a
 ``claim_assertions`` document appended once inside ``claimify``. This pins the partition (base

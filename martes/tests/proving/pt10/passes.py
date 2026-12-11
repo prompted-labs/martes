@@ -1,13 +1,12 @@
-"""The four scored passes and their orders (G1 amendment 1 section 3.1).
+"""The four scored passes and their orders.
 
 For each model and configuration:
 
 * **P1, P2, P3**: the full set at seed ``S1`` (20261129, the product's default), three times. P1
   runs the fixed member order (ascending ``member_id``); **P2 and P3 run one other fixed order**, a
-  deterministic shuffle, so a position effect shows up as disagreement. The amendment says "a
-  different fixed shuffled order for P2 and P3"; that is read as one shuffled order shared by both,
-  so P2 against P3 is a pure repeat and P1 against either is the position test. The reading is
-  recorded here and in the run record.
+  deterministic shuffle, so a position effect shows up as disagreement. P2 and P3 share that
+  one shuffled order, so P2 against P3 is a pure repeat and P1 against either is the position
+  test. The reading is recorded here and in the run record.
 * **P4**: the full set at the changed seed ``S2`` (20261130), in the same order as P1.
 
 The shuffle sorts members by ``sha256("pt10-order/1:" + member_id)``: a fixed, dependency-free

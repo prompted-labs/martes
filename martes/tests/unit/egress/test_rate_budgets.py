@@ -1,10 +1,10 @@
-"""The machine-scoped rate budgets (plan S-92; robots ruling § 3, amendment 1 § 2.4).
+"""The machine-scoped rate budgets.
 
 Loader surface first: the closed ``martes.egress.rate-budgets/1`` shape, every failure a
 named refusal. Then the ``MachineRateBudget`` protocol itself: the flock-guarded state file,
-the completion → start interval (the injected clock proves the number -- F-48 limb f), one
+the completion → start interval (the injected clock proves the number), one
 flight slot, the deadline that never shortens a future recorded time, and the two-process
-protocol (F-48 limb g: two independent processes contending for one service identity on one
+protocol (two independent processes contending for one service identity on one
 shared state file, the second waiting rather than proceeding; an in-process double would
 pass while the property the lock file exists for is absent).
 
@@ -76,7 +76,7 @@ def test_the_shipped_budgets_load_and_cover_both_arxiv_hosts() -> None:
     assert budget.min_interval_seconds == 3.0
     assert budget.max_concurrency == 1
     # One budget object spans the API host and the PDF host: a per-host split reading is not
-    # representable (robots ruling § 3.1 -- the "circumvent rate limits" line).
+    # representable (the "circumvent rate limits" line).
     assert budgets.budget_for_host("export.arxiv.org") is budget
     assert budgets.budget_for_host("arxiv.org") is budget
     assert budgets.budget_for_host("somehost.test") is None
@@ -341,7 +341,7 @@ def test_a_malformed_budget_value_is_refused_at_construction(tmp_path: Path) -> 
 
 # ------------------------------------------------------------------------------ two processes
 
-# The child the two-process limb runs (F-48 limb g): three admissions on the shared state
+# The child the two-process limb runs: three admissions on the shared state
 # file, each marked with its admission and completion wall times, reported as JSON lines.
 _CHILD = """
 import asyncio, json, sys

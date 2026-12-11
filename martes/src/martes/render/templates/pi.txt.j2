@@ -3,6 +3,48 @@ Run {{ v.run_id }} | {{ v.material_class }}
 {% for n in v.notes %}
 {{ ("* " ~ n)|wrap }}
 {% endfor %}
+{% if v.retracted_banner %}
+
+{{ ("!! " ~ v.retracted_banner)|wrap }}
+{% endif %}
+{% if v.answer %}
+
+Answer
+Status {{ v.answer.status }}{{ (" (" ~ v.answer.reason ~ ")") if v.answer.reason else "" }}; sufficiency {{ v.answer.sufficiency }}
+{% for s in v.answer.sentences %}
+{{ (s ~ " [" ~ v.answer.sentence_numbers[loop.index0]|join(",") ~ "]")|wrap(2) }}
+{% endfor %}
+{% endif %}
+{% if v.coverage_status %}
+
+Coverage
+Status {{ v.coverage_status }}; rounds {{ v.coverage_rounds }}; window {{ v.window_size }}
+{{ v.coverage_scope|wrap }}
+{% if lvl >= 2 and v.window %}
+Window subjects:
+{% for member in v.window %}
+  - {{ member }}
+{% endfor %}
+{% endif %}
+Gaps: {{ v.coverage_gaps|length }}
+{% if lvl >= 2 and v.coverage_gaps %}
+{% for g in v.coverage_gaps %}
+  - {{ g.label }}{{ (" (provider " ~ g.provider_id ~ ")") if g.provider_id else "" }}
+{% endfor %}
+{% endif %}
+DOI outcomes: {{ v.doi_outcomes|length }}
+{% if lvl >= 2 and v.doi_outcomes %}
+{% for d in v.doi_outcomes %}
+  - {{ d.doi }}: {{ d.state }}{{ (" (" ~ d.reason ~ ")") if d.reason else "" }}{{ " RETRACTED" if d.retracted else "" }}
+{% endfor %}
+{% endif %}
+{% if lvl >= 2 and v.render_options %}
+Render options:
+{% for k, val in v.render_options %}
+  - {{ k }}: {{ val }}
+{% endfor %}
+{% endif %}
+{% endif %}
 {% if lvl >= 2 and v.interpretation %}
 
 Asked for:
@@ -57,9 +99,13 @@ Sources: {{ v.sources|join("; ") }}
 
 Evidence
 {% for e in v.evidence %}
+{% if e.paper %}
+  [{{ e.number }}] {{ e.evidence_id }} DOI {{ e.doi }}, page {{ e.page }}
+{% else %}
   [{{ e.number }}] {{ e.evidence_id }}{{ (" " ~ e.provider ~ " " ~ e.database_version ~ ", retrieved " ~ e.retrieved_at) if e.known else "" }}
 {% if e.known %}
       {{ e.source_url }}
+{% endif %}
 {% endif %}
 {% endfor %}
 {% endif %}

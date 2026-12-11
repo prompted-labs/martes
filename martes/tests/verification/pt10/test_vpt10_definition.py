@@ -3,7 +3,7 @@
 **What is asserted here.** The agreement verdict (``test_vpt10_gates_agreement.py``) is a
 statement about *one* subject. Two implementations can agree numerically and still be judging
 different things -- if a bar moved, or the closed invalid-class vocabulary was re-worded, "the
-two agree" would say nothing about the criterion. These are the verifier's own checks that the
+two agree" would say nothing about the criterion. These are independent checks that the
 subject is the same and that **no bar moved**:
 
 * the mirror's own expressions of every bar are equal to the harness's, bar for bar (the mirror
@@ -14,10 +14,10 @@ subject is the same and that **no bar moved**:
 * the pinned operating point is the pinned one.
 
 **The recorded divergence.** One difference between the two readings is *known* and is recorded
-here rather than silently reconciled: the pinned-request bar. The amendment names "the 7 pinned
+here rather than silently reconciled: the pinned-request bar. The bar names "the 7 pinned
 product requests", and the mirror requires exactly seven; the harness's G-fr requires the set
 to be non-empty. On every planted scenario the set is seven, so the two agree; the difference is
-latent and is reported to S-62f-r (see the QC report for S-53v-pt10-r2). This file asserts the
+latent and is carried to S-62f-r. This file asserts the
 **fact** of the difference -- it is a record, not an expectation about a defect.
 """
 
@@ -113,7 +113,7 @@ def test_the_pinned_operating_point_is_the_pinned_one() -> None:
 def test_the_pinned_request_count_condition_is_the_one_recorded_divergence() -> None:
     """The known difference between the two readings, recorded rather than reconciled.
 
-    The amendment names *the 7 pinned product requests*; the mirror requires exactly seven and
+    The bar names *the 7 pinned product requests*; the mirror requires exactly seven and
     the harness's G-fr requires the set to be non-empty. The planted set always carries the
     seven, so the two agree on every planted scenario -- but the harness's condition is the
     weaker one, and that is what S-62f-r is told."""

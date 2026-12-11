@@ -1,4 +1,4 @@
-"""``martes audit verify``: verify the keyed audit chain (design C-25, C-22; plan S-48).
+"""``martes audit verify``: verify the keyed audit chain (design C-25, C-22).
 
 The key is read from ``audit.key_file`` and never created here (``verify_chain_with_key_file``): a
 missing key file is ``AuditKeyMissing`` and an unusable one ``AuditKeyUnreadable``, both exit 6

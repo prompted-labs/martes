@@ -1,10 +1,10 @@
-"""The live flows of the PT-10 cases (plan S-53a): what each ``test_live_pt10`` function runs.
+"""The live flows of the PT-10 cases (S-53a): what each ``test_live_pt10`` function runs.
 
 Every flow starts the same way, before any daemon request: the run inputs are read, the freeze
-bundle is checked (a scored call before CP-F1 is void), and the host listener is read (L3: a
-listener that is not loopback-only stops the lane and routes to the operator; the bind is never
-widened). Then the flow runs, concludes the case on the record (host only, no image), and
-settles it.
+bundle is checked (a scored call before the bundle is recorded is void), and the host listener
+is read (L3: a listener that is not loopback-only stops the lane and routes to the operator;
+the bind is never widened). Then the flow runs, concludes the case on the record (host only,
+no image), and settles it.
 
 Run under the Monitor tool inside ``caffeinate -i`` (L6): ``heartbeat.json`` in the run's records
 directory is what an until-condition watches, and a host sleep voids a pass (A17).
@@ -71,7 +71,7 @@ def _out_dir(h: LiveHarness) -> Path:
 
 
 def _record_bundle_note(host: HostRun, inputs: RunInputs) -> None:
-    """Record the freeze bundle the leg was made with, as a ``note`` event (F-53v-01): the
+    """Record the freeze bundle the leg was made with, as a ``note`` event: the
     head-to-head reads both legs' notes so the challenger judge can compare them."""
     if inputs.bundle_sha256 is not None:
         host.run.record_event(
@@ -104,8 +104,8 @@ async def _scored(h: LiveHarness, inputs: RunInputs, tag: str) -> dict[str, Any]
 
 def challenger_records_required(inputs: RunInputs, tag: str) -> None:
     """The challenger case's head-to-head records are a **required** input, not an option
-    (S-62h ruling): without the primary's records the challenger is judged on its own gates
-    alone, which is exactly the hole F-53v-01 named. Any non-challenger case stays free to
+    (S-62h): without the primary's records the challenger is judged on its own gates
+    alone, which would leave the comparison unchecked. Any non-challenger case stays free to
     omit the key."""
     if tag == CHALLENGER_TAG and inputs.head_to_head_primary is None:
         raise RunnerRefused("challenger_head_to_head_records_required", tag)
@@ -113,8 +113,8 @@ def challenger_records_required(inputs: RunInputs, tag: str) -> None:
 
 def flow_scored(spec: CaseSpec, live_case: Authorisation, tag: str) -> CaseOutcome:
     """S-65a and S-65b: the scored run of record of ``tag``. For S-65b the case is judged
-    head-to-head (amendment 1 § 5, F-53v-01): the inputs are **required** to name the primary's
-    records (``head_to_head.primary_records``, S-62h ruling) and the case refuses before any
+    head-to-head: the inputs are **required** to name the primary's
+    records (``head_to_head.primary_records``, S-62h) and the case refuses before any
     classifier call without them."""
     inputs, early = start_checks(spec)
     challenger_records_required(inputs, tag)
@@ -187,7 +187,7 @@ async def _rerun(h: LiveHarness, inputs: RunInputs) -> dict[str, Any]:
 
 
 def flow_rerun(spec: CaseSpec, live_case: Authorisation) -> CaseOutcome:
-    """S-65r: G-id, G-canary, the parser fixtures and the 12-call smoke on Pn (amendment 3 3.3)."""
+    """S-65r: G-id, G-canary, the parser fixtures and the 12-call smoke on Pn."""
     inputs, early = start_checks(spec)
     if early is not None:
         settle(early)

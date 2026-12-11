@@ -1,9 +1,9 @@
 """The design's value/property provenance fixtures, each asserted to fail the limb it names.
 
-Round 3 §B.3 closes O-SEC2-1 with four negative fixtures that must be dropped, not repaired:
+Design §B.3 requires four negative fixtures that must be dropped, not repaired:
 an invented value, an invented material mention, a two-material sentence with a value bound to
 the wrong material, and an invented unit. Each assertion here turns red on an implementation that
-only checked the quote and the hash (round 2's limb), which is what makes the file worth keeping.
+only checked the quote and the hash (the earlier limb), which is what makes the file worth keeping.
 """
 
 from __future__ import annotations

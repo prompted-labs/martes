@@ -2,7 +2,7 @@
 
 ``POST /api/embed`` takes ``{"model": <tag>, "input": [<text>, ...]}`` for a text batch, or
 ``{"model": <tag>, "input": {"text": <str>, "image": <base64>}}`` for one media entry (the
-single-object form pinned in plan amendment 4 §1), and answers
+single-object form the daemon requires), and answers
 ``{"model": ..., "embeddings": [[<number>, ...], ...], "prompt_eval_count": <int>, ...}``.
 Media rides **inside** the input entry: a top-level ``images`` array is dropped by the daemon's
 non-strict request schema, so the call returns 200 with a text-only vector and nothing errors
@@ -63,7 +63,7 @@ class EmbeddingResult:
 
     def __post_init__(self) -> None:
         # ``Sha256Hex`` is static-only on a dataclass, so enforce the bare identity form here
-        # (ruling D1 §2): a prefixed or empty digest must never reach a point constructor. The
+        # a prefixed or empty digest must never reach a point constructor. The
         # reason code is the existing embedding one -- no new vocabulary.
         if _BARE_SHA256.fullmatch(self.model_digest) is None:
             raise ValidationFailed(EMBED_STEP, "embedding_response_invalid")

@@ -1,13 +1,12 @@
-"""Brief ids are never citable (C-17 extension; design C-17; plan S-94).
+"""Brief ids are never citable (C-17 extension; design C-17).
 
-Briefs are non-evidence by the design's own row (design:397 — "brief rows"; also the blessed
-design's UD-3 and G1 amendment 2 §4): a brief's only actionable field is its DOI list, so a
-sentence of a ``WriteUp`` — or, at M3, of an ``Answer`` — that cites a brief id would dress
-helper output up as evidence. This module is the canonical refusal: the predicate both C-17
-consumers use. The write-up validator's own check (``martes.validate.writeup``) keeps its
-inline pattern so its published behaviour is untouched by this step; the two patterns are
-pinned identical by the test that ships beside it (``martes/tests/unit/validate/test_briefs.py``),
-so they cannot drift apart silently.
+Briefs are non-evidence by the design's own row (design:397 — "brief rows"): a brief's only
+actionable field is its DOI list, so a sentence of a ``WriteUp`` — or, at M3, of an ``Answer`` —
+that cites a brief id would dress helper output up as evidence. This module is the canonical
+refusal: the **one** predicate both C-17 consumers use. M4 consolidated the duplicate: the
+write-up validator no longer carries its own pattern, and both it and the answer validator
+reach the test through ``PaperIndex.citation_code`` (``martes.validate.paper_index``), which
+calls this predicate. One check, one code, one spelling (``des:295``).
 
 The predicate is shaped like the write-up validator's: it matches an id-like token that names
 a brief (``brief:``, ``brief_``, ``brief-``, ``brief.``, case-insensitive). Anything a brief id
@@ -23,12 +22,12 @@ from typing import Final
 
 __all__ = ["BRIEF_ID_CODE", "brief_id_refused", "first_brief_id_index"]
 
-# The write-up validator's own code for this refusal (martes.validate.writeup CHECK_CODES):
-# the two C-17 consumers stay one check, one code.
+# The one code for this refusal, in both validators' tables (CHECK_CODES / ANSWER_CODES): the
+# two C-17 consumers stay one check, one code.
 BRIEF_ID_CODE: Final = "evidence_id_brief"
 
-# Identical in shape and semantics to the write-up validator's inline ``brief[:_.\\-]``
-# (writeup.py, kept unchanged by S-94 by design).
+# The refusable id form: an id-like token that names a brief. This is now the only spelling
+# (the write-up's M3 duplicate was removed in M4, des:295).
 _BRIEF_ID: Final = re.compile(r"brief[:_.\-]", re.IGNORECASE)
 
 

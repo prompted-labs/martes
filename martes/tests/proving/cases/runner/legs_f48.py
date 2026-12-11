@@ -1,4 +1,4 @@
-"""The F-48 leg entry (plan S-98v): the offline/loopback suite, registered as one leg.
+"""The F-48 leg entry (S-98v): the offline/loopback suite, registered as one leg.
 
 The suite itself is ``proving.cases.f48_legs.run_limbs``; this module is only the dispatcher's
 entry. It builds the loopback fixture in the leg's private scratch and restores the process
@@ -18,7 +18,7 @@ from proving.cases.legs import LegContext, leg
 
 __all__ = ["OWN_RUN_LEGS", "f48"]
 
-# R3-1 (the D-11 ruling): ``f48`` reaches ``run_research``, which opens the product's own run
+# ``f48`` reaches ``run_research``, which opens the product's own run
 # scope, so the dispatcher must not also open the harness's ambient scope for it.
 OWN_RUN_LEGS: Final = frozenset({"f48"})
 

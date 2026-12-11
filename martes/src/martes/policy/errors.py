@@ -1,4 +1,4 @@
-"""The named C-02 refusal (design T-4 "Named errors"; G1 amendment 1 section 1.2; plan S-42).
+"""The named C-02 refusal (design T-4 "Named errors").
 
 ``PolicyRefusal`` is how the gate says no. It is raised after the one ``request_refused`` audit
 row is written and before any remote-role call is possible. Its message is the **fixed refusal

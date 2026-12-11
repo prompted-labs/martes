@@ -1,4 +1,4 @@
-"""What the fetch and the dossier know reaches the ranker and the result (plan S-47; DoD 3, 5).
+"""What the fetch and the dossier know reaches the ranker and the result.
 
 The space groups of the fetch outcome go to the dossier (the candidate id and the
 ``no_space_group`` caveat follow), a candidate the dossier skips is a coverage gap, and the preset

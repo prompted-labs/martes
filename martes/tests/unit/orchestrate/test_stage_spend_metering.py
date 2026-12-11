@@ -1,4 +1,4 @@
-"""The spend meter, its per-stage split and the cap (plan S19; design §B.9.5).
+"""The spend meter, its per-stage split and the cap (design §B.9.5).
 
 Two behaviours are falsified here, and each is asserted on something stronger than a message:
 

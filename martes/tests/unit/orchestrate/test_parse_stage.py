@@ -6,8 +6,8 @@ into CAS, and **both** job directories are removed on every path. The parser its
 here its output is placed exactly where the worker puts it.
 
 The success path writes the sidecar under the design's ``parse`` CAS kind (§B.10.1, §D.2). The
-driver extended this step's fence to admit the three new kinds in ``evidence/cas.py``; the
-markdown and crops keep their existing kinds.
+fence in ``evidence/cas.py`` admits the three new kinds; the markdown and crops keep their
+existing kinds.
 """
 
 from __future__ import annotations

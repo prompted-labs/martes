@@ -6,13 +6,13 @@ that make it a control rather than a container:
 
 * **the type** — final, no ``__dict__``, refuses copy/pickle, ``payload_class == "paper"`` and
   ``persist_text == "never"``, and its ``__repr__`` prints neither the prompt document nor the
-  image (F78's type half, SEC-R8-9);
+  image (F78's type half);
 * **the issuer holds no issuer** — ``RenderIssuer`` is a plain class with no ``GatePassIssuer``
   reachable through its slots, its class attributes or pickle, and no callable ``issue`` (F78);
 * **the run binding** — a pass minted in run A is not admitted in run B, and an instance built
   around ``__init__`` is in no mint set (F82);
 * **the page id re-derives** — ``rendering()`` refuses a shape-valid page id that is not
-  ``page_id_for(publication_id, page, sha256(image))`` (F92, SEC-R8-15);
+  ``page_id_for(publication_id, page, sha256(image))`` (F92);
 * **the four checkpoints** — removing ``_check_pass``'s branch yields ``GatePassMissing`` at the
   model layer (F65-C), and removing ``_shipped_content``'s branch yields
   ``pass_content_pass_part`` (F65-D); a ``GatePass`` admits prompt text but not an image, and a
@@ -111,7 +111,7 @@ def _render(issuer: RenderIssuer, **overrides: Any) -> RenderPass:
     return issuer.rendering(**kwargs)
 
 
-# ---------------------------------------------------------------- the type (F78, SEC-R8-9)
+# ---------------------------------------------------------------- the type (F78)
 
 
 def test_a_render_pass_cannot_be_constructed_directly() -> None:

@@ -1,7 +1,7 @@
 """PT-3 (Materials Project half): one authenticated query; names, version, header and limits.
 
 Runs in the engine with the **real** Materials Project key, which the engine receives only through
-the optional secrets file (CP-U2; ``MARTES_SECRETS_FILE``, read by compose, never by a test). The
+the optional secrets file (``MARTES_SECRETS_FILE``, read by compose, never by a test). The
 key is read by the product's own loader (``config.credentials``), used by the product's own client
 (``MaterialsProjectClient``) and attached in the request header by that client only.
 

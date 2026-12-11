@@ -1,4 +1,4 @@
-"""F-43 case 3: an attempted pyoxigraph panic carrying a canary (engine; plan S-13).
+"""F-43 case 3: an attempted pyoxigraph panic carrying a canary (engine).
 
 pyoxigraph is Rust: an internal panic prints to the process's own fd 2 and surfaces as a
 ``BaseException`` (``PanicException``) whose text may hold the input. This program feeds the

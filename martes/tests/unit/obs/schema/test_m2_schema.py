@@ -1,10 +1,10 @@
 """S-87: M2's event and counter registry (m2_events.json) and its retention rules, checked as data.
 
-The registry is the contract the M2 emitters implement (G2 plan v7.1, step S-87). These tests
-pin its shape: the ten stage events the plan lists, a snake_case log form that ``martes.log/1``
+The registry is the contract the M2 emitters implement. These tests
+pin its shape: the ten stage events it lists, a snake_case log form that ``martes.log/1``
 admits, closed vocabularies, one span per stage, ``run_id`` on every line, counters labelled
 only by closed fields, the ``helper_query`` audit kind's three-key closed set, the web/acquire
-egress line shape (``endpoint_id`` and ``reason_code``, never a ``path``), the robots ruling's
+egress line shape (``endpoint_id`` and ``reason_code``, never a ``path``), the robots
 closed outcome class, the alert decision, the persisted-schema review for provider result text,
 and the brief/inbox retention rules and their deletion order.
 
@@ -29,7 +29,7 @@ from martes.audit.kinds import EnumField, IntField, KindSpec, StringField, valid
 from martes.obs.schema import validate_log_record
 from martes.obs.schema.decisions import DECISION_FILES, citation_issues, load_decision
 
-# The ten stage events the plan's S-87 block lists, in the plan's order.
+# The ten stage events the registry lists, in order.
 PLAN_EVENTS = (
     "research_plan",
     "helper_query",
@@ -66,16 +66,16 @@ ROBOTS_REASON_CODES = (
     "robots_crawl_delay_too_long",
 )
 
-# manifest row C3; G1 amendment 2 §3: the closed query-specific key set.
+# manifest row C3: the closed query-specific key set.
 HELPER_QUERY_KEYS = ("provider", "query_id", "counts")
 
-# The provider result fields the Brave ruling forbids in any persisted schema.
+# The provider result fields that are forbidden in any persisted schema.
 PROVIDER_RESULT_FIELDS = ("url", "title", "snippet", "extra_snippets")
 
 # The tokens that make a declared name provider-shaped, for the exception list.
 PROVIDER_TOKENS = ("url", "title", "snippet")
 
-# The four M0 rules S-87 found, byte-identical: the retention edit is additive (plan A14).
+# The four M0 rules S-87 found, byte-identical: the retention edit is additive.
 M0_RETENTION_RULES = (
     {
         "id": "sdk_data_dir_cleared_at_run_end",
@@ -542,7 +542,7 @@ def _retention() -> dict[str, Any]:
 def test_the_retention_edit_is_additive() -> None:
     rules = cast(list[dict[str, Any]], _retention()["rules"])
     assert tuple(rules)[: len(M0_RETENTION_RULES)] == M0_RETENTION_RULES
-    # S-05 (M3) appends two rules of its own (the stage rows and the stage spend); V11 appends
+    # M3 appends two rules of its own (the stage rows and the stage spend); a later edit appends
     # the mapping-log rule (term_mapping_log_is_never_pruned). Every edit is an append.
     assert len(rules) == len(M0_RETENTION_RULES) + 8
     assert len({str(rule["id"]) for rule in rules}) == len(rules)

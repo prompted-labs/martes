@@ -7,7 +7,7 @@ to start on any failure:
   resolved once and pinned by C-04 (``pin_daemon_endpoint``). A refusal is
   ``ConfigLocked("daemon.endpoint")`` (exit 6), raised before any client exists, so no byte
   leaves. It proves the endpoint is on this host, not which model answers;
-* **bare-host profile only: the listen check** (SEC-R4-05 (a); ``martes.llm.listen``). Any
+* **bare-host profile only: the listen check** (``martes.llm.listen``). Any
   non-loopback listener on the daemon's port is ``ConfigLocked("daemon.endpoint")``. A listing
   that shows no listener is checked against the daemon itself: an unreachable daemon is
   ``DependencyUnavailable`` (exit 3); a daemon that answers while invisible to the listing is
@@ -31,8 +31,8 @@ Calls:
   else; one ledger row per request (``martes.llm.model``);
 * ``remote_model`` -- the same checked, ledgered model, for agents the engine composes itself
   (harness children; PT-6);
-* ``classify`` -- the classifier role on the decision route ``/v1/systemone`` (G1 amendment 6
-  section 2.2; ``martes.llm.classifier``): the request is a ``RequestDerived``, the call is
+* ``classify`` -- the classifier role on the decision route ``/v1/systemone``
+  (``martes.llm.classifier``): the request is a ``RequestDerived``, the call is
   tainted, and the same **check 7 before/after check** runs around it. There is no pass: the
   classifier runs before the gate by design, and its protection is the role-class check and this
   identity check. One request is in flight at a time and the call has a hard timeout (the pinned
@@ -118,6 +118,7 @@ from martes.audit import AuditError, AuditWriter
 from martes.config import ConfigInvalid, ConfigLocked, LoadedConfig
 from martes.contracts import ContractModel, RequestDerived
 from martes.contracts.stage import STAGE_ORDER, StageName
+from martes.contracts.vocabulary_query import VocabularyQuery
 from martes.egress import (
     DaemonEndpoint,
     DaemonProfile,
@@ -953,7 +954,7 @@ class DaemonClient:
                 if identity_check:
                     before = find_entry(await self.read_tags(), tag)
                     if before is None:
-                        # NQ-8: a tag that vanished since startup is unavailable (exit 3), and
+                        # A tag that vanished since startup is unavailable (exit 3), and
                         # nothing was sent.
                         raise ModelUnavailable(binding.role, "tag_absent")
                     problem = check_local_entry(binding, before, suffixes)
@@ -1081,9 +1082,21 @@ class DaemonClient:
     # ------------------------------------------------------------------ the embedding role
 
     async def embed(
-        self, parts: Sequence[ShippedFixture], *, dimension: int | None = None
+        self, parts: Sequence[ShippedFixture | VocabularyQuery], *, dimension: int | None = None
     ) -> EmbeddingResult:
-        """Embed shipped text fixtures on the embedding role, with the before/after check."""
+        """Embed shipped text fixtures, or vocabulary queries, on the embedding role.
+
+        A batch holds one kind of part: shipped fixtures or ``VocabularyQuery`` values. A
+        ``RequestDerived`` part is refused first, alone or among admitted parts, and nothing is
+        sent. A ``VocabularyQuery`` is admitted by exact type, and its composed text goes out
+        as the embedding input unchanged: **no task prefix is added**. The stored claim
+        vectors were made from the bare claim statement (``embed_text(claim.statement)`` in
+        the ingest stage), so a query vector made the same way is the matching form.
+
+        The audit payload class of a vocabulary embed is ``fixture``: its text is registry
+        names and structure-database formulas, not paper text and not request text. A formula
+        is provider text, so a later schema step may want a class of its own for it.
+        """
         run_id = require_run()
         binding = self._registry.binding("embedding")
         if binding.tag is None:
@@ -1093,18 +1106,30 @@ class DaemonClient:
         if not parts:
             raise LlmPathRefused("embedding_input_empty")
         texts: list[str] = []
+        fixture_ids: list[str] = []
+        vocabulary_parts = 0
         for part in parts:
             refuse_request_derived(part, site="embed")
+            if type(part) is VocabularyQuery:
+                vocabulary_parts += 1
+                texts.append(part.composed_text())
+                continue
             text = package_text(part)
             if text is None:
-                raise TypeError("the embedding role embeds shipped text fixtures only at M0")
+                raise TypeError(
+                    "the embedding role embeds shipped text fixtures or vocabulary queries only"
+                )
             texts.append(text)
+            # ``package_text`` returned text, so the part is a verified package fixture.
+            fixture_ids.append(cast(ShippedFixture, part).fixture_id)
+        if vocabulary_parts and vocabulary_parts != len(texts):
+            raise TypeError("an embedding batch holds one kind of part")
         return await self._embed_inputs(
             texts,
             run_id=run_id,
             input_count=len(texts),
             payload="fixture",
-            fixture_ids=tuple(p.fixture_id for p in parts),
+            fixture_ids=tuple(fixture_ids),
             dimension=dimension,
         )
 
@@ -1113,6 +1138,10 @@ class DaemonClient:
 
         A text batch through ``embed`` carries shipped fixtures only; the M3 pipeline embeds
         claim text that is not shipped, and this is its path. One request, one vector.
+
+        This accepts any plain ``str``, so the type cannot keep request text out of it. The
+        production callers are pinned instead: ``tests/unit/llm/test_embed_call_sites.py`` lists
+        every one, and a new caller (or a revealed request string passed to it) fails that scan.
         """
         if not isinstance(text, str) or not text:
             raise ValueError("an embedding text input is a non-empty string")
@@ -1230,7 +1259,7 @@ class DaemonClient:
         if pin is None:
             # ``roles.py`` refuses a missing pin at build for the local embedding role; this is
             # the same refusal at the point of use, so an unpinned embedding never becomes a
-            # result (ruling D1 §3). It is never written as ``""``.
+            # result. It is never written as ``""``.
             raise ConfigLocked(
                 f"models.{binding.role}", layer=binding.layer, reason_code="digest_pin_missing"
             )

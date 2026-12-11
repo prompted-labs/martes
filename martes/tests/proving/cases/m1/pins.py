@@ -1,18 +1,18 @@
-"""The M0-credited contract priors of the S-68 predicate (DoD 0 (c); the plan record § 6).
+"""The M0 contract priors of the S-68 predicate.
 
 The predicate in ``cases/m1/reruns.py`` compares each M1 contract's prompt-registry sha256 and
-contract schema hash against the M0-credited versions. No staged run record carries either hash
+contract schema hash against the M0 versions. No staged run record carries either hash
 (measured across all 40 staged S-18/S-19 records), and ``artifacts/`` is not in the test-runner
 image, so the priors live here as committed constants -- the repo's pin-module pattern, provenance
 in this docstring.
 
 **Provenance.** Prompts are M0's 0.1.0 templates at commit ``fa29e33`` (S-08; the prompt leg is
 convention-stable: sha256 over the template file's bytes, which equals the registry's served-text
-digest); the credited values are recorded in the run record. Schemas are the
+digest); the recorded values are in the run record. Schemas are the
 contracts at M0 commits ``23046a0`` (``S-07: typed contracts`` -- both ``QuerySpec`` and
 ``WriteUp`` are introduced there) and ``1d9ddfc`` (``S-07: RequestDerived taint wrapper`` --
-``query_spec.py``/``write_up.py`` unchanged); the credited values are recorded in
-the run record and re-derived at both commits at fix time (the change record § 3).
+``query_spec.py``/``write_up.py`` unchanged); the recorded values are in
+the run record and re-derived at both commits at fix time.
 
 **Two schema-hash conventions exist in this repo; only one is compared.** The comparison uses
 the **shipped instrument's convention** (``reruns.current_hashes``): sha256 of
@@ -56,7 +56,7 @@ M0_PRIORS: Final[Mapping[str, Mapping[str, str]]] = MappingProxyType(
         ),
     }
 )
-"""The M0-credited prior for each M1 contract, one named field per leg.
+"""The M0 prior for each M1 contract, one named field per leg.
 
 ``prompt_sha256`` -- M0's prompt-registry hash (sha256 over the template's bytes, convention
 stable). ``contract_sha256`` -- M0's schema hash under the **shipped** convention, the only

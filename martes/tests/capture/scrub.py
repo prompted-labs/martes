@@ -1,5 +1,4 @@
-"""The scrub rules and the in-memory checks (design T-5 "Test recordings", T-8 "Capture tool";
-CP-D0 C5; plan S-12b).
+"""The scrub rules and the in-memory checks (design T-5 "Test recordings", T-8 "Capture tool").
 
 **At capture** (``scrub_request_headers``, ``scrub_response_headers``, ``scrub_query``):
 

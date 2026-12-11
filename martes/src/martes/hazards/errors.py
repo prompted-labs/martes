@@ -1,9 +1,9 @@
-"""Named hazard errors (design C-21, T-4 "Named errors"; plan S-44).
+"""Named hazard errors (design C-21, T-4 "Named errors").
 
 An invalid or missing hazard list is a configuration error: it is raised as
 ``martes.config.ConfigInvalid`` (exit 6, fails closed) and is not redefined here. The errors in
 this module cover the evaluation side: a candidate with no hazard evaluation record is a failure,
-not a silent pass (DoD 8; CP-S0 section 4 rule 7). Each carries a fixed snake_case ``reason_code``
+not a silent pass. Each carries a fixed snake_case ``reason_code``
 and a fixed message that names no candidate, element or value.
 """
 

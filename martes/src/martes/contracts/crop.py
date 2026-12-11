@@ -1,6 +1,6 @@
 """``martes.crop/1``: one captioned figure, its panel children and their CAS image (design §B.2).
 
-A crop is a record, not a sidecar entry: the ``crops`` table speaks of a crop row and D7's
+A crop is a record, not a sidecar entry: the ``crops`` table speaks of a crop row and the
 measurement counts crops. The parent crop carries the whole captioned figure; a panel child
 names its parent. Caption text stays in the canonical markdown — this record carries its hash
 only, so the row is a metadata sink.

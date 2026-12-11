@@ -45,7 +45,7 @@ EMBEDDING_DIMENSION: Final = 768
 """The measured ``/api/embed`` output length (S03). Never ``/api/show``'s 512 metadata field."""
 
 BOOT_TEXT: Final = "a bar chart"
-"""The synthetic text of the media limb — the single-object shape plan amendment 4 §1 pinned."""
+"""The synthetic text of the media limb — the single-object shape the daemon requires."""
 
 BOOT_IMAGE_FIXTURE: Final = "vision.crop.blank-margin"
 """The smallest shipped PNG (3.2 KB), verified against the package manifest before use."""

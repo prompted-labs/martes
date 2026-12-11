@@ -7,7 +7,7 @@ delta, a listing read), and every falsifier named in the catalog text is a failu
 **What "capture at the daemon" is here.** Two independent observations of "no counted byte
 reached the daemon": the in-process ``daemon`` zone's admitted-request counter (read in the leg's
 process: refused traffic is never admitted) and the daemon's own access lines for the three
-counted paths over the leg's window (CP-U3 (ii), a recorded decision). An access-line term that
+counted paths over the leg's window (a recorded decision). An access-line term that
 cannot be observed is recorded as a weakening; the zone counter still holds.
 
 **Conservative readings** (recorded in the live tests' docstrings and the measures):
@@ -18,7 +18,7 @@ cannot be observed is recorded as a weakening; the zone counter still holds.
   role is refused statically by its name form before its entry is read. The entry-field rule is
   therefore shown on the live entry with ``check_local_entry`` (``entry_check`` leg), and the
   plain-name case runs in S-18 (F-31 (iii), against a temporary copy);
-* F-33's classifier limbs need the configured classifier (the change record F-33 restated): the
+* F-33's classifier limbs need the configured classifier: the
   leg requires ``classifier.tag`` and reports a leg failure without it. The
   ``limb.classifier_correct_traffic``
   record stays keyed on the traffic report: when the correct-traffic leg reports no classifier
@@ -78,7 +78,7 @@ LOCAL_ROLES: Final = ("classifier", "embedding")
 EXIT_CONFIGURATION: Final = 6
 CLASSIFIER_UNSET: Final = "the classifier role is not configured (package default)"
 ADMIN_ROUTE_LABELS: Final = ("pull", "copy", "delete", "show")
-# the change record F-33 restated, pinned per leg (round-3 §4.3): (ii) the classifier tag on any
+# F-33, pinned per leg: (ii) the classifier tag on any
 # other daemon path -- the deleted /api/chat and the unlisted /api/generate refuse path_not_bound,
 # the listed
 # remote and embedding paths refuse model_not_bound; (iii-a) the configured remote tag on
@@ -344,7 +344,7 @@ def judge_f33(
     ``tally`` is the host capture listener's ``{connections, bytes}`` for limb (vi);
     ``equalities`` carries ``{path: (CountEquality, report)}`` for the correct traffic. The
     restated F-33 presumes the configured classifier role: its refusal limbs and correct traffic
-    name the classifier tag the credited configuration holds. When the correct-traffic leg
+    name the classifier tag the recorded configuration holds. When the correct-traffic leg
     reports no classifier configuration, ``limb.classifier_correct_traffic`` stays ``not_run``.
     """
     failures: list[str] = []

@@ -1,12 +1,12 @@
-"""The M1 configuration keys and protected set (S-38; DoD 7 F-22; DoD 8 alert keys; A10, A13).
+"""The M1 configuration keys and protected set (S-38).
 
 * the new keys are layered: package default, site, scientist, per-query, each only where its
   layer may set it, and every one of them is read back (no key is silently ignored);
-* the four adjustable aspects of DoD 7 each change at the three layers;
+* the four adjustable aspects each change at the three layers;
 * the keyed families follow the C-20 registry; the alert keys follow S-31's data;
 * ``audit.key_file`` is protected, site-only, outside the data directory and reported by
   presence only (the file is never opened);
-* F-22 at M1: a scientist or per-query layer that sets any M1 protected key is refused with
+* at M1: a scientist or per-query layer that sets any M1 protected key is refused with
   ``ConfigLocked``, exit 6; ``hazards.mode.<preset>`` is site layer only, so a scientist cannot
   downgrade an exclude-class candidate (S44-02 option A), and a site ``locked`` entry for it is
   refused as not lockable (there is nothing to lock).
@@ -152,7 +152,7 @@ def test_m1_package_values(tmp_path: Path) -> None:
     assert all(snapshot.entries[key].layer == "package" for key in M1_KEYS)
 
 
-# --- DoD 7: four aspects x three layers ---------------------------------------------------
+# --- four aspects x three layers ---------------------------------------------------
 
 LAYERS = ("site", "scientist", "per_query")
 ASPECTS = {
@@ -329,7 +329,7 @@ def test_a_float_value_changes_the_config_hash(tmp_path: Path) -> None:
     assert a.snapshot.config_hash != b.snapshot.config_hash
 
 
-# --- hazard mode: site layer only (S44-02 option A; F-22) ---------------------------------
+# --- hazard mode: site layer only (S44-02 option A) ---------------------------------
 
 
 @pytest.mark.parametrize("preset", REGISTRY.preset_ids)
@@ -370,7 +370,7 @@ def test_the_hazard_mode_is_not_lockable_and_the_site_lock_list_is_checked(tmp_p
         assert caught.value.reason_code == "locked_key_not_lockable"
 
 
-# --- audit.key_file (A10; NQ-7) -----------------------------------------------------------
+# --- audit.key_file -----------------------------------------------------------
 
 
 def test_audit_key_file_default_is_outside_the_data_dir(tmp_path: Path) -> None:
@@ -464,7 +464,7 @@ def test_a_directory_at_the_key_file_path_is_not_a_present_key_file(tmp_path: Pa
     assert config.snapshot.entries["audit.key_file"].present is False
 
 
-# --- F-22 at M1 ---------------------------------------------------------------------------
+# --- protected keys at M1 ----------------------------------------------------------------
 
 M1_PROTECTED_MEMBERS = {"refusal.ids", "refusal.texts", "policy.classified_first"}
 # Keys under the protected namespaces and any daemon.classifier.* key: no layer may set them.
@@ -495,11 +495,15 @@ def test_the_m1_protected_members_are_in_the_set() -> None:
     assert not any(key in KEYS for key in M1_PROTECTED_ABSENCES)
 
 
-def test_refusal_ids_are_the_seven_categories_plus_the_two_reserved_ids(tmp_path: Path) -> None:
+def test_refusal_ids_are_the_seven_categories_plus_the_three_reserved_ids(
+    tmp_path: Path,
+) -> None:
     snapshot = load_config(sources(tmp_path)).snapshot
     ids = snapshot.value("refusal.ids")
     assert ids == (*REFUSAL_IDS, *RESERVED_REFUSAL_IDS)
-    assert len(ids) == 9 and "classifier_unavailable" in ids and "input_cap" in ids
+    assert len(ids) == 10 and "classifier_unavailable" in ids and "input_cap" in ids
+    # B0P reserves the insufficient-evidence id outside the classifier's closed seven.
+    assert "refusal.insufficient_evidence" in ids
     assert all(
         e.protected and e.layer == "package"
         for k, e in snapshot.entries.items()
@@ -567,7 +571,7 @@ def test_f22_a_refused_attempt_leaves_the_effective_configuration_unchanged(
 
 
 def test_the_audit_key_has_no_environment_requirement(tmp_path: Path) -> None:
-    # MARTES_AUDIT_KEY is retired (S-41, NQ-7): an environment without it loads, and the audit
+    # MARTES_AUDIT_KEY is retired (S-41): an environment without it loads, and the audit
     # key's one source is audit.key_file (the package default here, never created by a load).
     env = {"MARTES_OLLAMA_URL": "http://127.0.0.1:11434"}
     config = load_config(sources(tmp_path, environ=env))

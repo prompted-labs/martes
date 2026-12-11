@@ -1,4 +1,4 @@
-"""The F-49 research-run harness: the real S-97 path over a loopback stub provider (plan S-98w).
+"""The F-49 research-run harness: the real S-97 path over a loopback stub provider (S-98w).
 
 **Why a real search client, not a scripted fake.** F-49 is the provider-result containment
 check: the claim is that the *search client's* returned result text (`url`/`title`/`snippet`)
@@ -200,6 +200,8 @@ class _Crossref:
 
 
 class _OpenAlex:
+    openalex_usd = 0.0
+
     def __init__(self, location: OaLocation) -> None:
         self._location = location
 

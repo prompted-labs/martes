@@ -3,7 +3,7 @@
 One copy, one delete, zero cloud calls, on the real daemon. Only the real daemon proves the tag
 was actually created before the creation row failed; the fake daemon echoes a listing.
 
-The scenario is the production pin-29 mode (A-ii): a row signed under key K1 is in the chain, the
+The scenario is the production mode (A-ii): a row signed under key K1 is in the chain, the
 admin client is opened with K2, so ``record_creation`` refuses after a 200 copy and the
 compensation removes the tag through the orphan authorizer. The removal is **unrecorded** -- the
 same K2-over-K1 tail refuses the ``test_tag_orphan_deleted`` row -- so the outcome names the tag

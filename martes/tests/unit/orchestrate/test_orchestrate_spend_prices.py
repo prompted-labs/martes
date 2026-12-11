@@ -1,4 +1,4 @@
-"""The spend meter and the site price table (plan S-47; design T-8 cost signals; exit 7).
+"""The spend meter and the site price table.
 
 A cap that cannot be priced must not quietly stop being a cap: a bad price table is a
 configuration error (exit 6) with a fixed reason and none of the file's content, and the package

@@ -1,4 +1,4 @@
-"""The production wiring of a triage run, offline (plan S-47).
+"""The production wiring of a triage run, offline.
 
 Nothing here opens a daemon, a source client or a connection: the daemon client is lazy, the source
 clients are opened by the first fetch, and a fetch that cannot start names its error first. What is

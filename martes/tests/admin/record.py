@@ -1,4 +1,4 @@
-"""The temporary-tag history rows and their chain-verifying reader (plan v6 C2; v7; S-12a delta).
+"""The temporary-tag history rows and their chain-verifying reader.
 
 Four test-fixture row kinds, written only by the admin client:
 
@@ -12,7 +12,7 @@ Four test-fixture row kinds, written only by the admin client:
   the digest the guard verified and leaves the trusted digest unchanged; a re-point may follow it
   (the M0 delete-then-copy flow);
 * ``test_tag_orphan_deleted`` {ts, run_id, tag_name, digest} -- when a delete under the orphan
-  rule (SEC-R4-02b) returns. There is no creation row: the row records the removal of a name with
+  rule returns. There is no creation row: the row records the removal of a name with
   zero chain rows, so the delete is *more* audited than a normal one. It is written only by the
   explicitly invoked orphan routine (``admin.client``), never by cleanup.
 
@@ -23,7 +23,7 @@ is a hint (``admin.manifest``). The digest trusted is the **latest** in the hist
 **The orphan read is not that reader.** ``read_chain_tag_names`` answers one question -- does
 *any* row of *any* kind name this tag? -- without verifying the chain: the orphan path must work
 in the K2-over-K1 state where a whole-chain verify cannot pass. It is all-or-nothing and filters
-on neither kind nor run id; see its docstring (G1-a9 §A.1(3), §A.2(i)).
+on neither kind nor run id; see its docstring.
 
 **A history is accepted only if all of these hold** (otherwise the name is unusable and every
 delete of it is refused):
@@ -209,7 +209,7 @@ def record_deletion(writer: AuditWriter, *, run_id: str, tag_name: str, digest: 
 def record_orphan_deletion(
     writer: AuditWriter, *, run_id: str, tag_name: str, digest: str
 ) -> AuditRow:
-    """Append the orphan-delete row: a name with no creation row was removed (SEC-R4-02b).
+    """Append the orphan-delete row: a name with no creation row was removed.
 
     ``digest`` is the digest the live listing carried and the orphan authorizer anchored to a
     copy or drill source. The row is attempted **first**; when the writer refuses (the K2-over-K1
@@ -227,7 +227,7 @@ def record_orphan_deletion(
 
 
 def read_chain_tag_names(database: Database) -> frozenset[str]:
-    """Every tag name any row of the chain names -- or refuse the whole read (G1-a9 §A.1(3)).
+    """Every tag name any row of the chain names -- or refuse the whole read.
 
     This is the orphan path's reader, and it deliberately differs from ``read_rows`` and
     ``read_creation_records``:
@@ -235,7 +235,7 @@ def read_chain_tag_names(database: Database) -> frozenset[str]:
     * **it does not verify the chain.** The orphan path must work in the K2-over-K1 state, where
       a whole-chain verify cannot pass (``read_rows`` raises ``AuditChainBroken`` on the first
       row whose ``key_id`` differs). Requiring verification would refuse the very orphan the
-      path exists to remove (G1-a9 §A.2(i)).
+      path exists to remove.
     * **it is unfiltered.** It filters on neither ``kind`` nor ``run_id``; a ``test_tag_deleted``
       or a prior ``test_tag_orphan_deleted`` row for the name is visible, so a name that was
       already deleted cannot be deleted again by a filtered-out history.

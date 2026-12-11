@@ -1,4 +1,4 @@
-"""Offline self-tests for the PT-1 judges and host runs (plan S-13). Scripted legs; no daemon."""
+"""Offline self-tests for the PT-1 judges and host runs. Scripted legs; no daemon."""
 
 from __future__ import annotations
 

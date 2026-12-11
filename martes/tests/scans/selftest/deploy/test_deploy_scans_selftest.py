@@ -5,7 +5,7 @@ planted violation, and it stays silent on a clean tree. The clean tree (``fixtur
 frozen copy of the allowed shape; every violation is that tree with one planted edit, so a test
 fails loudly if its edit no longer applies. Env-style files are created at run time, in a
 temporary directory, and never stored. These tests say nothing about whether the real compose
-file and images pass (the verifier records that at S-14v).
+file and images pass (a separate live check records that).
 """
 
 from __future__ import annotations
@@ -1294,8 +1294,8 @@ def test_deploy_findings_carry_no_matched_content(tmp_path: Path) -> None:
 
 
 # --------------------------------------------------------------------------------------------
-# S-50 additions: the audit key mount (A10), the non-loopback bind rule (A9, MF-10) and the
-# engine-ships-evals rules (A4, NQ-3).
+# S-50 additions: the audit key mount, the non-loopback bind rule (MF-10) and the
+# engine-ships-evals rules.
 # --------------------------------------------------------------------------------------------
 
 KEY_BIND = (

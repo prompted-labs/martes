@@ -1,4 +1,4 @@
-"""Host-side loopback listeners for the cases that need one (plan A1, A9; CP-D0 C4; CP-D1 item 8).
+"""Host-side loopback listeners for the cases that need one (A1, A9).
 
 The user's daemon is never stopped, restarted or bound on 11434 (A9; C6). A case that needs a
 different listener binds a real one on an **ephemeral alternate port**, for the case's duration
@@ -8,7 +8,7 @@ only:
   records only how many connections arrived and how many bytes they sent. It answers nothing
   and keeps no byte. A case points a transport at it to show that a refused request sends zero
   bytes, without any refused request ever being aimed at the user's daemon;
-* ``wildcard_bound`` -- the SEC-R4-05 wildcard-bind case: a socket bound on every address on an
+* ``wildcard_bound`` -- the wildcard-bind case: a socket bound on every address on an
   ephemeral port and listening, which never accepts and so answers nothing (C4). It exists only
   inside the ``with`` block.
 
@@ -125,7 +125,7 @@ def wildcard_bound() -> Iterator[int]:
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     control = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     try:
-        sock.bind(("0.0.0.0", 0))  # noqa: S104 - the SEC-R4-05 wildcard case, ephemeral, unanswered
+        sock.bind(("0.0.0.0", 0))  # noqa: S104 - the wildcard-bind case, ephemeral, unanswered
         port = int(sock.getsockname()[1])
         if port == DAEMON_PORT:
             raise OSError("ephemeral port collided with the daemon's port")

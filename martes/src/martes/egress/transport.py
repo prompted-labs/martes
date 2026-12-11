@@ -1,4 +1,4 @@
-"""The C-04 transport: one ``httpx2`` transport, with zones (design T-3 C-04; T-4; plan A5).
+"""The C-04 transport: one ``httpx2`` transport, with zones (design T-3 C-04; T-4).
 
 Every product HTTP call goes through ``EgressTransport`` (K-03). It is an
 ``httpx2.AsyncBaseTransport``, so a client built by ``egress_client`` can be handed to the
@@ -13,7 +13,7 @@ provider as its ``http_client``. Each transport serves exactly one zone binding:
   the path-and-model binding; the pass check (``martes.egress.passes``); the credential headers
   stripped; no query strings; no redirects; counters per path and model.
 * ``InternalZone(endpoint)`` -- the one pinned internal endpoint (Qdrant); no redirects.
-* ``WebZone(provider_results, robots)`` -- the helper zone (plan S-91; robots ruling § 2): any
+* ``WebZone(provider_results, robots)`` -- the helper zone: any
   ``https`` host, but a URL is admitted only if this run's search provider returned it
   (``provider_results`` is in-run state, never persisted). Every redirect hop is re-checked and
   its provenance carried; a hop fails closed on the refused set, the blocklist, the caps or the
@@ -22,7 +22,7 @@ provider as its ``http_client``. Each transport serves exactly one zone binding:
   DOI the request names (``ACQUIRE_DOI_EXTENSION``); every hop re-checked under that same DOI's
   provenance.
 
-**Provenance (plan S-91).** The ``web``/``acquire`` zones' ``url_source`` is an admission rule,
+**Provenance.** The ``web``/``acquire`` zones' ``url_source`` is an admission rule,
 not a host list: the first hop must carry same-run provenance (a provider-result URL, or a
 resolver-returned URL for the named DOI), and each redirect hop inherits it from the chain it is
 reached from. A request with no provenance, or a redirect with no carried provenance, is refused
@@ -50,7 +50,7 @@ through the product audit writer.
 **Caps.** The zone's time cap covers the whole exchange, redirects and body included. The
 response body is read here, decoded, and refused once it passes the size cap.
 
-**Where a time cap ran out** (S-26 egress ruling). Each exchange keeps a per-call state, made in
+**Where a time cap ran out.** Each exchange keeps a per-call state, made in
 ``handle_async_request`` and never held on the transport: its stage (martes's own ``resolve`` and
 ``rate_limit_wait``, or the wire), the redirects followed so far, and the current hop's trace.
 Each ``service``-zone hop gets a fresh passive tracer, installed as httpcore2's ``trace``
@@ -63,7 +63,7 @@ install none, so their timeouts are ``unknown``. A timeout raises
 started and not completed; a hop with no ``connect_tcp`` in its trace (a reused connection), a
 trace that failed, or a stage between these is ``unknown``. A ``service``-, ``web``- or
 ``acquire``-zone response carries ``REDIRECT_HOPS_EXTENSION``, the redirects followed before it,
-for callers that must know the hop count (ruling § 4: only the count, never the chain).
+for callers that must know the hop count (only the count, never the chain).
 Nothing here adds I/O or changes a timeout.
 
 **Log lines** (C-04's own format inside ``martes.log/1``). One ``info`` line per exchange, the
@@ -123,7 +123,7 @@ __all__ = [
 
 MAX_REDIRECTS: Final = 5
 REDIRECT_STATUSES: Final = frozenset({301, 302, 303, 307, 308})
-# The request extension naming the DOI an ``acquire``-zone request is for (plan S-91). The
+# The request extension naming the DOI an ``acquire``-zone request is for. The
 # caller sets it on the request; the transport reads it; a URL the run's resolver did not
 # return for that DOI is refused. Transport-owned name, like ``REDIRECT_HOPS_EXTENSION``.
 ACQUIRE_DOI_EXTENSION: Final = "martes_acquire_doi"
@@ -150,7 +150,7 @@ _DROPPED_RESPONSE_HEADERS: Final = frozenset(
 )
 # Header names a ``web``/``acquire`` request must never carry -- refused, never stripped and
 # sent: a credential or a ``Referer`` on an open-web fetch is a policy breach, so the request
-# is refused rather than cleaned up (plan S-91: a credential accidentally attached must refuse
+# is refused rather than cleaned up (a credential accidentally attached must refuse
 # the request, never warn and continue).
 _OPEN_REFUSED_HEADERS: Final = CREDENTIAL_HEADERS | frozenset({"referer"})
 _INTERNAL_METHODS: Final = frozenset({"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"})
@@ -282,8 +282,8 @@ class InternalZone:
 
 
 class RobotsFetch:
-    """The zone-governed robots fetch the robots decision is given (plan S-91; S-92 ships the
-    decision that uses it).
+    """The zone-governed robots fetch the robots decision is given (the robots decision
+    uses it).
 
     ``fetch(url)`` requests one URL through the same zone rules -- the refused set, the
     blocklist, the per-host rate budget, the size and time caps and the per-run pin the target
@@ -292,7 +292,7 @@ class RobotsFetch:
 
     * a failure ``fetch`` raises is **not recorded** -- an ``EgressRefused`` for a check the
       derived fetch did not pass, or a ``DependencyUnavailable`` for a network failure; the
-      robots ruling's branch table (S-92) maps every such outcome to the refusal the ruling
+      robots decision's branch table maps every such outcome to the refusal it
       names (``robots_unreachable`` and friends) and raises that;
     * a refusal the **hook raises** must carry ``zone=fetch.zone`` and **is recorded here**:
       the transport logs, counts and writes the C-22 denial row for it.
@@ -310,14 +310,14 @@ class RobotsFetch:
 
 # The robots decision for the ``web``/``acquire`` zones: awaited once per admitted URL and
 # again per redirect hop, always before the target request; it raises ``EgressRefused``
-# (``zone=fetch.zone``) to refuse the hop. S-92's ``robots.py`` implements the robots ruling's
+# (``zone=fetch.zone``) to refuse the hop. ``robots.py`` implements the robots decision's
 # branch table.
 type RobotsHook = Callable[[RobotsFetch, httpx2.URL], Awaitable[None]]
 
 
 class LiveProviderResults:
-    """The ``web`` zone's admitted-URL set, held **live** (plan S-94; the driver's rule (a)
-    adjudication: the growth itself is provenance-checked).
+    """The ``web`` zone's admitted-URL set, held **live** (the growth itself is
+    provenance-checked).
 
     A run may keep one ``web``-zone transport for its whole life -- the S-91 host pinning
     and the per-host rate budget stay meaningful across the run -- while the admitted set is
@@ -359,7 +359,7 @@ class LiveProviderResults:
 
 @dataclass(frozen=True)
 class WebZone:
-    """Bind a transport to the ``web`` zone for one run (plan S-91; robots ruling § 2).
+    """Bind a transport to the ``web`` zone for one run.
 
     ``provider_results`` is this run's search-provider result URL set -- in-run state, never
     persisted; a request is admitted only for a URL in it (the ``url_source`` admission
@@ -374,7 +374,7 @@ class WebZone:
 
 @dataclass(frozen=True)
 class AcquireZone:
-    """Bind a transport to the ``acquire`` zone for one run (plan S-91; robots ruling § 2).
+    """Bind a transport to the ``acquire`` zone for one run.
 
     ``resolver_urls`` maps each DOI of this run to the URL set a resolver returned for it --
     in-run state, never persisted; a request is admitted only when its
@@ -652,7 +652,7 @@ class EgressTransport(httpx2.AsyncBaseTransport):
 
     def _line_endpoint(self, call: _CallState, open_host: str | None = None) -> str:
         """The ``endpoint_id`` the exchange's ``info`` line carries: the target host for the
-        open zones (the ruling's line shape), the service id otherwise."""
+        open zones, the service id otherwise."""
         if isinstance(self._zone, WebZone | AcquireZone):
             return _audit_host(open_host)
         return self._endpoint_id(None)
@@ -889,8 +889,7 @@ class EgressTransport(httpx2.AsyncBaseTransport):
 
     def _open_rule(self, method: str, url: httpx2.URL) -> None:
         """The checks every ``web``/``acquire`` hop must pass before anything is resolved or
-        connected. Each one is a refusal, never a warning and never a fallback (plan S-91:
-        fail closed; robots ruling § 5)."""
+        connected. Each one is a refusal, never a warning and never a fallback (fail closed)."""
         host = _host_of(url)
         if url.scheme != "https":
             self._refuse("scheme_not_allowed", host)
@@ -952,7 +951,7 @@ class EgressTransport(httpx2.AsyncBaseTransport):
     async def _open_pin(self, host: str, port: int) -> IPAddress:
         """The host's pinned address: resolved once per transport (the run's worth of fetches)
         and reused, so the robots fetch and the target fetch can never be served different
-        answers by a rebinding resolver (robots ruling § 1)."""
+        answers by a rebinding resolver."""
         key = (host, port)
         pinned = self._pins.get(key)
         if pinned is not None:
@@ -965,9 +964,8 @@ class EgressTransport(httpx2.AsyncBaseTransport):
         return answers[0]
 
     async def _await_robots(self, zone: WebZone | AcquireZone, url: httpx2.URL, host: str) -> None:
-        """The robots decision, awaited before the target request on every hop (plan S-91;
-        the decision itself is S-92's). A refusal the hook raises is recorded here as the
-        hop's denial (the ruling's reason codes; M2 registry ``egress``)."""
+        """The robots decision, awaited before the target request on every hop. A refusal the hook
+        raises is recorded here as the hop's denial (its reason codes; M2 registry ``egress``)."""
         try:
             await zone.robots(RobotsFetch(self.zone_name, self), url)
         except EgressRefused as refusal:
@@ -979,13 +977,13 @@ class EgressTransport(httpx2.AsyncBaseTransport):
             self._refuse(normalized.reason_code, host, error=normalized)
 
     async def _robots_fetch(self, url_text: str) -> httpx2.Response:
-        """The derived robots fetch behind ``RobotsFetch.fetch`` (plan S-91; S-92 consumes it).
+        """The derived robots fetch behind ``RobotsFetch.fetch``.
 
         Zone-governed like every open fetch -- refused set, blocklist, rate budget, size and
         time caps, the shared per-run pin -- but never robots-gated itself, and **raising
         unrecorded** refusals: every check it fails, and every ``EgressRefused`` or
         ``DependencyUnavailable`` its exchange raises, reaches the robots decision unrecorded,
-        which maps it to the ruling's reason code (``robots_unreachable`` and friends) and
+        which maps it to its reason code (``robots_unreachable`` and friends) and
         raises; this transport records the hook's refusal once, in ``_await_robots``.
         """
         try:
@@ -1071,7 +1069,7 @@ class EgressTransport(httpx2.AsyncBaseTransport):
             if target is None:
                 self._refuse("redirect_off_host", host)
             # The hop inherits the chain's provenance (the DOI, or the provider-result origin
-            # the chain started from); it is never re-checked against a store (plan S-91).
+            # the chain started from); it is never re-checked against a store.
             url = target
             self._open_rule(method, url)
 
@@ -1089,7 +1087,7 @@ class EgressTransport(httpx2.AsyncBaseTransport):
         """Send one admitted hop to its pinned address and read the capped, decoded body.
 
         ``record`` is ``False`` only for the derived robots fetch: its refusals raise
-        **unrecorded** (the robots decision maps them to the ruling's reason code and raises;
+        **unrecorded** (the robots decision maps them to its reason code and raises;
         ``_await_robots`` records that refusal once). Every other path records.
         """
         netloc = out.url.netloc.decode("ascii")
@@ -1105,7 +1103,7 @@ class EgressTransport(httpx2.AsyncBaseTransport):
         if out.sni is not None:
             extensions["sni_hostname"] = out.sni
         # A fresh tracer for this hop, on the wire request built here and nowhere else; the
-        # ``service`` zone only (S-26 egress ruling, condition 6).
+        # ``service`` zone only.
         if self.zone_name == "service":
             tracer = _HopTrace()
             extensions["trace"] = tracer

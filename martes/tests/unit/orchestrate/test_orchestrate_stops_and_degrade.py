@@ -1,4 +1,4 @@
-"""Stops, partial answers and degraded write-ups (plan S-47; T-4 exit codes; B-3, B-4; MF-4).
+"""Stops, partial answers and degraded write-ups.
 
 A named failure ends the run with its exit code and a finished run row; a withheld write-up, an
 unavailable optional source, a truncated provider or a skipped dossier never stop it, and each is

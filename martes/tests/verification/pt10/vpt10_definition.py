@@ -1,7 +1,7 @@
 """The PT-10 judge **definition** and its sha256 (S-53v-pt10-r2).
 
-**Why a definition sha at all.** The plan record's success criterion is an agreement verdict
-"on the *same* definition sha" (the change record, the two-site judge
+**Why a definition sha at all.** The success criterion is an agreement verdict
+"on the *same* definition sha" (the two-site judge
 dependency). Two implementations can agree numerically and still be judging different things: if
 the harness's bars, its closed invalid-class vocabulary or its strata moved between the two runs,
 "the two agree" says nothing about the criterion. So the definition both sides read is written
@@ -14,7 +14,7 @@ things the two implementations are *required* to share (S-53a-r: the closed inva
 defined once, in ``proving.pt10.records``, and the mirror joins the same tuple).
 
 **What it is not.** It is not the harness's arithmetic. The mirror's own arithmetic
-(``vpt10_gates``) is written from the change record, independently; this module only names the
+(``vpt10_gates``) is written from the gate specification, independently; this module only names the
 subject both sides judge against. A definition sha is a pin on the subject, not a substitute for
 the agreement itself.
 

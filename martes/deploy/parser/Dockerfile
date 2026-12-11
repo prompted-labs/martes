@@ -1,4 +1,4 @@
-# martes parser image (S06; design §B.2, §B.7; Q-17).
+# martes parser image (design §B.2, §B.7).
 #
 # Build: from martes/, `docker build -f deploy/parser/Dockerfile -t martes-parser:m0 .`; the
 # context is filtered by Dockerfile.dockerignore beside this file (no tests, no other deploy

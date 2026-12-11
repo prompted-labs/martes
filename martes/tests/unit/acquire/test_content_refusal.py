@@ -1,4 +1,4 @@
-"""The DOI acquisition lane's PDF door-check (S57; G2 amendment 19 §3).
+"""The DOI acquisition lane's PDF door-check (S57).
 
 Offline throughout: the verify/resolve clients are in-memory stubs and the ``acquire``-zone
 exchange is a fake installed over ``martes.acquire.engine.AcquireFetch``, so no socket is
@@ -85,6 +85,8 @@ class _Crossref:
 
 
 class _OpenAlexClient:
+    openalex_usd = 0.0
+
     def __init__(self, work: OpenAlexWork | None) -> None:
         self._work = work
 

@@ -3,7 +3,7 @@
 F-31 (role-class tests), F-33 (transport binding) and PT-5 (f) (the wrong embedding pin). Each
 runs its legs in the test-runner container through the real C-04 transport and the real C-06
 client, on test layers derived from the base site layer; "capture at the daemon" is the
-zone's admitted-request counter plus the daemon's access lines over the leg's window (CP-U3 (ii)).
+zone's admitted-request counter plus the daemon's access lines over the leg's window.
 Nothing mutates the daemon's model list; F-33 (vi) is aimed at a host capture listener
 on an ephemeral port, never at 11434. Payloads are shipped fixtures only.
 """

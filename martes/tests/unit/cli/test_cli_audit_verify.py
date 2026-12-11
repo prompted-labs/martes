@@ -1,4 +1,4 @@
-"""``martes audit verify`` (plan S-48): the keyed chain, verified through the key file.
+"""``martes audit verify``: the keyed chain, verified through the key file.
 
 The command verifies with ``verify_chain_with_key_file``: the key comes from ``audit.key_file``
 and is never created; a missing or unusable key file is a configuration error (exit 6) raised

@@ -1,4 +1,4 @@
-"""PT-3 (S-20): Materials Project, OPTIMADE and Unpaywall (plan S-13).
+"""PT-3 (S-20): Materials Project, OPTIMADE and Unpaywall.
 
 Off-daemon lane: no chat, embed or tag call, nothing aimed at port 11434. Two engine programs run
 the product's own ``service``-zone clients under the unmodified package policy:

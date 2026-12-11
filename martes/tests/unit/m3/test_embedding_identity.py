@@ -1,4 +1,4 @@
-"""The embedding-identity boot assertion (plan S17; design §B.9.4; amendments 2 §2 and 4 §1).
+"""The embedding-identity boot assertion (design §B.9.4).
 
 The assertion is limbs (a), (c) and (d):
 
@@ -16,12 +16,12 @@ ways: a text-only tag has no vision tower and answers 400, and a vision-ignoring
 vector equal to the text-only one.
 
 The 768 dimension is read from the **returned vector**, never from ``/api/show``'s
-``embedding length: 512`` metadata field (amendments 2 §2 and 3 §3.3). A pin "fixed" to 512
+``embedding length: 512`` metadata field. A pin "fixed" to 512
 refuses a healthy model; the wrong-dimension test below is what a later reader would break.
 
 A ``LoopbackDaemon`` fake stands in for the host daemon: no request reaches 11434 and nothing
 here is live. The fakes prove the client's shape and the assertion's refusals; the live
-image-vs-absence measurement belongs to the verifier (S21).
+image-vs-absence measurement belongs to a separate live check (S21).
 """
 
 from __future__ import annotations

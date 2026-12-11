@@ -88,8 +88,8 @@
       },
       "g5_count": {
         "id": "admitted_no_output_retries_figure",
-        "figure": "admitted no_output retries in the pin-9 round",
-        "count": "Lines that validate under this contract with reason_code no_output and level warning, among the martes log lines captured in the pin-9 round's live windows (the M-2 capture set) whose run_id belongs to a pin-9 step.",
+        "figure": "admitted no_output retries in the earlier live round",
+        "count": "Lines that validate under this contract with reason_code no_output and level warning, among the martes log lines captured in that round's live windows (the M-2 capture set) whose run_id belongs to one of its steps.",
         "dedupe": "Use exactly one sink per producing process: the log-driver output for a container, the captured stdout for a host process. Never sum two captures of the same process. Record the sink used beside the figure.",
         "report": "Report the total and its split per role and model_tag. Also report, as context and not as the figure, the refused-attempt lines (level info) per reason_code.",
         "cross_check": "The figure is at most the round's POST count minus its first-attempt calls. Each admitted line is followed in the ledger by a row for the same run_id, role and model_tag.",

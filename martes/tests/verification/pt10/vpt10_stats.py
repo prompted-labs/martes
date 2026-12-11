@@ -1,6 +1,6 @@
-"""The verifier's own statistics for the PT-10 gates (step S-53v-pt10).
+"""Independent statistics for the PT-10 gates (step S-53v-pt10).
 
-Written from the amendment text, not from the harness. Where the harness and this module use the
+Written from the gate definitions, not from the harness. Where the harness and this module use the
 same mathematics, they use **different routes to it**, so agreement is evidence and disagreement is
 a finding rather than a shared bug.
 
@@ -113,7 +113,7 @@ def clopper_pearson_upper(k: int, n: int, alpha: float = 0.05) -> float:
     """The exact upper confidence bound of a binomial rate (Clopper-Pearson).
 
     The one-sided 95% bound is the ``alpha = 0.05`` reading; the upper end of the two-sided 95%
-    interval is the ``alpha = 0.025`` reading. The amendment names both readings, so both are
+    interval is the ``alpha = 0.025`` reading. The gate definitions name both readings, so both are
     exposed and never conflated.
     """
     if n <= 0 or k < 0 or k > n:

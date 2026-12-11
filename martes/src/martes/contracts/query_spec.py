@@ -8,6 +8,10 @@ lexicon's value and unit. The request text itself never enters this model (a rec
 
 Validators raise fixed codes, never the offending value (MF-4); parse untrusted data with
 ``QuerySpec.from_untrusted`` / ``from_untrusted_json``.
+
+M4 adds ``QuerySpecV2`` (``martes.query_spec/2``) in this module: the ``/1`` shape plus typed
+``ask_targets`` (a Formula or element-set selector) and a closed ``answer_kind``. ``/1`` remains
+the registered contract until the registry step moves the interpret tool's pin.
 """
 
 from __future__ import annotations
@@ -155,6 +159,50 @@ class FuzzyDefault(ContractModel):
         return self
 
 
+class FormulaSelector(ContractModel):
+    """An `ask` target named by a chemical formula (``LiFePO4``). The shipped ``Formula`` type
+    (``_types.py``) bounds the alphabet, so no prose can pass as a formula (SEC-C1)."""
+
+    kind: Literal["formula"] = "formula"
+    formula: Formula
+
+
+class ElementSetSelector(ContractModel):
+    """An `ask` target named by the elements it must contain (``Li``, ``Fe``, ``P``, ``O``)."""
+
+    kind: Literal["element_set"] = "element_set"
+    elements: Annotated[list[ElementSymbol], Field(min_length=1, max_length=8)]
+
+
+_SELECTOR_KINDS: Final = frozenset({"formula", "element_set"})
+
+
+def _known_selector_kind(value: object) -> object:
+    """Refuse an unknown selector kind with a fixed error: pydantic's own would quote the tag."""
+    kind = value.get("kind") if isinstance(value, dict) else getattr(value, "kind", None)
+    if not isinstance(kind, str) or kind not in _SELECTOR_KINDS:
+        raise PydanticCustomError("selector_kind_unknown", "not a known selector kind")
+    return value
+
+
+# A typed target selector: a formula or an element set, never free text (SEC-C1).
+TargetSelector = Annotated[
+    FormulaSelector | ElementSetSelector,
+    Field(discriminator="kind"),
+    BeforeValidator(_known_selector_kind),
+]
+
+
+class AskTarget(ContractModel):
+    """One thing an ``ask`` request asks about: a material selector and a registry property."""
+
+    selector: TargetSelector
+    property_id: PropertyId
+
+
+AnswerKind = Literal["value", "range", "comparison", "list"]
+
+
 class QuerySpec(ContractModel):
     """Typed request interpretation. Contains no free-text field."""
 
@@ -165,3 +213,36 @@ class QuerySpec(ContractModel):
     preferences: Annotated[list[Preference], Field(max_length=16)]
     fuzzy_defaults: Annotated[list[FuzzyDefault], Field(max_length=16)]
     mode: Literal["triage", "ask"]
+
+
+CONTRACT_ID_V2: Final = "martes.query_spec/2"
+
+
+class QuerySpecV2(QuerySpec):
+    """``martes.query_spec/2``: ``/1`` plus typed ``ask_targets`` and a closed ``answer_kind``.
+
+    ``/2`` is what the interpret tool emits (``tools/registry.py``) and what ``CONTRACTS``
+    registers in place of ``/1``: a registry holds what a prompt can produce, and the prompt
+    emits ``/2``. A triage spec carries ``None`` for both new fields; an ask spec must carry
+    both. The run row stores a ``/2`` document (``state/runs.py``), and the reader parses this
+    class so both versions read back.
+
+    ``QuerySpec`` and its ``/1`` id stay in this module and stay importable from the package:
+    reading an old document is a *reader* concern, and every ``/1`` field is identical here, so
+    this class reads both versions. Nothing new produces ``/1``.
+    """
+
+    contract_id: ClassVar[str] = CONTRACT_ID_V2
+
+    ask_targets: Annotated[list[AskTarget], Field(min_length=1, max_length=16)] | None = None
+    answer_kind: AnswerKind | None = None
+
+    @model_validator(mode="after")
+    def _ask_shape(self) -> QuerySpecV2:
+        asks = self.mode == "ask"
+        shaped = self.ask_targets is not None and self.answer_kind is not None
+        if asks and not shaped:
+            raise PydanticCustomError("ask_fields_required", "an ask spec carries its targets")
+        if not asks and (self.ask_targets is not None or self.answer_kind is not None):
+            raise PydanticCustomError("ask_fields_triage", "a triage spec carries no ask fields")
+        return self

@@ -1,4 +1,4 @@
-"""The C-19 research stage (design C-19; plan S-97; the D2 research run).
+"""The C-19 research stage (design C-19; the D2 research run).
 
 ``run_research`` is the M2 research run: one run row at mode ``triage``, the same bind check,
 startup probe and classifier gate a triage run uses, the interpret and database-fetch stages of
@@ -8,7 +8,7 @@ finally the ``martes.result/2`` assembly whose ``coverage`` is the D2 report. Th
 are the caller's (``ResearchServices``): the composition does not change for research (C-25),
 so no existing command or module is reshaped.
 
-* **Degradation (D2; amendment 1).** A search-provider **fault** (5xx, timeout, connection
+* **Degradation (D2).** A search-provider **fault** (5xx, timeout, connection
   failure, or a ``429`` that persists past the bounded backoff) ends the helper arm: the kind
   ``search_provider_unavailable`` enters ``coverage.gaps[]`` and the run **exits 0** with what
   it already holds. The denominator is the nominated set; a fault truncates that set, never a
@@ -16,18 +16,19 @@ so no existing command or module is reshaped.
   never by inventing a DOI. An **auth failure** (401/403, a status the service documents as a
   credential rejection such as Brave's 422, or an absent/invalid key) is
   ``DependencyAuthFailed("search")`` and is **not** a coverage gap: the run fails loudly,
-  exit 3. A web-zone refusal inside a helper is a **dropped URL** (the security ruling; the
-  run exits 0), so the child that hit it ends without a brief and the run continues — the zone
-  transport has already written its own audit row. A DOI/OA service fault during acquisition,
+  exit 3. A web-zone refusal inside a helper is a **dropped URL** (the run exits 0), so the
+  child that hit it ends without a brief and the run continues — the zone transport has already
+  written its own audit row. A DOI/OA service fault during acquisition,
   and a scholarly-service fault, are loud run failures, exit 3.
 * **Spend (D5).** The cap is checked before each remote call; the search meter checks the next
   dispatch before it is sent and bills one dispatched request at list price whatever its
   outcome (D15 §4 counts conservatively; the provider's free credit is never netted). Crossing
   the cap is ``SpendCapReached``, exit 7, with the run row, the audit rows and any brief rows
   written so far persisted. The result's ``spend_used`` is the disaggregated report: cloud
-  helper tokens, search requests at the price table's unit, OpenAlex at zero (the
-  ``martes.price-table/2`` unit set is exactly ``search.requests``; an OpenAlex unit would be a
-  ``/3`` table edit, not a rendered number).
+  helper tokens, search requests at the price table's unit, and OpenAlex USD read from the
+  acquisition client's accumulated per-request cost header (``services.acquire.openalex_usd``;
+  a run whose only OpenAlex calls are singleton lookups reporting no cost stays at zero — no
+  ``martes.price-table/3`` unit and no conversion constant is involved).
 * **Helper children.** ``mint_children`` (S-94) mints exactly three specs per planned property,
   one per registered template; the eval guard refuses helper tools in an eval run before
   anything is minted. Each child runs as one harness child over its model seam: the registered
@@ -41,11 +42,11 @@ so no existing command or module is reshaped.
   own, and the interpret and fetch stages keep their M1 C-19 names because they are those
   stages.
 * **Coverage of a search fault.** A fault prevents nomination, so no DOI carries the gap
-  (amendment 1 §3.2: a DOI that was never nominated never enters the set). ``build_coverage``
+  (a DOI that was never nominated never enters the set). ``build_coverage``
   therefore records the kind with its disposition count (zero) and the run's ``status`` says
   ``incomplete`` — the kind is reported, and no disposition is invented.
 
-**Disclosed seams, carried to the driver (both are out of this step's write scope).**
+**Disclosed seams (both lie outside this module).**
 
 1. *The research prompt role has no C-06 binding.* The prompt registry registers the planning,
    angle and brief templates with role ``research`` (S-89), but ``ROLE_SPECS`` has no
@@ -53,12 +54,12 @@ so no existing command or module is reshaped.
    from the binding's. Every model call this module makes therefore uses the ``helpers``
    remote role (the research class's own) and is refused today with
    ``LlmPathRefused("prompt_role_mismatch")``; the fix is one role-mapping condition in
-   ``martes/llm/client.py``, a file outside this step's outputs.
+   ``martes/llm/client.py``, a file outside this module.
 2. *The M0 content binding admits the first tool return (closed by S-99y).* S-28-01 admitted a
    tool return only as a bounded scalar or one of pydantic-ai's fixed acknowledgements, so the
    first tool return of a live helper loop — the JSON pointer list the S-94 flows return — was
-   refused with ``pass_content_tool_return``. The recorded F3 decision widened that frozen check
-   asset: a child's pass now carries each helper tool's shipped return shape
+   refused with ``pass_content_tool_return``. The check was widened:
+   a child's pass now carries each helper tool's shipped return shape
    (``contracts.research.tool_return.*``), and a bounded JSON value of that closed shape is
    admitted. Offline nothing here exercises the binding (the tests' model seam is not it): the
    loop, caps, audit rows, briefs, brief rows and coverage are exercised directly; the live
@@ -110,7 +111,7 @@ from martes.contracts import Brief, HelperQuery, RequestDerived, ResearchPlan
 from martes.contracts._base import ContractInvalid
 from martes.contracts.query_spec import QuerySpec
 from martes.contracts.result import ModelVersion, PromptVersion, SourceRef, Versions
-from martes.contracts.result_v2 import MasterResultV2, TerminalState
+from martes.contracts.result_v2 import MasterResultV2, SpendUsed, TerminalState
 from martes.egress import (
     DependencyAuthFailed,
     DependencyError,
@@ -169,6 +170,7 @@ from martes.state import (
     start_run,
     write_brief_outcome,
 )
+from martes.state.reports import TERMINAL_STATES, write_result_digest
 from martes.state.runs import RunStatus
 from martes.tools import HELPER_TOOL_NAMES
 
@@ -304,8 +306,8 @@ class MeteredSearch:
     ``DependencyError`` (a ``DependencyUnavailable``: 5xx, timeout, connection failure; a
     ``DependencyAuthFailed``: a refused credential) propagate unchanged to the caller. An auth
     failure is not a search fault: the run fails loudly (exit 3). Successful results' title and
-    snippet texts are appended to the in-memory pointer list — run state only (Brave ruling
-    §3(b)), held for the brief's verbatim-pointer refusal check, never persisted.
+    snippet texts are appended to the in-memory pointer list — run state only,
+    held for the brief's verbatim-pointer refusal check, never persisted.
     """
 
     braves: BraveSearchClient
@@ -368,6 +370,9 @@ class _Run:
     search: MeteredSearch | None = None
     search_fault: bool = False
     nominated: list[str] = field(default_factory=list)
+    # One terminal disposition per acquired DOI, recorded incrementally so a run that fails
+    # mid-acquisition can still persist what it disposed before it raised (S6 failure path).
+    dispositions: list[tuple[str, TerminalState]] = field(default_factory=list)
     prompts: dict[str, PromptVersion] = field(default_factory=dict)
 
     def record_call(self, result: Any) -> None:
@@ -692,9 +697,9 @@ def _record_child_outcome(
 
     The reason pair is the one the ``brief`` stage line already names (``failure_reason_of``):
     the closed codes — a ``MintingRefused`` records its admitted ``brief_*`` code, or
-    ``validation_failed`` for a code the vocabulary does not admit (an operational
-    ruling, ADD). A clean exit records ``ok`` and no error type. This row is the durable sink a
-    stage line cannot be: the counter is in-process and the console stream can truncate.
+    ``validation_failed`` for a code the vocabulary does not admit. A clean exit records ``ok``
+    and no error type. This row is the durable sink a stage line cannot be: the counter is
+    in-process and the console stream can truncate.
     """
     if error is None:
         reason_code, error_type = "ok", None
@@ -850,10 +855,13 @@ async def _acquire_all(
     """One terminal disposition per nominated DOI, in nomination order.
 
     A refused DOI -- every location refused by policy, or no returned location a PDF -- is a
-    recorded gap disposition (the run exits 0; amendment 1 §3.3); an acquisition resolution
+    recorded gap disposition (the run exits 0); an acquisition resolution
     fault propagates as the run's failure (exit 3), exactly as the S-95 seam says.
+
+    Dispositions are appended to the run's own list as each DOI is disposed, so the failure path
+    can persist the dispositions recorded before a resolution fault raises (S6).
     """
-    dispositions: list[tuple[str, TerminalState]] = []
+    dispositions = run.dispositions
     for doi in run.nominated:
         run.meter.check()
         try:
@@ -867,6 +875,20 @@ async def _acquire_all(
             raise DependencyUnavailable("acquire", error.reason_code) from None
         dispositions.append((doi, row.state))
     return dispositions
+
+
+def _spend_used(run: _Run, services: ResearchServices) -> SpendUsed:
+    """The run's disaggregated spend (D5): cloud helper tokens, search requests, OpenAlex.
+
+    ``run.meter.used`` is the run total, tokens and search requests on one meter; the search
+    component is subtracted back out so each unit is reported once (the S-99c F6 split).
+    """
+    search_usd = run.search.spent if run.search is not None else 0.0
+    return build_spend_used(
+        cloud_helpers_usd=run.meter.used - search_usd,
+        search_requests_usd=search_usd,
+        openalex_usd=services.acquire.openalex_usd,
+    )
 
 
 async def _execute(
@@ -922,11 +944,7 @@ async def _execute(
         coverage = build_coverage(
             dispositions=dispositions,
             status="incomplete" if run.search_fault else "complete",
-            spend_used=build_spend_used(
-                cloud_helpers_usd=run.meter.used
-                - (run.search.spent if run.search is not None else 0.0),
-                search_requests_usd=run.search.spent if run.search is not None else 0.0,
-            ),
+            spend_used=_spend_used(run, services),
             run_gap_kinds=("search_provider_unavailable",) if run.search_fault else (),
         )
         document = build_master_result_v2(
@@ -944,7 +962,7 @@ async def _execute(
         run_id=run_id,
         exit_code=0,
         # The run row is ``complete`` (exit 0); a truncated nomination is told by the result's
-        # ``coverage.status`` (``incomplete``), never by a non-zero exit (D2; amendment 1).
+        # ``coverage.status`` (``incomplete``), never by a non-zero exit (D2).
         status="complete",
         result=document,
         master_hash=master_result_hash(document),
@@ -1009,6 +1027,93 @@ async def _nominate(
         await state.aclose()
 
 
+def _terminal_counts(
+    dispositions: Sequence[tuple[str, TerminalState]],
+) -> dict[str, int]:
+    """The five per-terminal-state counts, every state present (the closed set's zeros shown)."""
+    counts = {state: 0 for state in TERMINAL_STATES}
+    for _doi, state in dispositions:
+        counts[state] += 1
+    return counts
+
+
+def _digest_versions(versions: Versions) -> dict[str, object]:
+    """The versions the digest keeps: package, registry sha256, prompt ids+sha256, role+tag.
+
+    Deliberately narrower than ``Versions``: the digest names the prompt identities and the
+    model roles/tags and nothing else (the frozen field set).
+    """
+    return {
+        "package": versions.package,
+        "registry_sha256": versions.registry,
+        "prompts": [{"id": prompt.id, "sha256": prompt.sha256} for prompt in versions.prompts],
+        "models": [{"role": model.role, "tag": model.tag} for model in versions.models],
+    }
+
+
+def _result_digest(outcome: ResearchOutcome) -> dict[str, object]:
+    """The success-path digest: the frozen field subset of the run's master result (D3).
+
+    Built from the validated ``martes.result/2`` value, never from ``outcome.result_json``
+    wholesale; the byte length is the master-result file's UTF-8 length.
+    """
+    coverage = outcome.result.coverage
+    return {
+        "run_id": outcome.run_id,
+        "contract_id": MasterResultV2.contract_id,
+        "mode": "triage",
+        "master_result_sha256": outcome.master_hash,
+        "master_result_byte_length": len(outcome.result_json.encode("utf-8")),
+        "coverage": {
+            "status": coverage.status,
+            "terminal_states": _terminal_counts(
+                [(entry.doi, entry.state) for entry in coverage.pending_dois]
+            ),
+            "gaps": [{"kind": gap.kind, "count": gap.count} for gap in coverage.gaps],
+        },
+        "spend_used": coverage.spend_used.model_dump(mode="json"),
+        "versions": _digest_versions(outcome.result.versions),
+        "dispositions": [
+            {"doi": entry.doi, "state": entry.state} for entry in coverage.pending_dois
+        ],
+    }
+
+
+def _failure_digest(run: _Run, services: ResearchServices, run_id: str) -> dict[str, object]:
+    """The failure-path digest: what the run can honestly supply before it raises (A2).
+
+    There is no master result on this path, so the hash, byte length, gaps and versions are
+    absent (the allowlist permits absence). ``status`` is ``incomplete`` — a failed run did not
+    reach a complete coverage report — and the dispositions are exactly those recorded before
+    the raise. No exception text and no request text ever enters this document.
+    """
+    return {
+        "run_id": run_id,
+        "contract_id": MasterResultV2.contract_id,
+        "mode": "triage",
+        "coverage": {
+            "status": "incomplete",
+            "terminal_states": _terminal_counts(run.dispositions),
+        },
+        "spend_used": _spend_used(run, services).model_dump(mode="json"),
+        "dispositions": [{"doi": doi, "state": state} for doi, state in run.dispositions],
+    }
+
+
+def _persist_failure_digest(
+    config: LoadedConfig, run: _Run, services: ResearchServices, run_id: str
+) -> None:
+    """Write the failure-path digest without masking the exception the run is raising (C4).
+
+    A write failure is logged and swallowed: the run's own exception must propagate unchanged,
+    and the run's exit status must not become a write error's. Nothing here echoes a value.
+    """
+    try:
+        write_result_digest(config.data_dir, run_id, _failure_digest(run, services, run_id))
+    except Exception:
+        _log.warning("result_digest_write_failed", reason_code="result_digest_write_failed")
+
+
 async def run_research(
     request: str,
     *,
@@ -1022,6 +1127,10 @@ async def run_research(
     The run row is ``triage`` mode (the plan's reading: the research stage runs inside the
     triage mode's state machine); nothing here reads a clock — the wait semantics end when the
     nomination set is disposed, and the spend cap is the only default stop.
+
+    D3: the run persists its own result digest at ``<data_dir>/reports/<run_id>/result.json``;
+    the caller cannot forget it, because the write lives here rather than in a command. A failed
+    run persists the digest of what it disposed before the raise, and still raises unchanged.
     """
     if type(request) is not str:
         raise TypeError("a research request is text")
@@ -1065,9 +1174,14 @@ async def run_research(
                 probe_settings_of(config.snapshot, config.data_dir),
             )
         except BaseException as exc:
+            # D3: persist a digest of what the run disposed before the failure, then let the
+            # run's own exception propagate unchanged (C4 — the write cannot change the exit).
+            _persist_failure_digest(config, run, services, chosen_id)
             finish_failed(database, chosen_id, exc)
             raise
         finish_run(database, chosen_id, status=outcome.status, exit_code=outcome.exit_code)
+        # D3: the run persists its own result digest before it returns (one write per run).
+        write_result_digest(config.data_dir, chosen_id, _result_digest(outcome))
         return outcome
 
 

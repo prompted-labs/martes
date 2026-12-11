@@ -4,7 +4,7 @@
 write seam. Each append writes the state row and the matching closed ``term_mapping`` audit row in
 **one transaction**, so a refused key rolls the state row back rather than leaving an unaudited
 entry. ``mapping_digest`` is that audit row's HMAC ``row_hash`` — the head of the log at append
-time (round 2 §4.2; round 3 §6.4).
+time.
 
 The append guard keeps the log's activation rule representable: an append that would leave a term
 with two different active targets is refused before either row is written. The targets themselves

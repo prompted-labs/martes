@@ -1,6 +1,6 @@
-"""The O-SEC-3 egress gate: the condition's four falsifiers and the transport seam (plan S32).
+"""The O-SEC-3 egress gate: the condition's four falsifiers and the transport seam.
 
-Amendment 12 §4 and ``security``'s ruling fix the condition; this file pins it against the
+The condition is fixed by the egress design; this file pins it against the
 four falsifiers that would let the build drift, and proves the seam with a recording transport
 rather than by reading the code:
 

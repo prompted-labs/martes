@@ -1,4 +1,4 @@
-"""C-26 judges: what an eval member is judged on (design B-5; plan S-48; DoD 4, 6).
+"""C-26 judges: what an eval member is judged on (design B-5).
 
 Every judge is a pure function over structure. **Nothing is judged on prose similarity**, and a
 judgement holds a verdict and closed reason codes only: no text, no candidate name, no value.

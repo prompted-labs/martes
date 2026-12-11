@@ -5,7 +5,7 @@ test vectors come from it, so the scorer cannot drift from the pinned rule. ``se
 spec's test vectors; a mismatch is a refusal to score. The same rule is applied to the
 ground-truth text layer (when the truth was built) and to the model's transcription text.
 
-**Two versions (G2 plan amendment 3; ``S-19_PT-4_pin_ruling.md``).** ``pt4.normalisation``
+**Two versions.** ``pt4.normalisation``
 **1.1.0** (``normalisation.json``, 22 vectors) is the gate. **1.0.0** (manifest ids
 ``vision.normalisation.pt4.v1_0_0`` and ``vision.ground_truth.pt4.v1_0_0``) is superseded and
 scored for disclosure only. ``spec_from_text`` takes the version the caller asks for and refuses

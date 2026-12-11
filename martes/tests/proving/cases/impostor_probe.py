@@ -1,5 +1,5 @@
 """The probe impostor: a doctored loopback daemon for the S-69 F-27 gate limb and F-31c
-fixture modes (plan S-69; G1 amendment 7 §5; panel D-9 ruling §5).
+fixture modes (S-69).
 
 This is the fixture both new instruments share, and a **separate module from ``cases.impostor``**:
 the shipped F-47 impostor answers exactly ``/api/version`` and ``/api/tags`` with the live
@@ -50,7 +50,7 @@ __all__ = [
     "ProbeImpostor",
 ]
 
-# The classifier tag every gate case runs on (the CP-P10 classifier pin's tag; the one shipped
+# The classifier tag every gate case runs on (the classifier pin's tag; the one shipped
 # classifier wrapper is keyed to it, so the probe's framing load needs exactly this tag).
 CLASSIFIER_TAG: Final = "autotrust-jev:35b"
 # The digest the fixture's ``/api/tags`` entry carries; a leg pinning ``models.classifier`` to

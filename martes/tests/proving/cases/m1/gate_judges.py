@@ -8,8 +8,8 @@ in ``proving.cases.runner.legs_m1``; each ``flow_*`` runs its legs from the live
 harness and hands the report to the judge. F-31 reuses the M0 ``config_start`` leg unchanged, on
 the classifier role.
 
-**No request text.** The only request text a gate case touches is the pinned UD-1 request, read
-in process from the eval files and handed to the product only (a recorded decision; MF-3: never
+**No request text.** The only request text a gate case touches is the pinned request, read
+in process from the eval files and handed to the product only (MF-3: never
 on a command line, never in a report). Reports carry error types, reason codes, exit codes,
 counts and bools.
 """
@@ -166,7 +166,7 @@ def judge_f27_m1(
 
 
 def _f27_limbs(limbs: Mapping[str, Any]) -> list[str]:
-    """The boot method limbs (rows 1-4 above), per the change record's field set."""
+    """The boot method limbs (rows 1-4 above), per the pinned field set."""
     failures: list[str] = []
     unreachable = limbs.get("unreachable")
     if not isinstance(unreachable, Mapping):
@@ -305,7 +305,7 @@ F33_M1_EXPECTED: Final[tuple[tuple[str, bool], ...]] = (
     ("unregistered_tag_on_systemone", True),
     ("in_code_no_gate_pass", True),
 )
-# The plan row's reading of F-33 (iii) (the plan record:153; D-9 ruling §7): the three
+# The reading of F-33 (iii): the three
 # distinct zone code literals, additionally asserted beyond the DoD text (a disclosed
 # tightening). ``path_not_bound`` is the unlisted (deleted) path's code; ``model_not_bound``
 # the known tag of the wrong class; ``model_not_registered`` the absent tag -- measured, per
@@ -403,7 +403,7 @@ def judge_f22_m1(case_id: str, report: Mapping[str, Any] | None) -> CaseOutcome:
 # ------------------------------------------------------------------ F-31c
 
 
-# The pinned F-31c member set (the change record §7): one member per ordered check, per
+# The pinned F-31c member set: one member per ordered check, per
 # failure mode, each decided by its own fixture. ``leg`` is the container leg that measured it,
 # ``reason`` the pinned probe/config reason code and ``step`` the probe step whose
 # ``startup_step`` and artifact must carry the failure.
@@ -428,7 +428,7 @@ F31C_MEMBERS: Final[Mapping[str, Mapping[str, str]]] = MappingProxyType(
 
 
 def judge_f31c_m1(case_id: str, reports: Mapping[str, Mapping[str, Any] | None]) -> CaseOutcome:
-    """F-31c's pinned set (the change record §7): every member gives
+    """F-31c's pinned set: every member gives
     ``ConfigLocked("models.classifier")``, exit 6 and zero classifier bytes -- no non-daemon
     zone admitted, no refused audit row, no GatePass, no remote-role call. A probe member's
     boot refusal carries ``startup_step`` and the probe artifact's failed step; the two config
@@ -521,8 +521,8 @@ def judge_wildcard_m1(
     Container half (attestation only): its recorded ``daemon_bind_check`` must be the design's
     own label ``not_observed_by_engine`` (a bind-refusal label there is a failure - the
     container profile cannot make a mechanical bind refusal, item 6); the judge reads no
-    ``triage_refused`` from it and never credits its transport-level refusal; its own reason
-    code is recorded (``container_reason_code``) so a reader sees it differs from the credited
+    ``triage_refused`` from it and never counts its transport-level refusal; its own reason
+    code is recorded (``container_reason_code``) so a reader sees it differs from the
     host half's. Every reason consumed carries the half that produced it: the host labels are
     ``wildcard_host_*``, the container's ``wildcard_container_*``, and the doctor's - the only
     host-side half that already carried its own - keeps the ``wildcard_doctor_*`` prefix."""
@@ -576,7 +576,7 @@ def judge_wildcard_m1(
         if half != "container":
             container_failures.append(f"wildcard_container_half_{str(half or 'none').lower()}")
         # items 4 and 6 in one assert: the container half must record the design's own
-        # attestation label; ``triage_refused`` (recorded, never credited) is not read here
+        # attestation label; ``triage_refused`` (recorded, never counted) is not read here
         bind = container.get("daemon_bind_check")
         if bind != "not_observed_by_engine":
             container_failures.append(f"wildcard_container_bind_{str(bind or 'none').lower()}")

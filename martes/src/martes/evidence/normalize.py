@@ -1,4 +1,4 @@
-"""Source records to evidence rows (design C-07; plan S-43).
+"""Source records to evidence rows (design C-07).
 
 A source answers with parsed JSON records. Each record becomes one ``composition`` evidence row
 (the formula, from the source's own formula field) and one ``property`` row per requested

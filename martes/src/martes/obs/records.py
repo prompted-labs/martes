@@ -7,7 +7,7 @@ line that fails ``martes.log/1`` (F-30), and no path writes free text: the schem
 message field, so a third-party log record is reduced to its logger name, level and a stable
 event name (``library_log_record``), and its message is dropped.
 
-M1 (plan steps S-49 and S-31g): a record whose event is one of S-31's registry events
+M1: a record whose event is one of the M1 registry events
 (``obs/schema/m1_events.json``) is also checked by ``m1_event_issues`` before it is written. A
 registry event's ``log_fields`` are the only fields its line may carry; each is admitted by
 ``martes.log/1``. Every other registry field (a counter label, a doctor-summary value or a ledger
@@ -18,10 +18,12 @@ check never widens ``martes.log/1``. An alert crossing names the alert in ``reas
 counters. ``error_type`` is admitted on error-level lines only, and must be the class that
 ``error_type_for_reason`` gives the line's ``reason_code``. Decision: ``S-31g_decision.md``.
 
-M3 (plan step S-05): the event set is closed. ``BASE_EVENTS`` is the frozen set of base and
+M3: the event set is closed. ``BASE_EVENTS`` is the frozen set of base and
 lifecycle events the repo emits that belong to no milestone registry; ``_KNOWN_EVENTS`` is the
-admission set over four registries (M1, M2, M3 and the event-contract addenda) plus that frozen
-set, and it is a separate name: ``BASE_EVENTS`` is never redefined to include a registry. A
+admission set over five registries (M1, M2, M3, M4 and the event-contract addenda) plus that
+frozen set, and it is a separate name: ``BASE_EVENTS`` is never redefined to include a registry.
+M4 lines are checked by ``m4_event_issues``, which has its own forbidden-name list and context
+fields (the context set includes ``origin_run_id``). A
 record whose event is in neither is refused by ``_unknown_event`` and re-emitted as
 ``fallback_record``, so a typo'd event is not silently accepted. The one bounded computed family
 (the egress line, ``egress_{method}_{status}``) is admitted by a pinned rule, ``is_admitted_event``.
@@ -63,6 +65,8 @@ from martes.obs.counters import (
     m3_counter,
     m3_event_issues,
     m3_events,
+    m4_event_issues,
+    m4_events,
 )
 from martes.obs.redaction import Redactor, default_redactor
 from martes.obs.schema import (
@@ -122,7 +126,7 @@ _FALLBACK_COMPONENT: Final = "martes.obs"
 # every event literal under src/martes/ is either registered (m1/m2/m3/event_addenda) or in
 # this frozen set. A typo'd event is in neither and is refused.
 BASE_EVENTS: Final = frozenset({
-    # 52 names, re-derived by AST scan of src/martes/ and verified against the three
+    # 53 names, re-derived by AST scan of src/martes/ and verified against the three
     # registries: every name below is emitted today and registered nowhere.
     "acquire_content_refused", "acquire_inbox_row_written", "asyncio_loop_error",
     "asyncio_unhandled_exception",
@@ -138,7 +142,8 @@ BASE_EVENTS: Final = frozenset({
     "llm_request_retried", "model_identity_changed", "model_identity_unrecorded",
     "pass_content_refused", "policy_structured_input", "progress_sink_failed",
     "protected_key_violation_recorded", "python_warning", "report_not_written",
-    "request_derived_refused", "robots_no_rules", "role_class_refused",
+    "request_derived_refused", "result_digest_write_failed", "robots_no_rules",
+    "role_class_refused",
     "run_left_running", "run_row_finish_failed", "stage_failed", "stage_finished",
     "stage_started", "state_ledger_migrated", "state_schema_applied",
     "typed_output_failed",
@@ -155,7 +160,7 @@ BASE_EVENTS: Final = frozenset({
 })
 
 # The members of ``BASE_EVENTS`` that no literal scan can find, named so the set equality in
-# the event-set test can subtract them: 60 - 8 = 52 = the 52 literal names above.
+# the event-set test can subtract them: 61 - 8 = 53 = the 53 literal names above.
 NON_LITERAL_BASE: Final = frozenset({
     "library_log_record",
     "alert_threshold_crossed",
@@ -167,15 +172,15 @@ NON_LITERAL_BASE: Final = frozenset({
     "telemetry_export_disabled",
 })
 
-# The admission set, over four registry members plus the frozen base set. ``BASE_EVENTS`` is
-# never redefined to include a registry: this is a separate name, and it is the fourth member
-# (the event-contract addenda) that is load-bearing -- dropping it would refuse the event the
-# addendum governs.
+# The admission set, over five registry members plus the frozen base set. ``BASE_EVENTS`` is
+# never redefined to include a registry: this is a separate name, and the event-contract addenda
+# member is load-bearing -- dropping it would refuse the event the addendum governs.
 _KNOWN_EVENTS: Final = (
     BASE_EVENTS
     | frozenset(m1_events())
     | frozenset(m2_events())
     | frozenset(m3_events())
+    | frozenset(m4_events())
     | event_addenda_events()
 )
 
@@ -399,7 +404,7 @@ def finalize(
     """Redact every string field, validate, and fall back to ``fallback_record`` if invalid.
 
     A record is refused when it fails ``martes.log/1``, when it breaks its registry's field
-    rules (M1 or M3), or when its event belongs to no registry and no base member. Every
+    rules (M1, M3 or M4), or when its event belongs to no registry and no base member. Every
     refusal increments ``log_record_invalid_count`` through the closed M3 registry, so
     "count == 0" is a check that can fail.
     """
@@ -409,6 +414,7 @@ def finalize(
         validate_log_record(redacted)
         or m1_event_issues(redacted)
         or m3_event_issues(redacted)
+        or m4_event_issues(redacted)
         or _unknown_event(redacted)
     ):
         m3_counter("log_record_invalid_count").add()

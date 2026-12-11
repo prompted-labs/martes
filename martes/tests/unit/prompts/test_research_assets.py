@@ -1,4 +1,4 @@
-"""The S-89 research prompt assets as ordinary pytest tests (plan S-89; D2 angle predicate).
+"""The S-89 research prompt assets as ordinary pytest tests.
 
 * exactly three angle templates under ``research/angles/``, each carrying the registered
   angle id, a single focus sentence, a single task sentence, a keyword list, and the shared

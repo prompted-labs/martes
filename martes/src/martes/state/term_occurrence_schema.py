@@ -1,8 +1,8 @@
-"""The ``term_occurrences`` rows (design round 2 §6.1; Ruling 5 §2; plan V2).
+"""The ``term_occurrences`` rows.
 
 One row per (global ``term_id``, ``publication_id``) pair: the enumeration the cross-paper query
-path reads to find the publications carrying a term. A term's identity is publication-independent
-(design round 1 §1), so the same term named in two papers has two rows under one ``term_id``.
+path reads to find the publications carrying a term. A term's identity is publication-independent,
+so the same term named in two papers has two rows under one ``term_id``.
 
 This is a **new** component at version 1. V2 owns the DDL; the ``ontology`` stage populates it at
 V7 and the cross-paper path reads it at V10. The row belongs to a publication, so
@@ -44,7 +44,7 @@ _PUBLICATION_CHECK: Final = (
     "length(publication_id) = 36 AND substr(publication_id, 1, 4) = 'pub_'"
     " AND substr(publication_id, 5) NOT GLOB '*[^0-9a-f]*'"
 )
-# ``term_id = "trm_" + sha256(...)[:32]`` (design round 1 §1): a 36-character lowercase hex id.
+# ``term_id = "trm_" + sha256(...)[:32]``: a 36-character lowercase hex id.
 _TERM_ID_CHECK: Final = (
     "length(term_id) = 36 AND substr(term_id, 1, 4) = 'trm_'"
     " AND substr(term_id, 5) NOT GLOB '*[^0-9a-f]*'"

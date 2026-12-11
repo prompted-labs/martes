@@ -220,7 +220,7 @@ def test_run_scope_rejects_bad_ids_and_nesting() -> None:
             pass
 
 
-# --- M1 (plan step S-49): the S-31 event registry is an upper bound on a line's fields ----------
+# --- M1 (S-49): the S-31 event registry is an upper bound on a line's fields ----------
 
 
 def _m1_line(event: str, level: str = "warning", **fields: object) -> dict[str, object]:

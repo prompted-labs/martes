@@ -1,4 +1,4 @@
-"""The fetch (plan S-43): required and optional sources, run-scoped rows, the taint mark."""
+"""The fetch: required and optional sources, run-scoped rows, the taint mark."""
 
 from __future__ import annotations
 
@@ -245,7 +245,7 @@ def test_a_fetch_writes_rows_from_the_materials_project_and_each_listed_provider
     assert mp_status.record_count + cod_status.record_count + oqmd_status.record_count == len(
         stored
     )
-    # DoD 5 (d): every db: id carries the run's id as fetch_run_id, a version and a link
+    # Every db: id carries the run's id as fetch_run_id, a version and a link
     assert {s.fetch_run_id for s in stored} == {"run1"}
     assert all(s.record.evidence_id.startswith("db:") for s in stored)
     providers = {s.record.provider for s in stored}

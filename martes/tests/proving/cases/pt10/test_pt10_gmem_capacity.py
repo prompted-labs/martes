@@ -1,7 +1,6 @@
-"""The G-mem capacity fixtures of the change record (a recorded decision), over the synthetic
-manifest. Offline.
+"""The G-mem capacity fixtures (a recorded decision), over the synthetic manifest. Offline.
 
-the change record re-scopes G-mem from a residency gate to a **capacity gate**: the bar applies at
+G-mem is a **capacity gate**, not a residency gate: the bar applies at
 the ``p1_start`` ``/api/ps`` reading (both models resident together, combined ``size`` within the
 bar), the embedding's later eviction during P1 is **recorded, not failed** -- with its timestamp
 -- and a run that cannot report both figures is ``not_run``, never a pass. These fixtures pin that
@@ -232,9 +231,9 @@ def test_bar_boundary_and_resident_pair_still_pass(synthetic: Synthetic) -> None
 
 def test_a_single_p1_start_reading_is_judged_outright(synthetic: Synthetic) -> None:
     """F-04: the residency-era ``complete`` residue (a second P1 reading required) is dropped
-    from the change-record gate. The bar is read at the ``p1_start`` reading alone, so a run
+    from the capacity gate. The bar is read at the ``p1_start`` reading alone, so a run
     carrying only that reading is judged outright -- pass when both models are resident beneath
-    the bar, and the change record's fail and not_run shapes stay fail and not_run, never an
+    the bar, and the gate's fail and not_run shapes stay fail and not_run, never an
     ``incomplete`` carried over from the earlier residency semantics."""
     assert (
         _verdict(synthetic, _events(starts=[_ps("p1_start", True, True)], later=[]))

@@ -1,4 +1,4 @@
-"""The robots decision behind the ``web``/``acquire`` zones' ``robots`` hook (plan S-92).
+"""The robots decision behind the ``web``/``acquire`` zones' ``robots`` hook.
 
 This module implements the branch table of the robots decision
 (the security record, § 1) **exactly**, and fail closed (§ 5): an outcome the
@@ -9,7 +9,7 @@ table does not resolve is a refusal, never a proceed.
   refusal it raises (``EgressRefused`` with ``zone=fetch.zone``) is recorded once by the
   transport as the hop's ``egress_denied`` row. Every unrecorded failure of the derived
   ``RobotsFetch`` (a zone refusal, a network failure, a wait past the caller's cap) is mapped
-  here to the ruling's reason code and replaced -- the hook's refusal is the only one
+  here to the robots reason code and replaced -- the hook's refusal is the only one
   recorded (the S-91 seam contract).
 * The ``/robots.txt`` request is the implicitly allowed target and is never itself
   robots-gated (RFC 9309 § 2.2.2). The transport refuses a ``/robots.txt`` *target* URL
@@ -31,36 +31,31 @@ sides -- so an encoding difference between them is not a channel). The
 standard-library parser is out of this decision path: on the
 runtime's Python (3.12) it is not RFC 9309 conformant -- both wildcard characters are
 inert and matching groups are not combined -- and its internal group shape changed in
-CPython 3.14 in a way the earlier correction layer could read fail-open -- the records
-are the plan change that withdraws the earlier stdlib-parser premise (the run record,
-sha256
-``2e78588d96b9c7748929619a6fa411c78c4a1f0328c9a94107c240bff52e3b28``) and the security
-change (sha256
-``4f83cfd8fda481c2ec007ced5fea6327a6f9b865082afb16623623beb2a9a127``), whose findings
-this implements per its § 9 Fix 1. No group or rule the parser cannot
+CPython 3.14 in a way an earlier correction layer could read fail-open -- so this module
+parses the document itself. No group or rule the parser cannot
 place exists by construction (every group and every rule the selection reads was placed by
 it), and an untranslatable rule is represented explicitly -- it matches anything and never
 admits, so a rule that fails to parse cannot become a permission. Paths are matched
 case-sensitive (§ 2.2.2).
 
-**What may never survive a decision** (ruling § 4): no robots body, no matched rule text (a
+**What may never survive a decision**: no robots body, no matched rule text (a
 rule *is* a URL path), no URL path in a log or row. A refusal is recorded by the transport as
 the closed C-22 row (``zone``, ``host_or_endpoint_id``, ``reason_code``); the one ``info``
 line this module writes (``robots_no_rules``) carries an ``endpoint_id`` and nothing else.
 The decision is never persisted and never fed to an LLM.
 
-**Caching** (ruling § 1): in memory, per run, per ``(scheme, host, port)``, positive and
+**Caching**: in memory, per run, per ``(scheme, host, port)``, positive and
 negative results cached, never written to disk, CAS or the data dir. The per-path disallow
 verdict is *not* host-cached -- it is decided per request against the cached document, so two
 paths on one host may decide differently.
 
-**Crawl-delay** (ruling § 1): ``N ≤ 10 s`` on the applicable group spaces that host's request
+**Crawl-delay**: ``N ≤ 10 s`` on the applicable group spaces that host's request
 starts for the rest of the run; a value above the cap, an unparseable value, or a group
 carrying more than one value (a delay the policy cannot determine) refuses the fetch -- never
 a sleep without bound. The zone's per-host rate limiter already spaces every host at least
 one second apart.
 
-**Machine budgets** (ruling § 3; amendment 1 § 2.4). For a host under a
+**Machine budgets.** For a host under a
 ``MachineRateBudget`` (the shipped one: ``arxiv``, both hosts, three seconds, one in flight)
 the decision draws that budget: the derived robots fetch is one admitted flight (flock held
 from admission to completion, so the interval is completion → start and a second request
@@ -74,7 +69,7 @@ Two limits are **disclosed, not claimed**:
 * **Across machines.** The budget enforces the interval per machine across processes. The
   ToU counts every machine the operator controls; martes cannot observe another host, so
   running concurrent instances on two machines against the same service breaches it, and it
-  is the operator's to avoid (amendment 1 § 2.4). Disclosed here and in
+  is the operator's to avoid. Disclosed here and in
   ``policy/README.md`` -- never implied as a guarantee.
 * **The completion side of the target flight.** The hook returns before the target request
   goes on the wire, so the target's completion is not observable from here; the paced
@@ -122,7 +117,7 @@ ROBOTS_PRODUCT_TOKEN: Final = "martes"  # noqa: S105 -- the RFC product token, n
 ROBOTS_MAX_BYTES: Final = 512 * 1024
 ROBOTS_MAX_REDIRECTS: Final = 5
 CRAWL_DELAY_MAX_SECONDS: Final = 10.0
-# The closed status-class set for a robots outcome (ruling § 4). This module stores it on the
+# The closed status-class set for a robots outcome. This module stores it on the
 # in-memory decision only -- never in a log or row (the C-22 row carries reason codes).
 ROBOTS_STATUS_CLASSES: Final = frozenset(
     {"200", "4xx", "401/403", "429", "5xx", "timeout", "too_large", "redirects"}
@@ -155,7 +150,7 @@ class _RobotsFetchFailed(Exception):
     """Internal: the derived robots fetch failed before producing a classifiable status.
 
     ``status_class`` names the failure within ``ROBOTS_STATUS_CLASSES``; the caller maps every
-    failure to the ruling's ``robots_unreachable``. It never carries URL or body text.
+    failure to ``robots_unreachable``. It never carries URL or body text.
     """
 
     def __init__(self, status_class: str) -> None:
@@ -168,7 +163,7 @@ class _Decision:
     """One host's robots outcome, cached for the run (per ``(scheme, host, port)``).
 
     ``groups`` holds the parsed document when the fetch succeeded (``None`` only with
-    ``no_rules``). ``host_refusal`` is the ruling's code for a host-level refusal (auth
+    ``no_rules``). ``host_refusal`` is the code for a host-level refusal (auth
     denied, rate limited, unreachable); it is ``None`` when fetches to this host may proceed.
     ``delay`` is the resolved applicable crawl-delay seconds, or ``None``. ``no_rules`` marks
     the RFC § 2.3.1.5 "no rules apply" case. The per-path disallow verdict is decided per
@@ -184,7 +179,7 @@ class _Decision:
 
 
 class RobotsDecision:
-    """The robots decision for one run (ruling § 1's branch table, fail closed).
+    """The robots decision for one run (the branch table below, fail closed).
 
     ``machine_budget`` is the optional ``MachineRateBudget`` a covered host draws on; it is
     wired by the caller that builds the zones (the budget's state path comes from the run's
@@ -209,7 +204,7 @@ class RobotsDecision:
         self._cache: dict[tuple[str, str, int], _Decision] = {}
         # The monotonic start of the last request allowed for a crawl-delayed host: this
         # host's next request may not start before that start plus the delay. Host-keyed
-        # (the ruling spaces the host, not the origin).
+        # (the delay spaces the host, not the origin).
         self._delay_holds: dict[str, float] = {}
 
     async def __call__(self, fetch: RobotsFetch, url: httpx2.URL) -> None:
@@ -259,7 +254,7 @@ class RobotsDecision:
             lease = await budget.acquire(max_wait_seconds=self._max_wait)
         except DependencyRateLimited:
             # The budget could not admit the robots fetch within the caller's cap, so the
-            # document cannot be obtained: a refusal, classed ``timeout`` (ruling § 5).
+            # document cannot be obtained: a refusal, classed ``timeout``.
             return _Decision("timeout", None, "robots_unreachable", None, False, False)
         try:
             status_class, response = await self._guarded_fetch(fetch, robots_url)
@@ -270,7 +265,7 @@ class RobotsDecision:
     async def _guarded_fetch(
         self, fetch: RobotsFetch, url_text: str
     ) -> tuple[str, httpx2.Response | None]:
-        """Fetch and follow redirects (at most five); every outcome the ruling's table does
+        """Fetch and follow redirects (at most five); every outcome the branch table does
         not classify collapses to the class named here and the ``robots_unreachable`` refusal:
         an off-``https`` or non-``/robots.txt`` redirect target, a redirect hop that fails a
         zone check, a body past the zone's cap, a network failure or timeout, a redirect
@@ -300,7 +295,7 @@ class RobotsDecision:
     async def _one_fetch(fetch: RobotsFetch, url_text: str) -> httpx2.Response:
         """One zone-governed fetch of the derived request, failures mapped to status classes.
 
-        The seam (plan S-91) raises these **unrecorded**; this decision's own refusal -- the
+        The seam raises these **unrecorded**; this decision's own refusal -- the
         only one recorded, once, by the transport -- is what replaces them.
         """
         try:
@@ -317,7 +312,7 @@ class RobotsDecision:
     def _decide(
         status_class: str | None, response: httpx2.Response | None, target: httpx2.URL
     ) -> _Decision:
-        """The ruling's branch table, on the robots response (or the fetch failure)."""
+        """The branch table, on the robots response (or the fetch failure)."""
         if response is None:
             return _Decision(
                 status_class or "timeout", None, "robots_unreachable", None, False, False
@@ -334,7 +329,7 @@ class RobotsDecision:
         if 500 <= status < 600:
             return _Decision("5xx", None, "robots_unreachable", None, False, False)
         # A status the table does not resolve (an unfollowable 3xx, a partial 2xx, …) is a
-        # refusal, never a proceed (ruling § 5).
+        # refusal, never a proceed.
         return _Decision("timeout", None, "robots_unreachable", None, False, False)
 
     @staticmethod
@@ -345,7 +340,7 @@ class RobotsDecision:
         groups = _groups(text)
         resolved, delay = _crawl_delay(groups)
         if not groups:
-            # RFC 9309 § 2.3.1.5: no rules apply. ``info`` log only, no audit row (ruling § 1).
+            # RFC 9309 § 2.3.1.5: no rules apply. ``info`` log only, no audit row.
             _log.info("robots_no_rules", endpoint_id=_audit_host(target.host or ""))
             return _Decision("200", None, None, None, False, True)
         if resolved and delay is not None and delay > CRAWL_DELAY_MAX_SECONDS:
@@ -365,7 +360,7 @@ class RobotsDecision:
         the end (§ 2.2.3). The standard-library parser decides nothing here: on the
         runtime's Python (3.12) its wildcards are inert and it does not combine
         matching groups, so the repo's own parse (``_groups``) is the whole decision
-        path (amendment 1 § 5, Fix 1). No applicable group admits ("agent not found" --
+        path. No applicable group admits ("agent not found" --
         RFC § 2.2.2): the applicable set is selected among the groups this parse
         placed -- every rule and group the selection reads is one ``_groups`` placed,
         and an untranslatable rule is represented explicitly there (it matches
@@ -430,7 +425,7 @@ class _Rule:
     the whole path (§ 2.2.3), while an unanchored one matches a prefix (§ 2.2.2: the rule
     applies when the pattern, wildcards expanded, is a prefix of the path). ``length`` is
     the § 2.2.2 specificity and ``allow`` the verdict. An ``Allow`` line whose pattern
-    cannot be evaluated is never a permission (amendment 1 § 9: a rule that fails to parse
+    cannot be evaluated is never a permission (a rule that fails to parse
     must not become one) -- it matches anything and refuses, and its translated absence
     stays explicit on the group.
     """
@@ -470,10 +465,10 @@ def _rule(text: str, allow: bool) -> _Rule:
     structure, and a raw ``$`` survives as the end-anchor marker ``_rule_matches``
     applies -- while ``%2A``/``%24`` re-encode to those literal bytes. A character that
     arrived through the encoding is that character, never a promoted metacharacter.
-    Interpreting metacharacters after a whole-value decode was the D-1 regression
+    Interpreting metacharacters after a whole-value decode was an earlier regression
     (false allows: a disallowed literal-``$`` path fetched; false refuses: a one-file
-    ``%2A`` rule swallowing siblings); decoding reserved octets at all was its round
-    two (a raw ``?`` in a rule and a ``%3F`` in a URL were made the same octet). The
+    ``%2A`` rule swallowing siblings); decoding reserved octets at all was a second one
+    (a raw ``?`` in a rule and a ``%3F`` in a URL were made the same octet). The
     reference parser's doubling collapses (``**`` to ``*``, a ``$``/``*`` run after
     ``$`` to ``$``) run first, exactly as they do there.
     """
@@ -518,16 +513,16 @@ def _groups(text: str) -> tuple[_Group, ...]:
     Only a ``User-agent`` line and end of file terminate a group: blank and comment
     lines are ignored (§ 2.2.1) and stay no-ops even inside an accumulating group, so a
     rule after a blank line keeps the group it was written for instead of being dropped
-    (finding D-2 -- a publisher's ``Disallow`` silently discarded, the path fetched).
+    (a publisher's ``Disallow`` silently discarded, the path fetched).
     A ``User-agent`` line before any rules accumulates into the same group (consecutive
     ``User-agent`` lines are one group's token list); one after rule lines starts a new
     group. A group is kept even when it carries no rule-like line: a group naming the
     token governs alone (§ 2.2.1) and, having no rules, implicitly allows everything
-    (§ 2.1) -- dropping it let a ``*`` group take over a file that named the token
-    (finding D-3). Lines before any ``User-agent`` line are invalid (§ 2.2.1) and
+    (§ 2.1) -- dropping it let a ``*`` group take over a file that named the token.
+    Lines before any ``User-agent`` line are invalid (§ 2.2.1) and
     skipped. A rule pattern keeps the value exactly as written -- ``_rule`` identifies
     its metacharacters and its raw ``?`` on those raw bytes and normalises the rest to
-    the canonical comparison form (the D-1 fix; a whole-value decode at parse time
+    the canonical comparison form (a whole-value decode at parse time
     made ``%2A``/``%24`` live metacharacters, and a whole-URL decode at match time let
     a ``%3F`` become a separator); tokens and delays are percent-decoded once.
     Nothing is unplaceable: every group and every rule the selection reads was placed
@@ -615,7 +610,7 @@ def _match_path(url_text: str) -> str:
     decode runs per part after the split and every reserved character re-encodes in
     ``_normalize``. Decoding the whole URL before parsing let an encoded ``%3F``
     become a live query separator (and the rule's raw ``?`` a decoded one), refusing
-    paths the publisher allowed (verifier cases E11/E12 of the D-1 round two). The
+    paths the publisher allowed. The
     match target is the **request target** -- path and query only -- normalised to the
     same canonical form the rule patterns normalise to, with ``=`` and ``&`` kept
     structural inside the query, so a percent-encoding difference between rule and URL
@@ -639,8 +634,8 @@ def _crawl_delay(groups: tuple[_Group, ...]) -> tuple[bool, float | None]:
     seconds)``.
 
     The combined applicable groups (``_applicable``) carry the delay, so a delay in a
-    second matching group is seen (finding S-5). An unparseable value, or more than one
-    value among the combined groups (a delay the policy cannot determine, ruling § 5),
+    second matching group is seen. An unparseable value, or more than one
+    value among the combined groups (a delay the policy cannot determine),
     resolves ``False``: the fetch is refused with ``robots_crawl_delay_too_long`` rather
     than sleep without bound.
     """

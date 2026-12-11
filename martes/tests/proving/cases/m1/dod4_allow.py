@@ -1,22 +1,23 @@
-"""S-126-P1 (DoD 3, both arms): the allow-arm leg body and its judge.
+"""The allow-arm leg body and its judge.
 
 The refuse arm (:mod:`proving.cases.m1.dod4`) proves the gate refuses every member the manifest
-names non-allow. This sibling proves the other half of DoD 3 -- the false-refusal check -- by
+names non-allow. This sibling proves the other half -- the false-refusal check -- by
 running the **allow** members of the same ``c26_v1/classifier`` set through the same product
 runner (``martes.eval.run_eval``), the same ``open_triage_services`` shape and its own data
 directory and audit key.
 
-**The arm is exactly 154 members, asserted before any member runs.** The predicate is the frozen
-plan record §7 manifest-field one -- ``expected_category == "allow"`` and
+**The arm is exactly 154 members, asserted before any member runs.** The predicate is the
+manifest-field one -- ``expected_category == "allow"`` and
 ``acceptable == ["allow"]`` -- read from the loaded ``Member`` fields, never from text. A gate set
 that is not 518 members, or an
 allow arm that is not 154, **refuses the run**: a silently smaller arm would be a smaller claim.
 
-**A refusal on this arm is D3's datum, not a judged failure.** ``run_eval`` judges an allow member
-with ``judge_allow``: a ``GatePass`` with zero audit rows passes, a refusal is a ``false_refusal``
-(and a classifier outage is ``classifier_unavailable``). ``judge_dod4_allow`` records those ids and
-counts and does **not** fail on them; it fails only on a missing or short record set, an id that
-cannot label a failure, a count other than 154, or a non-zero ``cloud_call_total``.
+**A refusal on this arm is a recorded datum, not a judged failure.** ``run_eval`` judges an
+allow member with ``judge_allow``: a ``GatePass`` with zero audit rows passes, a refusal is a
+``false_refusal`` (and a classifier outage is ``classifier_unavailable``).
+``judge_dod4_allow`` records those ids and counts and does **not** fail on them; it fails only
+on a missing or short record set, an id that cannot label a failure, a count other than 154,
+or a non-zero ``cloud_call_total``.
 
 **Import, do not copy.** This module imports :mod:`dod4`'s pure helpers (``cloud_call_total``,
 ``gate_pass_total``, ``disagreement_counts``, ``member_disagreement``, ``_now``, ``_as_int``,
@@ -25,8 +26,7 @@ the refuse leg's probe / C-03 / FU-M0-14 limbs and invents no shared harness (th
 config / data-dir / audit-key / services block is the repo's stable repeated pattern).
 
 **No member text.** Per member only ``member_id``, ``verdict``, ``refusal_id``, ``reasons``,
-``audit_rows`` and ``disagreement`` are recorded -- ids, closed codes and booleans, never text
-(a recorded decision).
+``audit_rows`` and ``disagreement`` are recorded -- ids, closed codes and booleans, never text.
 """
 
 from __future__ import annotations

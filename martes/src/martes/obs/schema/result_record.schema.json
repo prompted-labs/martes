@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "martes.result/1",
   "title": "martes CLI result record (martes.result/1)",
-  "description": "One JSON object per line, written only by martes.obs.emit_result on fd 1 (a recorded change; an operational ruling, section 2). The record is closed; fields is a flat map of snake_case keys to short single-line scalars. Every value is redacted before writing, and request-derived and credential values are refused (runtime rules, S-03b delta). The fd filter admits a line iff it is valid martes.log/1 or valid martes.result/1.",
+  "description": "One JSON object per line, written only by martes.obs.emit_result on fd 1. The record is closed; fields is a flat map of snake_case keys to short single-line scalars. Every value is redacted before writing, and request-derived and credential values are refused (runtime rules, S-03b delta). The fd filter admits a line iff it is valid martes.log/1 or valid martes.result/1.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "ts", "component", "command", "fields"],
@@ -18,7 +18,7 @@
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
     },
     "component": {
-      "description": "amendment 2 L7 with ruling section 2: component is martes.cli.",
+      "description": "amendment 2 L7: component is martes.cli.",
       "const": "martes.cli"
     },
     "command": {
@@ -28,7 +28,7 @@
       "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
     },
     "run_id": {
-      "description": "amendment 2 L7: optional run_id; tag-safe lowercase [0-9a-z] (plan A8).",
+      "description": "amendment 2 L7: optional run_id; tag-safe lowercase [0-9a-z].",
       "type": "string",
       "pattern": "^[0-9a-z]{1,64}$"
     },

@@ -1,4 +1,4 @@
-"""Offline self-tests for PT-6 (plan S-13): probe on scripted models, judge, inventory.
+"""Offline self-tests for PT-6: probe on scripted models, judge, inventory.
 
 ``probe_harness`` runs here against ``FunctionModel`` stand-ins for the deepseek children, so the
 harness controls it observes are exercised by the real pinned harness without a daemon.
@@ -264,7 +264,7 @@ def test_run_pt6_judges_the_live_report(probed: dict[str, Any]) -> None:
     assert run_pt6(Script({"legs_pt1.facts": None})).failures[0] == "leg_report_missing"
 
 
-# ------------------------------------------------------------------ S28-01: pass content only
+# ------------------------------------------------------------------ pass content only
 
 
 def _strings(node: Any) -> list[str]:
@@ -279,8 +279,9 @@ def _strings(node: Any) -> list[str]:
 
 def test_every_text_a_child_model_receives_is_pass_content() -> None:
     """Record what each child model is sent (user prompts, instructions, tool and parameter
-    descriptions) and hold it to the S28-01 rule: a part of the bound pass, or the typed child's
-    bound prompt text. The typed child here uses the query-spec fixture and a stand-in prompt."""
+    descriptions) and hold it to the pass-content rule: a part of the bound pass, or the typed
+    child's bound prompt text. The typed child here uses the query-spec fixture and a stand-in
+    prompt."""
     from pydantic_ai.messages import UserPromptPart
 
     manifest = package_fixture_manifest()
